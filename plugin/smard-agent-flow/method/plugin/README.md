@@ -1,8 +1,12 @@
 # smard-agent-flow plugin
 
+Codex has a native installer in [codex/README.md](codex/README.md). It packages
+the complete canonical skill set, resolves the Claude-specific root variables,
+and verifies installation through the Codex plugin manager.
+
 The plugin was created in Claude Code and operates today in harnesses of twelve vendors (statement of the
 operator, 2026-11-14). This document covers what this repository ships: the plugin in the Claude Code plugin
-format, its marketplace, and installers that set it up for Claude Code.
+format, its marketplace, and installers for Claude Code and Codex.
 
 Twelve namespaced skills (`/smard-agent-flow:smard-agent-flow`, `:clarify`, `:specify`, `:preflight`, `:constitution`,
 `:tasks`, `:implement`, `:analyze`, `:converge`, `:handoff`, `:coordinate`, `:dont-speak-alien`) plus the short entry command `/smard-agent-flow`.

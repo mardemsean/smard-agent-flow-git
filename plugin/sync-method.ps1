@@ -23,7 +23,7 @@ $bundle = Join-Path $PSScriptRoot 'smard-agent-flow\method'
 $files = @(
     'AGENTS.md', 'METHODOLOGY.md', 'RULES.md', 'INDEX.md', 'README.md', 'LICENSE',
     'MISSION.md', 'MISSION.pt-BR.md', 'REFERENCIAS.md', 'docs\references\SUPERPAK-MANIFEST.json', 'assets\author-card.png',
-    'explore.md', 'specs.md', 'adrZERO.md', 'plugin\README.md',
+    'explore.md', 'specs.md', 'adrZERO.md', 'plugin\README.md', 'plugin\codex\README.md',
     '.claude\skills\grill-me\SKILL.md'
 )
 $files += Get-ChildItem (Join-Path $repo 'docs\production-workflow') -Recurse -File |
