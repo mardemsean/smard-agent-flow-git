@@ -13,7 +13,7 @@ import tempfile
 SOURCE = Path(__file__).resolve().parents[1] / 'smard-agent-flow'
 NAME = 'smard-agent-flow'
 MARKETPLACE = 'smard-agent-flow-local'
-ADAPTER_VERSION = '2'
+ADAPTER_VERSION = '3'
 
 
 def encode(value):
@@ -52,6 +52,7 @@ def payload(source, destination):
                     lambda _: f'ROOT for this Codex installation: `{root.as_posix()}/method`.',
                     raw.decode('utf-8'), flags=re.S)
                 text = text.replace('${CLAUDE_PLUGIN_ROOT}', root.as_posix())
+                text = text.replace('$ARGUMENTS', "the operator's current request in this Codex chat")
                 if '${user_config.' in text or '${CLAUDE_PLUGIN_ROOT}' in text:
                     raise ValueError('Unresolved skill variable: ' + str(rel))
                 raw = text.encode('utf-8')

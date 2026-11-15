@@ -34,6 +34,7 @@ class InstallTests(unittest.TestCase):
             text = skill.read_text(encoding='utf-8')
             self.assertNotIn('${CLAUDE_PLUGIN_ROOT}', text)
             self.assertNotIn('${user_config.', text)
+            self.assertNotIn('$ARGUMENTS', text)
         self.assertIn(root.resolve().as_posix() + '/method', (root / 'skills/handoff/SKILL.md').read_text(encoding='utf-8'))
 
     def test_repeated_build_is_idempotent(self):
