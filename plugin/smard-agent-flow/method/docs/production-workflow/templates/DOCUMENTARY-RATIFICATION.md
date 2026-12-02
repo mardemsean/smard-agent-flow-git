@@ -34,7 +34,7 @@ whose digest it records. Do not fill in a fictitious hash.
 ## 2. Presentation
 
 **Event/channel and recoverable reference:** [...]
-**Content actually exposed in the chat:** [...]
+**Content actually exposed in the chat:** [readable passage in context, its revision, and what accepting it would authorize]
 **Access to the full text and restrictions:** [note: Spec Kit's `show_file` cuts at 200 lines and does not read in no-TTY mode; it never replaces presentation in the chat]
 **Sections pending, truncated or not yet discussed:** [...]
 **Origin of the evidence:** [observable event, agent's declaration or assisted check]
@@ -49,7 +49,7 @@ the tracing interface must be made explicit, not filled in by assumption.
 **Verifiable binding of the response (private):** [`SHA-256` digest of the exact text of the human response + timestamp, kept in authorized private storage, without copying the private message into a public document]
 **Identity/role and how the origin was verified:** [...]
 **Who ran the resume command in the engine (if applicable):** [exclusively the human operator; the agent is prohibited from running `specify workflow resume --input ...=approve`]
-**Decision and reservations:** [only what was actually manifested]
+**Decision and reservations:** [the operator’s words, the object and reach of assent, and each reservation paired with the decision it qualifies]
 **Classification of any later edit:** [every post-ratification change is `material` by default; it may be marked `editorial` only by the human's express declaration]
 **Documents/revisions covered and batch rule:** [in a batch, the rejection or correction of one item suspends the other dependent items of the batch, unless the human expressly authorizes partial advance]
 **Authorized action/segment and limits:** [...]

@@ -103,9 +103,13 @@ execution mandate have their own records.
 ## Decision and alternatives
 
 [What was chosen, alternatives considered and why the trade-offs were accepted.
+Identify the reasoning and any reservation that qualifies the choice.
 Do not justify a choice merely because it is already in the prototype.]
 
 ## Decision Contract
+
+Tie each operative clause to the decision above at the same revision. Identify
+the obligation, any applicable exception and how the result can be verified.
 
 ### Must
 

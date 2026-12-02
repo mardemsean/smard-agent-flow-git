@@ -1,3 +1,5 @@
+<!-- doc-audience: human, preserve-voice -->
+
 <div align="center">
 
 <h1>SMard Agent Flow</h1>
@@ -189,6 +191,7 @@ follow, and the verification and release steps are in
 | --- | --- |
 | [METHODOLOGY.md](METHODOLOGY.md) | Intent and the articulation of the cycle. |
 | [RULES.md](RULES.md) | The human-agent working rules. |
+| [Documentary contract](docs/production-workflow/DOCUMENTARY-CONTRACT.md) | Who prepares, reads and ratifies a record, and what each needs to see. |
 | [WORKFLOW.md](docs/production-workflow/WORKFLOW.md) | The decision tree, states, passage criteria, and GitHub integration contract. |
 
 ---

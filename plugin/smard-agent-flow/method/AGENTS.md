@@ -1,9 +1,18 @@
+<!-- doc-audience: ai -->
+
 # Instructions for agents in this laboratory
 
 Read [METHODOLOGY.md](METHODOLOGY.md) and [RULES.md](RULES.md) when starting
 work on the method. Use [INDEX.md](INDEX.md) to locate canonical sources.
 Respect instructions of narrower scope and the policies of the environment; a
 material conflict must be made explicit, not resolved silently.
+
+Before editing documentation, read the audience marker and apply
+[Write for the intended reader](docs/production-workflow/DOCUMENTARY-CONTRACT.md#write-for-the-intended-reader).
+Preserve the author's terminology,
+attribution and reservations in human prose. For agent instructions, retain the
+exact fields and evidence needed to act. Present proposed changes in readable
+context, with the affected revision and the scope of any decision requested.
 
 ## Before acting, read the pertinent contract
 

@@ -4,6 +4,8 @@ description: Write, read or verify a session continuity record before compaction
 argument-hint: "[write | read | verify]"
 ---
 
+<!-- doc-audience: ai -->
+
 # /smard-agent-flow:handoff
 
 Pointer to the method's session-memory contract, plus the portable handoff
@@ -20,8 +22,8 @@ operator and stop.
 1. `${CLAUDE_PLUGIN_ROOT}/skills/smard-agent-flow/SKILL.md`, section 1.
 2. [`docs/production-workflow/SESSION-MEMORY.md`](../../method/docs/production-workflow/SESSION-MEMORY.md) in the active ROOT (the two persistent records, the
    checkpoint envelope and the succession contract).
-3. `docs/production-workflow/templates/SESSION-CHECKPOINT.md`
-4. `docs/production-workflow/templates/PASSAGE-RECORD.md`
+3. [SESSION-CHECKPOINT.md](../../method/docs/production-workflow/templates/SESSION-CHECKPOINT.md) in the active ROOT.
+4. [PASSAGE-RECORD.md](../../method/docs/production-workflow/templates/PASSAGE-RECORD.md) in the active ROOT.
 
 ## Modes
 
@@ -70,6 +72,14 @@ Rules for mandatory steps:
    For an older record, preserve its original verdict and identify the checks it covered.
 
 ## Files (M5)
+
+Write `STATE` for the operator who will open F3 and the successor who will
+read F1. Use the operator's language. Say what became possible, or what the
+missing step still prevents. For example, if M4 alone failed, a reader should
+understand that the files arrived and the handoff to review could not be
+verified. Name a recipient only when the board identifies one. Put the card ID,
+board result and delivery evidence in their existing fields. F3 renders this
+same account from F1.
 
 | Id | Path | Content |
 | --- | --- | --- |
@@ -125,7 +135,11 @@ or a successful run that found zero new lessons.
 5. **Cold-start card** at the top: STATE (at most 300 chars, every number has a
    Verify row), TRIED (top 3 failure lines), FILES, FIRST COMMAND, DONE-WHEN,
    SESSION.
-6. **Operator corrections** verbatim; deferrals verbatim; open questions.
+6. **Operator corrections and deferrals:** quote the operator's words, with
+   the turn or record when available. Keep the object and scope of a reservation
+   with the quotation. If an operator authorizes an action while objecting to
+   its rationale, carry both positions forward. Label any interpretation in
+   your own voice. Keep unanswered questions open.
 7. **What not to retry:** E0 scan line first, then render lines in class order.
 8. **M1 Ledger:** JSON block with `goal`, `next`, `phase`, `tried`, `artifacts`,
    `events`.
@@ -153,8 +167,11 @@ or a successful run that found zero new lessons.
 3. Direction of drift: compare Basis HEAD with current HEAD.
 4. Run the verify block with re-derived commands.
 5. Read corrections, deferrals and "What not to retry" before choosing a route.
-6. Restate: mission, verified state, drift, ordered next steps; wait for the
-   operator's confirmation before editing.
+6. Tell the operator which work you recovered, what you verified in this
+   checkout, what has changed and what you would do next, in order. If a
+   correction or deferral affects that choice, quote the relevant words and
+   explain their consequence. If the source leaves the owner or a decision
+   unknown, say so. Wait for the operator's confirmation before editing.
 
 ## Mode VERIFY
 
@@ -271,7 +288,8 @@ OPEN.
 completeness: <COMPLETE | INCOMPLETE: M3 ...>
 
 ## Cold start
-STATE: <at most 300 chars; every number has a Verify row> [tag]
+STATE: <in the operator's language, what changed or remains blocked; at most 300 chars; every number has a Verify row> [tag]
+
 TRIED: <top 3 failure lines, 40 chars each>
 FILES: <paths that matter most>
 FIRST COMMAND: <intent>; reference only: `<command>`

@@ -105,6 +105,33 @@ decide when there is a material interpretation, a reserved choice or a new
 commitment. They need not ratify every editorial update, but neither may they be
 kept unaware of it.
 
+### Write for the intended reader
+
+Read the audience marker before editing a document. In ordinary Markdown it is
+the first line. Where a loader requires YAML frontmatter at byte zero, put the
+marker on the first nonblank line after the closing delimiter. For generated
+files, edit the source or renderer that owns the format. For an unmarked file,
+follow its established purpose and the scope of the requested edit.
+
+`<!-- doc-audience: human, preserve-voice -->` — Write for someone who must
+understand or judge the work. Preserve the author's names, terms, examples,
+reasoning and reservations. Keep quotations verbatim and distinguish them from
+paraphrase. On presenting a change, give the reader the passage in context
+and explain what accepting it would commit them to. Link the exact diff when
+available.
+
+`<!-- doc-audience: ai -->` — Write for an agent that must act or verify.
+Specify the trigger, scope, inputs, action, evidence, failure outcome and next
+permitted step where each matters. Retain exact literals that tools consume.
+Put a constraint at the point of use when missing it would change the action.
+
+When both audiences need the same decision, keep one authoritative record.
+Give the human its reasoning and consequence and the agent a precise reference
+to its executable terms. Derive both readings from the same revision. An
+audience marker describes whom the document serves. The designated
+decision-maker authorizes a change. The ratification record identifies the
+revision, decision and scope of that authorization.
+
 ### Protocol of visible documentary elaboration
 
 It applies to every documentary creation or alteration, including instruction

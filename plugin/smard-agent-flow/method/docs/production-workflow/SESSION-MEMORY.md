@@ -67,7 +67,9 @@ At precompact, the operator invokes handoff WRITE while the session can still
 account for its decisions, corrections and open obligations. At prefork, the
 operator invokes WRITE in the source session before forking it. Record the
 source and checkpoint at WRITE. Record the successor's identity and what it
-actually recovered at READ. Several successors can share an origin.
+actually recovered at READ. Two successors can share a checkout and recover
+different obligations. Attribute each decision and reservation to its source.
+Each successor records which parts it verified and which remain open.
 
 | Moment | Duty of the agent/adapter | Evidence |
 | --- | --- | --- |
