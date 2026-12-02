@@ -176,6 +176,7 @@ follow, and the verification and release steps are in
 
 | Document | What you find there |
 | --- | --- |
+| [Document map](INDEX.md#find-the-right-document) | Where to start to install the method, find decisions, migrate an ADR format or reconstruct a decision. |
 | [MISSION.md](MISSION.md) | Why this exists: what we found when we audited our own repositories, and who answers for it. |
 | [plugin/README.md](plugin/README.md) | The plugin and its marketplace: install routes, the ROOT rule of the skills, verification and release steps. |
 | [explore.md](explore.md) | The EXPLORE phase, stage by stage, and the story of the discomfort and the systems-engineer thesis, in the method's own voice. |

@@ -59,6 +59,43 @@ disagreements and effective response; presentation of the preflight is not accep
 **Requirement, revision and preflight:** [...]
 **Supersedes / superseded by:** [...]
 
+### Retrieval metadata (optional)
+
+When a decision needs to be discoverable, copy this YAML to the front matter
+at the start of its canonical Markdown file. In a combined preflight and ADR,
+the fields describe the decision named by `id`. Leave the preflight alone
+while the choice is still open. The fenced example below is part of the template.
+
+```yaml
+id: "ADR-[NNNN]"
+title: "[Decision title]"
+status: proposed
+date: null
+format: null
+topics: []
+aliases: []
+components: []
+symbols: []
+context_scope: selective
+related: []
+supersedes: []
+superseded_by: null
+```
+
+Keep the project's exact ID, including leading zeros, and its existing path.
+Use the title, lifecycle state, date and relations recorded in the decision.
+Set `format` to the profile actually used, or leave it null if unassigned.
+Use `related` for other pertinent decisions and `supersedes` for replacements.
+Name any narrower amendment and its affected clause in the decision text.
+
+Use `topics` for subject terms, `aliases` for the words people actually search
+for, `components` for the affected parts and `symbols` for literal identifiers
+or paths. Preserve case, accents, underscores and angle brackets. Use
+`context_scope: selective` for task-specific retrieval. Reserve `global` for
+a decision whose established scope covers the whole project. A search result
+points the reader to the original passage and revision. Ratification and any
+execution mandate have their own records.
+
 ## Context
 
 [Relevant forces and references to the evidence; do not duplicate the whole preflight.]
@@ -67,6 +104,31 @@ disagreements and effective response; presentation of the preflight is not accep
 
 [What was chosen, alternatives considered and why the trade-offs were accepted.
 Do not justify a choice merely because it is already in the prototype.]
+
+## Decision Contract
+
+### Must
+
+[Who must do what, under which condition, and what observable result counts.]
+
+### Must Not
+
+[Prohibited action or outcome, the actor concerned and the applicable scope.]
+
+### Exceptions
+
+[Permitted deviation, competent authority, scope and expiry or review trigger.
+Record “none declared” when applicable. Link any retained objection.]
+
+### Verification
+
+| Clause | Check and expected observation | Revision actually checked | Observed result and evidence |
+| --- | --- | --- | --- |
+| [Reference a clause above] | [Procedure or existing check] | [Pending until performed] | [Pending, or outcome and recoverable locator] |
+
+Reference the canonical evidence for each executed check. Record partial
+coverage, failure or a pending check explicitly. Acceptance of the decision
+and authorization to act are recorded separately from the check result.
 
 ## Consequences
 
