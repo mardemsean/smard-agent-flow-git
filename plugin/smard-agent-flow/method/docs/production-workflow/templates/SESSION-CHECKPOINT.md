@@ -4,7 +4,7 @@ Continuity envelope, not a substitute for the two memory contracts.
 The agent prepares it; it is not a form for the human. Do not record secrets.
 
 **State:** [in preparation | partial | ready | failure]
-**Event/date:** [precompact, closure or explicit handoff; real evidence]
+**Event/date:** [precompact, prefork, closure or explicit handoff; evidence and time of invocation]
 **Origin and lineage:** [session/agent, previous checkpoint, successor if known]
 **Context:** [repo, workspace, branch, HEAD and uncommitted local state]
 **Authorized persistent destination:** [location and access conditions]
@@ -32,13 +32,13 @@ the table.
 This information helps recover context without deciding in advance which of the
 two documents each piece of content will belong to in the matured method.
 
-## 3. Verification before compaction
+## 3. Verification before the transition
 
 **Set persisted and readable:** [evidence or failure]
 **Declared completeness and gaps:** [...]
 **How to select this package without confusing lineages:** [...]
 **Hook executed and effective result:** [or not yet implemented/not observed]
-**Can compaction be blocked in this harness?** [evidence or unknown]
+**Can this transition be blocked in this harness?** [event, observed evidence or unknown]
 **Limitations communicated:** [...]
 
 Do not mark ready for having merely created this envelope.
