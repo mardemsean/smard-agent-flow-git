@@ -20,6 +20,7 @@ development, even when it runs autonomously, still reflects human choices.
 
 <p>
 <a href="MISSION.md">Mission</a> ·
+<a href="#start-here">Start here</a> ·
 <a href="#why-this-exists">Why</a> ·
 <a href="#what-it-actually-does">What it does</a> ·
 <a href="#the-cycle">The cycle</a> ·
@@ -49,6 +50,26 @@ forcing that discomfort into a form before it is ready.
 | **How it ships** | A plugin for coding-agent harnesses: twelve namespaced skills and two read-only agents, plus the short entry command `/smard-agent-flow`. Created in Claude Code; today it operates in harnesses of twelve vendors. |
 | **Who it is for** | People who build software with autonomous coding agents and want to stay at the origin of the choice. |
 | **What it does not do** | Replace your executor, install hooks or MCP servers, activate automations, or change any repository's review, merge, or deploy policy. |
+
+## Start here
+
+- **You have an idea that is still hard to name.** [EXPLORE](explore.md)
+  follows it from the first discomfort through the decision to pursue it,
+  set it aside or let it go.
+- **You want to know why the method exists.** In [Mission](MISSION.md),
+  the author recounts what the sessions reported and what an audit of
+  the repositories actually found.
+- **You want to try the plugin.** [Get started](#get-started) gives you
+  the install routes. The [plugin guide](plugin/README.md) explains how
+  to check the installation in your harness.
+- **You need to know what governs a change.** The
+  [document map](INDEX.md#find-the-right-document) takes you from a
+  requirement to its decisions. For the method itself, read
+  [its specification](specs.md) and the
+  [founding decision about the executor](adrZERO.md).
+- **You are handing work to another session.** Read
+  [Continuity before compaction or a session fork](docs/production-workflow/SESSION-MEMORY.md#3-continuity-before-compaction-or-a-session-fork)
+  to see what the source records and what the successor must recover.
 
 ## Why this exists
 
@@ -120,6 +141,19 @@ substantive content, and keeps gaps and disagreements visible. Silence, a file's
 existence, and a merge never ratify the agent's interpretation. Autonomy is real
 but bounded — the agent runs inside a mandate and stops when it would exceed it.
 
+### When a decision crosses a session fork
+
+Suppose you ask the next session to compare two ways of recovering
+unfinished work. You want to read the comparison before deciding
+whether to implement either one.
+
+Before the fork, you invoke handoff `WRITE` in the source session.
+The successor uses `READ`, checks the record against the current
+checkout and tells you which task it recovered. The comparison is
+the work you handed over. Even if the successor can already see
+which option it prefers, the choice to implement it is still yours.
+[How the two sessions account for the handoff](docs/production-workflow/SESSION-MEMORY.md#3-continuity-before-compaction-or-a-session-fork).
+
 ## Honest about state
 
 The method is in elaboration. Some pieces are **proposed, not built**, and this
@@ -174,16 +208,22 @@ GitHub access. Every route, how to remove the plugin, the ROOT rule the skills
 follow, and the verification and release steps are in
 [plugin/README.md](plugin/README.md).
 
-### Start here
+### Verify a clone
 
-| Document | What you find there |
-| --- | --- |
-| [Document map](INDEX.md#find-the-right-document) | Where to start to install the method, find decisions, migrate an ADR format or reconstruct a decision. |
-| [MISSION.md](MISSION.md) | Why this exists: what we found when we audited our own repositories, and who answers for it. |
-| [plugin/README.md](plugin/README.md) | The plugin and its marketplace: install routes, the ROOT rule of the skills, verification and release steps. |
-| [explore.md](explore.md) | The EXPLORE phase, stage by stage, and the story of the discomfort and the systems-engineer thesis, in the method's own voice. |
-| [specs.md](specs.md) | The method's own specification: invariants, states, and the document chain. |
-| [adrZERO.md](adrZERO.md) | ADR-0000, the foundational decision to wrap an executor rather than replace it. |
+From the repository root, use PowerShell 7 to check the method documents
+against the copies bundled with the plugin. The command lists missing,
+changed or extra files. With `-Check`, it leaves the files in place.
+
+```powershell
+pwsh -NoProfile -File ./plugin/sync-method.ps1 -Check
+```
+
+To run that comparison together with the static plugin and marketplace
+checks, use the test script.
+
+```powershell
+pwsh -NoProfile -File ./plugin/test.ps1
+```
 
 ## Method docs (canonical sources)
 
