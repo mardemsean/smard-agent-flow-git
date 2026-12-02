@@ -21,7 +21,7 @@ described in the [plugin guide](plugin/README.md).
 | --- | --- |
 | [README](README.md) | Entry orientation and state of the laboratory |
 | [Mission](MISSION.md) | Why the method exists; original in English, with a [Portuguese translation](MISSION.pt-BR.md) |
-| [References](REFERENCIAS.md) | Works covered by the documentary review, as ABNT references, with the evidence of the snapshots |
+| [References](REFERENCIAS.md) | ABNT references for the six founding snapshots and the [continuing register](REFERENCIAS.md#continuing-register) of consultations, reuse, critical readings and alternatives |
 | [METHODOLOGY](METHODOLOGY.md) | Intent and articulation of the cycle |
 | [RULES](RULES.md) | Human–agent working rules |
 | [AGENTS](AGENTS.md) | Operational routing and readings per action |

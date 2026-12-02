@@ -264,6 +264,10 @@ covered six public repositories: Spec Kit, OpenSpec, BMAD-METHOD, the GitLab
 handbook, Google's engineering practices documentation, and a guide to
 test-driven development. [REFERENCIAS.md](REFERENCIAS.md) lists them as ABNT
 references, with the commit of each snapshot and the evidence of the review.
+The [continuing register](REFERENCIAS.md#continuing-register) credits later
+work as well. Each entry says what the project contributed, including the
+alternatives we examined and set aside. The routing in *Start here* draws on
+Jingtao Xu’s [literate-org README](https://github.com/jingtaozf/literate-agent/blob/2ee10f23ce1c6a4dc00c421f3b297ad2208986e9/literate-org/README.org#where-to-start).
 
 Because of that origin, this repository inherits the license declared by the
 source repository, the MIT License, by decision of the rights holder on

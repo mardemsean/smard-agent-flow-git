@@ -36,6 +36,16 @@ The memory contract is in
 [SESSION-MEMORY.md](docs/production-workflow/SESSION-MEMORY.md).
 The precompact hook and automatic recovery are not yet implemented.
 
+## Credit sources when they enter the work
+
+At first consultation, suggestion, use, comparison, criticism or rejection,
+record who made the work, where it can be identified, what was done with it
+and where the evidence survives. For borrowed material, credit the source at
+the passage of use. At review and handoff reconcile the working notes with
+[the continuing register](REFERENCIAS.md#continuing-register). Record an
+unresolved attribution if the source is still uncertain. In a method clone run
+`npm run check:references` and correct an unregistered reference before delivery.
+
 ## Execution in the repository
 
 There is no single build or test command for all components. Discover and read

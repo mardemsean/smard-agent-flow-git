@@ -1,0 +1,719 @@
+{
+  "snapshot": {
+    "path": "docs/references/SUPERPAK-MANIFEST.json",
+    "sha256": "c08c14e70f1fd29eed41ac2786b77d8e4ab1567ecbbe8286cd707be35230c476"
+  },
+  "sources": [
+    {
+      "title": "literate-agent",
+      "author": "XU, Jingtao",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/jingtaozf/literate-agent",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "2ee10f23ce1c6a4dc00c421f3b297ad2208986e9",
+      "relations": [
+        {
+          "activity": "adapted",
+          "account": "The handoff review adapts lp-style-refactor. The research on agent-native phenomena informs its continuity checks. The README review also used the routing pattern in literate-org/README.org.",
+          "evidence": [
+            ".claude/skills/review-handoff-prose/SKILL.md",
+            "https://github.com/jingtaozf/literate-agent/blob/2ee10f23ce1c6a4dc00c421f3b297ad2208986e9/.claude-plugin/plugin.json",
+            "https://github.com/jingtaozf/literate-agent/blob/2ee10f23ce1c6a4dc00c421f3b297ad2208986e9/skills/lp-style-refactor/SKILL.md",
+            "https://github.com/jingtaozf/literate-agent/blob/2ee10f23ce1c6a4dc00c421f3b297ad2208986e9/literate-org/README.org"
+          ],
+          "recorded_on": "2026-12-02"
+        },
+        {
+          "activity": "consulted through a fork",
+          "account": "The SMard fork Epistemic-Driven-Development--literate-agent supplied the consulted copy. Upstream and fork expose the same commit for these passages. Jingtao Xu is named in the plugin manifest.",
+          "evidence": [
+            "https://github.com/mardemsean/Epistemic-Driven-Development--literate-agent/blob/2ee10f23ce1c6a4dc00c421f3b297ad2208986e9/docs/agent-native-phenomena.org",
+            "https://github.com/mardemsean/Epistemic-Driven-Development--literate-agent/blob/2ee10f23ce1c6a4dc00c421f3b297ad2208986e9/literate-org/README.org"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ],
+      "related_urls": [
+        "https://github.com/mardemsean/Epistemic-Driven-Development--literate-agent"
+      ]
+    },
+    {
+      "title": "AI README Generator Skill",
+      "author": "NORMIEG",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/normieg/Readme-gen",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "d053e53d106633e9b4ac8ac17bfe056c012d00cd",
+      "relations": [
+        {
+          "activity": "suggested and examined",
+          "account": "Named in the README contribution as an example of a repository-aware documentation audit. The register dates inspection of the upstream README. Execution of the skill was not evidenced.",
+          "evidence": [
+            "https://github.com/normieg/Readme-gen/blob/d053e53d106633e9b4ac8ac17bfe056c012d00cd/README.md"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Diátaxis",
+      "author": "PROCIDA, Daniele",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/evildmp/diataxis-documentation-framework",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "957c09ca40b4a1edc23874f713e01937d50d54d5",
+      "relations": [
+        {
+          "activity": "consulted",
+          "account": "The README review used its distinctions among reader needs to assess the placement of navigation, explanation and installation instructions.",
+          "evidence": [
+            "https://diataxis.fr/",
+            "https://diataxis.fr/colophon/",
+            "https://github.com/mardemsean/smard-agent-flow-git/blob/0bddd84f7a4a6c6c3e7e919b478c8294c7608d9b/README.md#start-here"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ],
+      "related_urls": [
+        "https://diataxis.fr/"
+      ]
+    },
+    {
+      "title": "adr-kit",
+      "author": "VAN DEN BREEMEN, Robert; ADR-KIT CONTRIBUTORS",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/rvdbreemen/adr-kit",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "9d5eab729f56669d6cf12a17604e71eba5c62b68",
+      "relations": [
+        {
+          "activity": "compared and critically reviewed",
+          "account": "The ADR review compared the document map, decision template and retrieval behaviour. The proposed retrieval pilot records an open empirical question. Consultation and critique establish credit regardless of whether the tool is adopted.",
+          "evidence": [
+            "https://github.com/rvdbreemen/adr-kit/blob/9d5eab729f56669d6cf12a17604e71eba5c62b68/docs/selective-context.md",
+            "docs/plans/ADR-RETRIEVAL-PILOT.md",
+            "docs/production-workflow/templates/PREFLIGHT-ADR.md"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Skills: grill-me",
+      "author": "POCOCK, Matt",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/mattpocock/skills",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "62f43a18177be6ec82da242e59ffbc490a4c22ea",
+      "relations": [
+        {
+          "activity": "textual correspondence",
+          "account": "The earlier upstream and the first SMard revision share the description of grill-me verbatim and wording about branches of the design tree. The comparison identifies a textual antecedent. The route by which that wording reached SMard remains unresolved.",
+          "evidence": [
+            "https://github.com/mattpocock/skills/blob/62f43a18177be6ec82da242e59ffbc490a4c22ea/skills/productivity/grill-me/SKILL.md",
+            "https://github.com/mardemsean/smard-agent-flow-git/blob/83807dd858db55d67037b4f93274ec78a2f8b451/.claude/skills/grill-me/SKILL.md"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "smard-ledger-handoff",
+      "author": "SMARD LABS",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/mardemsean/smard-agent-flow-git/blob/f741fb7282576a3f7c1b17997e6b5c5cff401fe0/plugin/smard-agent-flow/skills/handoff/SKILL.md",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "version": "4.2.0",
+      "relations": [
+        {
+          "activity": "adapted and exercised",
+          "account": "The portable Flow handoff draws on the standalone handoff and the implementation maintained in the SMard skills collection. The lineage review compared M3–M5 and exercised the context reminder with synthetic inputs. The link identifies the public description of this restricted-access source.",
+          "evidence": [
+            "plugin/smard-agent-flow/skills/handoff/SKILL.md",
+            "docs/production-workflow/SESSION-MEMORY.md"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ],
+      "medium": "Software. Public description of the work"
+    },
+    {
+      "title": "Transformers",
+      "author": "WOLF, Thomas et al.",
+      "group": "Examples of citation practice",
+      "url": "https://github.com/huggingface/transformers",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "0a0d69b785b18273fa5b302d1eefa20c5960639a",
+      "relations": [
+        {
+          "activity": "cited as an example",
+          "account": "Identified in the method as an example of author-provided citation metadata.",
+          "evidence": [
+            "REFERENCIAS.md",
+            "https://github.com/huggingface/transformers/blob/0a0d69b785b18273fa5b302d1eefa20c5960639a/CITATION.cff"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "PyTorch",
+      "author": "PYTORCH TEAM",
+      "group": "Examples of citation practice",
+      "url": "https://github.com/pytorch/pytorch",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "3abe81f2838ce24284d6ea732a8159a99e5faae1",
+      "relations": [
+        {
+          "activity": "cited as an example",
+          "account": "Identified in the method as an example of a software citation file.",
+          "evidence": [
+            "REFERENCIAS.md",
+            "https://github.com/pytorch/pytorch/blob/3abe81f2838ce24284d6ea732a8159a99e5faae1/CITATION.cff"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "BERT",
+      "author": "GOOGLE RESEARCH",
+      "group": "Examples of citation practice",
+      "url": "https://github.com/google-research/bert",
+      "year": "2020",
+      "accessed": "2026-12-02",
+      "inspected_commit": "eedf5716ce1268e56f0a50264a88cafad334ac61",
+      "relations": [
+        {
+          "activity": "cited as an example",
+          "account": "Identified in the method as an example of an author-provided BibTeX citation. The README supplies the authors of the papers it asks readers to cite.",
+          "evidence": [
+            "REFERENCIAS.md",
+            "https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/README.md"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "React and React DOM",
+      "author": "REACT CONTRIBUTORS",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/react/react",
+      "year": "2024",
+      "accessed": "2026-12-02",
+      "inspected_commit": "f1338f8080abd1386454a10bbf93d67bfe37ce85",
+      "version": "18.3.1",
+      "relations": [
+        {
+          "activity": "loaded by the templates",
+          "account": "The coordination report templates request the two production bundles from cdnjs.",
+          "evidence": [
+            "plugin/smard-agent-flow/skills/coordinate/assets/retake-plan.template.html"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "IBM Plex",
+      "author": "IBM",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/IBM/plex",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "ba3013d72a8419a22c758cc51c44e04ac7ea565b",
+      "relations": [
+        {
+          "activity": "used for typography",
+          "account": "The two HTML report templates request IBM Plex Sans and IBM Plex Mono.",
+          "evidence": [
+            "plugin/smard-agent-flow/skills/coordinate/assets/retake-plan.template.html"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "cdnjs",
+      "author": "CDNJS",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/cdnjs/cdnjs",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "43079fba877a38c51a977bf5bf059b4ed8502da9",
+      "relations": [
+        {
+          "activity": "used for distribution",
+          "account": "The HTML templates name cdnjs as the delivery service for the React and React DOM assets.",
+          "evidence": [
+            "plugin/smard-agent-flow/skills/coordinate/assets/retake-plan.template.html"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Google Fonts",
+      "author": "GOOGLE",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/google/fonts",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "38f49ace70adb7c6cfa5953562eba3fd59a01cb7",
+      "relations": [
+        {
+          "activity": "used for distribution",
+          "account": "The templates request the IBM font families through the Google Fonts CSS API.",
+          "evidence": [
+            "plugin/smard-agent-flow/skills/coordinate/assets/retake-plan.template.html"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Mermaid",
+      "author": "MERMAID CONTRIBUTORS",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/mermaid-js/mermaid",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "b6a4f927fbbe154c9ef039d664b39a3572586121",
+      "relations": [
+        {
+          "activity": "used for diagrams",
+          "account": "The cycle in the README is authored as a Mermaid flowchart.",
+          "evidence": [
+            "README.md"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Shields.io",
+      "author": "SHIELDS.IO",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/badges/shields",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "6cc1756497e875ccf1ed9487aff27a2c020f62ba",
+      "relations": [
+        {
+          "activity": "used for badges",
+          "account": "The README requests its visible license, status and harness badges from the project’s service.",
+          "evidence": [
+            "README.md"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "PowerShell",
+      "author": "MICROSOFT",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/PowerShell/PowerShell",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "a3b84e764a9487c665594c4132de1553bed44bf8",
+      "relations": [
+        {
+          "activity": "used in verification",
+          "account": "PowerShell 7 runs the package checks and the method synchronization script.",
+          "evidence": [
+            "plugin/test.ps1"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Node.js",
+      "author": "NODE.JS CONTRIBUTORS",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/nodejs/node",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "f5d4cd3c878404fcfa7f3d37983ce37d44c04a27",
+      "relations": [
+        {
+          "activity": "used for installation and testing",
+          "account": "The installer declares a Node.js runtime and uses its built-in test runner.",
+          "evidence": [
+            "package.json"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "npm CLI",
+      "author": "NPM CLI CONTRIBUTORS",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/npm/cli",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "52b10b26312cfdc9865de40106f10d154af62691",
+      "relations": [
+        {
+          "activity": "used for installation",
+          "account": "The plugin guide offers npm and npx routes to the Node installer.",
+          "evidence": [
+            "plugin/README.md"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Git",
+      "author": "GIT PROJECT",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/git/git",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "566b6997dd4710b625c0882cf10a7443bf52d183",
+      "relations": [
+        {
+          "activity": "used to identify revisions",
+          "account": "The method uses Git revision and diff evidence to recover session state.",
+          "evidence": [
+            "docs/production-workflow/SESSION-MEMORY.md"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Python",
+      "author": "PYTHON SOFTWARE FOUNDATION",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/python/cpython",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "cd023a788362ce81e268f512e7a05a263a209bf3",
+      "relations": [
+        {
+          "activity": "used for verification",
+          "account": "The repository calls Python 3 for the handoff prose audit. The exact interpreter build used by each operator is not recorded.",
+          "evidence": [
+            ".claude/skills/review-handoff-prose/SKILL.md"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "NSIS: Nullsoft Scriptable Install System",
+      "author": "NSIS PROJECT",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/nsis-dev/nsis",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "a96303eae3115221471bb127fa916a13d8bf9ecd",
+      "relations": [
+        {
+          "activity": "used for packaging",
+          "account": "The release build invokes makensis to create the Windows setup.",
+          "evidence": [
+            "packaging/build.ps1"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Windows Package Manager",
+      "author": "MICROSOFT",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/microsoft/winget-cli",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "f311fc21e6dd90a7d5eea6c8ad73a9823d834f1c",
+      "relations": [
+        {
+          "activity": "targeted for packaging",
+          "account": "The installer manifests follow the Windows Package Manager schema.",
+          "evidence": [
+            "packaging/winget/SMardLabs.SMardAgentFlow.yaml"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Windows Package Manager Community Repository",
+      "author": "MICROSOFT",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/microsoft/winget-pkgs",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "702728b50df9c9db2bcf0b4398b421f5af0a53e8",
+      "relations": [
+        {
+          "activity": "considered for distribution",
+          "account": "The plugin guide identifies community submission as pending.",
+          "evidence": [
+            "plugin/README.md"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Wine",
+      "author": "WINE PROJECT",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/wine-mirror/wine",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "26df2000ed4abeb6cf71479385b8e0ff0b9c255c",
+      "relations": [
+        {
+          "activity": "reported test environment",
+          "account": "The release documentation records verification under Wine. The cited mirror identifies the project.",
+          "evidence": [
+            "plugin/README.md"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Citation File Format",
+      "author": "CITATION FILE FORMAT CONTRIBUTORS",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/citation-file-format/citation-file-format",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "a0d43140f595346865aabea812f2e328117c8c67",
+      "relations": [
+        {
+          "activity": "used as an interchange format",
+          "account": "CITATION.cff declares format version 1.2.0 and supplies the metadata for citing SMard Agent Flow.",
+          "evidence": [
+            "CITATION.cff"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "JSON Schema",
+      "author": "JSON SCHEMA PROJECT",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/json-schema-org/json-schema-spec",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "6c537d36f4781f48c27015e7f2bddaf7bcac0308",
+      "relations": [
+        {
+          "activity": "used as a specification",
+          "account": "The coordination schemas declare the 2020-12 dialect.",
+          "evidence": [
+            "plugin/smard-agent-flow/skills/coordinate/assets/tags.schema.json"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "jsonschema",
+      "author": "PYTHON-JSONSCHEMA",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/python-jsonschema/jsonschema",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "64b62de5df4ec52d7679c770427329e86a22c395",
+      "relations": [
+        {
+          "activity": "used in validation",
+          "account": "The validator imports Draft202012Validator and its error handling.",
+          "evidence": [
+            "plugin/smard-agent-flow/skills/coordinate/scripts/validate.py"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "referencing",
+      "author": "PYTHON-JSONSCHEMA",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/python-jsonschema/referencing",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "45e3c7f0b8191f6f433417d26a59e1e2857f0fcb",
+      "relations": [
+        {
+          "activity": "used in validation",
+          "account": "The validator imports Registry and Resource to resolve schema references.",
+          "evidence": [
+            "plugin/smard-agent-flow/skills/coordinate/scripts/validate.py"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Codex CLI",
+      "author": "OPENAI",
+      "group": "Install targets and alternatives considered",
+      "url": "https://github.com/openai/codex",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "a7e4b42b4a609a3403a7a12ebd2bdfb0390b06fa",
+      "relations": [
+        {
+          "activity": "targeted",
+          "account": "The installer inventory names this harness and its destination. That mapping is the evidence for this relation.",
+          "evidence": [
+            "packaging/harnesses.json"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Kimi CLI",
+      "author": "MOONSHOT AI",
+      "group": "Install targets and alternatives considered",
+      "url": "https://github.com/MoonshotAI/kimi-cli",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "9ab1286b8fe4e6bcd116949a27ce5e0ac3389c82",
+      "relations": [
+        {
+          "activity": "targeted",
+          "account": "The installer inventory names this harness and its destination. That mapping is the evidence for this relation.",
+          "evidence": [
+            "packaging/harnesses.json"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Hermes Agent",
+      "author": "NOUS RESEARCH",
+      "group": "Install targets and alternatives considered",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "relations": [
+        {
+          "activity": "targeted",
+          "account": "The installer inventory names this harness and its destination. That mapping is the evidence for this relation.",
+          "evidence": [
+            "packaging/harnesses.json"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Kilo Code",
+      "author": "KILO CODE",
+      "group": "Install targets and alternatives considered",
+      "url": "https://github.com/Kilo-Org/kilocode",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "d1c58e8f4f6ef7ca1fbea26cba2fc08b4f1f4fac",
+      "relations": [
+        {
+          "activity": "targeted",
+          "account": "The installer inventory names this harness and its destination. That mapping is the evidence for this relation.",
+          "evidence": [
+            "packaging/harnesses.json"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "OpenCode",
+      "author": "OPENCODE",
+      "group": "Install targets and alternatives considered",
+      "url": "https://github.com/anomalyco/opencode",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "9804b7f0adaaab023feb37f29236475faf5b9433",
+      "relations": [
+        {
+          "activity": "targeted",
+          "account": "The installer inventory names this harness and its destination. That mapping is the evidence for this relation.",
+          "evidence": [
+            "packaging/harnesses.json"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "llama.cpp",
+      "author": "GGML CONTRIBUTORS",
+      "group": "Install targets and alternatives considered",
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "01d577473735b0c34839bf3b15cceaf50323366a",
+      "relations": [
+        {
+          "activity": "considered and excluded",
+          "account": "The installer inventory records this as an inference runtime outside the skill installation targets.",
+          "evidence": [
+            "packaging/harnesses.json"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "title": "Ollama",
+      "author": "OLLAMA",
+      "group": "Install targets and alternatives considered",
+      "url": "https://github.com/ollama/ollama",
+      "year": "2026",
+      "accessed": "2026-12-02",
+      "inspected_commit": "abd187bdc55a9e6ebaf96fa0c6e142efd21a769d",
+      "relations": [
+        {
+          "activity": "considered and excluded",
+          "account": "The installer inventory records this as an inference runtime outside the skill installation targets.",
+          "evidence": [
+            "packaging/harnesses.json"
+          ],
+          "recorded_on": "2026-12-02"
+        }
+      ]
+    }
+  ],
+  "open_attributions": [
+    {
+      "name": "Elephant-Goldfish Model (EGM)",
+      "relation": "Considered in the README contribution of 2026-12-02. No canonical project or responsible author was identified in that contribution. Preserve this record until a primary source resolves the attribution.",
+      "recorded_on": "2026-12-02"
+    },
+    {
+      "name": "grill-me transmission",
+      "relation": "Two identified textual witnesses agree. The first local commit gives no source for the transfer. Retain the unresolved route even though the upstream work is credited above.",
+      "recorded_on": "2026-12-02"
+    },
+    {
+      "name": "Rights review of a technical-writing standard",
+      "relation": "Credit belongs to the Aerospace, Security and Defence Industries Association of Europe. The operator holds the full bibliographic record and official notices. The scope of permission for the existing plugin text and for provider use of the mark remains unresolved.",
+      "recorded_on": "2026-12-02"
+    }
+  ]
+}

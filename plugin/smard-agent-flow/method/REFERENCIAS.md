@@ -1,9 +1,19 @@
+<!-- doc-audience: human, preserve-voice -->
+
 # References
 
-The works that the documentary review of this method covered. The list follows
-ABNT NBR 6023 for the references and NBR 6033 for the alphabetical order;
-citations in the text follow NBR 10520. The works were published in English, so
-the references are written in English.
+A source can change what we build, what we discard or what we come to doubt.
+Its authors deserve credit in each case. The six works below constitute the
+founding documentary review. The [continuing register](#continuing-register)
+also records sources considered later, including critical readings,
+paraphrases, technical dependencies and alternatives set aside.
+
+The method uses ABNT NBR 6023:2025 for references, ABNT NBR 10520:2023 for
+citations in the text and ABNT NBR 6033:2022 for alphabetical ordering.
+Titles and names retain the form supplied by the source. This English edition
+uses English access labels. A preferred citation or DOI supplied by an author
+helps identify the work. The ABNT reference identifies the edition actually
+consulted. [Normalization guidance](https://sib.ufes.br/normalizacao).
 
 ## What the review was
 
@@ -51,7 +61,7 @@ GOOGLE. **Google engineering practices documentation**. [*S. l.*]: Google,
 2024. Documentation repository. Available at:
 https://github.com/google/eng-practices. Accessed on: 14 Oct. 2026.
 
-## How the references were written
+## How the founding references were written
 
 A source that says how it wants to be cited is cited that way. Of the six, only
 Spec Kit does: its `CITATION.cff`, at the commit of the snapshot, names two
@@ -110,3 +120,199 @@ A license of a source governs the reuse of its text, not the reading of it.
 it is cited here as a reading. The license of this repository and its relation
 to Spec Kit are in the README, section *Attribution and license*, and in
 [LICENSE](LICENSE).
+
+## Continuing register
+
+For each later source, the [project relations register](docs/references/PROJECT-RELATIONS.json)
+records the act, its object and the evidence. A commit cited as a bibliographic
+edition identifies what the reviewer inspected. The version used in a build or
+an earlier consultation is stated separately when recoverable. The 2026-12-02
+access dates below belong to this review. The snapshot manifest retains the
+original acquisition date, six source identities and the digest of each archive.
+
+### Recording an encounter
+
+Record a source when it enters the work, including a suggestion, a clone for
+inspection, a comparison, an objection, a refutation or a decision to exclude.
+Keep the original author, the project or fork actually consulted, the specific
+passage or artifact, the access date and what happened as a result. Add a
+further relation to the same entry when the use changes. For copying,
+translation, paraphrase or adaptation, name the source and the affected local
+passage, give credit there, and record the applicable license, notice or
+permission evidence when available. Keep unresolved rights or attribution
+visible. Bibliographic credit and authorization for reuse answer separate
+questions.
+
+Record a missing identity or locator under `open_attributions`. Retain the
+original observation when resolving or correcting it. For restricted evidence,
+publish an attributable description and keep the locator with the authorized
+operator. Before handoff or review, reconcile sources in the working notes,
+including named tools, discussions and rejected alternatives. A link scan
+cannot recover a reading that nobody recorded.
+
+Maintainers edit the JSON, then run `node scripts/check-references.js --write`
+from a clone to refresh the reading below. Run `npm run check:references` to
+check the bibliography, project links and source evidence. Use the plugin's
+sync command to distribute the refreshed canonical documents.
+
+<!-- project-relations:begin -->
+
+### Method, authorship and editorial decisions
+
+NORMIEG. **AI README Generator Skill**. 2026. Software or documentation repository. Available at: <https://github.com/normieg/Readme-gen/tree/d053e53d106633e9b4ac8ac17bfe056c012d00cd>. Accessed on: 2 Dec 2026.
+
+Named in the README contribution as an example of a repository-aware documentation audit. The register dates inspection of the upstream README. Execution of the skill was not evidenced.
+
+POCOCK, Matt. **Skills: grill-me**. 2026. Software or documentation repository. Available at: <https://github.com/mattpocock/skills/tree/62f43a18177be6ec82da242e59ffbc490a4c22ea>. Accessed on: 2 Dec 2026.
+
+The earlier upstream and the first SMard revision share the description of grill-me verbatim and wording about branches of the design tree. The comparison identifies a textual antecedent. The route by which that wording reached SMard remains unresolved.
+
+PROCIDA, Daniele. **Diátaxis**. 2026. Software or documentation repository. Available at: <https://github.com/evildmp/diataxis-documentation-framework/tree/957c09ca40b4a1edc23874f713e01937d50d54d5>. Accessed on: 2 Dec 2026.
+
+The README review used its distinctions among reader needs to assess the placement of navigation, explanation and installation instructions.
+
+SMARD LABS. **smard-ledger-handoff**. 4.2.0. 2026. Software. Public description of the work. Available at: <https://github.com/mardemsean/smard-agent-flow-git/blob/f741fb7282576a3f7c1b17997e6b5c5cff401fe0/plugin/smard-agent-flow/skills/handoff/SKILL.md>. Accessed on: 2 Dec 2026.
+
+The portable Flow handoff draws on the standalone handoff and the implementation maintained in the SMard skills collection. The lineage review compared M3–M5 and exercised the context reminder with synthetic inputs. The link identifies the public description of this restricted-access source.
+
+VAN DEN BREEMEN, Robert; ADR-KIT CONTRIBUTORS. **adr-kit**. 2026. Software or documentation repository. Available at: <https://github.com/rvdbreemen/adr-kit/tree/9d5eab729f56669d6cf12a17604e71eba5c62b68>. Accessed on: 2 Dec 2026.
+
+The ADR review compared the document map, decision template and retrieval behaviour. The proposed retrieval pilot records an open empirical question. Consultation and critique establish credit regardless of whether the tool is adopted.
+
+XU, Jingtao. **literate-agent**. 2026. Software or documentation repository. Available at: <https://github.com/jingtaozf/literate-agent/tree/2ee10f23ce1c6a4dc00c421f3b297ad2208986e9>. Accessed on: 2 Dec 2026.
+
+The handoff review adapts lp-style-refactor. The research on agent-native phenomena informs its continuity checks. The README review also used the routing pattern in literate-org/README.org.
+
+The SMard fork Epistemic-Driven-Development--literate-agent supplied the consulted copy. Upstream and fork expose the same commit for these passages. Jingtao Xu is named in the plugin manifest.
+
+### Examples of citation practice
+
+GOOGLE RESEARCH. **BERT**. 2020. Software or documentation repository. Available at: <https://github.com/google-research/bert/tree/eedf5716ce1268e56f0a50264a88cafad334ac61>. Accessed on: 2 Dec 2026.
+
+Identified in the method as an example of an author-provided BibTeX citation. The README supplies the authors of the papers it asks readers to cite.
+
+PYTORCH TEAM. **PyTorch**. 2026. Software or documentation repository. Available at: <https://github.com/pytorch/pytorch/tree/3abe81f2838ce24284d6ea732a8159a99e5faae1>. Accessed on: 2 Dec 2026.
+
+Identified in the method as an example of a software citation file.
+
+WOLF, Thomas et al.. **Transformers**. 2026. Software or documentation repository. Available at: <https://github.com/huggingface/transformers/tree/0a0d69b785b18273fa5b302d1eefa20c5960639a>. Accessed on: 2 Dec 2026.
+
+Identified in the method as an example of author-provided citation metadata.
+
+### Tools, formats and assets
+
+CDNJS. **cdnjs**. 2026. Software or documentation repository. Available at: <https://github.com/cdnjs/cdnjs/tree/43079fba877a38c51a977bf5bf059b4ed8502da9>. Accessed on: 2 Dec 2026.
+
+The HTML templates name cdnjs as the delivery service for the React and React DOM assets.
+
+CITATION FILE FORMAT CONTRIBUTORS. **Citation File Format**. 2026. Software or documentation repository. Available at: <https://github.com/citation-file-format/citation-file-format/tree/a0d43140f595346865aabea812f2e328117c8c67>. Accessed on: 2 Dec 2026.
+
+CITATION.cff declares format version 1.2.0 and supplies the metadata for citing SMard Agent Flow.
+
+GIT PROJECT. **Git**. 2026. Software or documentation repository. Available at: <https://github.com/git/git/tree/566b6997dd4710b625c0882cf10a7443bf52d183>. Accessed on: 2 Dec 2026.
+
+The method uses Git revision and diff evidence to recover session state.
+
+GOOGLE. **Google Fonts**. 2026. Software or documentation repository. Available at: <https://github.com/google/fonts/tree/38f49ace70adb7c6cfa5953562eba3fd59a01cb7>. Accessed on: 2 Dec 2026.
+
+The templates request the IBM font families through the Google Fonts CSS API.
+
+IBM. **IBM Plex**. 2026. Software or documentation repository. Available at: <https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b>. Accessed on: 2 Dec 2026.
+
+The two HTML report templates request IBM Plex Sans and IBM Plex Mono.
+
+JSON SCHEMA PROJECT. **JSON Schema**. 2026. Software or documentation repository. Available at: <https://github.com/json-schema-org/json-schema-spec/tree/6c537d36f4781f48c27015e7f2bddaf7bcac0308>. Accessed on: 2 Dec 2026.
+
+The coordination schemas declare the 2020-12 dialect.
+
+MERMAID CONTRIBUTORS. **Mermaid**. 2026. Software or documentation repository. Available at: <https://github.com/mermaid-js/mermaid/tree/b6a4f927fbbe154c9ef039d664b39a3572586121>. Accessed on: 2 Dec 2026.
+
+The cycle in the README is authored as a Mermaid flowchart.
+
+MICROSOFT. **PowerShell**. 2026. Software or documentation repository. Available at: <https://github.com/PowerShell/PowerShell/tree/a3b84e764a9487c665594c4132de1553bed44bf8>. Accessed on: 2 Dec 2026.
+
+PowerShell 7 runs the package checks and the method synchronization script.
+
+MICROSOFT. **Windows Package Manager**. 2026. Software or documentation repository. Available at: <https://github.com/microsoft/winget-cli/tree/f311fc21e6dd90a7d5eea6c8ad73a9823d834f1c>. Accessed on: 2 Dec 2026.
+
+The installer manifests follow the Windows Package Manager schema.
+
+MICROSOFT. **Windows Package Manager Community Repository**. 2026. Software or documentation repository. Available at: <https://github.com/microsoft/winget-pkgs/tree/702728b50df9c9db2bcf0b4398b421f5af0a53e8>. Accessed on: 2 Dec 2026.
+
+The plugin guide identifies community submission as pending.
+
+NODE.JS CONTRIBUTORS. **Node.js**. 2026. Software or documentation repository. Available at: <https://github.com/nodejs/node/tree/f5d4cd3c878404fcfa7f3d37983ce37d44c04a27>. Accessed on: 2 Dec 2026.
+
+The installer declares a Node.js runtime and uses its built-in test runner.
+
+NPM CLI CONTRIBUTORS. **npm CLI**. 2026. Software or documentation repository. Available at: <https://github.com/npm/cli/tree/52b10b26312cfdc9865de40106f10d154af62691>. Accessed on: 2 Dec 2026.
+
+The plugin guide offers npm and npx routes to the Node installer.
+
+NSIS PROJECT. **NSIS: Nullsoft Scriptable Install System**. 2026. Software or documentation repository. Available at: <https://github.com/nsis-dev/nsis/tree/a96303eae3115221471bb127fa916a13d8bf9ecd>. Accessed on: 2 Dec 2026.
+
+The release build invokes makensis to create the Windows setup.
+
+PYTHON SOFTWARE FOUNDATION. **Python**. 2026. Software or documentation repository. Available at: <https://github.com/python/cpython/tree/cd023a788362ce81e268f512e7a05a263a209bf3>. Accessed on: 2 Dec 2026.
+
+The repository calls Python 3 for the handoff prose audit. The exact interpreter build used by each operator is not recorded.
+
+PYTHON-JSONSCHEMA. **jsonschema**. 2026. Software or documentation repository. Available at: <https://github.com/python-jsonschema/jsonschema/tree/64b62de5df4ec52d7679c770427329e86a22c395>. Accessed on: 2 Dec 2026.
+
+The validator imports Draft202012Validator and its error handling.
+
+PYTHON-JSONSCHEMA. **referencing**. 2026. Software or documentation repository. Available at: <https://github.com/python-jsonschema/referencing/tree/45e3c7f0b8191f6f433417d26a59e1e2857f0fcb>. Accessed on: 2 Dec 2026.
+
+The validator imports Registry and Resource to resolve schema references.
+
+REACT CONTRIBUTORS. **React and React DOM**. 18.3.1. 2024. Software or documentation repository. Available at: <https://github.com/react/react/tree/f1338f8080abd1386454a10bbf93d67bfe37ce85>. Accessed on: 2 Dec 2026.
+
+The coordination report templates request the two production bundles from cdnjs.
+
+SHIELDS.IO. **Shields.io**. 2026. Software or documentation repository. Available at: <https://github.com/badges/shields/tree/6cc1756497e875ccf1ed9487aff27a2c020f62ba>. Accessed on: 2 Dec 2026.
+
+The README requests its visible license, status and harness badges from the project’s service.
+
+WINE PROJECT. **Wine**. 2026. Software or documentation repository. Available at: <https://github.com/wine-mirror/wine/tree/26df2000ed4abeb6cf71479385b8e0ff0b9c255c>. Accessed on: 2 Dec 2026.
+
+The release documentation records verification under Wine. The cited mirror identifies the project.
+
+### Install targets and alternatives considered
+
+GGML CONTRIBUTORS. **llama.cpp**. 2026. Software or documentation repository. Available at: <https://github.com/ggml-org/llama.cpp/tree/01d577473735b0c34839bf3b15cceaf50323366a>. Accessed on: 2 Dec 2026.
+
+The installer inventory records this as an inference runtime outside the skill installation targets.
+
+KILO CODE. **Kilo Code**. 2026. Software or documentation repository. Available at: <https://github.com/Kilo-Org/kilocode/tree/d1c58e8f4f6ef7ca1fbea26cba2fc08b4f1f4fac>. Accessed on: 2 Dec 2026.
+
+The installer inventory names this harness and its destination. That mapping is the evidence for this relation.
+
+MOONSHOT AI. **Kimi CLI**. 2026. Software or documentation repository. Available at: <https://github.com/MoonshotAI/kimi-cli/tree/9ab1286b8fe4e6bcd116949a27ce5e0ac3389c82>. Accessed on: 2 Dec 2026.
+
+The installer inventory names this harness and its destination. That mapping is the evidence for this relation.
+
+NOUS RESEARCH. **Hermes Agent**. 2026. Software or documentation repository. Available at: <https://github.com/NousResearch/hermes-agent/tree/90f5ed2c426c6eb41f8975d243e4f697033ee760>. Accessed on: 2 Dec 2026.
+
+The installer inventory names this harness and its destination. That mapping is the evidence for this relation.
+
+OLLAMA. **Ollama**. 2026. Software or documentation repository. Available at: <https://github.com/ollama/ollama/tree/abd187bdc55a9e6ebaf96fa0c6e142efd21a769d>. Accessed on: 2 Dec 2026.
+
+The installer inventory records this as an inference runtime outside the skill installation targets.
+
+OPENAI. **Codex CLI**. 2026. Software or documentation repository. Available at: <https://github.com/openai/codex/tree/a7e4b42b4a609a3403a7a12ebd2bdfb0390b06fa>. Accessed on: 2 Dec 2026.
+
+The installer inventory names this harness and its destination. That mapping is the evidence for this relation.
+
+OPENCODE. **OpenCode**. 2026. Software or documentation repository. Available at: <https://github.com/anomalyco/opencode/tree/9804b7f0adaaab023feb37f29236475faf5b9433>. Accessed on: 2 Dec 2026.
+
+The installer inventory names this harness and its destination. That mapping is the evidence for this relation.
+
+### Open questions of attribution and use
+
+**Elephant-Goldfish Model (EGM).** Considered in the README contribution of 2026-12-02. No canonical project or responsible author was identified in that contribution. Preserve this record until a primary source resolves the attribution.
+
+**grill-me transmission.** Two identified textual witnesses agree. The first local commit gives no source for the transfer. Retain the unresolved route even though the upstream work is credited above.
+
+**Rights review of a technical-writing standard.** Credit belongs to the Aerospace, Security and Defence Industries Association of Europe. The operator holds the full bibliographic record and official notices. The scope of permission for the existing plugin text and for provider use of the mark remains unresolved.
+
+<!-- project-relations:end -->
