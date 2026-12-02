@@ -31,3 +31,8 @@ For each question, provide 2–4 concrete multiple-choice options representing t
 2. If a question can be answered by exploring the codebase or files, explore them yourself instead of asking the user.
 3. Continue until all branches of the design tree are resolved.
 4. When finished, provide a concise summary of all decisions made.
+
+The description in the first SMard revision shares its wording with Matt
+Pocock’s [grill-me](https://github.com/mattpocock/skills/blob/62f43a18177be6ec82da242e59ffbc490a4c22ea/skills/productivity/grill-me/SKILL.md).
+The [provenance record](../../../REFERENCIAS.md#continuing-register) identifies
+the two revisions and the remaining question about transmission.

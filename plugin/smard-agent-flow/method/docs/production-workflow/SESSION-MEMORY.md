@@ -61,12 +61,21 @@ operational state and references without distributing content arbitrarily
 between the two names. That is identified partial continuity, not a completed
 implementation of the memory method.
 
-## 3. Cycle precompact → checkpoint → recovery
+## 3. Continuity before compaction or a session fork
+
+At precompact, the operator invokes handoff WRITE while the session can still
+account for its decisions, corrections and open obligations. At prefork, the
+operator invokes WRITE in the source session before forking it. Record the
+source and checkpoint at WRITE. Record the successor's identity and what it
+actually recovered at READ. Two successors can share a checkout and recover
+different obligations. Attribute each decision and reservation to its source.
+Each successor records which parts it verified and which remain open.
 
 | Moment | Duty of the agent/adapter | Evidence |
 | --- | --- | --- |
 | During the session | Keep incremental records with visible elaboration; do not wait for the last instant | Content and open points presented in the chat |
 | On receiving the notice before compaction | Identify the two records and prepare a coherent snapshot of the lineage | Envelope, state of the files and exact references |
+| Before a session fork requested by the operator | Prepare and verify the source checkpoint, keeping the parent's work and outstanding obligations attributable to the parent | Source session, checkpoint reference, WRITE result and any gaps |
 | Before declaring ready | Verify reading, integrity, declared completeness and a location accessible to the authorized successor | Ready package, or explicit partial/failure |
 | Compaction | Block if the tool really allows it and a blocking requirement is missing; otherwise report that preservation could not be guaranteed | Real result of the hook, not presumed success |
 | Start/resume by the successor | Locate the ready package of the correct lineage, read the envelope and the two available files | Recovery record and gaps |
@@ -84,9 +93,9 @@ Reading or recovery by the successor is not equivalent to human ratification.
 
 ## 4. Technical contract of the adapter, not yet implemented
 
-`precompact` is the conceptual event; its name, availability and guarantees must
-be verified in each harness and version. Do not presume that all of them allow
-blocking compaction or writing to the chat during hooks.
+The operator can invoke WRITE before either transition. Claim automatic capture
+or blocking for a particular harness and version only after observing its
+event, the WRITE result and their order relative to compaction or fork.
 
 Before implementing, verify: an event that really precedes the loss of context,
 accessible context, time limit, write permission, failure return, blocking

@@ -42,11 +42,46 @@ handling or operational responsibility change.
 | --- | --- | --- | --- | --- | --- | --- |
 | [...] | [...] | [...] | [...] | [...] | [...] | [...] |
 
+Use the Consumer column to identify who reads each applicable record and for
+what decision or action. In Canonical record and revision, identify the source
+shared by any human and agent views. When an existing publication path generates
+one view from another, record that relationship here. Name the instruction
+adapters actually adopted by this repository.
+
 **States:** not triggered; pending; draft; under review; in force; not applicable
 with reason; authorized exception; superseded.
 
 **Additional obligations of the organization, stack, sector or contract:** [...]
 **Uncertainties that need a competent responsible person:** [...]
+
+### Instructions for adopted harnesses
+
+When an adopted harness reads a root instruction file, copy its block into that
+file. Resolve the AGENTS.md link against the canonical path recorded above.
+
+**CLAUDE.md**
+
+```markdown
+<!-- doc-audience: ai -->
+
+For documentation work, follow [AGENTS.md][root-rules] and the audience rule
+it points to. When editing a SKILL.md that requires YAML frontmatter, preserve
+the opening delimiter and place any audience marker below the frontmatter.
+
+[root-rules]: AGENTS.md
+```
+
+**GEMINI.md**
+
+```markdown
+<!-- doc-audience: ai -->
+
+For documentation work, apply the audience rule referenced by
+[AGENTS.md][root-rules]. If you receive the text through a prompt, excerpt or generated copy,
+locate the source and its audience marker before proposing an edit.
+
+[root-rules]: AGENTS.md
+```
 
 ## 4. Open points and exceptions
 

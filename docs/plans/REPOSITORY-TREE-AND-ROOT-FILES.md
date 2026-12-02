@@ -53,6 +53,8 @@
 | `llms.txt` | when documentation is published on the web |
 | `CLAUDE.md` | only as an adapter routing to the canonical rules, if adopted |
 
+The [constitution template](../production-workflow/templates/REPOSITORY-CONSTITUTION.md#instructions-for-adopted-harnesses) supplies the documentation instructions for each adopted adapter.
+
 ## 4. Whole repository as the plugin
 
 Decision deferred to publication (operator, 2026-10-18): the plugin lives under `plugin/smard-agent-flow/` today, with the marketplace pointing there. When the repository itself becomes the plugin, `plugin.json` moves to `.claude-plugin/` at the root and the component folders of section 1 become live. Whether method documents can be kept out of the installed plugin ("invisibilized") is to be checked in the official docs then; if not possible, it is resolved at publication.

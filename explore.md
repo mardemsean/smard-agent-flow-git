@@ -1,3 +1,5 @@
+<!-- doc-audience: human, preserve-voice -->
+
 # EXPLORE — the conception of software, before the contract
 
 Every piece of software is born from a discomfort. Something in the real world is
@@ -128,7 +130,7 @@ corrects its meaning.
 The developer knows what they want to build, why, for whom and within which
 limits. The conception is formalized and ready to become a founding requirement.
 Conviction is the birth: the end of EXPLORE and the first moment at which the
-method allows a commitment to be written. From here the formal contract begins,
+method allows a commitment to be written. From here the [formal contract](docs/production-workflow/DOCUMENTARY-CONTRACT.md) begins,
 and the rest of the lifecycle follows.
 
 ## Layer two: the discomfort that made this method

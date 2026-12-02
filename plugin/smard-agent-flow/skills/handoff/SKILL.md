@@ -1,8 +1,10 @@
 ---
 name: handoff
-description: Write, read or verify a session continuity record before compaction, at the end of a session, when resuming cold, or when handing work to another agent. Produces a structured handoff file with cold start, verify block, failure ledger and chain log. Portable — no external drives, no board tool required.
+description: Write, read or verify a session continuity record before compaction or a session fork, at session end, or on resumption. Preserve the source lineage, SNAP outputs, review card and four delivery artifacts. Report blocked steps on hosts with partial support.
 argument-hint: "[write | read | verify]"
 ---
+
+<!-- doc-audience: ai -->
 
 # /smard-agent-flow:handoff
 
@@ -18,17 +20,17 @@ operator and stop.
 ## Read before acting (mandatory)
 
 1. `${CLAUDE_PLUGIN_ROOT}/skills/smard-agent-flow/SKILL.md`, section 1.
-2. `docs/production-workflow/SESSION-MEMORY.md` (the two persistent records, the
+2. [`docs/production-workflow/SESSION-MEMORY.md`](../../method/docs/production-workflow/SESSION-MEMORY.md) in the active ROOT (the two persistent records, the
    checkpoint envelope and the succession contract).
-3. `docs/production-workflow/templates/SESSION-CHECKPOINT.md`
-4. `docs/production-workflow/templates/PASSAGE-RECORD.md`
+3. [SESSION-CHECKPOINT.md](../../method/docs/production-workflow/templates/SESSION-CHECKPOINT.md) in the active ROOT.
+4. [PASSAGE-RECORD.md](../../method/docs/production-workflow/templates/PASSAGE-RECORD.md) in the active ROOT.
 
 ## Modes
 
 | Mode | When | Section below |
 | --- | --- | --- |
-| WRITE | End of a session, before compaction, a subagent finishing | Mode WRITE |
-| READ | A session continues earlier work, after context loss | Mode READ |
+| WRITE | Operator invokes before compaction or a session fork, at session end, or when a subagent finishes | Mode WRITE |
+| READ | Resume earlier work, including after compaction or in the forked session | Mode READ |
 | VERIFY | Inside every WRITE; alone to audit an existing handoff | Mode VERIFY |
 
 ## Trust rules (every mode)
@@ -45,13 +47,18 @@ operator and stop.
 
 ## Mandatory steps
 
+Two sessions can share a checkout and still owe different work. SNAP preserves
+what the source session learned, the review card identifies the unit handed
+over, and the durable copy lets the successor find both after the source closes.
+A partial delivery must tell the successor exactly which evidence it can recover.
+
 | Step | What | WRITE | READ |
 | --- | --- | --- | --- |
 | M1 Ledger | Structured state as a JSON block in the handoff file | record | read |
 | M2 Chain | Append-only `handoff-chain.<tag>.log` at the project root | append | render open items |
-| M3 Error mining | Scan the session for failure classes E0-E7 (see Error classes) | scan | inherit |
-| M4 Board (optional) | If the project uses a task board, hand the card to review | hand off | claim |
-| M5 Files | The handoff written (see Files) | write | read newest |
+| M3 SNAP | Run the configured `snap.py` for knowledge, instincts and RESUME in HYPERBRAIN | run and record the result for each output | run for this session |
+| M4 CARD | One identifiable card for the work handed over | verify ownership, hand to review and read back its status | locate the matching card and claim it within the mandate |
+| M5 Files | F1–F4 below | persist and verify all four | read the matching record and verify its destinations |
 
 Rules for mandatory steps:
 
@@ -59,29 +66,37 @@ Rules for mandatory steps:
    says `completeness: INCOMPLETE: <step ids>` and the reply names the exact
    action that unblocks it.
 2. This skill never installs tools or edits harness settings.
-3. `completeness: COMPLETE` only when M1-M3, M5 all succeeded and VERIFY passed.
-   M4 does not block completeness (it depends on project tooling).
+3. Declare `completeness: COMPLETE` only when M1 through M5 succeeded and VERIFY passed.
+   If a step is blocked, keep the available artifacts and list every affected M-ID.
+   If VERIFY alone fails, report `INCOMPLETE: VERIFY` with the failed check.
+   For an older record, preserve its original verdict and identify the checks it covered.
 
 ## Files (M5)
+
+Write `STATE` for the operator who will open F3 and the successor who will
+read F1. Use the operator's language. Say what became possible, or what the
+missing step still prevents. For example, if M4 alone failed, a reader should
+understand that the files arrived and the handoff to review could not be
+verified. Name a recipient only when the board identifies one. Put the card ID,
+board result and delivery evidence in their existing fields. F3 renders this
+same account from F1.
 
 | Id | Path | Content |
 | --- | --- | --- |
 | F1 | `<project root>/HANDOFF.<slug>.md` | Agentic Markdown, working copy |
-| F2 | `<project root>/handoff-archive/handoff_<YYYY-MM-DD>_<slug>.md` | Archival copy, byte-identical to F1 |
+| F2 | Operator's deliverables folder | Markdown, byte-identical to F1 |
+| F3 | Operator's deliverables folder | HTML rendered from the same F1 |
+| F4 | HYPERBRAIN handoffs folder | Persistent Markdown, byte-identical to F1 |
 
-- F1 is the source of hashes and the file the pre-compact gate checks.
-- F2 goes to the project's own `handoff-archive/` directory, which should be
-  git-excluded (`.git/info/exclude` or `.gitignore`).
+- Resolve the configured destinations on this host. F2 and F3 share the stem
+  `handoff_<YYYY-MM-DD>_<slug>`. F4 uses `handoff-<YYYY-MM-DD>-<slug>.md`.
+- Keep F1 readable when a destination fails. Record the failed destination under M5.
 - Add `HANDOFF.*.md`, `handoff-archive/` and `handoff-chain.*.log` to
   `.git/info/exclude` (local, idempotent; never a tracked ignore file).
 - A re-WRITE of the same session moves the previous F1 to `handoff-archive/`
   with a UTC suffix. Nothing is deleted.
 
-Operators who run local infrastructure (a persistent drive, a deliverables
-folder, an HTML renderer) may add F3 and F4 copies in their own CLAUDE.md;
-the portable procedure does not assume those destinations exist.
-
-## Error classes (M3)
+## Failure ledger
 
 Failure mining turns a session's errors into structured lines for "What not to
 retry". The classes, in render order:
@@ -97,14 +112,19 @@ retry". The classes, in render order:
 | E5 | Dead end (approach abandoned) | `REVIVE ONLY IF <condition>: <approach>` |
 | E4 | Retracted belief | `DO NOT assume <belief> (see Retracted)` |
 
-When scripts are available (`error_miner.py`, `snap.py`, `finalize_handoff.py`),
-use them. When they are not (cloud sessions, other harnesses), compose the
-failure ledger manually from the session's errors following these classes.
+When smard-ledger-handoff 4.2.0 is configured on this host, use its SNAP,
+CARD and FILES procedures and its verifier. Run SNAP again at READ for the
+reading session. Keep each session's own ledger and card.
+
+Use the failure miner's output when available. Label a manual scan with its
+source and limits. For M3, keep the SNAP result, including a blocked RESUME
+or a successful run that found zero new lessons.
 
 ## Mode WRITE
 
-1. **Error mining (M3):** scan the session for failures and compose the "What
-   not to retry" section per the error classes above.
+1. **SNAP (M3):** run SNAP for this session and retain its output receipts.
+   Use the failure ledger to fill "What not to retry". Record the invocation
+   and source checkpoint for precompact or prefork.
 2. **Basis:** HEAD, branch, checkout, change state, latest validation command
    with observed result. Collected by commands, not from memory.
 3. **Model-written fields:** per intent — understanding, work done, evidence,
@@ -115,7 +135,11 @@ failure ledger manually from the session's errors following these classes.
 5. **Cold-start card** at the top: STATE (at most 300 chars, every number has a
    Verify row), TRIED (top 3 failure lines), FILES, FIRST COMMAND, DONE-WHEN,
    SESSION.
-6. **Operator corrections** verbatim; deferrals verbatim; open questions.
+6. **Operator corrections and deferrals:** quote the operator's words, with
+   the turn or record when available. Keep the object and scope of a reservation
+   with the quotation. If an operator authorizes an action while objecting to
+   its rationale, carry both positions forward. Label any interpretation in
+   your own voice. Keep unanswered questions open.
 7. **What not to retry:** E0 scan line first, then render lines in class order.
 8. **M1 Ledger:** JSON block with `goal`, `next`, `phase`, `tried`, `artifacts`,
    `events`.
@@ -124,23 +148,37 @@ failure ledger manually from the session's errors following these classes.
     Short sessions may be shorter; the handoff should carry enough for a
     successor to resume without re-reading the transcript. If below the floor,
     run Phase 2 (fill before waive) before writing any waiver.
-11. **Write F1**, run the redaction pass, write F2. Git-exclude the files.
-12. **M4 (optional):** if the project has a task board, hand the card to review.
-13. **Run VERIFY.** Then run Phase 3 (adversarial self-review) unless this is a subagent write. Set `completeness:` from the result.
+11. **Prepare F1:** redact its contents before delivery. Keep available evidence
+    even when a step is blocked.
+12. **CARD (M4):** hand the card for this unit to review and read the result
+    back from the board. With a conductor, use the worker's report and the
+    conductor's recorded disposition. A missing board or review route blocks M4.
+13. **Files and verdict:** write F1–F4 and run VERIFY. Run Phase 3 unless
+    this is a subagent write. If the verdict changes, update F1, refresh every
+    reachable copy and verify the final bytes. Report any stale or missing copy.
 
 ## Mode READ
 
-1. Select by checkout, not by recency: same worktree, then same repository.
+1. Select by source session and checkpoint. Use the checkout to verify the
+   match. If lineage is ambiguous, report it before claiming a card.
+   Run SNAP for the reading session and recover the source ledger, open chain
+   items and matching files. Claim only the work handed to this session.
 2. Classify: continuing, fresh, or wrong project.
 3. Direction of drift: compare Basis HEAD with current HEAD.
 4. Run the verify block with re-derived commands.
 5. Read corrections, deferrals and "What not to retry" before choosing a route.
-6. Restate: mission, verified state, drift, ordered next steps; wait for the
-   operator's confirmation before editing.
+6. Tell the operator which work you recovered, what you verified in this
+   checkout, what has changed and what you would do next, in order. If a
+   correction or deferral affects that choice, quote the relevant words and
+   explain their consequence. If the source leaves the owner or a decision
+   unknown, say so. Wait for the operator's confirmation before editing.
 
 ## Mode VERIFY
 
-- [ ] F1 exists and is recent; F2 has the same content as F1.
+- [ ] M3 has an observed SNAP result covering knowledge, instincts and RESUME.
+- [ ] M4 has the card ID and evidence of its handoff to review.
+- [ ] F1, F2 and F4 have matching SHA-256 digests. F3 carries the digest of this F1 and
+      is readable at the operator's destination. Record any missing evidence.
 - [ ] Cold-start card has its 6 fields; `completeness:` and `Stale if:` present.
 - [ ] Basis filled by commands, not from memory.
 - [ ] Verify rows have 3 columns; every number in STATE has a Verify row.
@@ -250,7 +288,8 @@ OPEN.
 completeness: <COMPLETE | INCOMPLETE: M3 ...>
 
 ## Cold start
-STATE: <at most 300 chars; every number has a Verify row> [tag]
+STATE: <in the operator's language, what changed or remains blocked; at most 300 chars; every number has a Verify row> [tag]
+
 TRIED: <top 3 failure lines, 40 chars each>
 FILES: <paths that matter most>
 FIRST COMMAND: <intent>; reference only: `<command>`
@@ -258,6 +297,11 @@ DONE-WHEN: <mechanically checkable condition>
 SESSION: <slug> | <harness> | <UTC>
 
 session: <slug>
+transition: <precompact | prefork | session end | other> | <observed invocation>
+source checkpoint: <reference for this handoff>
+snap-compact: <knowledge, instincts and RESUME results or blocked components>
+card: <ID, review and evidence | blocked reason>
+delivery: <F1–F4 destinations and results; record final digests outside F1>
 continues from: <earlier slug | none>
 chain: <tag seq n | none>
 Stale if: <1-4 conditions | nothing, self-contained>
@@ -306,8 +350,5 @@ scan: <summary> [verified-this-run]
 
 - It does not install tools, enable plugins, or edit harness settings.
 - It does not commit or push.
-- It does not assume any external drive, board tool, or specific folder structure
-  beyond the project root.
-- Operators with local infrastructure (a persistent drive, a task board, a
-  deliverables folder) configure those destinations in their own CLAUDE.md;
-  this portable skill does not reference them.
+- Use the board, HYPERBRAIN and deliverables destinations configured for this
+  host. An unavailable integration appears in the affected step's verdict.
