@@ -17,8 +17,13 @@ is_strict_bool(x) if {
     x == false
 }
 
-is_strict_int(x) if {
+max_safe_int := 9007199254740991
+
+is_strict_int_field(tag, x) if {
+    is_string(tag)
     is_number(x)
+    x >= -max_safe_int
+    x <= max_safe_int
     round(x) == x
     s := lower(json.marshal(x))
     not contains(s, ".")
@@ -172,7 +177,8 @@ protected_exact := {
 }
 
 fold_unicode(s) := out if {
-    s1 := lower(s)
+    s0 := replace(replace(replace(replace(s, "\u0130", "i"), "\ua7ce", "g"), "\ua7d2", "r"), "\ua7d4", "s")
+    s1 := lower(s0)
     s2 := replace(s1, "\u017f", "s")
     s3 := replace(s2, "\ufb00", "ff")
     s4 := replace(s3, "\ufb01", "fi")
@@ -204,11 +210,11 @@ is_suspicious_or_invalid_path(p) if {
 }
 
 is_suspicious_or_invalid_path(p) if {
-    regex.match(`(?i)%(2e|2f|5c|00|3a)`, p)
+    regex.match(`(?i)%(25)?(2e|2f|5c|00|3a)`, p)
 }
 
 is_suspicious_or_invalid_path(p) if {
-    regex.match(`[\uff0e\uff0f\uff3c\u2024\u2025\u2026]`, p)
+    regex.match(`[\x{ff0e}\x{ff0f}\x{ff3c}\x{ff1a}\x{2024}\x{2025}\x{2026}\x{3002}\x{ff61}\x{0080}-\x{00a0}\x{200b}-\x{200f}\x{2028}-\x{202e}\x{2060}-\x{206f}]`, p)
 }
 
 is_suspicious_or_invalid_path(p) if {
@@ -251,7 +257,7 @@ is_suspicious_or_invalid_path(p) if {
 
 is_true_ntfs_shortname_seg(seg) if {
     c := clean_segment(seg)
-    regex.match(`^[a-z0-9_$#@!()'\x60^&-]{1,6}~[1-9][0-9]{0,5}(\.[a-z0-9_$#@!()'\x60^&-]{1,3})?$`, c)
+    regex.match(`^[a-z0-9_$#@!()'\x60^&{}%~-]{1,6}~[1-9][0-9]{0,2}(\.[a-z0-9_$#@!()'\x60^&{}%~-]{1,3})?$`, c)
     parts := split(c, ".")
     count(parts) <= 2
     count(parts[0]) <= 8
@@ -294,7 +300,8 @@ is_protected_governance_path(p) if {
 
 is_protected_governance_path(p) if {
     c := canonical_rel_path(p)
-    endswith(c, ".rego")
+    some ext in [".rego", ".cedar", ".cedarschema"]
+    endswith(c, ext)
 }
 
 is_protected_governance_path(p) if {
@@ -355,6 +362,19 @@ deny contains msg if {
 }
 
 deny contains msg if {
+    has_modified_code_file
+    not has_key(input, "scanner_telemetry")
+    msg := "ERR_ZERO_UNITS_ANALYZED: scanner_telemetry ausente ou nulo em PR de codigo."
+}
+
+deny contains msg if {
+    has_modified_code_file
+    has_key(input, "scanner_telemetry")
+    input.scanner_telemetry == null
+    msg := "ERR_ZERO_UNITS_ANALYZED: scanner_telemetry ausente ou nulo em PR de codigo."
+}
+
+deny contains msg if {
     is_object(input.scanner_telemetry)
     has_modified_code_file
     not all_trivial_init_only
@@ -367,8 +387,8 @@ deny contains msg if {
     has_modified_code_file
     not all_trivial_init_only
     has_key(input.scanner_telemetry, "analyzed_code_units")
-    not is_strict_int(input.scanner_telemetry.analyzed_code_units)
-    msg := "ERR_MALFORMED_BUNDLE: scanner_telemetry.analyzed_code_units must be a strict integer."
+    not is_strict_int_field("analyzed_code_units", input.scanner_telemetry.analyzed_code_units)
+    msg := "ERR_MALFORMED_BUNDLE: scanner_telemetry.analyzed_code_units must be a strict safe integer (|x| <= 2^53-1)."
 }
 
 deny contains msg if {
@@ -376,7 +396,7 @@ deny contains msg if {
     has_modified_code_file
     not all_trivial_init_only
     has_key(input.scanner_telemetry, "analyzed_code_units")
-    is_strict_int(input.scanner_telemetry.analyzed_code_units)
+    is_strict_int_field("analyzed_code_units", input.scanner_telemetry.analyzed_code_units)
     input.scanner_telemetry.analyzed_code_units <= 0
     msg := sprintf("ERR_ZERO_UNITS_ANALYZED: Scanner reportou '%v' unidades analisadas.", [input.scanner_telemetry.analyzed_code_units])
 }
@@ -462,15 +482,15 @@ deny contains msg if {
     is_object(input.test_attestation)
     input.test_attestation.verified == true
     has_key(input.test_attestation, "exit_code")
-    not is_strict_int(input.test_attestation.exit_code)
-    msg := "ERR_TEST_SUITE_FAILED: exit_code deve ser inteiro estrito."
+    not is_strict_int_field("exit_code", input.test_attestation.exit_code)
+    msg := "ERR_TEST_SUITE_FAILED: exit_code deve ser inteiro seguro estrito (|x| <= 2^53-1)."
 }
 
 deny contains msg if {
     is_object(input.test_attestation)
     input.test_attestation.verified == true
     has_key(input.test_attestation, "exit_code")
-    is_strict_int(input.test_attestation.exit_code)
+    is_strict_int_field("exit_code", input.test_attestation.exit_code)
     input.test_attestation.exit_code != 0
     msg := sprintf("ERR_TEST_SUITE_FAILED: Suite de testes encerrou com codigo %v.", [input.test_attestation.exit_code])
 }
@@ -497,14 +517,14 @@ deny contains msg if {
 deny contains msg if {
     is_object(input.diff_coverage)
     has_key(input.diff_coverage, "executable_lines_modified")
-    not is_strict_int(input.diff_coverage.executable_lines_modified)
-    msg := "ERR_MALFORMED_BUNDLE: diff_coverage.executable_lines_modified must be a strict integer."
+    not is_strict_int_field("executable_lines_modified", input.diff_coverage.executable_lines_modified)
+    msg := "ERR_MALFORMED_BUNDLE: diff_coverage.executable_lines_modified must be a strict safe integer (|x| <= 2^53-1)."
 }
 
 deny contains msg if {
     is_object(input.diff_coverage)
     has_key(input.diff_coverage, "executable_lines_modified")
-    is_strict_int(input.diff_coverage.executable_lines_modified)
+    is_strict_int_field("executable_lines_modified", input.diff_coverage.executable_lines_modified)
     input.diff_coverage.executable_lines_modified < 0
     msg := "ERR_MALFORMED_BUNDLE: diff_coverage.executable_lines_modified must be >= 0."
 }
@@ -582,7 +602,7 @@ deny contains msg if {
     has_key(input.diff_coverage, "executable_lines_modified")
     has_key(input.diff_coverage, "percent")
     has_key(input.policy_thresholds, "min_diff_coverage_percent")
-    is_strict_int(input.diff_coverage.executable_lines_modified)
+    is_strict_int_field("executable_lines_modified", input.diff_coverage.executable_lines_modified)
     is_number(input.diff_coverage.percent)
     is_number(input.policy_thresholds.min_diff_coverage_percent)
     input.diff_coverage.executable_lines_modified > 0
@@ -626,20 +646,20 @@ deny contains msg if {
 
 deny contains msg if {
     has_key(input, "secrets_leaked")
-    not is_strict_int(input.secrets_leaked)
-    msg := "ERR_MALFORMED_BUNDLE: secrets_leaked must be a strict integer >= 0."
+    not is_strict_int_field("secrets_leaked", input.secrets_leaked)
+    msg := "ERR_MALFORMED_BUNDLE: secrets_leaked must be a strict safe integer >= 0 (|x| <= 2^53-1)."
 }
 
 deny contains msg if {
     has_key(input, "secrets_leaked")
-    is_strict_int(input.secrets_leaked)
+    is_strict_int_field("secrets_leaked", input.secrets_leaked)
     input.secrets_leaked < 0
     msg := "ERR_MALFORMED_BUNDLE: secrets_leaked must be >= 0."
 }
 
 deny contains msg if {
     has_key(input, "secrets_leaked")
-    is_strict_int(input.secrets_leaked)
+    is_strict_int_field("secrets_leaked", input.secrets_leaked)
     input.secrets_leaked > 0
     msg := sprintf("ERR_SECRET_LEAK: %v credenciais expostas detectadas.", [input.secrets_leaked])
 }
@@ -657,11 +677,11 @@ valid_bundle_schema if {
     is_object(input.test_attestation)
     is_strict_bool(input.test_attestation.verified)
     is_object(input.diff_coverage)
-    is_strict_int(input.diff_coverage.executable_lines_modified)
+    is_strict_int_field("executable_lines_modified", input.diff_coverage.executable_lines_modified)
     is_number(input.diff_coverage.percent)
     is_object(input.policy_thresholds)
     is_number(input.policy_thresholds.min_diff_coverage_percent)
-    is_strict_int(input.secrets_leaked)
+    is_strict_int_field("secrets_leaked", input.secrets_leaked)
     every vk in violation_list_keys {
         is_array(input[vk])
     }

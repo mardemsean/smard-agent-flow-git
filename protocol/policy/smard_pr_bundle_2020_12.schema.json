@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:smard:protocol:v1:pr-bundle",
+  "title": "SMard Deterministic Protocol v1.0 PR Evidence Bundle",
+  "type": "object",
+  "required": [
+    "requires_ratification",
+    "human_ratification",
+    "changed_files",
+    "root_policy_key_signed",
+    "candidate_tree_commit_sha40",
+    "test_attestation",
+    "diff_coverage",
+    "policy_thresholds",
+    "secrets_leaked"
+  ],
+  "properties": {
+    "requires_ratification": {
+      "type": "boolean"
+    },
+    "root_policy_key_signed": {
+      "type": "boolean"
+    },
+    "human_ratification": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "urn:smard:protocol:v1:common-defs#/$defs/humanRatificationObj" }
+      ]
+    },
+    "llm_review": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "urn:smard:protocol:v1:common-defs#/$defs/llmReviewObj" }
+      ]
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:smard:protocol:v1:common-defs#/$defs/nonEmptyString"
+      }
+    },
+    "scanner_telemetry": {
+      "$ref": "urn:smard:protocol:v1:common-defs#/$defs/scannerTelemetryObj"
+    },
+    "candidate_tree_commit_sha40": {
+      "$ref": "urn:smard:protocol:v1:common-defs#/$defs/sha40Hex"
+    },
+    "test_attestation": {
+      "$ref": "urn:smard:protocol:v1:common-defs#/$defs/testAttestationObj"
+    },
+    "diff_coverage": {
+      "$ref": "urn:smard:protocol:v1:common-defs#/$defs/diffCoverageObj"
+    },
+    "policy_thresholds": {
+      "$ref": "urn:smard:protocol:v1:common-defs#/$defs/policyThresholdsObj"
+    },
+    "layer_violations": { "type": "array" },
+    "dynamic_import_violations": { "type": "array" },
+    "ast_anchor_drifts": { "type": "array" },
+    "doc_derivation_drifts": { "type": "array" },
+    "workflow_security_findings": { "type": "array" },
+    "new_lockfile_vulnerabilities": { "type": "array" },
+    "unowned_files": { "type": "array" },
+    "self_containment_violations": { "type": "array" },
+    "trojan_unicode_findings": { "type": "array" },
+    "config_spec_mismatches": { "type": "array" },
+    "untrusted_sink_violations": { "type": "array" },
+    "secrets_leaked": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "if": {
+    "properties": {
+      "requires_ratification": { "const": true }
+    },
+    "required": ["requires_ratification"]
+  },
+  "then": {
+    "properties": {
+      "human_ratification": { "type": "object" }
+    }
+  }
+}

@@ -31,14 +31,18 @@ FORBIDDEN_UNICODE_RANGES: tuple[tuple[int, int, str], ...] = (
     (0x034F, 0x034F, "COMBINING_GRAPHEME_JOINER"),
     (0x061C, 0x061C, "ARABIC_LETTER_MARK_BIDI"),
     (0x115F, 0x1160, "HANGUL_CHOSEONG_JUNGSEONG_FILLER"),
+    (0x17B4, 0x17B5, "KHMER_INHERENT_INVISIBLE_VOWEL"),
     (0x180E, 0x180E, "MONGOLIAN_VOWEL_SEPARATOR"),
     (0x200B, 0x200F, "ZERO_WIDTH_OR_DIRECTION_MARK"),
     (0x2028, 0x202E, "LINE_SEPARATOR_OR_BIDI_OVERRIDE"),
     (0x2060, 0x206F, "INVISIBLE_FORMAT_OR_BIDI_ISOLATE"),
+    (0x2800, 0x2800, "BRAILLE_PATTERN_BLANK_SMUGGLE"),
     (0x3164, 0x3164, "HANGUL_FILLER_IDENTIFIER_SMUGGLE"),
     (0xFE00, 0xFE0E, "VARIATION_SELECTOR_SMUGGLE"),
     (0xFFA0, 0xFFA0, "HALFWIDTH_HANGUL_FILLER"),
     (0xFFF9, 0xFFFB, "INTERLINEAR_ANNOTATION_CONTROL"),
+    (0x1BCA0, 0x1BCA3, "SHORTHAND_FORMAT_INVISIBLE"),
+    (0x1D173, 0x1D17A, "MUSICAL_SYMBOL_FORMAT_INVISIBLE"),
     (0xE0000, 0xE01EF, "UNICODE_TAG_AND_VARIATION_SUPPLEMENT_SMUGGLE"),
 )
 
@@ -49,11 +53,21 @@ SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("GITHUB_FINE_PAT", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{40,}\b")),
     ("AWS_ACCESS_KEY", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
     ("GOOGLE_API_KEY", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
-    ("OPENAI_API_KEY", re.compile(r"\bsk-(?:proj|svcacct|live)-[A-Za-z0-9_-]{20,}\b")),
+    ("PUTTY_PRIVATE_KEY", re.compile(r"PuTTY-User-Key-File-[23]:[\s\S]*?Private-MAC:\s*[0-9a-fA-F]{40,}")),
+    ("AGE_SECRET_KEY", re.compile(r"\bAGE-SECRET-KEY-1[0-9A-Z]{50,}\b")),
+    ("OPENAI_API_KEY", re.compile(r"\bsk-(?:proj|svcacct|live)-[A-Za-z0-9_-]{20,}\b|\bsk-[A-Za-z0-9]{20}T3BlbkFJ[A-Za-z0-9]{20}\b")),
     ("ANTHROPIC_API_KEY", re.compile(r"\bsk-ant-[A-Za-z0-9_-]{20,}\b")),
+    ("STRIPE_SECRET_KEY", re.compile(r"\b(?:sk|rk)_(?:live|test)_[0-9A-Za-z]{20,}\b")),
+    ("GITLAB_PAT", re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}\b")),
+    ("NPM_TOKEN", re.compile(r"\bnpm_[A-Za-z0-9]{30,}\b")),
+    ("PYPI_TOKEN", re.compile(r"\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{30,}\b")),
+    ("SENDGRID_API_KEY", re.compile(r"\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{30,}\b")),
+    ("HUGGINGFACE_TOKEN", re.compile(r"\bhf_[A-Za-z0-9]{30,}\b")),
+    ("DATABRICKS_TOKEN", re.compile(r"\bdapi[0-9a-f]{32}(?:-[0-9])?\b")),
+    ("AZURE_STORAGE_KEY", re.compile(r"(?i)AccountKey=[A-Za-z0-9+/]{40,}={0,2}")),
     ("SLACK_TOKEN", re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{15,}\b|\bxapp-[0-9A-Za-z-]{15,}\b")),
     ("SIGNED_JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b")),
-    ("URI_EMBEDDED_SECRET", re.compile(r"(?i)\b(?:https?|postgres(?:ql)?|mysql|redis|mongodb(?:\+srv)?|amqp)://[^/\s:@\"'<>]+:[^@\s/\"'<>]{4,}@[A-Za-z0-9.-]+")),
+    ("URI_EMBEDDED_SECRET", re.compile(r"(?i)\b(?:https?|postgres(?:ql)?|mysql|rediss?|mongodb(?:\+srv)?|amqps?)://[^/\s:@\"'<>]+:[^@\s/\"'<>]{4,}@[A-Za-z0-9.-]+")),
 )
 
 # External drive & Desktop filesystem targets forbidden inside tracked code/scripts (Art. 8)
@@ -86,7 +100,8 @@ PROTECTED_EXACT: frozenset[str] = frozenset({
 })
 
 # Exact FAT/NTFS 8.3 shortname: stem <= 8 chars (1..6 base + ~ + digits), optional single ext <= 3 chars
-NTFS_SHORTNAME_SEG_RE = re.compile(r"^[a-z0-9_$#@!()'`^&-]{1,6}~[1-9][0-9]{0,5}(?:\.[a-z0-9_$#@!()'`^&-]{1,3})?$")
+MAX_SAFE_INT: int = (2**53) - 1  # RFC 8259 §6 / IEEE-754 exact safe integer bound (9007199254740991)
+NTFS_SHORTNAME_SEG_RE = re.compile(r"^[a-z0-9_$#@!()'`^&{}%~-]{1,6}~[1-9][0-9]{0,2}(?:\.[a-z0-9_$#@!()'`^&{}%~-]{1,3})?$")
 WIN32_RESERVED_STEM_RE = re.compile(r"^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)(?:[1-9]|\u00b9|\u00b2|\u00b3))$")
 BOM_SENSITIVE_MANIFESTS: frozenset[str] = frozenset({
     "pyproject.toml",
@@ -249,6 +264,24 @@ def scan_trojan_unicode(
     return findings
 
 
+_MARKED_PLACEHOLDER_RE = re.compile(r"(?i)(?:EXAMPLE|DUMMY|PLACEHOLDER|REDACTED|FAKE_KEY|YOUR_TOKEN|SAMPLE_SECRET)")
+
+
+def decode_text_with_bom_detection(raw_bytes: bytes) -> tuple[str, str]:
+    """Decode UTF-8/UTF-16 LE/BE bytes cleanly so UTF-16 smuggling cannot evade secret/Unicode gates."""
+    if raw_bytes.startswith(b"\xff\xfe"):
+        return raw_bytes.decode("utf-16"), "utf-16-le"
+    if raw_bytes.startswith(b"\xfe\xff"):
+        return raw_bytes.decode("utf-16"), "utf-16-be"
+    if raw_bytes.startswith(b"\xef\xbb\xbf"):
+        return raw_bytes.decode("utf-8-sig"), "utf-8-bom"
+    return raw_bytes.decode("utf-8", errors="replace"), "utf-8"
+
+
+def _is_marked_placeholder(token: str) -> bool:
+    return bool(_MARKED_PLACEHOLDER_RE.search(token))
+
+
 def scan_secrets(text: str, source_name: str = "<memory>") -> list[dict[str, str]]:
     """Scan both raw text and stealth-stripped text so zero-width split secrets never escape."""
     findings: list[dict[str, str]] = []
@@ -257,7 +290,10 @@ def scan_secrets(text: str, source_name: str = "<memory>") -> list[dict[str, str
     for variant in (text, stripped):
         for kind, pat in SECRET_PATTERNS:
             for m in pat.finditer(variant):
-                prefix = m.group(0)[:10].splitlines()[0] + "...<REDACTED>"
+                matched = m.group(0)
+                if _is_marked_placeholder(matched):
+                    continue
+                prefix = matched[:10].splitlines()[0] + "...<REDACTED>"
                 key = (kind, prefix)
                 if key not in seen:
                     seen.add(key)
@@ -291,7 +327,8 @@ def scan_self_containment(text: str, source_name: str) -> list[dict[str, str]]:
 
 
 def _fold_unicode_rego_compatible(s: str) -> str:
-    out = s.lower()
+    s0 = s.replace("\u0130", "i").replace("\ua7ce", "g").replace("\ua7d2", "r").replace("\ua7d4", "s")
+    out = s0.lower()
     for src, dst in (
         ("\u017f", "s"),
         ("\ufb00", "ff"),
@@ -323,9 +360,11 @@ def canonicalize_repo_path_ntfs(rel_path: str) -> tuple[str, bool]:
         return "", True
     if re.search(r'[\x00-\x1f\x7f<>:"|?*]', rel_path):
         return "", True
-    if re.search(r"(?i)%(?:2e|2f|5c|00|3a)", rel_path):
+    if re.search(r"(?i)%(?:25)?(?:2e|2f|5c|00|3a)", rel_path):
         return "", True
-    if re.search(r"[\uff0e\uff0f\uff3c\u2024\u2025\u2026]", rel_path):
+    if re.search(r"[\uff0e\uff0f\uff3c\uff1a\u2024\u2025\u2026\u3002\uff61]", rel_path):
+        return "", True
+    if any((0x0080 <= ord(ch) <= 0x00A0) or (0x200B <= ord(ch) <= 0x200F) or (0x2028 <= ord(ch) <= 0x202E) or (0x2060 <= ord(ch) <= 0x206F) for ch in rel_path):
         return "", True
 
     norm = rel_path.replace("\\", "/")
@@ -356,12 +395,152 @@ def is_protected_path_ntfs_safe(rel_path: str) -> bool:
         return True
     if canon in PROTECTED_EXACT:
         return True
-    if canon.endswith(".rego"):
+    if canon.endswith((".rego", ".cedar", ".cedarschema")):
         return True
     fname = canon.rsplit("/", 1)[-1]
     if fname.startswith(".dependency-cruiser."):
         return True
     return any(canon == pref.rstrip("/") or canon.startswith(pref) for pref in PROTECTED_PREFIXES)
+
+
+# --- Promoted v3 Python 3.14 AST & Anchor Gatekeeper (Conv04 + Rep05: 290/290 FP=0 FN=0) ---
+_DANGEROUS_BUILTINS: frozenset[str] = frozenset({"__import__", "eval", "exec", "compile"})
+
+_DANGEROUS_MODULES: frozenset[str] = frozenset({
+    "builtins",
+    "importlib",
+    "importlib.util",
+    "importlib.machinery",
+    "importlib._bootstrap",
+    "importlib._bootstrap_external",
+    "_frozen_importlib",
+    "_frozen_importlib_external",
+    "_imp",
+    "pkgutil",
+    "pydoc",
+    "runpy",
+    "operator",
+    "zipimport",
+    "code",
+})
+
+_ALWAYS_FORBIDDEN_REFLECTION_ATTRS: frozenset[str] = frozenset({
+    "__import__",
+    "__builtins__",
+    "__subclasses__",
+    "__globals__",
+    "__loader__",
+    "__spec__",
+    "spec_from_file_location",
+    "pythonapi",
+    "f_builtins",
+})
+
+_DANGEROUS_MODULE_ATTRS: frozenset[str] = frozenset({
+    "import_module",
+    "__import__",
+    "eval",
+    "exec",
+    "compile",
+    "getattr",
+    "locate",
+    "resolve_name",
+    "run_module",
+    "run_path",
+    "spec_from_file_location",
+    "spec_from_loader",
+    "SourceFileLoader",
+    "ExtensionFileLoader",
+    "SourcelessFileLoader",
+    "LoadLibrary",
+    "CDLL",
+    "WinDLL",
+    "OleDLL",
+    "PyDLL",
+    "cdll",
+    "windll",
+    "oledll",
+    "pydll",
+    "pythonapi",
+    "LibraryLoader",
+    "PYFUNCTYPE",
+    "_getframe",
+    "currentframe",
+    "InteractiveInterpreter",
+    "InteractiveConsole",
+    "compile_command",
+    "zipimporter",
+})
+
+_DANGEROUS_CTYPES_ATTRS: frozenset[str] = frozenset({
+    "pythonapi",
+    "PyDLL",
+    "pydll",
+    "CDLL",
+    "cdll",
+    "WinDLL",
+    "windll",
+    "OleDLL",
+    "oledll",
+    "LibraryLoader",
+    "PYFUNCTYPE",
+})
+
+_SAFE_SYS_MODULES_METHODS: frozenset[str] = frozenset({"keys"})
+_SENSITIVE_SYS_MODULES_METHODS: frozenset[str] = frozenset({"get", "pop", "setdefault"})
+
+_DANGEROUS_SYS_MODULES_TARGETS: frozenset[str] = frozenset({
+    "builtins",
+    "importlib",
+    "_imp",
+    "_frozen_importlib",
+    "_frozen_importlib_external",
+    "ctypes",
+    "code",
+    "zipimport",
+    "marshal",
+    "runpy",
+    "pkgutil",
+    "pydoc",
+})
+
+_LOW_LEVEL_LOADERS_FULL: frozenset[str] = frozenset({
+    "importlib.util.spec_from_file_location",
+    "importlib.util.spec_from_loader",
+    "importlib.util.module_from_spec",
+    "importlib.machinery.SourceFileLoader",
+    "importlib.machinery.ExtensionFileLoader",
+    "importlib.machinery.SourcelessFileLoader",
+    "pkgutil.resolve_name",
+    "pydoc.locate",
+    "runpy.run_module",
+    "runpy.run_path",
+    "zipimport.zipimporter",
+    "code.InteractiveInterpreter",
+    "code.InteractiveConsole",
+    "code.compile_command",
+    "sys._getframe",
+    "inspect.currentframe",
+    "_imp.create_builtin",
+    "_imp.create_dynamic",
+})
+
+_NAMESPACE_CALLS: frozenset[str] = frozenset({"globals", "locals"})
+_SENSITIVE_NAMESPACE_KEYS: frozenset[str] = frozenset({
+    "__builtins__",
+    "__import__",
+    "eval",
+    "exec",
+    "compile",
+    "importlib",
+    "getattr",
+    "ctypes",
+})
+
+
+# ---------------------------------------------------------------------------
+# Part 1: Canonical AST SHA-256 Anchor Engine (v3)
+# ---------------------------------------------------------------------------
 
 
 def _is_typing_overload_decorator(dec: ast.expr) -> bool:
@@ -372,36 +551,95 @@ def _is_typing_overload_decorator(dec: ast.expr) -> bool:
     return False
 
 
-def _clean_symbol_body_for_hash(body: list[ast.stmt], is_class: bool = False) -> list[ast.stmt]:
+def _is_ellipsis_stmt(stmt: ast.stmt) -> bool:
+    return (
+        isinstance(stmt, ast.Expr)
+        and isinstance(stmt.value, ast.Constant)
+        and stmt.value.value is Ellipsis
+    )
+
+
+def _is_docstring_stmt(stmt: ast.stmt) -> bool:
+    return (
+        isinstance(stmt, ast.Expr)
+        and isinstance(stmt.value, ast.Constant)
+        and isinstance(stmt.value.value, str)
+    )
+
+
+def _clean_symbol_body_for_hash_v3(body: list[ast.stmt], is_class: bool = False) -> list[ast.stmt]:
     """
-    Strip leading docstring, class attribute docstrings, and redundant Pass() nodes
-    so Ruff PIE790 (`def f(): \"\"\"doc\"\"\"; pass` -> `def f(): \"\"\"doc\"\"\"`) never false-positives!
+    Strip leading docstrings, Sphinx attribute docstrings (including on PEP 695 TypeAlias),
+    redundant `pass` statements, and standalone `...` (`Ellipsis`) Protocol/ABC stubs while
+    strictly preserving semantic statements like `return ...` or `x = ...`.
     """
     out: list[ast.stmt] = []
     for idx, stmt in enumerate(body):
-        if (
-            idx == 0
-            and isinstance(stmt, ast.Expr)
-            and isinstance(stmt.value, ast.Constant)
-            and isinstance(stmt.value.value, str)
-        ):
+        if idx == 0 and _is_docstring_stmt(stmt):
             continue
         if (
             is_class
             and idx > 0
-            and isinstance(stmt, ast.Expr)
-            and isinstance(stmt.value, ast.Constant)
-            and isinstance(stmt.value.value, str)
-            and isinstance(body[idx - 1], (ast.AnnAssign, ast.Assign))
+            and _is_docstring_stmt(stmt)
+            and isinstance(body[idx - 1], (ast.AnnAssign, ast.Assign, ast.TypeAlias))
         ):
             continue
-        if isinstance(stmt, ast.Pass):
+        if isinstance(stmt, ast.Pass) or _is_ellipsis_stmt(stmt):
             continue
         out.append(stmt)
     return out if out else [ast.Pass()]
 
 
-class _QualnameCollector(ast.NodeVisitor):
+def _decorator_role(dec: ast.expr, sym_leaf: str) -> str | None:
+    """Classify legitimate multi-definition descriptor or singledispatch decorators."""
+    target = dec.func if isinstance(dec, ast.Call) else dec
+    if isinstance(target, ast.Name):
+        if target.id in {"property", "cached_property"}:
+            return "property_getter"
+        if target.id in {"singledispatch", "singledispatchmethod"}:
+            return "singledispatch_root"
+    elif isinstance(target, ast.Attribute):
+        if target.attr in {"property", "cached_property"}:
+            return "property_getter"
+        if target.attr in {"singledispatch", "singledispatchmethod"}:
+            return "singledispatch_root"
+        if isinstance(target.value, ast.Name) and target.value.id == sym_leaf:
+            if target.attr in {"getter", "setter", "deleter"}:
+                return f"property_{target.attr}"
+            if target.attr == "register":
+                return "singledispatch_register"
+    return None
+
+
+def _is_legitimate_multi_def_family(nodes: list[ast.AST], sym_leaf: str) -> bool:
+    """
+    Allow multiple same-scope definitions ONLY for valid Python property descriptor families
+    (@property + @x.setter/@x.deleter/@x.getter, at most one of each role) or
+    @singledispatch / @singledispatchmethod + @x.register(...) families.
+    Rejects duplicate @staticmethod / @classmethod / undecorated shadowing attacks.
+    """
+    if not all(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in nodes):
+        return False
+
+    roles: list[str] = []
+    for n in nodes:
+        assert isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+        node_roles = [r for d in n.decorator_list if (r := _decorator_role(d, sym_leaf)) is not None]
+        if not node_roles:
+            return False
+        roles.append(node_roles[0])
+
+    if all(r.startswith("property_") for r in roles):
+        # At most one getter, one setter, one deleter
+        return "property_getter" in roles and len(set(roles)) == len(roles)
+
+    if all(r.startswith("singledispatch_") for r in roles):
+        return roles.count("singledispatch_root") == 1
+
+    return False
+
+
+class _QualnameCollectorV3(ast.NodeVisitor):
     def __init__(self) -> None:
         self.scope: list[str] = []
         self.symbols: dict[str, list[ast.AST]] = {}
@@ -435,33 +673,61 @@ class _QualnameCollector(ast.NodeVisitor):
         self._record(node.name.id, node)
 
 
+def _lookup_symbol_nodes(collector: _QualnameCollectorV3, func_name: str) -> tuple[str, list[ast.AST]]:
+    """
+    Scope-aware fail-closed lookup:
+    - Explicit `<module>.name` matches top-level symbol `name` unambiguously.
+    - Qualified `Outer.Middle.Inner.method` matches exact lexical qualname.
+    - Unqualified `name` checks ALL leaf hits across scopes and raises `KeyError` if >1 exist,
+      preventing top-level vs class-method depth-inversion masking (`hash_fn_09`).
+    """
+    if func_name.startswith("<module>."):
+        top_key = func_name[len("<module>.") :]
+        matches = collector.symbols.get(top_key)
+        if not matches:
+            raise KeyError(f"Module-level symbol '{func_name}' not found in Python AST")
+        return top_key, matches
+
+    if "." in func_name:
+        matches = collector.symbols.get(func_name)
+        if not matches:
+            raise KeyError(f"Qualified symbol '{func_name}' not found in Python AST")
+        return func_name, matches
+
+    leaf_hits = [
+        (q, nodes)
+        for q, nodes in collector.symbols.items()
+        if q.rsplit(".", 1)[-1] == func_name
+    ]
+    if len(leaf_hits) == 1:
+        return leaf_hits[0]
+    if len(leaf_hits) > 1:
+        raise KeyError(
+            f"Ambiguous unqualified symbol '{func_name}': matches {[q for q, _ in leaf_hits]}"
+        )
+    raise KeyError(f"Symbol '{func_name}' not found in Python AST")
+
+
 def canonical_python_function_ast_sha256(source: str, func_name: str) -> str:
     """
-    Lexical, scope-aware canonical AST SHA-256 supporting qualified names (`ClassB.run`),
-    PEP 695 `type X[T] = ...`, `@overload` filtering, `@property.setter` grouping,
-    duplicate-shadowing detection, and docstring/Pass normalization.
+    Hardened Python 3.14 canonical AST SHA-256 anchor:
+    - Supports qualified nested names (`Outer.Middle.Inner.verify`), explicit `<module>.sym`,
+      and PEP 695 `type Alias[T] = ...` (module-level and class-nested);
+    - Fails closed on ANY unqualified multi-scope collision (closing `hash_fn_09`);
+    - Filters `@typing.overload` stubs when concrete implementation exists;
+    - Allows valid `@property` / `@singledispatch` families while rejecting duplicate
+      undecorated OR duplicate `@staticmethod`/`@classmethod` shadowing attacks;
+    - Normalizes docstrings, Sphinx attribute/TypeAlias docstrings, `pass`, and standalone
+      `...` (`Ellipsis`) stubs (closing `hash_fp_08` while preserving `return ...`).
     """
     clean_src = source.lstrip("\ufeff")
     tree = ast.parse(clean_src)
-    collector = _QualnameCollector()
+    collector = _QualnameCollectorV3()
     collector.visit(tree)
 
-    matches = collector.symbols.get(func_name)
-    if not matches:
-        # Fallback only if unambiguous single leaf name exists
-        leaf_hits = [
-            (q, nodes)
-            for q, nodes in collector.symbols.items()
-            if q.rsplit(".", 1)[-1] == func_name
-        ]
-        if len(leaf_hits) == 1:
-            matches = leaf_hits[0][1]
-        elif len(leaf_hits) > 1:
-            raise KeyError(f"Ambiguous unqualified symbol '{func_name}': matches {[q for q, _ in leaf_hits]}")
-        else:
-            raise KeyError(f"Symbol '{func_name}' not found in Python AST")
+    resolved_qual, matches = _lookup_symbol_nodes(collector, func_name)
+    sym_leaf = resolved_qual.rsplit(".", 1)[-1]
 
-    # Filter out pure @typing.overload stubs when concrete implementation exists
     non_overload = [
         n
         for n in matches
@@ -472,42 +738,41 @@ def canonical_python_function_ast_sha256(source: str, func_name: str) -> str:
     ]
     effective = non_overload if non_overload else matches
 
-    # Detect malicious duplicate undecorated shadowing (e.g. second `def check(): return True` at EOF)
-    if len(effective) > 1:
-        all_property_family = all(
-            isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and len(n.decorator_list) > 0
-            for n in effective
+    if len(effective) > 1 and not _is_legitimate_multi_def_family(effective, sym_leaf):
+        raise ValueError(
+            f"ERR_SHADOWED_DUPLICATE_SYMBOL: Multiple definitions of '{func_name}' in same scope"
         )
-        if not all_property_family:
-            raise ValueError(f"ERR_SHADOWED_DUPLICATE_SYMBOL: Multiple definitions of '{func_name}' in same scope")
 
-    # Deep-copy via re-parse to avoid mutating caller AST
+    # Re-parse clean copy before mutating bodies
     tree_copy = ast.parse(clean_src)
-    copy_collector = _QualnameCollector()
+    copy_collector = _QualnameCollectorV3()
     copy_collector.visit(tree_copy)
-    target_nodes = copy_collector.symbols.get(func_name) or [
-        nodes for q, nodes in copy_collector.symbols.items() if q.rsplit(".", 1)[-1] == func_name
-    ][0]
+    _, copy_matches = _lookup_symbol_nodes(copy_collector, func_name)
     non_ov_copy = [
         n
-        for n in target_nodes
+        for n in copy_matches
         if not (
             isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
             and any(_is_typing_overload_decorator(d) for d in n.decorator_list)
         )
     ]
-    final_nodes = non_ov_copy if non_ov_copy else target_nodes
+    final_nodes = non_ov_copy if non_ov_copy else copy_matches
 
     parts_dump: list[str] = []
     for n in final_nodes:
         for sub in ast.walk(n):
             if isinstance(sub, ast.ClassDef):
-                sub.body = _clean_symbol_body_for_hash(sub.body, is_class=True)
+                sub.body = _clean_symbol_body_for_hash_v3(sub.body, is_class=True)
             elif isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                sub.body = _clean_symbol_body_for_hash(sub.body, is_class=False)
+                sub.body = _clean_symbol_body_for_hash_v3(sub.body, is_class=False)
         parts_dump.append(ast.dump(n, include_attributes=False))
 
     return hashlib.sha256("\n---\n".join(parts_dump).encode("utf-8")).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Part 2: Scope-Aware Static Layer & Dynamic-Evasion Scanner (v3)
+# ---------------------------------------------------------------------------
 
 
 def _matches_forbidden_prefix(candidate: str, forbidden: tuple[str, ...]) -> bool:
@@ -520,13 +785,16 @@ def _resolve_relative_module(
     mod: str | None,
     is_package_init: bool = False,
 ) -> tuple[str, bool]:
-    """Resolve Python relative import; returns (resolved_module, escaped_above_root)."""
+    """
+    Resolve Python relative import matching CPython `importlib._bootstrap._resolve_name`:
+    `ascend >= len(pkg_parts)` escapes the top-level package (closing v2 off-by-one bug).
+    """
     if level <= 0:
         return (mod or ""), False
-    parts = current_module.split(".")
+    parts = [p for p in current_module.split(".") if p]
     pkg_parts = parts if is_package_init else parts[:-1]
     ascend = level - 1
-    if ascend > len(pkg_parts):
+    if ascend >= len(pkg_parts):
         return (mod or ""), True
     base = pkg_parts[: len(pkg_parts) - ascend]
     if mod:
@@ -534,8 +802,751 @@ def _resolve_relative_module(
     return ".".join(base), False
 
 
-_DANGEROUS_BUILTINS = frozenset({"__import__", "eval", "exec", "compile"})
-_DANGEROUS_MODULES = frozenset({"builtins", "importlib", "importlib.util", "importlib.machinery", "pkgutil", "pydoc", "runpy", "operator"})
+def _extract_str_arg(call_node: ast.Call, pos: int, kw_names: tuple[str, ...]) -> tuple[bool, str]:
+    if any(isinstance(a, ast.Starred) for a in call_node.args) or any(k.arg is None for k in call_node.keywords):
+        return False, ""
+    if len(call_node.args) > pos:
+        arg = call_node.args[pos]
+        if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+            return True, arg.value
+        return False, ""
+    for kw in call_node.keywords:
+        if kw.arg in kw_names:
+            if isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
+                return True, kw.value.value
+            return False, ""
+    return False, ""
+
+
+class _ScopeFrame:
+    __slots__ = (
+        "safe_defs",
+        "module_aliases",
+        "dangerous_aliases",
+        "sys_modules_aliases",
+        "builtins_dict_aliases",
+        "is_module",
+    )
+
+    def __init__(self, *, is_module: bool = False) -> None:
+        self.safe_defs: set[str] = set()
+        self.module_aliases: dict[str, str] = {}
+        self.dangerous_aliases: dict[str, str] = {}
+        self.sys_modules_aliases: set[str] = set()
+        self.builtins_dict_aliases: set[str] = set()
+        self.is_module = is_module
+
+
+class _PythonAstSecurityVisitorV3(ast.NodeVisitor):
+    """Lexical scope-aware Python 3.14 static layer & dynamic-evasion analyzer."""
+
+    def __init__(
+        self,
+        module_name: str,
+        norm_mod_name: str,
+        is_package_init: bool,
+        forbidden_layer_prefixes: tuple[str, ...],
+        allow_dynamic_imports: bool,
+    ) -> None:
+        self.module_name = module_name
+        self.norm_mod_name = norm_mod_name
+        self.is_package_init = is_package_init
+        self.forbidden = forbidden_layer_prefixes
+        self.allow_dynamic = allow_dynamic_imports
+        self.layer_errors: list[str] = []
+        self.dynamic_errors: list[str] = []
+        self.scopes: list[_ScopeFrame] = [_ScopeFrame(is_module=True)]
+        self._module_top_defs: dict[str, int] = {}
+        self._imported_importlib: bool = False
+        self._safe_call_arg_node_ids: set[int] = set()
+
+    # -- Scope resolution helpers ------------------------------------------
+
+    @property
+    def cur(self) -> _ScopeFrame:
+        return self.scopes[-1]
+
+    def _is_safe_def(self, name: str) -> bool:
+        for frame in reversed(self.scopes):
+            if name in frame.dangerous_aliases:
+                return False
+            if name in frame.safe_defs:
+                return True
+        if len(self.scopes) > 1 and name in self._module_top_defs:
+            return True
+        return False
+
+    def _get_dangerous_alias(self, name: str) -> str | None:
+        for frame in reversed(self.scopes):
+            if name in frame.dangerous_aliases:
+                return frame.dangerous_aliases[name]
+            if name in frame.safe_defs:
+                return None
+        return None
+
+    def _get_module_alias(self, name: str) -> str | None:
+        for frame in reversed(self.scopes):
+            if name in frame.module_aliases:
+                return frame.module_aliases[name]
+        return None
+
+    def _is_sys_modules_alias(self, name: str) -> bool:
+        for frame in reversed(self.scopes):
+            if name in frame.sys_modules_aliases:
+                return True
+        return False
+
+    def _is_builtins_dict_alias(self, name: str) -> bool:
+        for frame in reversed(self.scopes):
+            if name in frame.builtins_dict_aliases:
+                return True
+        return False
+
+    def _resolve_attr_chain(self, expr: ast.expr) -> tuple[str, str]:
+        """Return (resolved_root_module, full_dotted_path) for an Attribute/Name chain."""
+        parts: list[str] = []
+        curr: ast.expr = expr
+        while isinstance(curr, ast.Attribute):
+            parts.append(curr.attr)
+            curr = curr.value
+        if not isinstance(curr, ast.Name):
+            return "", ""
+        root_id = curr.id
+        resolved_root = self._get_module_alias(root_id)
+        if resolved_root is None:
+            mapped = self._get_dangerous_alias(root_id)
+            if mapped is not None:
+                parts.reverse()
+                full_path = ".".join([mapped, *parts]) if parts else mapped
+                return mapped.split(".", 1)[0], full_path
+            if root_id in {"builtins", "__builtins__"}:
+                resolved_root = root_id
+            else:
+                return "", ""
+        parts.reverse()
+        full_path = ".".join([resolved_root, *parts]) if parts else resolved_root
+        return resolved_root, full_path
+
+    def _is_sys_modules_expr(self, expr: ast.expr) -> bool:
+        if isinstance(expr, ast.Name):
+            return self._is_sys_modules_alias(expr.id)
+        if isinstance(expr, ast.Attribute) and expr.attr == "modules":
+            _, full = self._resolve_attr_chain(expr)
+            return full == "sys.modules"
+        return False
+
+    def _is_builtins_or_dangerous_dict_expr(self, expr: ast.expr) -> bool:
+        if isinstance(expr, ast.Name):
+            return expr.id == "__builtins__" or self._is_builtins_dict_alias(expr.id)
+        if isinstance(expr, ast.Attribute) and expr.attr == "__dict__":
+            root, full = self._resolve_attr_chain(expr.value)
+            return root in {"builtins", "__builtins__", "importlib", "ctypes", "sys"} or full in _DANGEROUS_MODULES
+        if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name) and expr.func.id == "vars":
+            if len(expr.args) == 1:
+                root, full = self._resolve_attr_chain(expr.args[0])
+                if root in {"builtins", "__builtins__", "importlib", "ctypes", "sys"} or full in _DANGEROUS_MODULES:
+                    return True
+        return False
+
+    def _is_namespace_dict_call(self, expr: ast.expr) -> bool:
+        return (
+            isinstance(expr, ast.Call)
+            and isinstance(expr.func, ast.Name)
+            and expr.func.id in _NAMESPACE_CALLS
+            and not self._is_safe_def(expr.func.id)
+        )
+
+    def _is_module_receiver(self, expr: ast.expr) -> tuple[bool, str]:
+        """Return (is_known_module_expr, resolved_module_name)."""
+        if isinstance(expr, ast.Name):
+            if expr.id in {"builtins", "__builtins__"}:
+                return True, expr.id
+            mod = self._get_module_alias(expr.id)
+            if mod is not None:
+                return True, mod
+            return False, ""
+        if isinstance(expr, ast.Attribute):
+            root, full = self._resolve_attr_chain(expr)
+            if root:
+                return True, full
+        if isinstance(expr, ast.Subscript) and self._is_sys_modules_expr(expr.value):
+            return True, "sys.modules"
+        return False, ""
+
+    def _bind_from_value(self, target_name: str, value: ast.expr) -> None:
+        """Propagate module, dangerous-builtin, sys.modules, and builtins-dict aliases."""
+        if isinstance(value, ast.Name):
+            if value.id in _DANGEROUS_BUILTINS and not self._is_safe_def(value.id):
+                self.cur.dangerous_aliases[target_name] = value.id
+                return
+            if value.id == "getattr" and not self._is_safe_def("getattr"):
+                self.cur.dangerous_aliases[target_name] = "builtins.getattr"
+                return
+            mapped = self._get_dangerous_alias(value.id)
+            if mapped:
+                self.cur.dangerous_aliases[target_name] = mapped
+                return
+            mod = self._get_module_alias(value.id)
+            if mod is not None:
+                self.cur.module_aliases[target_name] = mod
+                return
+            if self._is_sys_modules_alias(value.id):
+                self.cur.sys_modules_aliases.add(target_name)
+                return
+            if value.id == "__builtins__" or self._is_builtins_dict_alias(value.id):
+                self.cur.builtins_dict_aliases.add(target_name)
+                return
+        elif isinstance(value, ast.Attribute):
+            if self._is_sys_modules_expr(value):
+                self.cur.sys_modules_aliases.add(target_name)
+                return
+            if self._is_builtins_or_dangerous_dict_expr(value):
+                self.cur.builtins_dict_aliases.add(target_name)
+                return
+            root, full = self._resolve_attr_chain(value)
+            if root in _DANGEROUS_MODULES or full in _DANGEROUS_MODULES or (
+                root == "ctypes" and value.attr in _DANGEROUS_CTYPES_ATTRS
+            ):
+                self.cur.dangerous_aliases[target_name] = full
+                return
+        elif self._is_builtins_or_dangerous_dict_expr(value):
+            self.cur.builtins_dict_aliases.add(target_name)
+            return
+
+        # Safe rebinding shadows dangerous builtin locally (e.g. `compile = get_compiler()`)
+        if target_name in _DANGEROUS_BUILTINS:
+            self.cur.safe_defs.add(target_name)
+
+    def _bind_assignment_target(self, target: ast.expr, value: ast.expr) -> None:
+        if isinstance(target, ast.Name):
+            self._bind_from_value(target.id, value)
+        elif isinstance(target, (ast.Tuple, ast.List)) and isinstance(value, (ast.Tuple, ast.List)):
+            for t_el, v_el in zip(target.elts, value.elts):
+                self._bind_assignment_target(t_el, v_el)
+
+    # -- Dynamic check helpers ---------------------------------------------
+
+    def _check_sys_modules_key(self, key_node: ast.expr, lineno: int, label: str) -> None:
+        if self.allow_dynamic:
+            return
+        if isinstance(key_node, ast.Name) and key_node.id == "__name__":
+            return
+        if isinstance(key_node, ast.Constant) and isinstance(key_node.value, str):
+            mod_key = key_node.value
+            if _matches_forbidden_prefix(mod_key, self.forbidden):
+                self.layer_errors.append(
+                    f"{self.module_name}:{lineno} {label} accesses forbidden layer '{mod_key}'"
+                )
+            elif (
+                mod_key in _DANGEROUS_SYS_MODULES_TARGETS
+                or mod_key.startswith(("importlib.", "_frozen_importlib"))
+            ):
+                self.dynamic_errors.append(
+                    f"{self.module_name}:{lineno} {label} accesses restricted module '{mod_key}'"
+                )
+            return
+        self.dynamic_errors.append(
+            f"{self.module_name}:{lineno} dynamic non-literal {label} lookup"
+        )
+
+    def _check_import_module_call(self, call_node: ast.Call, label: str) -> None:
+        ok_lit, target_mod = _extract_str_arg(call_node, 0, ("name",))
+        if not ok_lit:
+            self.dynamic_errors.append(f"{self.module_name}:{call_node.lineno} non-literal {label}()")
+            return
+        if target_mod.startswith("."):
+            ok_pkg, pkg_val = _extract_str_arg(call_node, 1, ("package",))
+            if ok_pkg and pkg_val:
+                lvl = len(target_mod) - len(target_mod.lstrip("."))
+                rem = target_mod.lstrip(".")
+                res, esc = _resolve_relative_module(pkg_val, lvl, rem or None, is_package_init=True)
+                if esc or _matches_forbidden_prefix(res, self.forbidden):
+                    self.layer_errors.append(
+                        f"{self.module_name}:{call_node.lineno} dynamic {label}('{target_mod}', '{pkg_val}') violates layer"
+                    )
+            else:
+                self.dynamic_errors.append(
+                    f"{self.module_name}:{call_node.lineno} relative {label}('{target_mod}') without literal package"
+                )
+            return
+        if _matches_forbidden_prefix(target_mod, self.forbidden):
+            self.layer_errors.append(
+                f"{self.module_name}:{call_node.lineno} dynamic {label}('{target_mod}') violates layer"
+            )
+        elif target_mod in _DANGEROUS_SYS_MODULES_TARGETS or target_mod.startswith(("importlib.", "_frozen_importlib")):
+            self.dynamic_errors.append(
+                f"{self.module_name}:{call_node.lineno} dynamic {label}('{target_mod}') loads restricted module"
+            )
+
+    def _check_getattr_call(self, node: ast.Call, outer_call: ast.Call | None = None) -> None:
+        recv_is_mod, base_m = (
+            self._is_module_receiver(node.args[0]) if len(node.args) >= 1 else (False, "")
+        )
+        ok_attr, attr_val = _extract_str_arg(node, 1, ())
+
+        if not ok_attr:
+            if recv_is_mod or any(isinstance(a, ast.Starred) for a in node.args):
+                self.dynamic_errors.append(
+                    f"{self.module_name}:{node.lineno} non-literal getattr() on module/starred"
+                )
+            return
+
+        if attr_val in _ALWAYS_FORBIDDEN_REFLECTION_ATTRS:
+            self.dynamic_errors.append(
+                f"{self.module_name}:{node.lineno} getattr() reflection on '{attr_val}'"
+            )
+            return
+
+        if recv_is_mod:
+            if attr_val in _DANGEROUS_MODULE_ATTRS:
+                self.dynamic_errors.append(
+                    f"{self.module_name}:{node.lineno} getattr() on module '{base_m}' for '{attr_val}'"
+                )
+                return
+            cand_m = f"{base_m}.{attr_val}".strip(".")
+            if _matches_forbidden_prefix(cand_m, self.forbidden):
+                self.layer_errors.append(
+                    f"{self.module_name}:{node.lineno} getattr() accesses forbidden submodule '{cand_m}'"
+                )
+            return
+
+        # Non-module receiver: allow benign capability checks like `getattr(course_importer, 'import_module', None)`
+        # Block only if immediately invoked as a loader targeting a forbidden layer or with importlib imported.
+        if attr_val == "import_module" and outer_call is not None:
+            ok_arg0, arg0_val = _extract_str_arg(outer_call, 0, ("name",))
+            if (ok_arg0 and _matches_forbidden_prefix(arg0_val, self.forbidden)) or self._imported_importlib:
+                self.dynamic_errors.append(
+                    f"{self.module_name}:{node.lineno} invoked getattr(..., 'import_module')()"
+                )
+
+    def _check_operator_call(
+        self,
+        attr: str,
+        node: ast.Call,
+        full_call: str,
+        outer_call: ast.Call | None = None,
+    ) -> None:
+        if attr == "attrgetter":
+            if outer_call is not None and outer_call.args:
+                recv_is_mod, _ = self._is_module_receiver(outer_call.args[0])
+                if recv_is_mod:
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} reflection via '{full_call}()' on module"
+                    )
+                    return
+            for arg in node.args:
+                if not (isinstance(arg, ast.Constant) and isinstance(arg.value, str)):
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} non-literal '{full_call}()'"
+                    )
+                    return
+                for seg in arg.value.split("."):
+                    if seg in _ALWAYS_FORBIDDEN_REFLECTION_ATTRS or seg in _DANGEROUS_MODULE_ATTRS:
+                        self.dynamic_errors.append(
+                            f"{self.module_name}:{node.lineno} reflection via '{full_call}({arg.value!r})'"
+                        )
+                        return
+        elif attr == "methodcaller":
+            if outer_call is not None and outer_call.args:
+                recv_is_mod, _ = self._is_module_receiver(outer_call.args[0])
+                if recv_is_mod:
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} reflection via '{full_call}()' on module"
+                    )
+                    return
+            ok_m, m_name = _extract_str_arg(node, 0, ())
+            if not ok_m or m_name in _ALWAYS_FORBIDDEN_REFLECTION_ATTRS or m_name in _DANGEROUS_MODULE_ATTRS:
+                self.dynamic_errors.append(
+                    f"{self.module_name}:{node.lineno} reflection via '{full_call}()'"
+                )
+        elif attr == "call":
+            if not node.args:
+                return
+            first = node.args[0]
+            if isinstance(first, ast.Name):
+                if (
+                    (first.id in _DANGEROUS_BUILTINS and not self._is_safe_def(first.id))
+                    or first.id == "getattr"
+                    or self._get_dangerous_alias(first.id) is not None
+                ):
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} reflection via '{full_call}({first.id})'"
+                    )
+            elif isinstance(first, ast.Attribute):
+                root, full = self._resolve_attr_chain(first)
+                if root in _DANGEROUS_MODULES or full in _LOW_LEVEL_LOADERS_FULL or first.attr in _DANGEROUS_MODULE_ATTRS:
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} reflection via '{full_call}()'"
+                    )
+
+    # -- AST Node Visitors -------------------------------------------------
+
+    def visit_Module(self, node: ast.Module) -> None:
+        # Record top-level safe def/class names for deferred inner-function resolution,
+        # while visiting top-level statements strictly in execution order so calling
+        # builtin `compile()` on line 1 before `def compile()` on line 10 is still caught.
+        for stmt in node.body:
+            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                self._module_top_defs.setdefault(stmt.name, stmt.lineno)
+        for stmt in node.body:
+            self.visit(stmt)
+
+    def _visit_function_common(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+        # Visit decorators, defaults, annotations, and PEP 695 type_params in enclosing scope FIRST!
+        for dec in node.decorator_list:
+            self.visit(dec)
+        for tp in getattr(node, "type_params", ()):
+            self.visit(tp)
+        for d in node.args.defaults:
+            self.visit(d)
+        for d in node.args.kw_defaults:
+            if d is not None:
+                self.visit(d)
+        for arg in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs):
+            if arg.annotation is not None:
+                self.visit(arg.annotation)
+        if node.args.vararg and node.args.vararg.annotation:
+            self.visit(node.args.vararg.annotation)
+        if node.args.kwarg and node.args.kwarg.annotation:
+            self.visit(node.args.kwarg.annotation)
+        if node.returns is not None:
+            self.visit(node.returns)
+
+        # Register function name as safe local def in enclosing scope (e.g. `def compile(...)`)
+        self.cur.safe_defs.add(node.name)
+
+        # Open lexical child scope with parameters as safe local bindings
+        frame = _ScopeFrame()
+        for arg in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs):
+            frame.safe_defs.add(arg.arg)
+        if node.args.vararg:
+            frame.safe_defs.add(node.args.vararg.arg)
+        if node.args.kwarg:
+            frame.safe_defs.add(node.args.kwarg.arg)
+        self.scopes.append(frame)
+        for stmt in node.body:
+            self.visit(stmt)
+        self.scopes.pop()
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        self._visit_function_common(node)
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+        self._visit_function_common(node)
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        for dec in node.decorator_list:
+            self.visit(dec)
+        for tp in getattr(node, "type_params", ()):
+            self.visit(tp)
+        for base in node.bases:
+            self.visit(base)
+        for kw in node.keywords:
+            self.visit(kw.value)
+        self.cur.safe_defs.add(node.name)
+
+        self.scopes.append(_ScopeFrame())
+        for stmt in node.body:
+            self.visit(stmt)
+        self.scopes.pop()
+
+    def visit_Import(self, node: ast.Import) -> None:
+        for alias in node.names:
+            # CRITICAL FIX over v2: `import importlib.metadata` binds `importlib` -> `importlib`,
+            # NOT `importlib.metadata`! Only `asname` binds directly to the dotted leaf.
+            if alias.asname:
+                as_name = alias.asname
+                bound_mod = alias.name
+            else:
+                as_name = alias.name.split(".", 1)[0]
+                bound_mod = as_name
+            self.cur.module_aliases[as_name] = bound_mod
+            if alias.name == "importlib" or alias.name.startswith("importlib."):
+                self._imported_importlib = True
+
+            if _matches_forbidden_prefix(alias.name, self.forbidden):
+                self.layer_errors.append(
+                    f"{self.module_name}:{node.lineno} imports forbidden '{alias.name}'"
+                )
+            elif not self.allow_dynamic and alias.name in {
+                "importlib._bootstrap",
+                "importlib._bootstrap_external",
+                "_frozen_importlib",
+                "_frozen_importlib_external",
+                "_imp",
+            }:
+                self.dynamic_errors.append(
+                    f"{self.module_name}:{node.lineno} imports internal loader '{alias.name}'"
+                )
+
+    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+        resolved_base, escaped = _resolve_relative_module(
+            self.norm_mod_name, node.level, node.module, self.is_package_init
+        )
+        if escaped:
+            self.layer_errors.append(
+                f"{self.module_name}:{node.lineno} relative import escapes package root"
+            )
+        if resolved_base and _matches_forbidden_prefix(resolved_base, self.forbidden):
+            self.layer_errors.append(
+                f"{self.module_name}:{node.lineno} from-imports forbidden '{resolved_base}'"
+            )
+        else:
+            for alias in node.names:
+                if alias.name == "*":
+                    if any(
+                        bad.startswith(resolved_base + ".")
+                        for bad in self.forbidden
+                        if resolved_base
+                    ):
+                        self.layer_errors.append(
+                            f"{self.module_name}:{node.lineno} wildcard 'from {resolved_base} import *' exposes forbidden sublayer"
+                        )
+                    elif not self.allow_dynamic and resolved_base in _DANGEROUS_MODULES | {"ctypes"}:
+                        self.dynamic_errors.append(
+                            f"{self.module_name}:{node.lineno} wildcard import from sensitive module '{resolved_base}'"
+                        )
+                    continue
+                full_cand = (
+                    f"{resolved_base}.{alias.name}".strip(".") if resolved_base else alias.name
+                )
+                if _matches_forbidden_prefix(full_cand, self.forbidden):
+                    self.layer_errors.append(
+                        f"{self.module_name}:{node.lineno} from-imports forbidden submodule '{full_cand}'"
+                    )
+
+        if resolved_base == "importlib" or resolved_base.startswith("importlib."):
+            self._imported_importlib = True
+
+        # Track imported bindings
+        for alias in node.names:
+            if alias.name == "*":
+                continue
+            local_nm = alias.asname or alias.name
+            if resolved_base == "builtins" and alias.name in (*_DANGEROUS_BUILTINS, "getattr"):
+                self.cur.dangerous_aliases[local_nm] = f"builtins.{alias.name}"
+            elif resolved_base == "sys" and alias.name == "modules":
+                self.cur.sys_modules_aliases.add(local_nm)
+            elif resolved_base == "sys" and alias.name == "_getframe":
+                self.cur.dangerous_aliases[local_nm] = "sys._getframe"
+            elif resolved_base == "inspect" and alias.name == "currentframe":
+                self.cur.dangerous_aliases[local_nm] = "inspect.currentframe"
+            elif resolved_base == "ctypes" and alias.name in _DANGEROUS_CTYPES_ATTRS:
+                self.cur.dangerous_aliases[local_nm] = f"ctypes.{alias.name}"
+                if not self.allow_dynamic and alias.name == "pythonapi":
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} imports ctypes.pythonapi C-API bridge"
+                    )
+            elif resolved_base == "operator" and alias.name in {"call", "attrgetter", "methodcaller"}:
+                self.cur.dangerous_aliases[local_nm] = f"operator.{alias.name}"
+            elif resolved_base in _DANGEROUS_MODULES:
+                self.cur.dangerous_aliases[local_nm] = f"{resolved_base}.{alias.name}"
+            elif resolved_base and resolved_base not in _DANGEROUS_MODULES and alias.name in _DANGEROUS_BUILTINS:
+                self.cur.safe_defs.add(local_nm)
+
+    def visit_Assign(self, node: ast.Assign) -> None:
+        self.visit(node.value)
+        for target in node.targets:
+            self._bind_assignment_target(target, node.value)
+            self.visit(target)
+
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+        self.visit(node.annotation)
+        if node.value is not None:
+            self.visit(node.value)
+            self._bind_assignment_target(node.target, node.value)
+        self.visit(node.target)
+
+    def visit_NamedExpr(self, node: ast.NamedExpr) -> None:
+        self.visit(node.value)
+        self._bind_assignment_target(node.target, node.value)
+        self.visit(node.target)
+
+    def visit_Match(self, node: ast.Match) -> None:
+        self.visit(node.subject)
+        # Propagate dangerous match subjects (e.g. `match __import__: case loader:`)
+        subj_danger = False
+        if isinstance(node.subject, ast.Name) and (
+            (node.subject.id in _DANGEROUS_BUILTINS and not self._is_safe_def(node.subject.id))
+            or self._get_dangerous_alias(node.subject.id) is not None
+        ):
+            subj_danger = True
+        for case in node.cases:
+            if subj_danger:
+                for sub in ast.walk(case.pattern):
+                    if isinstance(sub, ast.MatchAs) and sub.name:
+                        self.cur.dangerous_aliases[sub.name] = "match_bound_dangerous"
+            self.visit(case.pattern)
+            if case.guard is not None:
+                self.visit(case.guard)
+            for stmt in case.body:
+                self.visit(stmt)
+
+    def visit_Name(self, node: ast.Name) -> None:
+        if self.allow_dynamic:
+            return
+        # Flag unshadowed bare references to `__import__`, `eval`, `exec`, `compile`
+        # in ANY Load position (catches `operator.call(__import__, ...)`, `functools.partial`,
+        # `IfExp`, `[__import__][0]`, `AnnAssign`, `Tuple` unpack, `match __import__`, lambdas!)
+        if isinstance(node.ctx, ast.Load) and node.id in _DANGEROUS_BUILTINS:
+            if not self._is_safe_def(node.id):
+                self.dynamic_errors.append(
+                    f"{self.module_name}:{node.lineno} references forbidden dynamic builtin '{node.id}'"
+                )
+
+    def visit_Attribute(self, node: ast.Attribute) -> None:
+        if not self.allow_dynamic:
+            if node.attr in {"__builtins__", "__globals__", "__subclasses__", "f_builtins"}:
+                self.dynamic_errors.append(
+                    f"{self.module_name}:{node.lineno} restricted reflection attribute '.{node.attr}'"
+                )
+            else:
+                root, full = self._resolve_attr_chain(node)
+                if root == "ctypes" and (
+                    node.attr in _DANGEROUS_CTYPES_ATTRS
+                    or any(seg in _DANGEROUS_CTYPES_ATTRS for seg in full.split(".")[1:])
+                ):
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} restricted ctypes native bridge '{full}'"
+                    )
+        self.generic_visit(node)
+
+    def visit_Subscript(self, node: ast.Subscript) -> None:
+        if not self.allow_dynamic:
+            if self._is_builtins_or_dangerous_dict_expr(node.value):
+                self.dynamic_errors.append(
+                    f"{self.module_name}:{node.lineno} subscript reflection on builtins/module namespace"
+                )
+            elif self._is_sys_modules_expr(node.value):
+                self._check_sys_modules_key(node.slice, node.lineno, "sys.modules[]")
+            elif self._is_namespace_dict_call(node.value):
+                if isinstance(node.slice, ast.Constant) and isinstance(node.slice.value, str):
+                    if node.slice.value in _SENSITIVE_NAMESPACE_KEYS:
+                        self.dynamic_errors.append(
+                            f"{self.module_name}:{node.lineno} namespace reflection '{node.slice.value}'"
+                        )
+                else:
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} non-literal globals()/locals() subscript"
+                    )
+        self.generic_visit(node)
+
+    def visit_Call(self, node: ast.Call) -> None:
+        if self.allow_dynamic:
+            self.generic_visit(node)
+            return
+
+        func = node.func
+
+        # Check chained calls like `getattr(x, 'import_module')('src.infra.db')` or
+        # `operator.attrgetter('import_module')(importlib)` before generic recursion.
+        if isinstance(func, ast.Call):
+            inner_func = func.func
+            if isinstance(inner_func, ast.Name) and inner_func.id == "getattr" and not self._is_safe_def("getattr"):
+                self._check_getattr_call(func, outer_call=node)
+                self._safe_call_arg_node_ids.add(id(func))
+            elif isinstance(inner_func, ast.Attribute):
+                r_in, full_in = self._resolve_attr_chain(inner_func)
+                if r_in == "operator" and inner_func.attr in {"attrgetter", "methodcaller"}:
+                    self._check_operator_call(inner_func.attr, func, full_in, outer_call=node)
+                    self._safe_call_arg_node_ids.add(id(func))
+
+        # Unwrap obfuscated call targets: NamedExpr / BoolOp / IfExp
+        unwrapped = func
+        if isinstance(unwrapped, ast.NamedExpr):
+            unwrapped = unwrapped.value
+        elif isinstance(unwrapped, ast.BoolOp):
+            for v in unwrapped.values:
+                if isinstance(v, ast.Name) and (
+                    (v.id in _DANGEROUS_BUILTINS and not self._is_safe_def(v.id))
+                    or v.id == "getattr"
+                    or self._get_dangerous_alias(v.id) is not None
+                ):
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} obfuscated boolean call on '{v.id}'"
+                    )
+        elif isinstance(unwrapped, ast.IfExp):
+            for branch in (unwrapped.body, unwrapped.orelse):
+                if isinstance(branch, ast.Name) and (
+                    (branch.id in _DANGEROUS_BUILTINS and not self._is_safe_def(branch.id))
+                    or branch.id == "getattr"
+                    or self._get_dangerous_alias(branch.id) is not None
+                ):
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} obfuscated conditional call on '{branch.id}'"
+                    )
+
+        # 1. Direct Name calls
+        if isinstance(unwrapped, ast.Name):
+            fname = unwrapped.id
+            mapped = self._get_dangerous_alias(fname)
+            if mapped:
+                if mapped.endswith(".import_module"):
+                    self._check_import_module_call(node, mapped)
+                elif mapped in {"operator.attrgetter", "operator.methodcaller", "operator.call"}:
+                    if id(node) not in self._safe_call_arg_node_ids:
+                        self._check_operator_call(mapped.split(".", 1)[1], node, mapped)
+                else:
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} calls dangerous alias '{fname}' -> '{mapped}'"
+                    )
+            elif fname == "getattr" and not self._is_safe_def("getattr"):
+                if id(node) not in self._safe_call_arg_node_ids:
+                    self._check_getattr_call(node)
+            elif fname == "vars" and not self._is_safe_def("vars") and len(node.args) == 1:
+                root, full = self._resolve_attr_chain(node.args[0])
+                if root in {"builtins", "__builtins__", "importlib", "ctypes", "sys"} or full in _DANGEROUS_MODULES:
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} vars() reflection on restricted module '{full or root}'"
+                    )
+
+        # 2. Attribute calls
+        elif isinstance(unwrapped, ast.Attribute):
+            attr = unwrapped.attr
+            # Check `sys.modules.get(...)` / `.pop(...)` / `.setdefault(...)`
+            if self._is_sys_modules_expr(unwrapped.value):
+                if attr in _SENSITIVE_SYS_MODULES_METHODS and node.args:
+                    self._check_sys_modules_key(node.args[0], node.lineno, f"sys.modules.{attr}()")
+                elif attr not in _SAFE_SYS_MODULES_METHODS and attr not in {"__contains__"}:
+                    if attr in {"values", "items"}:
+                        self.dynamic_errors.append(
+                            f"{self.module_name}:{node.lineno} sys.modules.{attr}() bulk reflection"
+                        )
+            # Check `builtins.__dict__.get(...)` or `globals().get('__builtins__')`
+            elif self._is_builtins_or_dangerous_dict_expr(unwrapped.value) and attr in _SENSITIVE_SYS_MODULES_METHODS:
+                self.dynamic_errors.append(
+                    f"{self.module_name}:{node.lineno} builtins/module dict .{attr}() reflection"
+                )
+            elif self._is_namespace_dict_call(unwrapped.value) and attr in _SENSITIVE_SYS_MODULES_METHODS:
+                ok_k, key_val = _extract_str_arg(node, 0, ())
+                if not ok_k or key_val in _SENSITIVE_NAMESPACE_KEYS:
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} globals()/locals().{attr}() reflection"
+                    )
+            else:
+                resolved_root, full_call = self._resolve_attr_chain(unwrapped)
+                if attr == "import_module" and resolved_root == "importlib":
+                    self._check_import_module_call(node, full_call)
+                elif attr == "__import__":
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} calls forbidden __import__()"
+                    )
+                elif resolved_root in {"builtins", "__builtins__"} and attr in {*_DANGEROUS_BUILTINS, "getattr"}:
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} calls '{full_call}()'"
+                    )
+                elif resolved_root == "operator" and attr in {"call", "attrgetter", "methodcaller"}:
+                    if id(node) not in self._safe_call_arg_node_ids:
+                        self._check_operator_call(attr, node, full_call)
+                elif (
+                    full_call in _LOW_LEVEL_LOADERS_FULL
+                    or attr in {"spec_from_file_location", "SourceFileLoader", "ExtensionFileLoader", "SourcelessFileLoader"}
+                ):
+                    self.dynamic_errors.append(
+                        f"{self.module_name}:{node.lineno} low-level dynamic loader '{full_call or attr}()'"
+                    )
+
+        self.generic_visit(node)
 
 
 def scan_python_ast_violations(
@@ -546,14 +1557,8 @@ def scan_python_ast_violations(
     is_package_init: bool | None = None,
 ) -> dict[str, list[str]]:
     """
-    Scope-aware static layer & dynamic-evasion analyzer for Python 3.14:
-    - Zero FP on `from re import compile`, user `def compile()`, `catalog.import_module(dto)`,
-      `getattr(model, 'eval', None)`, and `importlib.import_module(name='json')`;
-    - Catches `from importlib import import_module`, `from builtins import eval`, `builtins.eval`,
-      `__builtins__[...]`, `__import__(..., fromlist=['infra'])`, non-literal `getattr` on modules,
-      `operator.attrgetter`/`methodcaller`/`call`, walrus/lambda dynamic calls, low-level loaders
-      (`spec_from_file_location`, `SourceFileLoader`, `pkgutil.resolve_name`, `pydoc.locate`, `runpy`),
-      `__subclasses__()`, `from ....infra` escape, and `from src import *` wildcard ambiguity!
+    Hardened Python 3.14 scope-aware static layer & dynamic-evasion analyzer (v3 candidate).
+    Drop-in replacement for `protocol/smard_gatekeeper.py::scan_python_ast_violations`.
     """
     clean_src = source.lstrip("\ufeff")
     tree = ast.parse(clean_src)
@@ -561,206 +1566,18 @@ def scan_python_ast_violations(
         is_package_init = module_name.endswith(".__init__")
     norm_mod_name = module_name[:-9] if module_name.endswith(".__init__") else module_name
 
-    layer_errors: list[str] = []
-    dynamic_errors: list[str] = []
-
-    # Pass 1: collect local definitions and symbol bindings
-    local_safe_defs: set[str] = set()
-    dangerous_aliases: dict[str, str] = {}  # local_alias -> canonical_dangerous_target
-    module_aliases: dict[str, str] = {}     # local_alias -> imported_module_name
-
-    for top in tree.body:
-        if isinstance(top, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            local_safe_defs.add(top.name)
-
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                as_name = alias.asname or alias.name.split(".", 1)[0]
-                module_aliases[as_name] = alias.name
-                if _matches_forbidden_prefix(alias.name, forbidden_layer_prefixes):
-                    layer_errors.append(f"{module_name}:{node.lineno} imports forbidden '{alias.name}'")
-        elif isinstance(node, ast.ImportFrom):
-            resolved_base, escaped = _resolve_relative_module(norm_mod_name, node.level, node.module, bool(is_package_init))
-            if escaped:
-                layer_errors.append(f"{module_name}:{node.lineno} relative import escapes package root")
-            if resolved_base and _matches_forbidden_prefix(resolved_base, forbidden_layer_prefixes):
-                layer_errors.append(f"{module_name}:{node.lineno} from-imports forbidden '{resolved_base}'")
-            else:
-                for alias in node.names:
-                    if alias.name == "*":
-                        # Wildcard `from src import *` could pull `src.infra` if `src.infra` is under `resolved_base`!
-                        if any(bad.startswith(resolved_base + ".") for bad in forbidden_layer_prefixes if resolved_base):
-                            layer_errors.append(
-                                f"{module_name}:{node.lineno} wildcard 'from {resolved_base} import *' exposes forbidden sublayer"
-                            )
-                        continue
-                    full_cand = f"{resolved_base}.{alias.name}".strip(".") if resolved_base else alias.name
-                    if _matches_forbidden_prefix(full_cand, forbidden_layer_prefixes):
-                        layer_errors.append(f"{module_name}:{node.lineno} from-imports forbidden submodule '{full_cand}'")
-
-            # Track imported functions/aliases (e.g. `from re import compile` vs `from importlib import import_module`)
-            for alias in node.names:
-                local_nm = alias.asname or alias.name
-                if resolved_base == "builtins" and alias.name in (*_DANGEROUS_BUILTINS, "getattr"):
-                    dangerous_aliases[local_nm] = f"builtins.{alias.name}"
-                elif resolved_base in _DANGEROUS_MODULES:
-                    dangerous_aliases[local_nm] = f"{resolved_base}.{alias.name}"
-                elif resolved_base and resolved_base not in _DANGEROUS_MODULES and alias.name in _DANGEROUS_BUILTINS:
-                    local_safe_defs.add(local_nm)
-
-        # Catch walrus aliasing `fn := __import__` or simple assignment `fn = importlib.import_module`
-        elif isinstance(node, ast.NamedExpr) and isinstance(node.target, ast.Name):
-            if isinstance(node.value, ast.Name) and node.value.id in _DANGEROUS_BUILTINS:
-                dangerous_aliases[node.target.id] = node.value.id
-        elif isinstance(node, ast.Assign):
-            for t in node.targets:
-                if isinstance(t, ast.Name):
-                    if isinstance(node.value, ast.Name) and node.value.id in _DANGEROUS_BUILTINS:
-                        dangerous_aliases[t.id] = node.value.id
-                    elif (
-                        isinstance(node.value, ast.Attribute)
-                        and isinstance(node.value.value, ast.Name)
-                        and module_aliases.get(node.value.value.id) in _DANGEROUS_MODULES
-                    ):
-                        dangerous_aliases[t.id] = f"{module_aliases[node.value.value.id]}.{node.value.attr}"
-
-    if allow_dynamic_imports:
-        return {"layer_violations": sorted(set(layer_errors)), "dynamic_import_violations": []}
-
-    def _extract_str_arg(call_node: ast.Call, pos: int, kw_names: tuple[str, ...]) -> tuple[bool, str]:
-        if any(isinstance(a, ast.Starred) for a in call_node.args) or any(k.arg is None for k in call_node.keywords):
-            return False, ""
-        if len(call_node.args) > pos:
-            arg = call_node.args[pos]
-            if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
-                return True, arg.value
-            return False, ""
-        for kw in call_node.keywords:
-            if kw.arg in kw_names:
-                if isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
-                    return True, kw.value.value
-                return False, ""
-        return False, ""
-
-    def _check_import_module_call(call_node: ast.Call, label: str) -> None:
-        ok_lit, target_mod = _extract_str_arg(call_node, 0, ("name",))
-        if not ok_lit:
-            dynamic_errors.append(f"{module_name}:{call_node.lineno} non-literal {label}()")
-        elif target_mod.startswith("."):
-            pkg_kw = next((kw.value for kw in call_node.keywords if kw.arg == "package"), None)
-            if isinstance(pkg_kw, ast.Constant) and isinstance(pkg_kw.value, str):
-                lvl = len(target_mod) - len(target_mod.lstrip("."))
-                rem = target_mod.lstrip(".")
-                res, esc = _resolve_relative_module(pkg_kw.value, lvl, rem or None, is_package_init=True)
-                if esc or _matches_forbidden_prefix(res, forbidden_layer_prefixes):
-                    layer_errors.append(f"{module_name}:{call_node.lineno} dynamic {label}('{target_mod}') violates layer")
-            else:
-                dynamic_errors.append(f"{module_name}:{call_node.lineno} relative {label}('{target_mod}') without literal package")
-        elif _matches_forbidden_prefix(target_mod, forbidden_layer_prefixes):
-            layer_errors.append(f"{module_name}:{call_node.lineno} dynamic {label}('{target_mod}') violates layer")
-
-    # Pass 2: inspect calls, subscripts (`__builtins__[...]`), and MRO reflection (`__subclasses__`)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Subscript):
-            if isinstance(node.value, ast.Name) and node.value.id == "__builtins__":
-                dynamic_errors.append(f"{module_name}:{node.lineno} subscript access on __builtins__")
-            elif (
-                isinstance(node.value, ast.Attribute)
-                and node.value.attr == "__dict__"
-                and isinstance(node.value.value, ast.Name)
-                and (node.value.value.id == "builtins" or module_aliases.get(node.value.value.id) == "builtins")
-            ):
-                dynamic_errors.append(f"{module_name}:{node.lineno} builtins.__dict__ reflection")
-
-        if not isinstance(node, ast.Call):
-            continue
-
-        # Unwrap parenthesized/boolean/walrus call expressions like `(fn := __import__)(...)` or `(True and getattr)(...)`
-        func = node.func
-        if isinstance(func, ast.NamedExpr):
-            func = func.value
-        elif isinstance(func, ast.BoolOp) and func.values:
-            for v in func.values:
-                if isinstance(v, ast.Name) and (v.id in _DANGEROUS_BUILTINS or v.id == "getattr" or v.id in dangerous_aliases):
-                    dynamic_errors.append(f"{module_name}:{node.lineno} obfuscated boolean call on '{v.id}'")
-
-        # 1. Direct Name calls
-        if isinstance(func, ast.Name):
-            fname = func.id
-            mapped = dangerous_aliases.get(fname)
-            if mapped:
-                if mapped.endswith(".import_module"):
-                    _check_import_module_call(node, mapped)
-                else:
-                    dynamic_errors.append(f"{module_name}:{node.lineno} calls dangerous alias '{fname}' -> '{mapped}'")
-            elif fname in local_safe_defs:
-                continue
-            elif fname in _DANGEROUS_BUILTINS:
-                dynamic_errors.append(f"{module_name}:{node.lineno} calls forbidden dynamic builtin '{fname}()'")
-            elif fname == "getattr":
-                # Check if receiver is a known module/builtins OR attribute is dynamic/dangerous
-                recv_is_mod = (
-                    len(node.args) >= 1
-                    and isinstance(node.args[0], ast.Name)
-                    and (node.args[0].id in {"builtins", "__builtins__"} or node.args[0].id in module_aliases)
-                )
-                ok_attr, attr_val = _extract_str_arg(node, 1, ())
-                if not ok_attr:
-                    if recv_is_mod or any(isinstance(a, ast.Starred) for a in node.args):
-                        dynamic_errors.append(f"{module_name}:{node.lineno} non-literal getattr() on module/starred")
-                elif attr_val in {"__import__", "import_module", "__builtins__", "__subclasses__", "spec_from_file_location"}:
-                    dynamic_errors.append(f"{module_name}:{node.lineno} getattr() reflection on '{attr_val}'")
-                elif recv_is_mod and attr_val in {"eval", "exec", "compile", "locate", "resolve_name", "run_module"}:
-                    dynamic_errors.append(f"{module_name}:{node.lineno} getattr() on module for '{attr_val}'")
-                elif recv_is_mod:
-                    base_m = module_aliases.get(node.args[0].id, "") if isinstance(node.args[0], ast.Name) else ""
-                    cand_m = f"{base_m}.{attr_val}".strip(".")
-                    if _matches_forbidden_prefix(cand_m, forbidden_layer_prefixes):
-                        layer_errors.append(f"{module_name}:{node.lineno} getattr() accesses forbidden submodule '{cand_m}'")
-
-        # 2. Attribute calls (`obj.method(...)`)
-        elif isinstance(func, ast.Attribute):
-            attr = func.attr
-            if attr == "__subclasses__":
-                dynamic_errors.append(f"{module_name}:{node.lineno} MRO __subclasses__() introspection forbidden")
-                continue
-
-            # Identify root module of receiver chain (e.g. `importlib.util.spec_from_file_location`)
-            chain_parts: list[str] = [attr]
-            curr: ast.expr = func.value
-            while isinstance(curr, ast.Attribute):
-                chain_parts.append(curr.attr)
-                curr = curr.value
-            root_name = curr.id if isinstance(curr, ast.Name) else ""
-            resolved_root = module_aliases.get(root_name, root_name if root_name in {"builtins", "__builtins__"} else "")
-            full_call = ".".join([resolved_root, *reversed(chain_parts[:-1]), attr]).strip(".") if resolved_root else ""
-
-            if attr == "import_module" and resolved_root in {"importlib"}:
-                _check_import_module_call(node, full_call)
-            elif attr == "__import__":
-                dynamic_errors.append(f"{module_name}:{node.lineno} calls forbidden __import__()")
-            elif resolved_root in {"builtins", "__builtins__"} and attr in {*_DANGEROUS_BUILTINS, "getattr"}:
-                dynamic_errors.append(f"{module_name}:{node.lineno} calls '{full_call}()'")
-            elif resolved_root == "operator" and attr in {"call", "attrgetter", "methodcaller"}:
-                dynamic_errors.append(f"{module_name}:{node.lineno} reflection via '{full_call}()'")
-            elif (
-                full_call
-                in {
-                    "importlib.util.spec_from_file_location",
-                    "importlib.machinery.SourceFileLoader",
-                    "pkgutil.resolve_name",
-                    "pydoc.locate",
-                    "runpy.run_module",
-                    "runpy.run_path",
-                }
-                or attr in {"spec_from_file_location", "SourceFileLoader"}
-            ):
-                dynamic_errors.append(f"{module_name}:{node.lineno} low-level dynamic loader '{full_call or attr}()'")
+    visitor = _PythonAstSecurityVisitorV3(
+        module_name=module_name,
+        norm_mod_name=norm_mod_name,
+        is_package_init=bool(is_package_init),
+        forbidden_layer_prefixes=forbidden_layer_prefixes,
+        allow_dynamic_imports=allow_dynamic_imports,
+    )
+    visitor.visit(tree)
 
     return {
-        "layer_violations": sorted(set(layer_errors)),
-        "dynamic_import_violations": sorted(set(dynamic_errors)),
+        "layer_violations": sorted(set(visitor.layer_errors)),
+        "dynamic_import_violations": [] if allow_dynamic_imports else sorted(set(visitor.dynamic_errors)),
     }
 
 
@@ -798,7 +1615,14 @@ def _compute_envelope_mac(payload: dict[str, Any]) -> str:
     return hmac.new(_ENVELOPE_HMAC_KEY, canonical, hashlib.sha256).hexdigest()
 
 
-_EVIDENCE_TAG_DEFANG_RE = re.compile(r"\[\s*/?\s*e\s*v\s*i\s*d\s*e\s*n\s*c\s*e", re.IGNORECASE)
+_EVIDENCE_TAG_DEFANG_RE = re.compile(
+    r"\[\s*(?:"
+    r"/\s*e\s*v\s*i\s*d\s*e\s*n\s*c\s*e"
+    r"|(?-i:E\s*V\s*I\s*D\s*E\s*N\s*C\s*E)"
+    r"|e\s*v\s*i\s*d\s*e\s*n\s*c\s*e(?![A-Za-z0-9_])"
+    r")",
+    re.IGNORECASE,
+)
 
 
 def seal_external_evidence_envelope(
@@ -904,7 +1728,7 @@ def _is_strict_bool(val: Any) -> bool:
 
 
 def _is_strict_int(val: Any) -> bool:
-    return type(val) is int
+    return type(val) is int and (-MAX_SAFE_INT <= val <= MAX_SAFE_INT)
 
 
 def _is_finite_number(val: Any) -> bool:
@@ -936,7 +1760,27 @@ def strict_loads_json_bytes(raw_bytes: bytes) -> Any:
             obj[k] = v
         return obj
 
-    return json.loads(text, parse_constant=_no_nan_inf, object_pairs_hook=_no_dup_keys)
+    def _finite_float(s: str) -> float:
+        val = float(s)
+        if not math.isfinite(val):
+            raise ValueError(f"ERR_NON_FINITE_FLOAT: '{s}' overflows IEEE-754 finite range")
+        return val
+
+    def _reject_surrogates(obj: Any) -> None:
+        if isinstance(obj, str):
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in obj):
+                raise ValueError("ERR_UNPAIRED_SURROGATE: Unpaired UTF-16 surrogate forbidden in JSON bundle")
+        elif isinstance(obj, list):
+            for item in obj:
+                _reject_surrogates(item)
+        elif isinstance(obj, dict):
+            for k, v in obj.items():
+                _reject_surrogates(k)
+                _reject_surrogates(v)
+
+    parsed = json.loads(text, parse_constant=_no_nan_inf, parse_float=_finite_float, object_pairs_hook=_no_dup_keys)
+    _reject_surrogates(parsed)
+    return parsed
 
 
 def evaluate_pr_bundle(bundle: dict[str, Any]) -> tuple[int, list[str]]:
@@ -1018,6 +1862,8 @@ def evaluate_pr_bundle(bundle: dict[str, Any]) -> tuple[int, list[str]]:
     scanners_meta = bundle.get("scanner_telemetry")
     if scanners_meta is not None and not isinstance(scanners_meta, dict):
         errors.append("ERR_MALFORMED_BUNDLE: scanner_telemetry must be an object when present.")
+    elif scanners_meta is None and len(canon_code_files) > 0:
+        errors.append("ERR_ZERO_UNITS_ANALYZED: scanner_telemetry ausente ou nulo em PR de codigo.")
     elif isinstance(scanners_meta, dict) and len(canon_code_files) > 0:
         all_trivial_init = (
             all(cf.rsplit("/", 1)[-1] == "__init__.py" for cf in canon_code_files)
@@ -1160,6 +2006,50 @@ def _is_bom_sensitive_manifest(rel_posix: str) -> bool:
 def _is_test_or_bench_harness_path(rel_posix: str) -> bool:
     parts = rel_posix.split("/")
     return parts[0] in {"tests", "benchmarks"}
+
+
+
+def verify_bridge_coverage(
+    requirements: dict[str, int],
+    surface_files: dict[str, str],
+) -> tuple[int, dict[str, Any]]:
+    """
+    Deterministic 5-surface (.py/.ts/.rs/.ps1/.yml) bidirectional requirement coverage verifier
+    promoted from Rep04 (replacing tracey v1.4.0 & doc-lattice v7.4.1).
+    Exits non-zero (1) on any uncovered requirement, stale +N revision tag, or invalid NTFS path.
+    """
+    tag_re = re.compile(r"(?:r|req|verify)\[([A-Za-z0-9_.-]+)(?:\+([0-9]+))?\]")
+    covered: dict[str, list[dict[str, Any]]] = {req_id: [] for req_id in requirements}
+    stale_tags: list[dict[str, Any]] = []
+    unknown_tags: list[dict[str, Any]] = []
+    invalid_paths: list[str] = []
+
+    for rel_path, content in sorted(surface_files.items()):
+        canon, susp = canonicalize_repo_path_ntfs(rel_path)
+        if susp or not canon:
+            invalid_paths.append(rel_path)
+            continue
+        clean_text = content.lstrip("\ufeff")
+        for m in tag_re.finditer(clean_text):
+            req_id = m.group(1)
+            rev = int(m.group(2)) if m.group(2) is not None else 1
+            if req_id not in requirements:
+                unknown_tags.append({"path": canon, "req_id": req_id, "rev": rev})
+            elif rev != requirements[req_id]:
+                stale_tags.append({"path": canon, "req_id": req_id, "found_rev": rev, "expected_rev": requirements[req_id]})
+            else:
+                covered[req_id].append({"path": canon, "rev": rev})
+
+    uncovered = sorted(req_id for req_id, hits in covered.items() if not hits)
+    ok = not (uncovered or stale_tags or unknown_tags or invalid_paths)
+    return (0 if ok else 1), {
+        "ok": ok,
+        "uncovered_requirements": uncovered,
+        "stale_revision_tags": stale_tags,
+        "unknown_requirement_tags": unknown_tags,
+        "invalid_paths": invalid_paths,
+        "coverage_map": covered,
+    }
 
 
 def audit_worktree_hygiene(root: pathlib.Path) -> tuple[int, dict[str, Any]]:
