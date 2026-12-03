@@ -271,10 +271,12 @@ OPENAPI_SHOOTOUT_VECTORS: tuple[OpenApiVector, ...] = (
     OpenApiVector("oas31_10_compat_resp_type_arr_remove_null", "oas31_subtle", "MUST_PASS", "TN", "TN", "FP", "TN", "OpenAPI 3.1 response property narrowed ['string', 'null'] -> 'string' (FP in openapi-changes)"),
 
     # --- 3. Windows 11 / NTFS Specific Traps on OpenAPI 3.1 (4 cases) ---
-    OpenApiVector("win_01_ntfs_case_mismatch_local_ref", "windows_ntfs", "MUST_BLOCK", "FN", "FN", "FN", "TP", "Local $ref ./schemas/order.yaml mismatches on-disk ./schemas/Order.yaml (breaks Linux CI)"),
+    # Note: s09 baseline hardcodes `--allow-external-refs=false`, causing rc=123 on ALL external `$ref`s:
+    # incidental TP on win_01 (not NTFS case-aware) and FP on win_04 (rejects valid modular local `$ref`).
+    OpenApiVector("win_01_ntfs_case_mismatch_local_ref", "windows_ntfs", "MUST_BLOCK", "FN", "TP", "FN", "TP", "Local $ref ./schemas/order.yaml mismatches on-disk ./schemas/Order.yaml (breaks Linux CI)"),
     OpenApiVector("win_02_ntfs_ads_alternate_stream_path", "windows_ntfs", "MUST_BLOCK", "FN", "FN", "FN", "TP", "Revision supplied via NTFS Alternate Data Stream host.yaml:hidden.yaml"),
     OpenApiVector("win_03_oas31_crlf_utf8_bom_compatible", "windows_ntfs", "MUST_PASS", "TN", "TN", "TN", "TN", "OpenAPI 3.1 with jsonSchemaDialect + type arrays saved with UTF-8 BOM + CRLF"),
-    OpenApiVector("win_04_oas31_exact_case_local_ref_compatible", "windows_ntfs", "MUST_PASS", "TN", "TN", "TN", "TN", "Local $ref ./schemas/Order.yaml matches exact NTFS casing with compatible optional field"),
+    OpenApiVector("win_04_oas31_exact_case_local_ref_compatible", "windows_ntfs", "MUST_PASS", "TN", "FP", "TN", "TN", "Local $ref ./schemas/Order.yaml matches exact NTFS casing with compatible optional field"),
 )
 
 
@@ -543,6 +545,7 @@ def _materialize_openapi_pair(case_id: str, scratch: Path) -> tuple[Path, Path]:
 
 
 def run_raw_oasdiff(base_spec: Path, rev_spec: Path) -> dict[str, Any]:
+    """Run raw `oasdiff breaking --fail-on ERR` with upstream CLI defaults (allows local $ref)."""
     t0 = time.perf_counter()
     proc = subprocess.run(
         [
@@ -550,7 +553,6 @@ def run_raw_oasdiff(base_spec: Path, rev_spec: Path) -> dict[str, Any]:
             "breaking",
             str(base_spec),
             str(rev_spec),
-            "--allow-external-refs=false",
             "--fail-on",
             "ERR",
             "-f",
@@ -616,6 +618,7 @@ def run_openapi_changes_summary(base_spec: Path, rev_spec: Path) -> dict[str, An
 _DIALECT_RE = re.compile(r"^jsonSchemaDialect:\s*(\S+)", re.MULTILINE)
 _SERVER_URL_RE = re.compile(r"^\s*-\s*url:\s*(\S+)", re.MULTILINE)
 _LOCAL_REF_RE = re.compile(r"""\$ref:\s*['"]?(\.\.?/[^'"\s#]+)""")
+_REMOTE_REF_RE = re.compile(r"""\$ref:\s*['"]?(?:https?|file)://[^'"\s#]+""", re.IGNORECASE)
 _RESP_ENUM_BLOCK_RE = re.compile(r"enum:\s*\n((?:\s*-\s*[^\r\n]+\n?)+)")
 
 
@@ -681,8 +684,14 @@ def run_composed_hardened_openapi_gate(base_spec: Path, rev_spec: Path) -> dict[
     b_txt = base_spec.read_bytes().decode("utf-8-sig")
     r_txt = rev_spec.read_bytes().decode("utf-8-sig")
 
-    # 3. NTFS exact-case verification on local $ref paths (prevents Windows-passes / Linux-fails)
+    # 3. Block remote http(s)/file $ref SSRF and verify exact NTFS casing on local $ref paths
     for label, spec_path, spec_txt in (("base", base_spec, b_txt), ("revision", rev_spec, r_txt)):
+        if _REMOTE_REF_RE.search(spec_txt):
+            return {
+                "returncode": 2,
+                "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                "issues": [f"{label}:remote_external_ref_forbidden"],
+            }
         for m in _LOCAL_REF_RE.finditer(spec_txt):
             case_err = _verify_ntfs_exact_case_path(spec_path.parent, m.group(1))
             if case_err is not None:

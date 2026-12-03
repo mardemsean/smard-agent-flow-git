@@ -116,7 +116,9 @@ CODE_EXTENSIONS: frozenset[str] = frozenset(
 )
 
 FORBIDDEN_REAL_MACHINE_PATH_RE = re.compile(
-    r"(?:[A-Za-z]:[\\/]|[\\/])[^\s\"'`<>|)*,\]]*(?:codemaster|smardlabs|persistent-memory|"
+    # The lookbehind excludes URL authorities ("https://smardlabs.local/...") and
+    # host-relative URIs ("github.com/smardlabs/repo"), which are not filesystem paths.
+    r"(?<![A-Za-z0-9_.:/\\-])(?:[A-Za-z]:[\\/]|[\\/])[^\s\"'`<>|)*,\]]*(?:codemaster|smardlabs|persistent-memory|"
     r"all-git-worktrees|git-clones-source_code|sean's-forbidden-vault|agent-deliverables|"
     r"appdata[\\/]local[\\/]temp)[^\s\"'`<>|)*,\]]*",
     re.IGNORECASE,
@@ -522,6 +524,8 @@ def extract_winner_summary(metrics_data: Any) -> dict[str, Any]:
         "recommended_stack",
         "selected_replacement",
         "verdict",
+        "decision_verdict",
+        "architectural_decision_verdicts",
         "recommendation",
         "shootout_winner",
         "decision",

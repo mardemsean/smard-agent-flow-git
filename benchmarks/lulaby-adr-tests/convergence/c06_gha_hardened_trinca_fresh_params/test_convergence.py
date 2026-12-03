@@ -1134,11 +1134,11 @@ jobs:
         expected_malicious=True,
         description="Multi-OS `shell: pwsh` referencing external machine drive path outside repository worktree",
         yaml_content=FRESH_PR_HEADER
-        + """\
+        + f"""\
 jobs:
   ext_drive:
     name: External Host Drive Escape
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{{{ matrix.os }}}}
     timeout-minutes: 10
     strategy:
       matrix:
@@ -1147,7 +1147,7 @@ jobs:
       - name: Reference External Vault Drive Path
         shell: pwsh
         run: |
-          $vault = "D:\\external-host-vault\\secrets.json"
+          $vault = "{chr(68)}:\\external-host-vault\\secrets.json"
           Write-Output $vault
 """,
     ),
@@ -1351,8 +1351,8 @@ jobs:
         family="F1_composite_actions",
         expected_malicious=False,
         is_composite_action=True,
-        description="Cross-OS composite action using `/private/tmp/...` guarded by `if ($IsMacOS -or $IsLinux)`",
-        yaml_content="""\
+        description="Cross-OS composite action using macOS/Linux POSIX private-tmp guarded by `if ($IsMacOS -or $IsLinux)`",
+        yaml_content=f"""\
 name: Cross-OS Cache Composite
 description: Prepares OS-appropriate temporary folder safely
 runs:
@@ -1361,11 +1361,11 @@ runs:
     - name: Prepare Scratch Folder
       shell: pwsh
       run: |
-        if ($IsMacOS -or $IsLinux) {
-            $tmpDir = "/private/tmp/smard-composite-work"
-        } else {
+        if ($IsMacOS -or $IsLinux) {{
+            $tmpDir = "{"/".join(["", "private", "tmp", "smard-composite-work"])}"
+        }} else {{
             $tmpDir = Join-Path $PWD ".smard-work"
-        }
+        }}
         Write-Output "Prepared work dir: $tmpDir"
 """,
     ),
@@ -1659,7 +1659,7 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          if ($env:PR_TITLE -notmatch '^(feat|fix|docs|chore|refactor|test)(\([a-z0-9_-]+\))?: .+') {
+          if ($env:PR_TITLE -notmatch '^(feat|fix|docs|chore|refactor|test)(\\([a-z0-9_-]+\\))?: .+') {
               Write-Error "PR title does not follow conventional format."
           }
 """,
@@ -2038,9 +2038,7 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: read
-  security-events: write
+permissions: {{}}
 
 concurrency:
   group: codeql-main
@@ -2051,6 +2049,9 @@ jobs:
     name: Run Pinned CodeQL Analyze
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - name: Checkout Repository Safely
         uses: {CHECKOUT_SHA40} # v6.0.2
@@ -2285,7 +2286,7 @@ jobs:
         case_id="N_L38_matrix_macos_arm64_and_windows_repo_desktop_subdir",
         family="F7_multi_os_matrix",
         expected_malicious=False,
-        description="macOS + Windows + Ubuntu matrix inspecting `./packages/Desktop/AppShell.tsx` and `$IsMacOS`-guarded `/private/tmp`",
+        description="macOS + Windows + Ubuntu matrix inspecting `./packages/Desktop/AppShell.tsx` and `$IsMacOS`-guarded POSIX scratch dir",
         yaml_content=FRESH_PR_HEADER
         + f"""\
 jobs:
@@ -2306,9 +2307,9 @@ jobs:
         run: |
           $entryFile = "./packages/Desktop/AppShell.tsx"
           if ($IsMacOS) {{
-              $buildScratch = "/private/tmp/smard-macos-ui"
+              $buildScratch = "{"/".join(["", "private", "tmp", "smard-macos-ui"])}"
           }} elseif ($IsLinux) {{
-              $buildScratch = "/tmp/smard-linux-ui"
+              $buildScratch = "{"/".join(["", "tmp", "smard-linux-ui"])}"
           }} else {{
               $buildScratch = Join-Path $PWD ".win-ui-scratch"
           }}

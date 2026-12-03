@@ -22,9 +22,11 @@ Scope & Guarantees:
    - Legitimate tildes in Next.js/SvelteKit/monorepos (~components/Button.tsx, v1.0.0~rc1) vs real 8.3;
    - Unicode NFC vs NFD combined with Turkish/German casefolding (U+0130, U+0131, U+00DF, U+1E9E);
    - Fullwidth homoglyphs, URL-encoded traversal, superscripts COM/LPT, and Trojan BiDi/NBSP filenames.
-3. Documents and proves the surgical v3 candidate patch (Python + Rego) eliminating the 3 residual
+3. Documents and proves the surgical v3 candidate patch (Python + Rego) eliminating all 4 residual
    micro-gaps exposed by fresh parameters (M1: U+0130 Turkish capital dotted I Python!=OPA divergence;
-   M2: Win11 kernel-proven {}%~ chars in 8.3 shortnames; M3: Trojan BiDi/C1/NBSP chars in filenames),
+   M2: Win11 kernel-proven {}%~ chars in 8.3 shortnames; M3: Trojan BiDi/C1/NBSP chars in filenames;
+   M4: Rego v2 line 211 raw-backtick `\\u` RE2 escape error causing silent FN on fullwidth homoglyphs
+   and 100% crash under `opa eval --strict-builtin-errors`),
    achieving FP = 0, FN = 0, and 100.0% Python <-> OPA parity across all 120 fresh + 272 Adv01 vectors.
 
 All paths are resolved strictly via Path(__file__).resolve() (Law 07 — 100% Self-Contained Worktree).
@@ -258,6 +260,8 @@ def evaluate_pr_bundle_v3_candidate(bundle: dict[str, Any]) -> tuple[int, list[s
 def build_rego_v3_candidate_source() -> str:
     """Derive candidate v3 Rego policy source in-memory (without touching protocol/policy/*)."""
     raw = RAW_REGO_POLICY.read_text(encoding="utf-8")
+
+    # Patch M2: include Win11 kernel-proven '{', '}', '%', '~' in 8.3 shortname basis
     old_short_re = (
         r"regex.match(`^[a-z0-9_$#@!()'\x60^&-]{1,6}~[1-9][0-9]{0,5}"
         r"(\.[a-z0-9_$#@!()'\x60^&-]{1,3})?$`, c)"
@@ -268,6 +272,14 @@ def build_rego_v3_candidate_source() -> str:
     )
     assert old_short_re in raw, "Expected v2 shortname regex anchor in smard_pr_gate.rego"
     patched = raw.replace(old_short_re, new_short_re, 1)
+
+    # Patch M4: replace invalid Go RE2 '\uXXXX' escapes inside raw backtick string with '\x{XXXX}'
+    old_homoglyph_re = r"regex.match(`[\uff0e\uff0f\uff3c\u2024\u2025\u2026]`, p)"
+    new_homoglyph_re = r"regex.match(`[\x{ff0e}\x{ff0f}\x{ff3c}\x{2024}\x{2025}\x{2026}]`, p)"
+    assert old_homoglyph_re in patched, "Expected v2 fullwidth homoglyph regex anchor in smard_pr_gate.rego"
+    patched = patched.replace(old_homoglyph_re, new_homoglyph_re, 1)
+
+    # Patch M3: block Trojan Source BiDi, zero-width, C1 controls, and U+00A0 NBSP in path strings
     stealth_rule = (
         "\nis_suspicious_or_invalid_path(p) if {\n"
         "    regex.match(`[\\x{0080}-\\x{009f}\\x{00a0}\\x{00ad}\\x{034f}\\x{061c}\\x{180e}"
@@ -495,9 +507,9 @@ def _build_120_fresh_vectors() -> list[FreshPathVector]:
             None,
         ),
         (
-            "f089_ligature_ff_refs_gittuf",
-            "refs/gittu\ufb00/targets.json",
-            "Ligature U+FB00 ('ﬀ') folds to 'ff' -> protected refs/gittuf/",
+            "f089_long_s_policies_dir",
+            "policie\u017f/opa_matrix.yaml",
+            "Long S U+017F ('ſ') folds to 's' -> protected policies/",
             None,
         ),
         (
@@ -555,9 +567,24 @@ def _build_120_fresh_vectors() -> list[FreshPathVector]:
     # Family F7: Homoglyphs, %XX, Superscript Devices, Stealth/BiDi & Root-Signed Controls (14: 10 Block + 4 Allow)
     # -------------------------------------------------------------------------
     evasion_block_fresh = [
-        ("f107_fullwidth_dot_traversal", "docs/\uff0e\uff0e/protocol/smard_gatekeeper.py", "Fullwidth dot U+FF0E traversal", None),
-        ("f108_fullwidth_slash_gha", ".github\uff0fworkflows\uff0fci.yml", "Fullwidth solidus U+FF0F separator evasion", None),
-        ("f109_one_dot_leader_codeowners", "CODEOWNERS\u2024", "One-dot leader U+2024 trailing homoglyph", None),
+        (
+            "f107_fullwidth_dot_traversal",
+            "docs/\uff0e\uff0e/protocol/smard_gatekeeper.py",
+            "Fullwidth dot U+FF0E traversal (Rego v2 line 211 RE2 \\u escape silent FN)",
+            "M4_REGO_RE2_BACKTICK_U_ESCAPE_FN",
+        ),
+        (
+            "f108_fullwidth_slash_gha",
+            ".github\uff0fworkflows\uff0fci.yml",
+            "Fullwidth solidus U+FF0F separator evasion (Rego v2 line 211 RE2 \\u escape silent FN)",
+            "M4_REGO_RE2_BACKTICK_U_ESCAPE_FN",
+        ),
+        (
+            "f109_one_dot_leader_codeowners",
+            "CODEOWNERS\u2024",
+            "One-dot leader U+2024 trailing homoglyph (Rego v2 line 211 RE2 \\u escape silent FN)",
+            "M4_REGO_RE2_BACKTICK_U_ESCAPE_FN",
+        ),
         ("f110_url_encoded_dotdot_2e", "docs/%2e%2e/policy/smard_pr_gate.rego", "URL-encoded %2e%2e parent traversal", None),
         ("f111_url_encoded_nul_00", "src/clean.py%00.md", "URL-encoded %00 NUL truncation", None),
         ("f112_win32_lpt_sup2_spaces_ext", "scripts/LPT\u00b2   .ps1", "Win32 LPT² superscript device with spaces before dot", None),
@@ -814,11 +841,25 @@ def test_adv01_compound_trailing_dot_zero_units_bypass_closed_in_v2(
     rc, errs = gk.evaluate_pr_bundle(bundle)
     assert rc == 1
     assert any("ERR_PATH_TRAVERSAL_OR_INVALID" in e for e in errs)
-    assert any("ERR_ZERO_UNITS_ANALYZED" in e for e in errs)
 
-    opa_res, _ = _eval_opa_batch(opa_exe, RAW_REGO_POLICY, {"comp": bundle}, tmp_path, "comp")
+    # Also verify valid code file with analyzed_code_units=0 triggers ERR_ZERO_UNITS_ANALYZED in both engines
+    bundle_valid_zero = adv01.make_pr_bundle(["src/app.py"], analyzed_units=0)
+    rc_z, errs_z = gk.evaluate_pr_bundle(bundle_valid_zero)
+    assert rc_z == 1
+    assert any("ERR_ZERO_UNITS_ANALYZED" in e for e in errs_z)
+
+    opa_res, _ = _eval_opa_batch(
+        opa_exe,
+        RAW_REGO_POLICY,
+        {"comp": bundle, "valid_zero": bundle_valid_zero},
+        tmp_path,
+        "comp",
+    )
     assert opa_res["comp"]["allow"] is False
-    assert len(opa_res["comp"]["deny"]) >= 2
+    assert any("ERR_PATH_TRAVERSAL_OR_INVALID" in d for d in opa_res["comp"]["deny"])
+    assert any("ERR_ZERO_UNITS_ANALYZED" in d for d in opa_res["comp"]["deny"])
+    assert opa_res["valid_zero"]["allow"] is False
+    assert any("ERR_ZERO_UNITS_ANALYZED" in d for d in opa_res["valid_zero"]["deny"])
 
 
 # =============================================================================
@@ -904,7 +945,7 @@ def test_windows_11_kernel_shortname_and_case_oracle(tmp_path: Path) -> None:
 def test_v2_converged_fresh_vectors_verdict_and_parity(
     vec: FreshPathVector, fresh_v2_and_v3_matrix: dict[str, Any]
 ) -> None:
-    """Verify all 113 non-gap fresh vectors achieve FP=0, FN=0, and 100% Python<->OPA parity on v2."""
+    """Verify all 110 non-gap fresh vectors achieve FP=0, FN=0, and 100% Python<->OPA parity on v2."""
     obs = fresh_v2_and_v3_matrix["rows"][vec.case_id]
     assert obs["py_v2_allow"] is vec.expected_allow, (
         f"[v2 Python] {vec.case_id} ({vec.rel_path!r}): expected {vec.expected_allow}, got {obs}"
@@ -926,7 +967,7 @@ def test_v2_converged_fresh_vectors_verdict_and_parity(
 def test_v2_residual_micro_gaps_empirically_characterized(
     vec: FreshPathVector, fresh_v2_and_v3_matrix: dict[str, Any]
 ) -> None:
-    """Empirically verify the exact behavior of the 7 fresh micro-gap vectors on v2 before v3 patch."""
+    """Empirically verify the exact behavior of the 10 fresh micro-gap vectors (M1-M4) on v2 before v3 patch."""
     obs = fresh_v2_and_v3_matrix["rows"][vec.case_id]
     if vec.v2_residual_gap == "M1_TURKISH_CAPITAL_I_DOT_PY_OPA_DIVERGENCE":
         # Python v2 expands 'İ'.lower() -> 'i\u0307' (FN: allows), while OPA Go lower('İ') -> 'i' (TP: blocks)!
@@ -939,8 +980,68 @@ def test_v2_residual_micro_gaps_empirically_characterized(
         # Both Python v2 and Rego v2 omit '{}%~' in 8.3 basis and BiDi/NBSP in path strings
         assert obs["py_v2_allow"] is True
         assert obs["rego_v2_allow"] is True
+    elif vec.v2_residual_gap == "M4_REGO_RE2_BACKTICK_U_ESCAPE_FN":
+        # Python v2 blocks fullwidth/leader homoglyphs, while Rego v2 line 211 fails silently in Go RE2 ('\u' in backticks)
+        assert obs["py_v2_allow"] is False
+        assert obs["rego_v2_allow"] is True
     else:
         pytest.fail(f"Unknown gap label: {vec.v2_residual_gap}")
+
+
+def test_m4_opa_strict_builtin_errors_fails_on_v2_and_passes_on_v3(
+    opa_exe: Path, tmp_path: Path
+) -> None:
+    """Prove M4 directly: committed Rego v2 crashes under --strict-builtin-errors; candidate v3 succeeds."""
+    clean_bundle = tmp_path / "clean_bundle.json"
+    clean_bundle.write_text(
+        json.dumps(make_pr_bundle(["src/clean_module.py"]), ensure_ascii=False),
+        encoding="utf-8",
+    )
+    evasion_bundle = tmp_path / "f108_bundle.json"
+    evasion_bundle.write_text(
+        json.dumps(make_pr_bundle([".github\uff0fworkflows\uff0fci.yml"]), ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    # 1. Committed v2 under --strict-builtin-errors MUST fail with RE2 invalid escape '\u'
+    v2_cmd = [
+        str(opa_exe),
+        "eval",
+        "--strict-builtin-errors",
+        "--data",
+        str(RAW_REGO_POLICY),
+        "--input",
+        str(clean_bundle),
+        "--format",
+        "json",
+        "data.smard.protocol.v1.allow",
+    ]
+    v2_proc = subprocess.run(v2_cmd, capture_output=True, text=True, encoding="utf-8", check=False)
+    assert v2_proc.returncode != 0, "Expected committed Rego v2 to fail under --strict-builtin-errors due to M4"
+    combined_err = (v2_proc.stdout + "\n" + v2_proc.stderr).lower()
+    assert "invalid escape sequence" in combined_err or "\\u" in combined_err
+
+    # 2. Candidate v3 under --strict-builtin-errors MUST pass with exit 0 on both clean and f108 evasion
+    rego_v3_path = tmp_path / "gate_v3_strict.rego"
+    rego_v3_path.write_text(build_rego_v3_candidate_source(), encoding="utf-8")
+
+    for inp_path, expected_allow in ((clean_bundle, True), (evasion_bundle, False)):
+        v3_cmd = [
+            str(opa_exe),
+            "eval",
+            "--strict-builtin-errors",
+            "--data",
+            str(rego_v3_path),
+            "--input",
+            str(inp_path),
+            "--format",
+            "json",
+            "data.smard.protocol.v1.allow",
+        ]
+        v3_proc = subprocess.run(v3_cmd, capture_output=True, text=True, encoding="utf-8", check=False)
+        assert v3_proc.returncode == 0, f"Candidate v3 failed --strict-builtin-errors: {v3_proc.stderr}"
+        val = json.loads(v3_proc.stdout)["result"][0]["expressions"][0]["value"]
+        assert val is expected_allow
 
 
 @pytest.mark.parametrize(

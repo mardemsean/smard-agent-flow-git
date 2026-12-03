@@ -657,36 +657,52 @@ class SmardScipAstCompositeSelector:
 
         t0 = time.perf_counter()
         if self.ty_exe.is_file():
-            cmd = [
-                str(self.ty_exe),
-                "check",
-                "--project",
-                str(self.project_root),
-                "--no-respect-ignore-files",
-                "--python-version",
-                "3.14",
-            ]
-            if self.python_exe.is_file():
-                cmd.extend(["--python", str(self.python_exe)])
-            for s_root in layout.source_roots:
-                if s_root != self.project_root:
-                    cmd.extend(["--extra-search-path", str(s_root)])
-            proc = subprocess.run(
-                cmd,
-                cwd=str(self.project_root),
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                check=False,
-            )
-            elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
-            return TypeCheckResult(
-                passed=(proc.returncode == 0),
-                exit_code=proc.returncode,
-                elapsed_ms=elapsed,
-                diagnostics=(proc.stdout + "\n" + proc.stderr).strip(),
-            )
+            staging_dir: Path | None = None
+            try:
+                cmd = [
+                    str(self.ty_exe),
+                    "check",
+                    "--project",
+                    str(self.project_root),
+                    "--no-respect-ignore-files",
+                    "--python-version",
+                    "3.14",
+                ]
+                if self.python_exe.is_file():
+                    cmd.extend(["--python", str(self.python_exe)])
+                for s_root in layout.source_roots:
+                    if s_root != self.project_root:
+                        cmd.extend(["--extra-search-path", str(s_root)])
+                if layout.named_package_dirs:
+                    TMP_R09_ROOT.mkdir(parents=True, exist_ok=True)
+                    staging_dir = TMP_R09_ROOT / f"ty_pkgmap_{uuid.uuid4().hex[:8]}"
+                    staging_dir.mkdir(parents=True, exist_ok=True)
+                    for alias_pkg, target_dir in layout.named_package_dirs.items():
+                        if is_win32_reserved_name(alias_pkg):
+                            continue
+                        dest = staging_dir / alias_pkg
+                        if not dest.exists() and target_dir.is_dir():
+                            shutil.copytree(target_dir, dest)
+                    cmd.extend(["--extra-search-path", str(staging_dir)])
+                proc = subprocess.run(
+                    cmd,
+                    cwd=str(self.project_root),
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    check=False,
+                )
+                elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
+                return TypeCheckResult(
+                    passed=(proc.returncode == 0),
+                    exit_code=proc.returncode,
+                    elapsed_ms=elapsed,
+                    diagnostics=(proc.stdout + "\n" + proc.stderr).strip(),
+                )
+            finally:
+                if staging_dir is not None:
+                    shutil.rmtree(staging_dir, ignore_errors=True)
         return TypeCheckResult(passed=True, exit_code=0, elapsed_ms=0.0, diagnostics="ty binary unavailable")
 
     def _run_pyrefly_scip(self, layout: PackageLayout, events: list[SecurityEvent]) -> list[ScipOccurrence]:

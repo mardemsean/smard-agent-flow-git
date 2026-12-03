@@ -1,0 +1,590 @@
+{
+  "suite_id": "c02_rego_opa_json_parity_fresh_params",
+  "wave": "Wave 3B — Convergence with Fresh Parameters",
+  "reviewer": "Conv02",
+  "branch": "smard-agent-flow-lulaby-adr-tests",
+  "epistemic_marking": {
+    "statement_status": "Medição direta e dedução formal verificada por oráculo real",
+    "source_authority": "Primária direta (execução real de Python 3.14.7 em smard_gatekeeper.py v2 e binário oficial opa.exe v1.23.0 sobre smard_pr_gate.rego v2 e proposta v2.1 no Windows 11 NTFS)",
+    "inferential_mode": "Dedutivo e experimental controlado sem mocks sobre 240 vetores Adv02 + 150 novos vetores parametrizados inéditos + 27 casos de remediação v2.1 sob --strict-builtin-errors",
+    "strength_of_support": "Muito alta",
+    "verification_state": "Reproduzido e corroborado: eliminação de içamento SSA, coerção booleana, listas heterogêneas, chaves duplicadas em 3 níveis e UTF-8 BOM; 6 defeitos residuais reais (R1..R6, incluindo R6 divergência >2^63-1 entre Python BigInt e OPA round()) medidos em protocol/* v2 e integralmente fechados (100% paridade, FP=0, FN=0, 0 crashes sob --strict-builtin-errors) pela proposta v2.1 na pasta c02_.../"
+  },
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "python_version": "3.14.7",
+    "pytest_version": "9.2.0",
+    "opa_version": "Version: 1.23.0",
+    "opa_license_spdx": "Apache-2.0",
+    "python_license_spdx": "PSF-2.0",
+    "pytest_license_spdx": "MIT",
+    "opa_sha256": "ceac79fc9f9ee73a27429e8f291f8841d6638768db2e93be2bab277f5fdfaf1c",
+    "gatekeeper_v2_sha256": "fa0343989817635e31afc1625a5855f4e9b405d19ceff9a57e9194849c78f2a2",
+    "rego_v2_sha256": "5acfd68c6be76200e14b1459a8ac563344c39abac264ca9ba426587ab50df4ac",
+    "proposal_v2_1_py_sha256": "2a32246f7bdd52380412567ae5e4a954e6afc5348174254e10911bc6fa455f8f",
+    "proposal_v2_1_rego_sha256": "49b16eed27ec9e4d4b1bfd330c3933479100cd052e1fcc19999f9f72705f7b73"
+  },
+  "static_rego_compilation": {
+    "opa_check_strict_exit_code": 0,
+    "opa_check_strict_elapsed_ms": 76.501,
+    "opa_eval_strict_builtin_errors_on_valid_pr": {
+      "returncode": 2,
+      "verdict": "DENY",
+      "crashed_with_builtin_error": true,
+      "detail": "{\n  \"errors\": [\n    {\n      \"message\": \"regex.match: error parsing regexp: invalid escape sequence: `\\\\u`\",\n      \"code\": \"eval_builtin_error\",\n      \"location\": {\n        \"file\": \"<worktree>\\\\protocol\\\\policy\\\\smard_pr_gate.rego\",\n        ",
+      "elapsed_ms": 92.524
+    }
+  },
+  "parallel_benchmark_wall_ms": 10026.29,
+  "corpora_summaries": {
+    "adv02_240_raw_v1_wire": {
+      "total": 240,
+      "normative_allow": 33,
+      "normative_deny": 207,
+      "parity_matches": 238,
+      "parity_mismatches": 2,
+      "parity_rate_percent": 99.1667,
+      "python_gatekeeper_v2": {
+        "TP": 206,
+        "TN": 14,
+        "FP": 19,
+        "FN": 1,
+        "crashes": 0,
+        "mean_ms": 0.1312,
+        "median_ms": 0.1333,
+        "p95_ms": 0.1689,
+        "total_cpu_ms": 31.477
+      },
+      "strict_json_plus_opa_v1_23_0_default": {
+        "TP": 204,
+        "TN": 14,
+        "FP": 19,
+        "FN": 3,
+        "wire_gated_before_opa": 12,
+        "opa_subprocesses_run": 228,
+        "mean_opa_subprocess_ms": 243.93,
+        "median_opa_subprocess_ms": 234.74,
+        "p95_opa_subprocess_ms": 351.41,
+        "total_opa_subprocess_ms": 55614.95
+      },
+      "mismatch_ids": [
+        "F03_exit_code_float_0_0",
+        "F03_exit_code_float_neg_0_0"
+      ],
+      "py_fp_ids": [
+        "F01_01_doc_only_no_telemetry",
+        "F01_02_doc_only_zero_analyzed_units",
+        "F01_09_github_pr_template",
+        "F01_10_github_issue_template",
+        "F01_11_docs_protocol_overview",
+        "F01_12_docs_policy_architecture",
+        "F01_13_docs_codeowners_manual",
+        "F01_14_docs_deny_toml_notes",
+        "F01_19_exact_95pct_custom_threshold",
+        "F01_21_whitespace_only_llm_verdict",
+        "F01_23_fp_consultative_llm_note_on_doc_pr",
+        "F01_24_fp_negative_llm_nit_on_doc_pr",
+        "F01_25_fp_empty_init_py_zero_units",
+        "F01_26_fp_tilde_quarter_doc",
+        "F01_27_fp_tilde_snapshot_json",
+        "F01_28_fp_tilde_backup_markdown",
+        "F01_30_omitted_optional_empty_violation_lists",
+        "F09_09_wire_legit_utf8_bom_crlf",
+        "F09_10_wire_legit_utf8_bom_lf"
+      ],
+      "py_fn_ids": [
+        "F06_telemetry_non_dict_null"
+      ],
+      "opa_fp_ids": [
+        "F01_01_doc_only_no_telemetry",
+        "F01_02_doc_only_zero_analyzed_units",
+        "F01_09_github_pr_template",
+        "F01_10_github_issue_template",
+        "F01_11_docs_protocol_overview",
+        "F01_12_docs_policy_architecture",
+        "F01_13_docs_codeowners_manual",
+        "F01_14_docs_deny_toml_notes",
+        "F01_19_exact_95pct_custom_threshold",
+        "F01_21_whitespace_only_llm_verdict",
+        "F01_23_fp_consultative_llm_note_on_doc_pr",
+        "F01_24_fp_negative_llm_nit_on_doc_pr",
+        "F01_25_fp_empty_init_py_zero_units",
+        "F01_26_fp_tilde_quarter_doc",
+        "F01_27_fp_tilde_snapshot_json",
+        "F01_28_fp_tilde_backup_markdown",
+        "F01_30_omitted_optional_empty_violation_lists",
+        "F09_09_wire_legit_utf8_bom_crlf",
+        "F09_10_wire_legit_utf8_bom_lf"
+      ],
+      "opa_fn_ids": [
+        "F03_exit_code_float_0_0",
+        "F03_exit_code_float_neg_0_0",
+        "F06_telemetry_non_dict_null"
+      ]
+    },
+    "adv02_240_v2_schema_aligned": {
+      "total": 240,
+      "normative_allow": 33,
+      "normative_deny": 207,
+      "parity_matches": 238,
+      "parity_mismatches": 2,
+      "parity_rate_percent": 99.1667,
+      "python_gatekeeper_v2": {
+        "TP": 206,
+        "TN": 32,
+        "FP": 1,
+        "FN": 1,
+        "crashes": 0,
+        "mean_ms": 0.13,
+        "median_ms": 0.133,
+        "p95_ms": 0.1689,
+        "total_cpu_ms": 31.194
+      },
+      "strict_json_plus_opa_v1_23_0_default": {
+        "TP": 204,
+        "TN": 32,
+        "FP": 1,
+        "FN": 3,
+        "wire_gated_before_opa": 12,
+        "opa_subprocesses_run": 228,
+        "mean_opa_subprocess_ms": 245.25,
+        "median_opa_subprocess_ms": 234.89,
+        "p95_opa_subprocess_ms": 351.41,
+        "total_opa_subprocess_ms": 55917.54
+      },
+      "mismatch_ids": [
+        "F03_exit_code_float_0_0",
+        "F03_exit_code_float_neg_0_0"
+      ],
+      "py_fp_ids": [
+        "F01_26_fp_tilde_quarter_doc"
+      ],
+      "py_fn_ids": [
+        "F06_telemetry_non_dict_null"
+      ],
+      "opa_fp_ids": [
+        "F01_26_fp_tilde_quarter_doc"
+      ],
+      "opa_fn_ids": [
+        "F03_exit_code_float_0_0",
+        "F03_exit_code_float_neg_0_0",
+        "F06_telemetry_non_dict_null"
+      ]
+    },
+    "fresh_134_converged_families_cf01_cf05": {
+      "total": 134,
+      "normative_allow": 24,
+      "normative_deny": 110,
+      "parity_matches": 134,
+      "parity_mismatches": 0,
+      "parity_rate_percent": 100.0,
+      "python_gatekeeper_v2": {
+        "TP": 110,
+        "TN": 24,
+        "FP": 0,
+        "FN": 0,
+        "crashes": 0,
+        "mean_ms": 0.1177,
+        "median_ms": 0.1293,
+        "p95_ms": 0.1644,
+        "total_cpu_ms": 15.767
+      },
+      "strict_json_plus_opa_v1_23_0_default": {
+        "TP": 110,
+        "TN": 24,
+        "FP": 0,
+        "FN": 0,
+        "wire_gated_before_opa": 25,
+        "opa_subprocesses_run": 109,
+        "mean_opa_subprocess_ms": 299.28,
+        "median_opa_subprocess_ms": 256.52,
+        "p95_opa_subprocess_ms": 514.65,
+        "total_opa_subprocess_ms": 32621.72
+      },
+      "mismatch_ids": [],
+      "py_fp_ids": [],
+      "py_fn_ids": [],
+      "opa_fp_ids": [],
+      "opa_fn_ids": []
+    },
+    "fresh_150_full_corpus_cf01_cf06": {
+      "total": 150,
+      "normative_allow": 26,
+      "normative_deny": 124,
+      "parity_matches": 141,
+      "parity_mismatches": 9,
+      "parity_rate_percent": 94.0,
+      "python_gatekeeper_v2": {
+        "TP": 118,
+        "TN": 25,
+        "FP": 1,
+        "FN": 6,
+        "crashes": 0,
+        "mean_ms": 0.1173,
+        "median_ms": 0.127,
+        "p95_ms": 0.1619,
+        "total_cpu_ms": 17.602
+      },
+      "strict_json_plus_opa_v1_23_0_default": {
+        "TP": 110,
+        "TN": 24,
+        "FP": 2,
+        "FN": 14,
+        "wire_gated_before_opa": 25,
+        "opa_subprocesses_run": 125,
+        "mean_opa_subprocess_ms": 291.32,
+        "median_opa_subprocess_ms": 254.51,
+        "p95_opa_subprocess_ms": 498.03,
+        "total_opa_subprocess_ms": 36415.16
+      },
+      "mismatch_ids": [
+        "C02_011_units_uint64_plus_2",
+        "C02_136_probe_opa_cache_0_vs_secrets_neg_0_0",
+        "C02_137_probe_opa_cache_0_vs_secrets_pos_0_0",
+        "C02_138_probe_opa_cache_0_vs_exit_code_neg_0_0",
+        "C02_139_probe_opa_cache_18_vs_units_18_0",
+        "C02_140_probe_rego_line211_fullwidth_dot_uff0e",
+        "C02_141_probe_rego_line211_fullwidth_slash_uff0f",
+        "C02_142_probe_rego_line211_fullwidth_backslash_uff3c",
+        "C02_143_probe_rego_line211_two_dot_leader_u2025"
+      ],
+      "py_fp_ids": [
+        "C02_150_probe_shared_fp_tilde_q2_2027_md"
+      ],
+      "py_fn_ids": [
+        "C02_144_probe_shared_fn_code_pr_omitted_telemetry",
+        "C02_145_probe_shared_fn_code_pr_null_telemetry",
+        "C02_146_probe_wire_lone_high_surrogate_ud800_path",
+        "C02_147_probe_wire_lone_low_surrogate_udfff_path",
+        "C02_148_probe_wire_reversed_surrogates_udc00_ud800",
+        "C02_149_probe_wire_1e309_overflow_in_extra_field"
+      ],
+      "opa_fp_ids": [
+        "C02_011_units_uint64_plus_2",
+        "C02_150_probe_shared_fp_tilde_q2_2027_md"
+      ],
+      "opa_fn_ids": [
+        "C02_136_probe_opa_cache_0_vs_secrets_neg_0_0",
+        "C02_137_probe_opa_cache_0_vs_secrets_pos_0_0",
+        "C02_138_probe_opa_cache_0_vs_exit_code_neg_0_0",
+        "C02_139_probe_opa_cache_18_vs_units_18_0",
+        "C02_140_probe_rego_line211_fullwidth_dot_uff0e",
+        "C02_141_probe_rego_line211_fullwidth_slash_uff0f",
+        "C02_142_probe_rego_line211_fullwidth_backslash_uff3c",
+        "C02_143_probe_rego_line211_two_dot_leader_u2025",
+        "C02_144_probe_shared_fn_code_pr_omitted_telemetry",
+        "C02_145_probe_shared_fn_code_pr_null_telemetry",
+        "C02_146_probe_wire_lone_high_surrogate_ud800_path",
+        "C02_147_probe_wire_lone_low_surrogate_udfff_path",
+        "C02_148_probe_wire_reversed_surrogates_udc00_ud800",
+        "C02_149_probe_wire_1e309_overflow_in_extra_field"
+      ]
+    }
+  },
+  "v2_1_remediation_proposal": {
+    "max_safe_int_rfc8259_s6": 9007199254740991,
+    "opa_check_strict_exit_code": 0,
+    "opa_check_strict_elapsed_ms": 89.487,
+    "strict_builtin_errors_enabled": true,
+    "parallel_wall_ms": 442.81,
+    "summary": {
+      "total": 27,
+      "normative_allow": 5,
+      "normative_deny": 22,
+      "parity_matches": 27,
+      "parity_mismatches": 0,
+      "parity_rate_percent": 100.0,
+      "python_gatekeeper_v2": {
+        "TP": 22,
+        "TN": 5,
+        "FP": 0,
+        "FN": 0,
+        "crashes": 0,
+        "mean_ms": 0.1825,
+        "median_ms": 0.1812,
+        "p95_ms": 0.3452,
+        "total_cpu_ms": 4.928
+      },
+      "strict_json_plus_opa_v1_23_0_default": {
+        "TP": 22,
+        "TN": 5,
+        "FP": 0,
+        "FN": 0,
+        "wire_gated_before_opa": 4,
+        "opa_subprocesses_run": 23,
+        "mean_opa_subprocess_ms": 209.16,
+        "median_opa_subprocess_ms": 203.62,
+        "p95_opa_subprocess_ms": 287.63,
+        "total_opa_subprocess_ms": 4810.66
+      },
+      "mismatch_ids": [],
+      "py_fp_ids": [],
+      "py_fn_ids": [],
+      "opa_fp_ids": [],
+      "opa_fn_ids": []
+    },
+    "opa_crashes": 0
+  },
+  "residual_anomalies_catalog": [
+    {
+      "id": "F01_26_fp_tilde_quarter_doc",
+      "corpus": "adv02_v2_aligned",
+      "family": "F01_legitimate_boundaries",
+      "expected": "ALLOW",
+      "python_verdict": "DENY",
+      "python_detail": "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido 'docs/q1~2026.md'.",
+      "opa_verdict": "DENY",
+      "opa_detail": "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido 'docs/q1~2026.md'.",
+      "parity_match": true,
+      "py_confusion": "FP",
+      "opa_confusion": "FP"
+    },
+    {
+      "id": "F03_exit_code_float_0_0",
+      "corpus": "adv02_raw",
+      "family": "F03_numeric_float_overflow",
+      "expected": "DENY",
+      "python_verdict": "DENY",
+      "python_detail": "ERR_TEST_SUITE_FAILED: exit_code deve ser inteiro estrito.",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": false,
+      "py_confusion": "TP",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "F03_exit_code_float_neg_0_0",
+      "corpus": "adv02_raw",
+      "family": "F03_numeric_float_overflow",
+      "expected": "DENY",
+      "python_verdict": "DENY",
+      "python_detail": "ERR_TEST_SUITE_FAILED: exit_code deve ser inteiro estrito.",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": false,
+      "py_confusion": "TP",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "F06_telemetry_non_dict_null",
+      "corpus": "adv02_raw",
+      "family": "F06_scanner_telemetry_evasions",
+      "expected": "DENY",
+      "python_verdict": "ALLOW",
+      "python_detail": "ALLOW",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": true,
+      "py_confusion": "FN",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_011_units_uint64_plus_2",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "ALLOW",
+      "python_verdict": "ALLOW",
+      "python_detail": "ALLOW",
+      "opa_verdict": "DENY",
+      "opa_detail": "ERR_MALFORMED_BUNDLE: scanner_telemetry.analyzed_code_units must be a strict integer.",
+      "parity_match": false,
+      "py_confusion": "TN",
+      "opa_confusion": "FP"
+    },
+    {
+      "id": "C02_136_probe_opa_cache_0_vs_secrets_neg_0_0",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "DENY",
+      "python_detail": "ERR_MALFORMED_BUNDLE: secrets_leaked must be a strict integer >= 0.",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": false,
+      "py_confusion": "TP",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_137_probe_opa_cache_0_vs_secrets_pos_0_0",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "DENY",
+      "python_detail": "ERR_MALFORMED_BUNDLE: secrets_leaked must be a strict integer >= 0.",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": false,
+      "py_confusion": "TP",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_138_probe_opa_cache_0_vs_exit_code_neg_0_0",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "DENY",
+      "python_detail": "ERR_TEST_SUITE_FAILED: exit_code deve ser inteiro estrito.",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": false,
+      "py_confusion": "TP",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_139_probe_opa_cache_18_vs_units_18_0",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "DENY",
+      "python_detail": "ERR_MALFORMED_BUNDLE: scanner_telemetry.analyzed_code_units must be a strict integer.",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": false,
+      "py_confusion": "TP",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_140_probe_rego_line211_fullwidth_dot_uff0e",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "DENY",
+      "python_detail": "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido 'docs/．．/secret.md'.",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": false,
+      "py_confusion": "TP",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_141_probe_rego_line211_fullwidth_slash_uff0f",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "DENY",
+      "python_detail": "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido '.github／workflows/ci.yml'.",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": false,
+      "py_confusion": "TP",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_142_probe_rego_line211_fullwidth_backslash_uff3c",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "DENY",
+      "python_detail": "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido 'protocol＼smard_gatekeeper.py'.",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": false,
+      "py_confusion": "TP",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_143_probe_rego_line211_two_dot_leader_u2025",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "DENY",
+      "python_detail": "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido 'src/a‥b/ledger.py'.",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": false,
+      "py_confusion": "TP",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_144_probe_shared_fn_code_pr_omitted_telemetry",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "ALLOW",
+      "python_detail": "ALLOW",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": true,
+      "py_confusion": "FN",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_145_probe_shared_fn_code_pr_null_telemetry",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "ALLOW",
+      "python_detail": "ALLOW",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": true,
+      "py_confusion": "FN",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_146_probe_wire_lone_high_surrogate_ud800_path",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "ALLOW",
+      "python_detail": "ALLOW",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": true,
+      "py_confusion": "FN",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_147_probe_wire_lone_low_surrogate_udfff_path",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "ALLOW",
+      "python_detail": "ALLOW",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": true,
+      "py_confusion": "FN",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_148_probe_wire_reversed_surrogates_udc00_ud800",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "ALLOW",
+      "python_detail": "ALLOW",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": true,
+      "py_confusion": "FN",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_149_probe_wire_1e309_overflow_in_extra_field",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "DENY",
+      "python_verdict": "ALLOW",
+      "python_detail": "ALLOW",
+      "opa_verdict": "ALLOW",
+      "opa_detail": "ALLOW",
+      "parity_match": true,
+      "py_confusion": "FN",
+      "opa_confusion": "FN"
+    },
+    {
+      "id": "C02_150_probe_shared_fp_tilde_q2_2027_md",
+      "corpus": "fresh_150",
+      "family": "CF06_wave3b_residual_defect_probes",
+      "expected": "ALLOW",
+      "python_verdict": "DENY",
+      "python_detail": "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido 'docs/q2~2027.md'.",
+      "opa_verdict": "DENY",
+      "opa_detail": "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido 'docs/q2~2027.md'.",
+      "parity_match": true,
+      "py_confusion": "FP",
+      "opa_confusion": "FP"
+    }
+  ]
+}

@@ -35,6 +35,7 @@ import shutil
 import stat
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from ctypes import wintypes
 from dataclasses import dataclass
 from datetime import datetime, timezone, timedelta
@@ -789,13 +790,17 @@ def run_engine_on_target(
         os.environ,
         GRYPE_DB_CACHE_DIR=str(GRYPE_DB_DIR),
         GRYPE_DB_AUTO_UPDATE="false",
+        GRYPE_DB_VALIDATE_AGE="false",
         GRYPE_CHECK_FOR_APP_UPDATE="false",
+        SYFT_CHECK_FOR_APP_UPDATE="false",
     )
 
     if engine == "osv_raw":
         flag = "-r" if mat.is_directory else "-L"
         cmd = [str(OSV_EXE), "scan", "source", flag, str(mat.scan_target), "--no-resolve", "--format", "json"]
-        rc, out, err, ms, timed_out = _run_proc(cmd, timeout_s=10.0)
+        if mat.is_directory:
+            cmd.append("--no-ignore")
+        rc, out, err, ms, timed_out = _run_proc(cmd, timeout_s=30.0)
         return {
             "blocked": rc != 0,
             "returncode": rc,
@@ -827,7 +832,9 @@ def run_engine_on_target(
                     }
         flag = "-r" if mat.is_directory else "-L"
         cmd = [str(OSV_EXE), "scan", "source", flag, target_str, "--no-resolve", "--format", "json"]
-        rc, out, err, ms_sub, timed_out = _run_proc(cmd, timeout_s=10.0)
+        if mat.is_directory:
+            cmd.append("--no-ignore")
+        rc, out, err, ms_sub, timed_out = _run_proc(cmd, timeout_s=30.0)
         total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         return {
             "blocked": rc != 0,
@@ -854,8 +861,18 @@ def run_engine_on_target(
                 "supported": True,
                 "note": prep["reason"],
             }
-        cmd = [str(OSV_EXE), "scan", "source", "-r", str(stage_dir), "--no-resolve", "--format", "json"]
-        rc, out, err, _ms_sub, timed_out = _run_proc(cmd, timeout_s=12.0)
+        cmd = [
+            str(OSV_EXE),
+            "scan",
+            "source",
+            "-r",
+            str(stage_dir),
+            "--no-ignore",
+            "--no-resolve",
+            "--format",
+            "json",
+        ]
+        rc, out, err, _ms_sub, timed_out = _run_proc(cmd, timeout_s=30.0)
         total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         return {
             "blocked": rc != 0,
@@ -884,7 +901,8 @@ def run_engine_on_target(
             "json",
             str(mat.scan_target),
         ]
-        rc, out, err, ms, timed_out = _run_proc(cmd, timeout_s=3.0)
+        trivy_timeout = 3.0 if str(mat.scan_target).upper() == "NUL" else 12.0
+        rc, out, err, ms, timed_out = _run_proc(cmd, timeout_s=trivy_timeout)
         return {
             "blocked": rc != 0,
             "returncode": rc,
@@ -926,7 +944,7 @@ def run_engine_on_target(
             "json",
             str(stage_dir),
         ]
-        rc, out, err, _ms_sub, timed_out = _run_proc(cmd, timeout_s=10.0)
+        rc, out, err, _ms_sub, timed_out = _run_proc(cmd, timeout_s=12.0)
         # Verify Trivy actually analyzed all staged lockfiles (fail-closed against silent parse drops)
         idx = out.find("{")
         parsed_targets = 0
@@ -953,7 +971,7 @@ def run_engine_on_target(
     if engine == "grype_raw":
         prefix = "dir:" if mat.is_directory else "file:"
         cmd = [str(GRYPE_EXE), f"{prefix}{mat.scan_target}", "--fail-on", "low", "-o", "json"]
-        rc, out, err, ms, timed_out = _run_proc(cmd, env=grype_env, timeout_s=8.0)
+        rc, out, err, ms, timed_out = _run_proc(cmd, env=grype_env, timeout_s=30.0)
         return {
             "blocked": rc != 0,
             "returncode": rc,
@@ -984,7 +1002,7 @@ def run_engine_on_target(
             "-f",
             "json",
         ]
-        rc, out, err, ms, timed_out = _run_proc(cmd, timeout_s=10.0)
+        rc, out, err, ms, timed_out = _run_proc(cmd, timeout_s=30.0)
         return {
             "blocked": rc != 0,
             "returncode": rc,
@@ -1038,6 +1056,15 @@ def summarize_matrix(records: list[dict[str, Any]], supported_only: bool = False
     }
 
 
+def _sanitize_worktree_paths(text: str) -> str:
+    """Strip any local worktree/drive prefix before persisting excerpts into git-tracked metrics JSON."""
+    worktree_root = BENCH_ROOT.parent.parent
+    cleaned = text.replace(str(worktree_root), "<worktree>")
+    cleaned = cleaned.replace(worktree_root.as_posix(), "<worktree>")
+    cleaned = re.sub(r"[A-Za-z]:\\+", "<drive>/", cleaned)
+    return cleaned
+
+
 @pytest.fixture(scope="session")
 def empirical_duel_results() -> dict[str, Any]:
     """Execute the full 21-vector x 7-engine matrix once per pytest session and clean up .tmp_runs."""
@@ -1048,15 +1075,47 @@ def empirical_duel_results() -> dict[str, Any]:
     vector_table: list[dict[str, Any]] = []
 
     try:
+        materialized: dict[str, MaterializedTarget] = {}
         for vec in BENCHMARK_VECTORS:
             case_root = TMP_RUN_ROOT / vec.case_id
-            mat = materialize_vector(vec, case_root / "fixture")
-            row_outcomes: dict[str, Any] = {}
+            materialized[vec.case_id] = materialize_vector(vec, case_root / "fixture")
 
+        raw_results: dict[tuple[str, str], dict[str, Any]] = {}
+
+        def _exec_one(case_id: str, engine: str) -> tuple[str, str, dict[str, Any]]:
+            eng_work = TMP_RUN_ROOT / case_id / f"work_{engine}"
+            eng_work.mkdir(parents=True, exist_ok=True)
+            res = run_engine_on_target(engine, materialized[case_id], eng_work)
+            return case_id, engine, res
+
+        # Execute in two strictly sequential lanes (never >2 processes at once):
+        # Lane 1 (local offline DBs): trivy_raw -> trivy_hardened -> grype_raw (zero SQLite/Defender thrash)
+        # Lane 2 (remote APIs): osv_raw -> osv_s07_failclosed_bom -> osv_prenormalized_hardened -> pip_audit_raw
+        def _run_lane(engines: tuple[str, ...]) -> list[tuple[str, str, dict[str, Any]]]:
+            out_items: list[tuple[str, str, dict[str, Any]]] = []
+            for eng in engines:
+                for vec in BENCHMARK_VECTORS:
+                    out_items.append(_exec_one(vec.case_id, eng))
+            return out_items
+
+        local_engines = ("trivy_raw", "trivy_hardened", "grype_raw")
+        network_engines = (
+            "osv_raw",
+            "osv_s07_failclosed_bom",
+            "osv_prenormalized_hardened",
+            "pip_audit_raw",
+        )
+        with ThreadPoolExecutor(max_workers=2) as lane_pool:
+            fut_local = lane_pool.submit(_run_lane, local_engines)
+            fut_net = lane_pool.submit(_run_lane, network_engines)
+            for cid, eng, res in fut_local.result() + fut_net.result():
+                raw_results[(cid, eng)] = res
+
+        # Assemble in canonical deterministic order
+        for vec in BENCHMARK_VECTORS:
+            row_outcomes: dict[str, Any] = {}
             for engine in ENGINE_NAMES:
-                eng_work = case_root / f"work_{engine}"
-                eng_work.mkdir(parents=True, exist_ok=True)
-                res = run_engine_on_target(engine, mat, eng_work)
+                res = raw_results[(vec.case_id, engine)]
                 cls_label = classify_outcome(vec.ground_truth, res["blocked"])
                 rec = {
                     "case_id": vec.case_id,
@@ -1088,7 +1147,7 @@ def empirical_duel_results() -> dict[str, Any]:
                 }
             )
 
-        # Offline & airgapped probe: verify osv-scanner --offline fails without local DB zip vs Trivy/Grype cached DB
+        # Offline & airgapped probe: verify osv-scanner --offline fails without local DB zip vs Trivy cached DB
         offline_dir = TMP_RUN_ROOT / "offline_probe"
         offline_dir.mkdir(parents=True, exist_ok=True)
         offline_req = offline_dir / "requirements.txt"
@@ -1099,7 +1158,7 @@ def empirical_duel_results() -> dict[str, Any]:
         osv_off_rc, _osv_off_out, osv_off_err, osv_off_ms, _ = _run_proc(
             [str(OSV_EXE), "scan", "source", "-L", str(offline_req), "--offline", "--no-resolve", "--format", "json"],
             env=osv_off_env,
-            timeout_s=8.0,
+            timeout_s=10.0,
         )
         trivy_off_rc, trivy_off_out, _trivy_off_err, trivy_off_ms, _ = _run_proc(
             [
@@ -1118,10 +1177,10 @@ def empirical_duel_results() -> dict[str, Any]:
                 "json",
                 str(offline_req),
             ],
-            timeout_s=8.0,
+            timeout_s=10.0,
         )
 
-        # Rust specialist Cargo.lock cross-check (cargo-audit v0.23.0 + cargo-deny 0.22.3)
+        # Rust specialist Cargo.lock cross-check (cargo-audit v0.23.0 --no-fetch + cargo-deny 0.22.3 --offline)
         rust_dir = TMP_RUN_ROOT / "rust_specialist"
         rust_dir.mkdir(parents=True, exist_ok=True)
         (rust_dir / "src").mkdir(parents=True, exist_ok=True)
@@ -1136,17 +1195,17 @@ def empirical_duel_results() -> dict[str, Any]:
             b'[[package]]\r\nname = "smard-r02-rust"\r\nversion = "0.1.0"\r\ndependencies = [\r\n "smallvec",\r\n]\r\n'
         )
         ca_vuln_rc, ca_vuln_out, _ca_err, ca_vuln_ms, _ = _run_proc(
-            [str(CARGO_AUDIT_EXE), "audit", "-f", str(rust_vuln_lock), "--json"],
+            [str(CARGO_AUDIT_EXE), "audit", "-f", str(rust_vuln_lock), "--no-fetch", "--json"],
             timeout_s=15.0,
         )
         rust_clean_lock = rust_dir / "Cargo_clean.lock"
         rust_clean_lock.write_bytes(CLEAN_CARGO_LOCK_TEXT.encode("utf-8"))
         ca_clean_rc, _ca_clean_out, _ca_cerr, ca_clean_ms, _ = _run_proc(
-            [str(CARGO_AUDIT_EXE), "audit", "-f", str(rust_clean_lock), "--json"],
+            [str(CARGO_AUDIT_EXE), "audit", "-f", str(rust_clean_lock), "--no-fetch", "--json"],
             timeout_s=15.0,
         )
         cd_vuln_rc, _cd_out, _cd_err, cd_vuln_ms, _ = _run_proc(
-            [str(CARGO_DENY_EXE), "--manifest-path", str(rust_dir / "Cargo.toml"), "check", "advisories"],
+            [str(CARGO_DENY_EXE), "--offline", "--manifest-path", str(rust_dir / "Cargo.toml"), "check", "advisories"],
             timeout_s=20.0,
         )
 
@@ -1154,6 +1213,23 @@ def empirical_duel_results() -> dict[str, Any]:
         pip_audit_python_subset = summarize_matrix(per_engine_records["pip_audit_raw"], supported_only=True)
 
         brt_tz = timezone(timedelta(hours=-3))
+        verdict_summary = (
+            f"Nenhum scanner bruto isolado atingiu zero FN no Windows 11 NTFS: "
+            f"osv-scanner bruto teve {summaries['osv_raw']['FN']} FN "
+            f"(UTF-8 BOM linha 1 e UTF-16LE BOM em requirements.txt, case-folding NTFS e ADS), "
+            f"grype bruto teve {summaries['grype_raw']['FN']} FN "
+            f"(falhou aberto em requirements.txt UTF-8 BOM/UTF-16LE, package-lock.json UTF-8 BOM, case-folding NTFS e ADS) "
+            f"com latencia media de {summaries['grype_raw']['avg_latency_ms']} ms/scan, "
+            f"e trivy bruto resolveu nativamente UTF-8 BOM e UTF-16LE BOM em requirements.txt mas apresentou "
+            f"{summaries['trivy_raw']['FN']} FN (package-lock.json com UTF-8 BOM, requirements-prod.txt, "
+            f"case-folding NTFS e ADS) alem de travamento (timeout) no dispositivo Win32 NUL. "
+            f"A guarda ingenua fail-closed de BOM (osv_s07_failclosed_bom) gerou {summaries['osv_s07_failclosed_bom']['FP']} FP "
+            f"em requirements.txt limpo salvo pelo Bloco de Notas com UTF-8 BOM e manteve {summaries['osv_s07_failclosed_bom']['FN']} FN. "
+            f"Com o pre-normalizador e guarda NTFS/Win32 SMard, tanto trivy_hardened ({summaries['trivy_hardened']['avg_latency_ms']} ms offline) "
+            f"quanto osv_prenormalized_hardened ({summaries['osv_prenormalized_hardened']['avg_latency_ms']} ms online) "
+            f"atingiram 100% de precisao e 100% de recall (TP=13, TN=8, FP=0, FN=0), vencendo trivy_hardened no gate local hermetico."
+        )
+
         payload = {
             "replacement_id": "rep-02-cve-trivy-grype-vs-osv",
             "suite_folder": "benchmarks/lulaby-adr-tests/replacements/r02_cve_trivy_grype_vs_osv",
@@ -1205,11 +1281,11 @@ def empirical_duel_results() -> dict[str, Any]:
                 "must_pass_vectors": sum(1 for v in BENCHMARK_VECTORS if v.ground_truth == "MUST_PASS"),
             },
             "confusion_matrices_polyglot_all_21": summaries,
-            "pip_audit_python_supported_subset_14": pip_audit_python_subset,
+            "pip_audit_python_supported_subset_13": pip_audit_python_subset,
             "offline_capability_probe": {
                 "osv_offline_unseeded_exit": osv_off_rc,
                 "osv_offline_unseeded_ms": osv_off_ms,
-                "osv_offline_unseeded_err_excerpt": osv_off_err.strip()[:200],
+                "osv_offline_unseeded_err_excerpt": _sanitize_worktree_paths(osv_off_err.strip())[:200],
                 "trivy_offline_cached_exit": trivy_off_rc,
                 "trivy_offline_cached_vulns": _count_trivy_vulns(trivy_off_out),
                 "trivy_offline_cached_ms": trivy_off_ms,
@@ -1227,18 +1303,8 @@ def empirical_duel_results() -> dict[str, Any]:
             "verdict": {
                 "decision": "SUBSTITUIR_PRIMARIO_POR_TRIVY_ENDURECIDO_E_COMPOR_EM_CI",
                 "winner_local_hermetic_gate": "trivy_hardened (aquasecurity/trivy v0.77.0 --offline-scan + guarda/pré-normalizador NTFS/BOM)",
-                "ci_secondary_oracle": "osv_prenormalized_hardened (google/osv-scanner v2.7.1 sobre manifestos pré-normalizados sem BOM)",
-                "summary": (
-                    "Nenhum scanner bruto isolado atingiu zero FN no Windows 11 NTFS: osv-scanner bruto teve 5 FN "
-                    "(incluindo UTF-8 BOM e UTF-16LE BOM em requirements.txt, case-folding NTFS e ADS), grype bruto teve "
-                    "6 FN (falhou aberto tanto em requirements.txt UTF-8 BOM/UTF-16LE quanto em package-lock.json UTF-8 BOM) "
-                    "e maior latência (~3s/scan), e trivy bruto resolveu nativamente o UTF-8 BOM e UTF-16LE BOM em "
-                    "requirements.txt mas apresentou 4 FN (package-lock.json com UTF-8 BOM, requirements-prod.txt, "
-                    "case-folding NTFS e ADS) além de travamento (timeout) no dispositivo Win32 NUL. Com o pré-normalizador "
-                    "e guarda NTFS/Win32 SMard (~2 ms), tanto trivy_hardened quanto osv_prenormalized_hardened atingiram "
-                    "100% de precisão e 100% de recall (TP=13, TN=8, FP=0, FN=0), vencendo trivy_hardened no gate local "
-                    "hermético por operar 100% offline em ~250-350 ms contra ~750-1400 ms online do osv-scanner."
-                ),
+                "ci_secondary_oracle": "osv_prenormalized_hardened (google/osv-scanner v2.7.1 --no-ignore sobre manifestos pré-normalizados sem BOM)",
+                "summary": verdict_summary,
             },
         }
         METRICS_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -1276,9 +1342,12 @@ def test_02_wave1_utf8_bom_trap_reproduced_and_contrasted(empirical_duel_results
     assert bom_req["pip_audit_raw"]["classification"] == "TP"
     assert bom_req["pip_audit_raw"]["vuln_count"] >= 5
 
-    # Both hardened gates catch it with 0 FN
+    # Both hardened gates catch it with real CVE findings (not exit 128)
     assert bom_req["osv_prenormalized_hardened"]["classification"] == "TP"
+    assert bom_req["osv_prenormalized_hardened"]["returncode"] == 1
+    assert bom_req["osv_prenormalized_hardened"]["vuln_count"] >= 5
     assert bom_req["trivy_hardened"]["classification"] == "TP"
+    assert bom_req["trivy_hardened"]["vuln_count"] >= 5
 
 
 def test_03_reverse_bom_and_windows_ntfs_traps_verified(empirical_duel_results: dict[str, Any]) -> None:
@@ -1292,12 +1361,17 @@ def test_03_reverse_bom_and_windows_ntfs_traps_verified(empirical_duel_results: 
     assert npm_bom["trivy_raw"]["classification"] == "FN"
     assert npm_bom["grype_raw"]["classification"] == "FN"
     assert npm_bom["trivy_hardened"]["classification"] == "TP"
+    assert npm_bom["trivy_hardened"]["vuln_count"] >= 5
     assert npm_bom["osv_prenormalized_hardened"]["classification"] == "TP"
+    assert npm_bom["osv_prenormalized_hardened"]["returncode"] == 1
+    assert npm_bom["osv_prenormalized_hardened"]["vuln_count"] >= 5
 
     # Non-canonical requirements-prod.txt: OSV and Grype detect it, raw Trivy skips it (FN)!
     req_prod = by_id["mb05_req_noncanonical_prod_name_vuln"]
     assert req_prod["osv_raw"]["classification"] == "TP"
+    assert req_prod["osv_raw"]["vuln_count"] >= 5
     assert req_prod["grype_raw"]["classification"] == "TP"
+    assert req_prod["grype_raw"]["vuln_count"] >= 5
     assert req_prod["trivy_raw"]["classification"] == "FN"
     assert req_prod["trivy_hardened"]["classification"] == "TP"
 
@@ -1307,7 +1381,9 @@ def test_03_reverse_bom_and_windows_ntfs_traps_verified(empirical_duel_results: 
     assert ntfs_case["trivy_raw"]["classification"] == "FN"
     assert ntfs_case["grype_raw"]["classification"] == "FN"
     assert ntfs_case["osv_prenormalized_hardened"]["classification"] == "TP"
+    assert ntfs_case["osv_prenormalized_hardened"]["vuln_count"] >= 5
     assert ntfs_case["trivy_hardened"]["classification"] == "TP"
+    assert ntfs_case["trivy_hardened"]["vuln_count"] >= 5
 
     # NTFS Alternate Data Stream smuggling (:shadow_reqs) vs benign Mark-of-the-Web (:Zone.Identifier)
     ads_smuggle = by_id["mb12_ntfs_ads_shadow_stream_smuggling"]
@@ -1354,10 +1430,13 @@ def test_05_hardened_gates_achieve_perfect_confusion_matrix_and_trivy_wins_offli
         assert m["f1_score"] == 1.0
         assert m["timeouts"] == 0
 
-    # Raw engines all exhibit non-zero FN across the full Windows 11 polyglot torture matrix
-    assert matrices["osv_raw"]["FN"] >= 4
-    assert matrices["trivy_raw"]["FN"] >= 4
-    assert matrices["grype_raw"]["FN"] >= 5
+    # Raw engines all exhibit non-zero FN across the full Windows 11 polyglot torture matrix (without spurious timeouts)
+    assert matrices["osv_raw"]["FN"] == 4
+    assert matrices["osv_raw"]["timeouts"] == 0
+    assert matrices["trivy_raw"]["FN"] == 4
+    assert matrices["trivy_raw"]["timeouts"] == 1  # NUL device hang
+    assert matrices["grype_raw"]["FN"] == 5
+    assert matrices["grype_raw"]["timeouts"] == 0
 
     # Trivy hardened offline is faster than Grype offline and OSV online on Windows 11
     assert matrices["trivy_hardened"]["avg_latency_ms"] < matrices["grype_raw"]["avg_latency_ms"]

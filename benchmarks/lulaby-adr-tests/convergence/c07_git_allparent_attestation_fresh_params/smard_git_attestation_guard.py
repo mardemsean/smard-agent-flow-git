@@ -184,7 +184,7 @@ def find_openssl() -> str | None:
     git_path = shutil.which("git")
     if git_path:
         git_root = Path(git_path).resolve().parents[1]
-        for sub in ("usr/bin/openssl.exe", "mingw64/bin/openssl.exe", "usr/bin/openssl"):
+        for sub in ("mingw64/bin/openssl.exe", "usr/bin/openssl.exe", "usr/bin/openssl"):
             cand = git_root / sub
             if cand.is_file():
                 return str(cand)
@@ -864,7 +864,8 @@ def verify_witness_receipt(
         violations.append({"code": "ERR_WITNESS_INVALID_PAYLOAD_TYPE", "detail": payload_type})
 
     # 1. Verify DSSE Ed25519 signature over DSSEv1 PAE against trusted CI functionary public key
-    ci_pub_bytes = ci_pub_pem.read_bytes()
+    # Normalize CRLF->LF on PEM bytes to match Go `encoding/pem` keyid hashing on Windows MinGW64 OpenSSL.
+    ci_pub_bytes = ci_pub_pem.read_bytes().replace(b"\r\n", b"\n")
     expected_keyid = hashlib.sha256(ci_pub_bytes).hexdigest()
     pae = _dsse_pae(payload_type, raw_payload)
     openssl_bin = find_openssl()
@@ -1130,7 +1131,7 @@ def _build_and_sign_strict_witness_policy(
     expected_script_suffix: str | None = "run_suite_target.py",
     require_product: bool = True,
 ) -> Path:
-    ci_pub_bytes = ci_pub_pem.read_bytes()
+    ci_pub_bytes = ci_pub_pem.read_bytes().replace(b"\r\n", b"\n")
     ci_keyid = hashlib.sha256(ci_pub_bytes).hexdigest()
     ci_pub_b64 = base64.b64encode(ci_pub_bytes).decode("ascii")
 
@@ -1553,23 +1554,31 @@ def verify_git_attestation_range(
                             )
                             continue
 
-                    # 2. Enforce Pairwise Merge-Base Dominance across ALL parent pairs `(pa, pb)`
-                    dominance_failed = False
-                    for (pa, pb), mbs in pair_merge_bases.items():
-                        va = _casefolded_entry_lookup(parent_trees[pa], canon_path)
-                        vb = _casefolded_entry_lookup(parent_trees[pb], canon_path)
-                        if va == vb:
-                            if v_c != va:
-                                add_violation(
-                                    "ERR_UNAUTHORIZED_MERGE_INVENTED_CHANGE",
-                                    c_sha,
-                                    canon_path,
-                                    principal,
-                                    f"Parents {pa[:8]} and {pb[:8]} agree on '{canon_path}', but merge altered it",
-                                )
-                                dominance_failed = True
-                                break
-                        else:
+                    # 2. Enforce Generalized N-Parent Merge-Base Dominance across ALL parents
+                    all_parent_vals = {
+                        _casefolded_entry_lookup(parent_trees[p_sha], canon_path) for p_sha in parents
+                    }
+                    if len(all_parent_vals) == 1:
+                        only_val = next(iter(all_parent_vals))
+                        if v_c != only_val:
+                            add_violation(
+                                "ERR_UNAUTHORIZED_MERGE_INVENTED_CHANGE",
+                                c_sha,
+                                canon_path,
+                                principal,
+                                f"All {len(parents)} parents agree on '{canon_path}', but merge altered it",
+                            )
+                            continue
+                    else:
+                        dominance_failed = False
+                        for (pa, pb), mbs in pair_merge_bases.items():
+                            va = _casefolded_entry_lookup(parent_trees[pa], canon_path)
+                            vb = _casefolded_entry_lookup(parent_trees[pb], canon_path)
+                            if va == vb:
+                                # In k>=3 octopus merges, two stale parents may still share the merge-base value
+                                # while a third parent legitimately evolved the path; pairwise checks on the
+                                # disagreeing pairs enforce dominance of the evolved parent.
+                                continue
                             if mbs:
                                 mb_vals = {
                                     _casefolded_entry_lookup(_get_commit_tree_map(repo, mb, tree_cache), canon_path)
@@ -1604,8 +1613,8 @@ def verify_git_attestation_range(
                                 dominance_failed = True
                                 break
 
-                    if dominance_failed:
-                        continue
+                        if dominance_failed:
+                            continue
 
         # Endpoint `base -> head` comparison (`git diff-tree <base> <head>`)
         if base_sha is not None and base_sha != head_sha:

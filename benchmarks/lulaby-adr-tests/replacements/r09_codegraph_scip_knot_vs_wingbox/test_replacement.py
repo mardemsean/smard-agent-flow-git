@@ -231,11 +231,26 @@ def test_03_utf8_bom_pyproject_src_layout_and_named_package_dir_shootout(isolate
     guard_imports = [ln for ln in guard.sexp_text.splitlines() if ln.startswith("(imports ")]
     assert len(guard_imports) == 1  # src/ resolved, but named billing_core STILL missed by roots.py:42!
 
-    # 3. arbor 3.1.1: misses callers across named package-dir `billing_core.settlement`
+    # 3. arbor 3.1.1: does NOT parse pyproject.toml `[tool.setuptools.package-dir]` (0 `imports` edges);
+    #    links bare-name `settle_invoice(...)` heuristically, and misses aliased imports from named package-dir
     _run_proc([str(ARBOR_EXE), "index", str(isolated_ws)], cwd=isolated_ws)
+    arb_graph = json.loads((isolated_ws / ".arbor" / "graph.json").read_text(encoding="utf-8"))
+    arb_import_edges = [e for _, _, e in arb_graph["graph"]["edges"] if e.get("kind") == "imports"]
+    assert arb_import_edges == []
     _, _, arb_call_out, _ = _run_proc([str(ARBOR_EXE), "callers", "settle_invoice", str(isolated_ws), "--json"], cwd=isolated_ws)
     arb_callers = json.loads(arb_call_out).get("callers", [])
-    assert arb_callers == []
+    assert any(c.get("name") == "execute_settlement" for c in arb_callers)
+
+    (app_dir / "orchestrator_alias.py").write_text(
+        "from billing_core.settlement import settle_invoice as run_settle\n\n"
+        "def execute_alias(amount: int) -> int:\n"
+        "    return run_settle(amount)\n",
+        encoding="utf-8",
+    )
+    _run_proc([str(ARBOR_EXE), "index", str(isolated_ws), "--no-cache"], cwd=isolated_ws)
+    _, _, arb_alias_out, _ = _run_proc([str(ARBOR_EXE), "callers", "settle_invoice", str(isolated_ws), "--json"], cwd=isolated_ws)
+    arb_alias_names = {c.get("name") for c in json.loads(arb_alias_out).get("callers", [])}
+    assert "execute_alias" not in arb_alias_names
 
     # 4. graphicle 0.1.22: marks `billing_core.settlement` as external (`"external": true`) in module imports
     gr_out = isolated_ws / "gr_out"
@@ -246,12 +261,14 @@ def test_03_utf8_bom_pyproject_src_layout_and_named_package_dir_shootout(isolate
     gr_json = json.loads((gr_out / ".graphicle" / "graph.json").read_text(encoding="utf-8"))
     assert any(n.get("external") is True and "billing_core" in n.get("id", "") for n in gr_json.get("nodes", []))
 
-    # 5. Composite Winner (`SmardScipAstCompositeSelector`): resolves BOTH `src/` AND named `billing_core` via AST + SCIP!
+    # 5. Composite Winner (`SmardScipAstCompositeSelector`): resolves BOTH `src/` AND named `billing_core` (direct & aliased) via AST + SCIP!
     comp = r09_sel.SmardScipAstCompositeSelector(isolated_ws)
     bundle = comp.select_context("execute_settlement", max_tokens=2600)
     orch_edges = set(bundle.graph_edges.get("app/orchestrator.py::execute_settlement", ()))
+    alias_edges = set(bundle.graph_edges.get("app/orchestrator_alias.py::execute_alias", ()))
     assert "src/ledger_core/journal.py::record_journal" in orch_edges
     assert "packages/billing_v2/settlement.py::settle_invoice" in orch_edges
+    assert "packages/billing_v2/settlement.py::settle_invoice" in alias_edges
     assert comp.check_types_fast().passed is True
 
 
@@ -1081,10 +1098,10 @@ def run_shootout_evaluation(write_json: bool = False) -> dict[str, Any]:
         windows_ops_cost = {
             "wingbox_0_19_2_raw": "Médio (Python + 10 pacotes CPython tree-sitter; lento por multiprocessing spawn no Windows)",
             "wingbox_0_19_2_hardened_guard": "Alto (requer cópia de staging + git init efêmero por invocação no NTFS)",
-            "scip_python_0_6_8": "Inviável no Windows 11 nativo (Node.js v26 + Pyright; quebra na partida em PythonEnvironment.ts:4 + exige pip no venv)",
-            "arbor_3_1_1": "Baixo (1 binário nativo Rust Windows x64 de ~13 MB, MIT, zero daemon)",
-            "graphicle_0_1_22": "Baixo (1 binário nativo Rust Windows x64 MSVC, Apache-2.0, zero daemon no modo --code-only)",
-            "repomix_1_19_0": "Médio-Alto (Node.js v26 + 129 pacotes npm + WASM Tree-sitter; ~700-1400 ms por chamada)",
+            "scip_python_0_6_8": "Inviável no Windows 11 nativo (Node.js + Pyright; quebra na partida em PythonEnvironment.ts:4)",
+            "arbor_3_1_1": "Baixo (1 binário nativo Rust Windows x64 de 33,2 MB [zip 7,7 MB], MIT, zero daemon)",
+            "graphicle_0_1_22": "Baixo (1 binário nativo Rust Windows x64 MSVC de 139,4 MB [zip 72,4 MB], Apache-2.0, zero daemon no modo --code-only)",
+            "repomix_1_19_0": "Médio-Alto (Node.js + 129 pacotes npm + WASM Tree-sitter; ~700-1400 ms por chamada)",
             "smard_ast_s10_baseline": "Muito baixo (Python 3.14 stdlib puro, zero dependências externas)",
             "smard_scip_ast_ty_composite": "Baixo (Python 3.14 stdlib + binários Rust isolados pyrefly 1.5.2 e ty 1.1.0 MIT em venv uv, zero daemon)",
         }
@@ -1114,6 +1131,14 @@ def run_shootout_evaluation(write_json: bool = False) -> dict[str, Any]:
                 "failures": [r for r in recs if r["classification"] in {"FP", "FN"}],
             }
 
+        w_sum = summary_by_candidate["smard_scip_ast_ty_composite"]
+        wb_raw_sum = summary_by_candidate["wingbox_0_19_2_raw"]
+        wb_grd_sum = summary_by_candidate["wingbox_0_19_2_hardened_guard"]
+        arb_sum = summary_by_candidate["arbor_3_1_1"]
+        gr_sum = summary_by_candidate["graphicle_0_1_22"]
+        rm_sum = summary_by_candidate["repomix_1_19_0"]
+        s10_sum = summary_by_candidate["smard_ast_s10_baseline"]
+
         payload: dict[str, Any] = {
             "replacement_suite_id": "r09_codegraph_scip_knot_vs_wingbox",
             "mission": "Rep09 (Wave 3A — Code-Graph, Call-Graph & SCIP Context Indexer Shootout)",
@@ -1131,17 +1156,17 @@ def run_shootout_evaluation(write_json: bool = False) -> dict[str, Any]:
                 "pytest_version": pytest.__version__,
                 "isolated_tools_relpath": "benchmarks/lulaby-adr-tests/.bench-tools/r09",
                 "binaries_tested": {
-                    "wingbox": "0.19.2 (MIT)",
-                    "scip_python": "0.6.8 (MIT, npm @sourcegraph/scip-python)",
-                    "arbor": "3.1.1 (MIT, Rust Windows x86_64 SHA256=8bc37799...)",
-                    "graphicle": "0.1.22 (Apache-2.0, Rust Windows x86_64 MSVC SHA256=92b6d8d5...)",
-                    "repomix": "1.19.0 (MIT, npm repomix)",
-                    "pyrefly": "1.5.2 (MIT, Rust SCIP indexer --report-scip)",
-                    "ty": "1.1.0 (MIT, Astral Rust Python type checker)",
+                    "wingbox": "0.19.2 (SPDX: MIT, exe SHA256=adc212e2...)",
+                    "scip_python": "0.6.8 (SPDX: MIT, npm @sourcegraph/scip-python)",
+                    "arbor": "3.1.1 (SPDX: MIT, Rust Windows x86_64 zip SHA256=8bc37799..., exe SHA256=c8f5b122...)",
+                    "graphicle": "0.1.22 (SPDX: Apache-2.0, Rust Windows x86_64 MSVC zip SHA256=92b6d8d5..., exe SHA256=9faebc16...)",
+                    "repomix": "1.19.0 (SPDX: MIT, npm repomix)",
+                    "pyrefly": "1.5.2 (SPDX: MIT, Rust SCIP indexer --report-scip, exe SHA256=556d7830...)",
+                    "ty": "1.1.0 (SPDX: MIT, Astral Rust Python type checker, exe SHA256=4f2fa83b...)",
                 },
                 "disqualified_in_deep_research": {
-                    "raultov/knot": "v1.16.2 (MIT, Rust) — Sem binário Windows x86_64 nos releases oficiais (apenas Linux/macOS) e exige daemons externos pesados Qdrant + Neo4j para indexação de grafo.",
-                    "nuanced-dev/nuanced-py": "MIT — Repositório arquivado oficialmente em 2025-06-26 (inativo em 2025–2026).",
+                    "raultov/knot": "v1.16.2 (SPDX: MIT, Rust) — Sem binário Windows x86_64 nos releases oficiais (apenas Linux/macOS) e exige daemons externos pesados Qdrant + Neo4j para indexação de grafo.",
+                    "nuanced-dev/nuanced-py": "SPDX: MIT — Repositório arquivado oficialmente em 2025-06-26 (inativo em 2025–2026).",
                 },
             },
             "decision": {
@@ -1151,10 +1176,14 @@ def run_shootout_evaluation(write_json: bool = False) -> dict[str, Any]:
                     "Substituir integralmente aileron-tech/wingbox 0.19.2 pela composição determinística "
                     "SmardScipAstCompositeSelector (AST Python 3.14 endurecido + decodificador binário SCIP sobre "
                     "pyrefly 1.5.2 --report-scip --use-ignore-files=false + barreira de tipos ty 1.1.0). "
-                    "A composição atinge F1=1.0000 (TP=10/10, TN=38/38, FP=0, FN=0) em ~155 ms com SCIP ativo "
-                    "(~32 ms em modo AST puro + ~38 ms no gate ty), superando wingbox bruto (FN=9), wingbox com "
-                    "guarda endurecida (FN=6), scip-python 0.6.8 (crash imediato no Windows 11), arbor 3.1.1 (FN=6), "
-                    "graphicle 0.1.22 (FN=6, FP=1) e repomix 1.19.0 (FN=7)."
+                    f"A composição atinge F1={w_sum['f1_score']:.4f} (TP={w_sum['TP']}/11, TN={w_sum['TN']}/38, "
+                    f"FP={w_sum['FP']}, FN={w_sum['FN']}) com mediana de {w_sum['latency_median_ms']} ms com SCIP ativo, "
+                    f"superando wingbox bruto (FN={wb_raw_sum['FN']}, mediana {wb_raw_sum['latency_median_ms']} ms), "
+                    f"wingbox com guarda endurecida (FN={wb_grd_sum['FN']}, mediana {wb_grd_sum['latency_median_ms']} ms), "
+                    f"scip-python 0.6.8 (crash imediato no Windows 11), arbor 3.1.1 (FN={arb_sum['FN']}, mediana {arb_sum['latency_median_ms']} ms), "
+                    f"graphicle 0.1.22 (FN={gr_sum['FN']}, mediana {gr_sum['latency_median_ms']} ms), "
+                    f"repomix 1.19.0 (FN={rm_sum['FN']}, mediana {rm_sum['latency_median_ms']} ms) e "
+                    f"SmardContextSelector s10 base (FP={s10_sum['FP']}, FN={s10_sum['FN']})."
                 ),
             },
             "candidates": summary_by_candidate,
@@ -1170,26 +1199,26 @@ def run_shootout_evaluation(write_json: bool = False) -> dict[str, Any]:
 
 
 def test_08_full_shootout_matrix_confirms_composite_winner_zero_fp_zero_fn() -> None:
-    """Run full head-to-head shootout and assert composite winner beats every standalone candidate."""
-    report = run_shootout_evaluation(write_json=False)
+    """Run full head-to-head shootout, emit metrics JSON, and assert composite winner beats every candidate."""
+    report = run_shootout_evaluation(write_json=True)
     cands = report["candidates"]
 
     winner = cands["smard_scip_ast_ty_composite"]
     assert winner["FP"] == 0, f"Unexpected FP in composite winner: {winner['failures']}"
     assert winner["FN"] == 0, f"Unexpected FN in composite winner: {winner['failures']}"
-    assert winner["TP"] == 10
+    assert winner["TP"] == 11
     assert winner["TN"] == 38
     assert winner["f1_score"] == 1.0
 
     # Verify strict superiority over original wingbox 0.19.2, hardened guard, and standalone candidates
     assert cands["wingbox_0_19_2_raw"]["FN"] >= 8
     assert cands["wingbox_0_19_2_hardened_guard"]["FN"] >= 5
-    assert cands["scip_python_0_6_8"]["FN"] == 10
+    assert cands["scip_python_0_6_8"]["FN"] == 11
     assert cands["arbor_3_1_1"]["FN"] >= 5
-    assert cands["graphicle_0_1_22"]["FN"] >= 4
-    assert cands["repomix_1_19_0"]["FN"] >= 6
-    assert cands["smard_ast_s10_baseline"]["FN"] >= 3
-    assert cands["smard_ast_s10_baseline"]["FP"] >= 7
+    assert cands["graphicle_0_1_22"]["FN"] >= 6
+    assert cands["repomix_1_19_0"]["FN"] >= 8
+    assert cands["smard_ast_s10_baseline"]["FN"] >= 4
+    assert cands["smard_ast_s10_baseline"]["FP"] >= 6
 
 
 if __name__ == "__main__":

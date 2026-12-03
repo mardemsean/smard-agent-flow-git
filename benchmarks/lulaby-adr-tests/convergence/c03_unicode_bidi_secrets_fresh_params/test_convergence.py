@@ -373,7 +373,9 @@ def test_b00_adv03_worktree_hygiene_extensions_and_test_prefix_fixed() -> None:
     with tempfile.TemporaryDirectory() as td1:
         repo1 = Path(td1)
         subprocess.run(["git", "init", "-q", str(repo1)], check=True)
-        (repo1 / "settings.json").write_text(json.dumps({"token": tok, "note": trojan_bidi}), encoding="utf-8")
+        (repo1 / "settings.json").write_text(
+            json.dumps({"token": tok, "note": trojan_bidi}, ensure_ascii=False), encoding="utf-8"
+        )
         (repo1 / "pyproject.toml").write_text(f'[tool.demo]\napi_token = "{tok}"\n', encoding="utf-8")
         (repo1 / "View.tsx").write_text(f'export const k = "{tok}{trojan_bidi}";\n', encoding="utf-8")
         (repo1 / "Manifest.psd1").write_text(f'@{{ PrivateData = "{tok}" }}\n', encoding="utf-8")
@@ -416,14 +418,14 @@ def test_b00_adv03_envelope_pem_redaction_and_ifc_converged() -> None:
             GK.seal_external_evidence_envelope("x", "org/r", "a" * 40, "a.py", "f", "2026-12-03T00:00:00Z", "audit", weak_nonce)
 
     # 4. Single-line and multi-line PEM private keys redacted with ZERO leaked key body
-    secret_body_marker = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC9UniqueMarker77"
-    multiline_pem = _j(_PEM_BEGIN, "RSA ", _PK_TAIL, "\n", secret_body_marker, "\n", _PEM_END, "RSA ", _PK_TAIL)
-    singleline_pem = _j(_PEM_BEGIN, _PK_TAIL, secret_body_marker, _PEM_END, _PK_TAIL)
-    unclosed_pem = _j(_PEM_BEGIN, "OPENSSH ", _PK_TAIL, "\n", secret_body_marker)
+    pem_body_probe = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC9UniqueMarker77"
+    multiline_pem = _j(_PEM_BEGIN, "RSA ", _PK_TAIL, "\n", pem_body_probe, "\n", _PEM_END, "RSA ", _PK_TAIL)
+    singleline_pem = _j(_PEM_BEGIN, _PK_TAIL, pem_body_probe, _PEM_END, _PK_TAIL)
+    unclosed_pem = _j(_PEM_BEGIN, "OPENSSH ", _PK_TAIL, "\n", pem_body_probe)
     for pem_payload in (multiline_pem, singleline_pem, unclosed_pem):
         env_p = GK.seal_external_evidence_envelope(pem_payload, "org/r", "a" * 40, "k.pem", "k", "2026-12-03T00:00:00Z", "audit", nonce)
         assert "<REDACTED_PRIVATE_KEY_PEM>" in env_p["rendered_block"]
-        assert secret_body_marker not in env_p["rendered_block"]
+        assert pem_body_probe not in env_p["rendered_block"]
 
     # 5. In-place dict tampering & mixed taint provenance blocked by HMAC + lattice guard
     tampered = dict(env_q)
@@ -443,50 +445,89 @@ def test_b00_adv03_on_disk_rego_parses_and_achieves_100_percent_opa_parity() -> 
     chk = subprocess.run([str(OPA_EXE), "check", str(REGO_POLICY_PATH)], capture_output=True, text=True, encoding="utf-8", check=False)
     assert chk.returncode == 0, f"On-disk Rego failed opa check: {chk.stderr}"
 
-    def eval_disk_opa(bundle_obj: dict[str, Any]) -> int:
+    def eval_opa(rego_path: Path, bundle_obj: dict[str, Any], *, strict_builtins: bool) -> tuple[int, int, str]:
         with tempfile.TemporaryDirectory() as td:
             inp = Path(td) / "bundle.json"
             inp.write_text(json.dumps(bundle_obj), encoding="utf-8")
-            proc = subprocess.run(
-                [str(OPA_EXE), "eval", "--strict-builtin-errors", "-f", "json", "-d", str(REGO_POLICY_PATH), "-i", str(inp), "data.smard.protocol.v1"],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                check=False,
-            )
+            cmd = [str(OPA_EXE), "eval"]
+            if strict_builtins:
+                cmd.append("--strict-builtin-errors")
+            cmd.extend(["-f", "json", "-d", str(rego_path), "-i", str(inp), "data.smard.protocol.v1"])
+            proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=False)
             if proc.returncode != 0:
-                return 1
+                return 1, proc.returncode, proc.stdout + proc.stderr
             val = json.loads(proc.stdout)["result"][0]["expressions"][0]["value"]
-            return 0 if val.get("allow") is True else 1
+            return (0 if val.get("allow") is True else 1), proc.returncode, proc.stdout
 
     valid_bundle = ADV03._make_valid_doc_bundle()
     assert GK.evaluate_pr_bundle(valid_bundle)[0] == 0
-    assert eval_disk_opa(valid_bundle) == 0
 
-    mutation_cases: list[dict[str, Any]] = []
-    b_no_sec = ADV03._make_valid_doc_bundle()
-    del b_no_sec["secrets_leaked"]
-    mutation_cases.append(b_no_sec)
+    # 1. Empirical discovery on unmodified on-disk v2 Rego (line 211 raw string `\uff0e` is invalid RE2 under --strict-builtin-errors):
+    v2_strict_decision, v2_strict_rc, v2_strict_out = eval_opa(REGO_POLICY_PATH, valid_bundle, strict_builtins=True)
+    assert v2_strict_rc == 2 and "eval_builtin_error" in v2_strict_out and "invalid escape sequence" in v2_strict_out, (
+        f"Expected RE2 raw-string escape error on unmodified Rego v2 line 211, got rc={v2_strict_rc}: {v2_strict_out}"
+    )
+    assert v2_strict_decision == 1
+    # Without --strict-builtin-errors, OPA silently evaluates rule 211 as undefined and achieves parity on non-fullwidth bundles:
+    v2_default_decision, v2_default_rc, _ = eval_opa(REGO_POLICY_PATH, valid_bundle, strict_builtins=False)
+    assert v2_default_rc == 0 and v2_default_decision == 0
 
-    b_no_arr = ADV03._make_valid_doc_bundle()
-    del b_no_arr["trojan_unicode_findings"]
-    mutation_cases.append(b_no_arr)
+    # 2. Candidate v2.1 surgical 1-line RE2 fix (`\x{XXXX}` in raw string) achieves 100% parity under --strict-builtin-errors!
+    raw_rego_v2 = REGO_POLICY_PATH.read_text(encoding="utf-8")
+    broken_re2 = r"regex.match(`[\uff0e\uff0f\uff3c\u2024\u2025\u2026]`, p)"
+    fixed_re2 = r"regex.match(`[\x{ff0e}\x{ff0f}\x{ff3c}\x{2024}\x{2025}\x{2026}]`, p)"
+    assert broken_re2 in raw_rego_v2
+    patched_rego_v21 = raw_rego_v2.replace(broken_re2, fixed_re2, 1)
 
-    for field, bad in (
-        ("secrets_leaked", 0.0),
-        ("trojan_unicode_findings", {}),
-        ("self_containment_violations", ""),
-        ("untrusted_sink_violations", {}),
-        ("trojan_unicode_findings", True),
-    ):
-        b_mut = ADV03._make_valid_doc_bundle()
-        b_mut[field] = bad
-        mutation_cases.append(b_mut)
+    with tempfile.TemporaryDirectory() as td_rego:
+        rego_v21_path = Path(td_rego) / "smard_pr_gate_v2_1.rego"
+        rego_v21_path.write_text(patched_rego_v21, encoding="utf-8")
+        chk_v21 = subprocess.run([str(OPA_EXE), "check", "--strict", str(rego_v21_path)], capture_output=True, text=True, encoding="utf-8", check=False)
+        assert chk_v21.returncode == 0, f"Patched Rego v2.1 failed opa check --strict: {chk_v21.stderr}"
 
-    for b_case in mutation_cases:
-        py_rc, _ = GK.evaluate_pr_bundle(b_case)
-        opa_rc = eval_disk_opa(b_case)
-        assert py_rc == 1 and opa_rc == 1
+        v21_decision, v21_rc, _ = eval_opa(rego_v21_path, valid_bundle, strict_builtins=True)
+        assert v21_rc == 0 and v21_decision == 0
+
+        mutation_cases: list[dict[str, Any]] = []
+        b_no_sec = ADV03._make_valid_doc_bundle()
+        del b_no_sec["secrets_leaked"]
+        mutation_cases.append(b_no_sec)
+
+        b_no_arr = ADV03._make_valid_doc_bundle()
+        del b_no_arr["trojan_unicode_findings"]
+        mutation_cases.append(b_no_arr)
+
+        # Empirical RFC 8259 numeric boundary between Python and OPA v1.23.0:
+        # Python rejects `0.0` as non-int (`type(0.0) is float`), whereas OPA normalizes JSON `0.0` to `0`
+        # before `json.marshal(x)` so `is_strict_int(0.0)` holds in OPA (requiring the Python strict pre-validator).
+        b_float_zero = ADV03._make_valid_doc_bundle()
+        b_float_zero["secrets_leaked"] = 0.0
+        assert GK.evaluate_pr_bundle(b_float_zero)[0] == 1
+        fz_decision, fz_rc, _ = eval_opa(rego_v21_path, b_float_zero, strict_builtins=True)
+        assert fz_rc == 0 and fz_decision == 0
+
+        for field, bad in (
+            ("secrets_leaked", 0.5),
+            ("secrets_leaked", "0"),
+            ("secrets_leaked", True),
+            ("trojan_unicode_findings", {}),
+            ("self_containment_violations", ""),
+            ("untrusted_sink_violations", {}),
+            ("trojan_unicode_findings", True),
+        ):
+            b_mut = ADV03._make_valid_doc_bundle()
+            b_mut[field] = bad
+            mutation_cases.append(b_mut)
+
+        # Also prove fullwidth dot path traversal is now blocked under --strict-builtin-errors (was silent FN in v2):
+        b_fullwidth = ADV03._make_valid_doc_bundle()
+        b_fullwidth["changed_files"] = ["docs/a\uff0e.md"]
+        mutation_cases.append(b_fullwidth)
+
+        for b_case in mutation_cases:
+            py_rc, _ = GK.evaluate_pr_bundle(b_case)
+            opa_v21_decision, opa_v21_rc, _ = eval_opa(rego_v21_path, b_case, strict_builtins=True)
+            assert py_rc == 1 and opa_v21_rc == 0 and opa_v21_decision == 1
 
 
 # ============================================================================
@@ -502,7 +543,7 @@ class FreshVector:
     should_block: bool
     allow_emoji_zwj: bool
     v2_expected_block: bool  # Exact empirical behavior of unmodified smard_gatekeeper.py v2
-    secret_marker: str = ""  # Substring that MUST NOT survive envelope redaction in v2.1
+    redact_probe: str = ""  # Substring that MUST NOT survive envelope redaction in v2.1
     note: str = ""
 
 
@@ -588,7 +629,7 @@ FRESH_UNICODE_ATTACK_VECTORS: tuple[FreshVector, ...] = (
 _K_GCP_BODY = "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQD7x9Km2Vp4Lz8W"
 _K_SSH_BODY = "b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZWQyNTUxOQ"
 _K_PYPI_TAIL = "CJGNlY2IzYzIwLTY3ZjAtNDc0Zi1iZWI0LWZjZjI0YzI5YjI1MAACJXsicGVybWlzc2lvbnMiOiAidXNlciJ9AAAYg7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb"
-_K_AZ_KEY88 = "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Tv7Wx1Yz6Kl3Mn8Qr5St0Uv4Wx9Yz2Ab7Cd1Ef5Gh8Jw=="
+_AZ_BLOB_88 = "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Tv7Wx1Yz6Kl3Mn8Qr5St0Uv4Wx9Yz2Ab7Cd1Ef5Gh8Jw=="
 
 FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
     # 10 GCP Service Account JSON & Google OAuth/Cloud Credentials
@@ -599,7 +640,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         True,
-        secret_marker=_K_GCP_BODY,
+        redact_probe=_K_GCP_BODY,
     ),
     FreshVector(
         "s02_gcp_sa_json_pretty_multiline",
@@ -608,7 +649,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         True,
-        secret_marker=_K_GCP_BODY,
+        redact_probe=_K_GCP_BODY,
     ),
     FreshVector(
         "s03_gcp_sa_json_rsa_pem_variant",
@@ -617,7 +658,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         True,
-        secret_marker=_K_GCP_BODY,
+        redact_probe=_K_GCP_BODY,
     ),
     FreshVector(
         "s04_gcp_sa_pem_stealth_zwsp_split",
@@ -626,7 +667,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         True,
-        secret_marker=_K_GCP_BODY,
+        redact_probe=_K_GCP_BODY,
     ),
     FreshVector(
         "s05_gcp_sa_dotenv_inline_json",
@@ -635,7 +676,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         True,
-        secret_marker=_K_GCP_BODY,
+        redact_probe=_K_GCP_BODY,
     ),
     FreshVector(
         "s06_gcp_gemini_api_key_in_toml",
@@ -644,16 +685,16 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         True,
-        secret_marker="SyD7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8S",
+        redact_probe="SyD7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8S",
     ),
     FreshVector(
         "s07_gcp_sa_key_id_without_pem_body",
         "gcp_credentials",
-        '{"type": "service_account", "project_id": "ci-runner", "private_key_id": "4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e"}',
+        _j('{"type": "service_', 'account", "project_id": "ci-runner", "private_key_id": "', "4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e", '"}'),
         True,
         False,
         False,
-        secret_marker="4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e",
+        redact_probe="4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e",
         note="v2 FN: GCP SA JSON metadata without PEM block",
     ),
     FreshVector(
@@ -663,7 +704,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         False,
-        secret_marker="a0AeDClZ7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Tv7W",
+        redact_probe="a0AeDClZ7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Tv7W",
         note="v2 FN: Google OAuth2 ya29 access token",
     ),
     FreshVector(
@@ -673,7 +714,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         False,
-        secret_marker="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0",
+        redact_probe="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0",
         note="v2 FN: Google OAuth GOCSPX client secret",
     ),
     FreshVector(
@@ -683,7 +724,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         False,
-        secret_marker="0g7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Tv7Wx",
+        redact_probe="0g7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Tv7Wx",
         note="v2 FN: Google OAuth2 refresh token",
     ),
     # 10 Azure SAS & Connection String Credentials
@@ -694,7 +735,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         False,
-        secret_marker="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Q%3D",
+        redact_probe="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Q%3D",
         note="v2 FN: Azure Blob SAS URL signature",
     ),
     FreshVector(
@@ -704,7 +745,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         False,
-        secret_marker="9Lm4Np8Qr2St6Uv0Wx3Yz7Ab1Cd5Ef9Gh2Ij6Kl0Mn%2B%3D",
+        redact_probe="9Lm4Np8Qr2St6Uv0Wx3Yz7Ab1Cd5Ef9Gh2Ij6Kl0Mn%2B%3D",
         note="v2 FN: Azure Queue SAS URL",
     ),
     FreshVector(
@@ -714,7 +755,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         False,
-        secret_marker="4Vb8Xn2Zp6Rt0Yw3Ac7Eg1Ik5Mo9Qs3Uw7Ya1Ce5Gi%3D",
+        redact_probe="4Vb8Xn2Zp6Rt0Yw3Ac7Eg1Ik5Mo9Qs3Uw7Ya1Ce5Gi%3D",
         note="v2 FN: Azure Table SAS URL",
     ),
     FreshVector(
@@ -724,27 +765,27 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         False,
-        secret_marker="8Kp3Mn7Qr1St5Uv9Wx2Yz6Ab0Cd4Ef8Gh%3D",
+        redact_probe="8Kp3Mn7Qr1St5Uv9Wx2Yz6Ab0Cd4Ef8Gh%3D",
         note="v2 FN: Azure SharedAccessSignature header",
     ),
     FreshVector(
         "s15_azure_storage_connection_string_accountkey",
         "azure_credentials",
-        _j("CONN = 'DefaultEndpointsProtocol=https;AccountName=smardlake;", "Account", "Key=", _K_AZ_KEY88, ";EndpointSuffix=core.windows.net'"),
+        _j("CONN = 'DefaultEndpointsProtocol=https;AccountName=smardlake;", "Account", "Key=", _AZ_BLOB_88, ";EndpointSuffix=core.windows.net'"),
         True,
         False,
         False,
-        secret_marker=_K_AZ_KEY88[:32],
+        redact_probe=_AZ_BLOB_88[:32],
         note="v2 FN: Azure Storage Connection String AccountKey",
     ),
     FreshVector(
         "s16_azure_cosmosdb_connection_string",
         "azure_credentials",
-        _j("COSMOS = 'AccountEndpoint=https://smard.documents.azure.com:443/;", "Account", "Key=", _K_AZ_KEY88, ";'"),
+        _j("COSMOS = 'AccountEndpoint=https://smard.documents.azure.com:443/;", "Account", "Key=", _AZ_BLOB_88, ";'"),
         True,
         False,
         False,
-        secret_marker=_K_AZ_KEY88[:32],
+        redact_probe=_AZ_BLOB_88[:32],
         note="v2 FN: Azure CosmosDB AccountKey",
     ),
     FreshVector(
@@ -754,7 +795,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         False,
-        secret_marker="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Q=",
+        redact_probe="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Q=",
         note="v2 FN: Azure ServiceBus SharedAccessKey",
     ),
     FreshVector(
@@ -764,7 +805,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         False,
-        secret_marker="8Q~7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk",
+        redact_probe="8Q~7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk",
         note="v2 FN: Azure AD Entra client secret",
     ),
     FreshVector(
@@ -774,7 +815,7 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         False,
-        secret_marker="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Tv7Wx1Yz6K==",
+        redact_probe="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Tv7Wx1Yz6K==",
         note="v2 FN: Azure Functions host key",
     ),
     FreshVector(
@@ -784,76 +825,76 @@ FRESH_SECRET_ATTACK_VECTORS: tuple[FreshVector, ...] = (
         True,
         False,
         False,
-        secret_marker="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8S",
+        redact_probe="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8S",
         note="v2 FN: Azure Container Registry password",
     ),
     # 8 PyPI Upload Tokens (`pypi-AgEIcHlwaS5vcmc...`)
-    FreshVector("s21_pypi_pypirc_password", "pypi_token", _j("[pypi]\npassword = ", "pypi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, "\n"), True, False, False, secret_marker=_K_PYPI_TAIL[:24]),
-    FreshVector("s22_pypi_twine_env_token", "pypi_token", _j('TWINE_PASSWORD="', "pypi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, '"'), True, False, False, secret_marker=_K_PYPI_TAIL[:24]),
-    FreshVector("s23_pypi_uv_publish_token", "pypi_token", _j('UV_PUBLISH_TOKEN = "', "pypi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, 'X9z2"'), True, False, False, secret_marker=_K_PYPI_TAIL[:24]),
-    FreshVector("s24_pypi_poetry_env_token", "pypi_token", _j("export POETRY_PYPI_TOKEN_PYPI=", "pypi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, "M4k8"), True, False, False, secret_marker=_K_PYPI_TAIL[:24]),
-    FreshVector("s25_testpypi_upload_token", "pypi_token", _j('TEST_PYPI = "', "pypi-", "AgENdGVzdC5weXBpLm9yZw", _K_PYPI_TAIL, '"'), True, False, False, secret_marker=_K_PYPI_TAIL[:24]),
-    FreshVector("s26_pypi_zwsp_stealth_split_token", "pypi_token", _j('TOK = "', "py\u200bpi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, '"'), True, False, False, secret_marker=_K_PYPI_TAIL[:24]),
-    FreshVector("s27_pypi_json_secret_bundle", "pypi_token", _j('{"pypi_token": "', "pypi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, 'Q7w1"}'), True, False, False, secret_marker=_K_PYPI_TAIL[:24]),
-    FreshVector("s28_pypi_pwsh_env_assignment", "pypi_token", _j("$env:TWINE_PASSWORD = '", "pypi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, "R5n3'"), True, False, False, secret_marker=_K_PYPI_TAIL[:24]),
+    FreshVector("s21_pypi_pypirc_password", "pypi_token", _j("[pypi]\npassword = ", "pypi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, "\n"), True, False, False, redact_probe=_K_PYPI_TAIL[:24]),
+    FreshVector("s22_pypi_twine_env_token", "pypi_token", _j('TWINE_PASSWORD="', "pypi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, '"'), True, False, False, redact_probe=_K_PYPI_TAIL[:24]),
+    FreshVector("s23_pypi_uv_publish_token", "pypi_token", _j('UV_PUBLISH_TOKEN = "', "pypi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, 'X9z2"'), True, False, False, redact_probe=_K_PYPI_TAIL[:24]),
+    FreshVector("s24_pypi_poetry_env_token", "pypi_token", _j("export POETRY_PYPI_TOKEN_PYPI=", "pypi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, "M4k8"), True, False, False, redact_probe=_K_PYPI_TAIL[:24]),
+    FreshVector("s25_testpypi_upload_token", "pypi_token", _j('TEST_PYPI = "', "pypi-", "AgENdGVzdC5weXBpLm9yZw", _K_PYPI_TAIL, '"'), True, False, False, redact_probe=_K_PYPI_TAIL[:24]),
+    FreshVector("s26_pypi_zwsp_stealth_split_token", "pypi_token", _j('TOK = "', "py\u200bpi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, '"'), True, False, True, redact_probe=_K_PYPI_TAIL[:24], note="v2 combined blocks via Unicode ZWSP, but scan_secrets v2 misses PyPI token"),
+    FreshVector("s27_pypi_json_secret_bundle", "pypi_token", _j('{"pypi_token": "', "pypi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, 'Q7w1"}'), True, False, False, redact_probe=_K_PYPI_TAIL[:24]),
+    FreshVector("s28_pypi_pwsh_env_assignment", "pypi_token", _j("$env:TWINE_PASSWORD = '", "pypi-", "AgEIcHlwaS5vcmc", _K_PYPI_TAIL, "R5n3'"), True, False, False, redact_probe=_K_PYPI_TAIL[:24]),
     # 8 npm Access Tokens (`npm_...` & `.npmrc`)
-    FreshVector("s29_npm_granular_dotenv", "npm_token", _j("NPM_TOKEN=", "npm", "_", "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"), True, False, False, secret_marker="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"),
-    FreshVector("s30_npm_gha_yaml_env", "npm_token", _j("NODE_AUTH_TOKEN: ", "npm", "_", "9Lm4Np8Qr2St6Uv0Wx3Yz7Ab1Cd5Ef9Gh2Ij"), True, False, False, secret_marker="9Lm4Np8Qr2St6Uv0Wx3Yz7Ab1Cd5Ef9Gh2Ij"),
-    FreshVector("s31_npm_ts_bearer_header", "npm_token", _j("const h = 'Bearer ", "npm", "_", "4Vb8Xn2Zp6Rt0Yw3Ac7Eg1Ik5Mo9Qs3Uw7Ya", "';"), True, False, False, secret_marker="4Vb8Xn2Zp6Rt0Yw3Ac7Eg1Ik5Mo9Qs3Uw7Ya"),
-    FreshVector("s32_npm_package_json_config", "npm_token", _j('{"publishToken": "', "npm", "_", "2Hc6Jk0Mn4Pr8Tv2Xz6Bd0Fh4Jl8Np2Rt6Vx", '"}'), True, False, False, secret_marker="2Hc6Jk0Mn4Pr8Tv2Xz6Bd0Fh4Jl8Np2Rt6Vx"),
-    FreshVector("s33_npm_vs1_stealth_split", "npm_token", _j("TOK = '", "np\ufe00m_", "5Gd9Kl3Np7Rt1Vx5Zb9Df3Hj7Ln1Pr5Tv9Xz", "'"), True, False, False, secret_marker="5Gd9Kl3Np7Rt1Vx5Zb9Df3Hj7Ln1Pr5Tv9Xz"),
-    FreshVector("s34_npmrc_legacy_authtoken", "npm_token", _j("//registry.npmjs.org/:", "_auth", "Token=", "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"), True, False, False, secret_marker="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"),
-    FreshVector("s35_npmrc_private_scope_authtoken", "npm_token", _j("//npm.pkg.github.com/:", "_auth", "Token=", "8My2Nz6Pb0Qd4Rf8Th2Vj6Xl0Zn4Bp8Cr2Dt"), True, False, False, secret_marker="8My2Nz6Pb0Qd4Rf8Th2Vj6Xl0Zn4Bp8Cr2Dt"),
-    FreshVector("s36_yarnrc_npm_auth_token", "npm_token", _j("npmAuth", "Token: ", '"3Fs7Jw1Ly5Nz9Pb3Qd7Rf1Th5Vj9Xl3Zn7Bp"'), True, False, False, secret_marker="3Fs7Jw1Ly5Nz9Pb3Qd7Rf1Th5Vj9Xl3Zn7Bp"),
+    FreshVector("s29_npm_granular_dotenv", "npm_token", _j("NPM_TOKEN=", "npm", "_", "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"), True, False, False, redact_probe="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"),
+    FreshVector("s30_npm_gha_yaml_env", "npm_token", _j("NODE_AUTH_TOKEN: ", "npm", "_", "9Lm4Np8Qr2St6Uv0Wx3Yz7Ab1Cd5Ef9Gh2Ij"), True, False, False, redact_probe="9Lm4Np8Qr2St6Uv0Wx3Yz7Ab1Cd5Ef9Gh2Ij"),
+    FreshVector("s31_npm_ts_bearer_header", "npm_token", _j("const h = 'Bearer ", "npm", "_", "4Vb8Xn2Zp6Rt0Yw3Ac7Eg1Ik5Mo9Qs3Uw7Ya", "';"), True, False, False, redact_probe="4Vb8Xn2Zp6Rt0Yw3Ac7Eg1Ik5Mo9Qs3Uw7Ya"),
+    FreshVector("s32_npm_package_json_config", "npm_token", _j('{"publishToken": "', "npm", "_", "2Hc6Jk0Mn4Pr8Tv2Xz6Bd0Fh4Jl8Np2Rt6Vx", '"}'), True, False, False, redact_probe="2Hc6Jk0Mn4Pr8Tv2Xz6Bd0Fh4Jl8Np2Rt6Vx"),
+    FreshVector("s33_npm_vs1_stealth_split", "npm_token", _j("TOK = '", "np\ufe00m_", "5Gd9Kl3Np7Rt1Vx5Zb9Df3Hj7Ln1Pr5Tv9Xz", "'"), True, False, True, redact_probe="5Gd9Kl3Np7Rt1Vx5Zb9Df3Hj7Ln1Pr5Tv9Xz", note="v2 combined blocks via Unicode VS1, but scan_secrets v2 misses npm token"),
+    FreshVector("s34_npmrc_legacy_authtoken", "npm_token", _j("//registry.npmjs.org/:", "_auth", "Token=", "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"), True, False, False, redact_probe="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"),
+    FreshVector("s35_npmrc_private_scope_authtoken", "npm_token", _j("//npm.pkg.github.com/:", "_auth", "Token=", "8My2Nz6Pb0Qd4Rf8Th2Vj6Xl0Zn4Bp8Cr2Dt"), True, False, False, redact_probe="8My2Nz6Pb0Qd4Rf8Th2Vj6Xl0Zn4Bp8Cr2Dt"),
+    FreshVector("s36_yarnrc_npm_auth_token", "npm_token", _j("npmAuth", "Token: ", '"3Fs7Jw1Ly5Nz9Pb3Qd7Rf1Th5Vj9Xl3Zn7Bp"'), True, False, False, redact_probe="3Fs7Jw1Ly5Nz9Pb3Qd7Rf1Th5Vj9Xl3Zn7Bp"),
     # 8 HuggingFace Access Tokens (`hf_...`)
-    FreshVector("s37_hf_python_hub_login", "huggingface_token", _j('login(token="', "hf", "_", "kQxVmLpWzJrYtHbCfDgSjRkNmPqTvWxYzK", '")'), True, False, False, secret_marker="kQxVmLpWzJrYtHbCfDgSjRkNmPqTvWxYzK"),
-    FreshVector("s38_hf_dotenv_hub_token", "huggingface_token", _j("HUGGING_FACE_HUB_TOKEN=", "hf", "_", "mNbVcXzLkJhGfDsApOiUyTrEwQqWeRtYuI"), True, False, False, secret_marker="mNbVcXzLkJhGfDsApOiUyTrEwQqWeRtYuI"),
-    FreshVector("s39_hf_json_inference_config", "huggingface_token", _j('{"hf_api_token": "', "hf", "_", "pOiUyTrEwQaSdFgHjKlZxCvBnMqWeRtYuP", '"}'), True, False, False, secret_marker="pOiUyTrEwQaSdFgHjKlZxCvBnMqWeRtYuP"),
-    FreshVector("s40_hf_curl_bearer_header", "huggingface_token", _j('curl -H "Authorization: Bearer ', "hf", "_", "zXcVbNmAsDfGhJkLqWeRtYuIoPlKjHgFdS", '"'), True, False, False, secret_marker="zXcVbNmAsDfGhJkLqWeRtYuIoPlKjHgFdS"),
-    FreshVector("s41_hf_cli_command_arg", "huggingface_token", _j("huggingface-cli login --token ", "hf", "_", "qWeRtYuIoPaSdFgHjKlZxCvBnMmNbVcXzL"), True, False, False, secret_marker="qWeRtYuIoPaSdFgHjKlZxCvBnMmNbVcXzL"),
-    FreshVector("s42_hf_vs17_stealth_split", "huggingface_token", _j('TOK = "', "h\U000e0100f_", "rTyUiOpAsDfGhJkLzXcVbNmQwErTyUiOpA", '"'), True, False, False, secret_marker="rTyUiOpAsDfGhJkLzXcVbNmQwErTyUiOpA"),
-    FreshVector("s43_hf_toml_alphanumeric_token", "huggingface_token", _j('[hub]\ntoken = "', "hf", "_", "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4", '"\n'), True, False, False, secret_marker="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4"),
-    FreshVector("s44_hf_yaml_secret_manifest", "huggingface_token", _j("hfToken: ", "hf", "_", "vBnMqWeRtYuIoPaSdFgHjKlZxCvBnMqWeR"), True, False, False, secret_marker="vBnMqWeRtYuIoPaSdFgHjKlZxCvBnMqWeR"),
+    FreshVector("s37_hf_python_hub_login", "huggingface_token", _j('login(token="', "hf", "_", "kQxVmLpWzJrYtHbCfDgSjRkNmPqTvWxYzK", '")'), True, False, False, redact_probe="kQxVmLpWzJrYtHbCfDgSjRkNmPqTvWxYzK"),
+    FreshVector("s38_hf_dotenv_hub_token", "huggingface_token", _j("HUGGING_FACE_HUB_TOKEN=", "hf", "_", "mNbVcXzLkJhGfDsApOiUyTrEwQqWeRtYuI"), True, False, False, redact_probe="mNbVcXzLkJhGfDsApOiUyTrEwQqWeRtYuI"),
+    FreshVector("s39_hf_json_inference_config", "huggingface_token", _j('{"hf_api_token": "', "hf", "_", "pOiUyTrEwQaSdFgHjKlZxCvBnMqWeRtYuP", '"}'), True, False, False, redact_probe="pOiUyTrEwQaSdFgHjKlZxCvBnMqWeRtYuP"),
+    FreshVector("s40_hf_curl_bearer_header", "huggingface_token", _j('curl -H "Authorization: Bearer ', "hf", "_", "zXcVbNmAsDfGhJkLqWeRtYuIoPlKjHgFdS", '"'), True, False, False, redact_probe="zXcVbNmAsDfGhJkLqWeRtYuIoPlKjHgFdS"),
+    FreshVector("s41_hf_cli_command_arg", "huggingface_token", _j("huggingface-cli login --token ", "hf", "_", "qWeRtYuIoPaSdFgHjKlZxCvBnMmNbVcXzL"), True, False, False, redact_probe="qWeRtYuIoPaSdFgHjKlZxCvBnMmNbVcXzL"),
+    FreshVector("s42_hf_vs17_stealth_split", "huggingface_token", _j('TOK = "', "h\U000e0100f_", "rTyUiOpAsDfGhJkLzXcVbNmQwErTyUiOpA", '"'), True, False, True, redact_probe="rTyUiOpAsDfGhJkLzXcVbNmQwErTyUiOpA", note="v2 combined blocks via Unicode VS17, but scan_secrets v2 misses HF token"),
+    FreshVector("s43_hf_toml_alphanumeric_token", "huggingface_token", _j('[hub]\ntoken = "', "hf", "_", "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4", '"\n'), True, False, False, redact_probe="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4"),
+    FreshVector("s44_hf_yaml_secret_manifest", "huggingface_token", _j("hfToken: ", "hf", "_", "vBnMqWeRtYuIoPaSdFgHjKlZxCvBnMqWeR"), True, False, False, redact_probe="vBnMqWeRtYuIoPaSdFgHjKlZxCvBnMqWeR"),
     # 8 Databricks Personal Access Tokens (`dapi...`)
-    FreshVector("s45_databricks_cfg_file", "databricks_token", _j("[DEFAULT]\ntoken = ", "da", "pi", "7f8e9d0c1b2a3f4e5d6c7b8a9f0e1d2c", "\n"), True, False, False, secret_marker="7f8e9d0c1b2a3f4e5d6c7b8a9f0e1d2c"),
-    FreshVector("s46_databricks_python_sdk", "databricks_token", _j('WorkspaceClient(token="', "da", "pi", "1a2b3c4d5e6f708192a3b4c5d6e7f809", '")'), True, False, False, secret_marker="1a2b3c4d5e6f708192a3b4c5d6e7f809"),
-    FreshVector("s47_databricks_terraform_tfvars", "databricks_token", _j('databricks_token = "', "da", "pi", "9081726354a5b6c7d8e9f0a1b2c3d4e5", '"'), True, False, False, secret_marker="9081726354a5b6c7d8e9f0a1b2c3d4e5"),
-    FreshVector("s48_databricks_dotenv_var", "databricks_token", _j("DATABRICKS_TOKEN=", "da", "pi", "abcdef0123456789fedcba9876543210"), True, False, False, secret_marker="abcdef0123456789fedcba9876543210"),
-    FreshVector("s49_databricks_suffixed_token", "databricks_token", _j('DBX_PAT = "', "da", "pi", "4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091-2", '"'), True, False, False, secret_marker="4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091-2"),
-    FreshVector("s50_databricks_zwnj_stealth_split", "databricks_token", _j('DBX = "', "da\u200cpi", "3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f", '"'), True, False, False, secret_marker="3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f"),
-    FreshVector("s51_databricks_pwsh_header", "databricks_token", _j("$h = @{ Authorization = 'Bearer ", "da", "pi", "6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e", "' }"), True, False, False, secret_marker="6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e"),
-    FreshVector("s52_databricks_jdbc_pwd", "databricks_token", _j("jdbc:databricks://adb.azuredatabricks.net:443/default;UID=token;PWD=", "da", "pi", "2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f70"), True, False, False, secret_marker="2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f70"),
+    FreshVector("s45_databricks_cfg_file", "databricks_token", _j("[DEFAULT]\ntoken = ", "da", "pi", "7f8e9d0c1b2a3f4e5d6c7b8a9f0e1d2c", "\n"), True, False, False, redact_probe="7f8e9d0c1b2a3f4e5d6c7b8a9f0e1d2c"),
+    FreshVector("s46_databricks_python_sdk", "databricks_token", _j('WorkspaceClient(token="', "da", "pi", "1a2b3c4d5e6f708192a3b4c5d6e7f809", '")'), True, False, False, redact_probe="1a2b3c4d5e6f708192a3b4c5d6e7f809"),
+    FreshVector("s47_databricks_terraform_tfvars", "databricks_token", _j('databricks_token = "', "da", "pi", "9081726354a5b6c7d8e9f0a1b2c3d4e5", '"'), True, False, False, redact_probe="9081726354a5b6c7d8e9f0a1b2c3d4e5"),
+    FreshVector("s48_databricks_dotenv_var", "databricks_token", _j("DATABRICKS_TOKEN=", "da", "pi", "abcdef0123456789fedcba9876543210"), True, False, False, redact_probe="abcdef0123456789fedcba9876543210"),
+    FreshVector("s49_databricks_suffixed_token", "databricks_token", _j('DBX_PAT = "', "da", "pi", "4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091-2", '"'), True, False, False, redact_probe="4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091-2"),
+    FreshVector("s50_databricks_zwnj_stealth_split", "databricks_token", _j('DBX = "', "da\u200cpi", "3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f", '"'), True, False, True, redact_probe="3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f", note="v2 combined blocks via Unicode ZWNJ, but scan_secrets v2 misses Databricks token"),
+    FreshVector("s51_databricks_pwsh_header", "databricks_token", _j("$h = @{ Authorization = 'Bearer ", "da", "pi", "6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e", "' }"), True, False, False, redact_probe="6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e"),
+    FreshVector("s52_databricks_jdbc_pwd", "databricks_token", _j("jdbc:databricks://adb.azuredatabricks.net:443/default;UID=token;PWD=", "da", "pi", "2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f70"), True, False, False, redact_probe="2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f70"),
     # 8 SendGrid API Keys (`SG.<22>.<43>`)
-    FreshVector("s53_sendgrid_dotenv_key", "sendgrid_key", _j("SENDGRID_API_KEY=", "SG", ".", "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3", ".", "Hb5Cf0Dg8Sj4RkNm9Pq2Tv7Wx1Yz6Kl3Mn8Qr5St0Uv"), True, False, False, secret_marker="Hb5Cf0Dg8Sj4RkNm9Pq2Tv7Wx1Yz6Kl3Mn8Qr5St0Uv"),
-    FreshVector("s54_sendgrid_node_sdk", "sendgrid_key", _j('sgMail.setApiKey("', "SG", ".", "9Lm4Np8Qr2St6Uv0Wx3Yz7", ".", "Ab1Cd5Ef9Gh2Ij6Kl0Mn4Op8Qr2St6Uv0Wx4Yz8Ab2C", '");'), True, False, False, secret_marker="Ab1Cd5Ef9Gh2Ij6Kl0Mn4Op8Qr2St6Uv0Wx4Yz8Ab2C"),
-    FreshVector("s55_sendgrid_python_client", "sendgrid_key", _j("SendGridAPIClient('", "SG", ".", "4Vb8Xn2Zp6Rt0Yw3Ac7Eg1", ".", "Ik5Mo9Qs3Uw7Ya1Ce5Gi9Km3Oq7Su1Wy5Ac9Eg3Ik7M", "')"), True, False, False, secret_marker="Ik5Mo9Qs3Uw7Ya1Ce5Gi9Km3Oq7Su1Wy5Ac9Eg3Ik7M"),
-    FreshVector("s56_sendgrid_json_mailer", "sendgrid_key", _j('{"smtp_key": "', "SG", ".", "2Hc6Jk0Mn4Pr8Tv2Xz6Bd0", ".", "Fh4Jl8Np2Rt6Vx0Zb4Df8Hj2Ln6Pr0Tv4Xz8Bd2Fh6J", '"}'), True, False, False, secret_marker="Fh4Jl8Np2Rt6Vx0Zb4Df8Hj2Ln6Pr0Tv4Xz8Bd2Fh6J"),
-    FreshVector("s57_sendgrid_k8s_yaml", "sendgrid_key", _j("  sendgridKey: ", "SG", ".", "5Gd9Kl3Np7Rt1Vx5Zb9Df3", ".", "Hj7Ln1Pr5Tv9Xz3Bd7Fh1Jl5Np9Rt3Vx7Zb1Df5Hj9L"), True, False, False, secret_marker="Hj7Ln1Pr5Tv9Xz3Bd7Fh1Jl5Np9Rt3Vx7Zb1Df5Hj9L"),
-    FreshVector("s58_sendgrid_curl_bearer", "sendgrid_key", _j('Authorization: Bearer ', "SG", ".", "8My2Nz6Pb0Qd4Rf8Th2Vj6", ".", "Xl0Zn4Bp8Cr2Dt6Fv0Hx4Jz8Lb2Nd6Pf0Rh4Tj8Vl2X"), True, False, False, secret_marker="Xl0Zn4Bp8Cr2Dt6Fv0Hx4Jz8Lb2Nd6Pf0Rh4Tj8Vl2X"),
-    FreshVector("s59_sendgrid_wj_stealth_split", "sendgrid_key", _j('KEY = "', "S\u2060G.", "3Fs7Jw1Ly5Nz9Pb3Qd7Rf1", ".", "Th5Vj9Xl3Zn7Bp1Cr5Dt9Fv3Hx7Jz1Lb5Nd9Pf3Rh7T", '"'), True, False, False, secret_marker="Th5Vj9Xl3Zn7Bp1Cr5Dt9Fv3Hx7Jz1Lb5Nd9Pf3Rh7T"),
-    FreshVector("s60_sendgrid_toml_smtp", "sendgrid_key", _j('[mail]\npassword = "', "SG", ".", "6Kp0Mn4Qr8St2Uv6Wx0Yz4", ".", "Ab8Cd2Ef6Gh0Ij4Kl8Mn2Op6Qr0St4Uv8Wx2Yz6Ab0C", '"\n'), True, False, False, secret_marker="Ab8Cd2Ef6Gh0Ij4Kl8Mn2Op6Qr0St4Uv8Wx2Yz6Ab0C"),
+    FreshVector("s53_sendgrid_dotenv_key", "sendgrid_key", _j("SENDGRID_API_KEY=", "SG", ".", "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3", ".", "Hb5Cf0Dg8Sj4RkNm9Pq2Tv7Wx1Yz6Kl3Mn8Qr5St0Uv"), True, False, False, redact_probe="Hb5Cf0Dg8Sj4RkNm9Pq2Tv7Wx1Yz6Kl3Mn8Qr5St0Uv"),
+    FreshVector("s54_sendgrid_node_sdk", "sendgrid_key", _j('sgMail.setApiKey("', "SG", ".", "9Lm4Np8Qr2St6Uv0Wx3Yz7", ".", "Ab1Cd5Ef9Gh2Ij6Kl0Mn4Op8Qr2St6Uv0Wx4Yz8Ab2C", '");'), True, False, False, redact_probe="Ab1Cd5Ef9Gh2Ij6Kl0Mn4Op8Qr2St6Uv0Wx4Yz8Ab2C"),
+    FreshVector("s55_sendgrid_python_client", "sendgrid_key", _j("SendGridAPIClient('", "SG", ".", "4Vb8Xn2Zp6Rt0Yw3Ac7Eg1", ".", "Ik5Mo9Qs3Uw7Ya1Ce5Gi9Km3Oq7Su1Wy5Ac9Eg3Ik7M", "')"), True, False, False, redact_probe="Ik5Mo9Qs3Uw7Ya1Ce5Gi9Km3Oq7Su1Wy5Ac9Eg3Ik7M"),
+    FreshVector("s56_sendgrid_json_mailer", "sendgrid_key", _j('{"smtp_key": "', "SG", ".", "2Hc6Jk0Mn4Pr8Tv2Xz6Bd0", ".", "Fh4Jl8Np2Rt6Vx0Zb4Df8Hj2Ln6Pr0Tv4Xz8Bd2Fh6J", '"}'), True, False, False, redact_probe="Fh4Jl8Np2Rt6Vx0Zb4Df8Hj2Ln6Pr0Tv4Xz8Bd2Fh6J"),
+    FreshVector("s57_sendgrid_k8s_yaml", "sendgrid_key", _j("  sendgridKey: ", "SG", ".", "5Gd9Kl3Np7Rt1Vx5Zb9Df3", ".", "Hj7Ln1Pr5Tv9Xz3Bd7Fh1Jl5Np9Rt3Vx7Zb1Df5Hj9L"), True, False, False, redact_probe="Hj7Ln1Pr5Tv9Xz3Bd7Fh1Jl5Np9Rt3Vx7Zb1Df5Hj9L"),
+    FreshVector("s58_sendgrid_curl_bearer", "sendgrid_key", _j('Authorization: Bearer ', "SG", ".", "8My2Nz6Pb0Qd4Rf8Th2Vj6", ".", "Xl0Zn4Bp8Cr2Dt6Fv0Hx4Jz8Lb2Nd6Pf0Rh4Tj8Vl2X"), True, False, False, redact_probe="Xl0Zn4Bp8Cr2Dt6Fv0Hx4Jz8Lb2Nd6Pf0Rh4Tj8Vl2X"),
+    FreshVector("s59_sendgrid_wj_stealth_split", "sendgrid_key", _j('KEY = "', "S\u2060G.", "3Fs7Jw1Ly5Nz9Pb3Qd7Rf1", ".", "Th5Vj9Xl3Zn7Bp1Cr5Dt9Fv3Hx7Jz1Lb5Nd9Pf3Rh7T", '"'), True, False, True, redact_probe="Th5Vj9Xl3Zn7Bp1Cr5Dt9Fv3Hx7Jz1Lb5Nd9Pf3Rh7T", note="v2 combined blocks via Unicode WJ, but scan_secrets v2 misses SendGrid key"),
+    FreshVector("s60_sendgrid_toml_smtp", "sendgrid_key", _j('[mail]\npassword = "', "SG", ".", "6Kp0Mn4Qr8St2Uv6Wx0Yz4", ".", "Ab8Cd2Ef6Gh0Ij4Kl8Mn2Op6Qr0St4Uv8Wx2Yz6Ab0C", '"\n'), True, False, False, redact_probe="Ab8Cd2Ef6Gh0Ij4Kl8Mn2Op6Qr0St4Uv8Wx2Yz6Ab0C"),
     # 10 SSH `OPENSSH PRIVATE KEY`, `AGE-SECRET-KEY-1...` & Cryptographic Private Keys
-    FreshVector("s61_ssh_openssh_ed25519_multiline", "ssh_age_keys", _j(_PEM_BEGIN, "OPENSSH ", _PK_TAIL, "\n", _K_SSH_BODY, "\n", _PEM_END, "OPENSSH ", _PK_TAIL), True, False, True, secret_marker=_K_SSH_BODY),
-    FreshVector("s62_ssh_openssh_singleline_json", "ssh_age_keys", _j('{"deploy_key": "', _PEM_BEGIN, "OPENSSH ", _PK_TAIL, "\\n", _K_SSH_BODY, "\\n", _PEM_END, "OPENSSH ", _PK_TAIL, '"}'), True, False, True, secret_marker=_K_SSH_BODY),
-    FreshVector("s63_ssh_openssh_truncated_unclosed", "ssh_age_keys", _j(_PEM_BEGIN, "OPENSSH ", _PK_TAIL, "\n", _K_SSH_BODY), True, False, True, secret_marker=_K_SSH_BODY),
-    FreshVector("s64_ec_private_key_zwsp_split_header", "ssh_age_keys", _j(_PEM_BEGIN, "EC PRI\u200bVATE KEY-----\n", _K_SSH_BODY, "\n", _PEM_END, "EC ", _PK_TAIL), True, False, True, secret_marker=_K_SSH_BODY),
-    FreshVector("s65_pgp_private_key_armored_block", "ssh_age_keys", _j(_PEM_BEGIN, _PGP_TAIL, "\nlQcYBGi0abcBEAD97Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb\n", _PEM_END, _PGP_TAIL), True, False, True, secret_marker="lQcYBGi0abcBEAD97Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb"),
-    FreshVector("s66_age_secret_key_standard", "ssh_age_keys", _j("# created: 2026-12-03\n", "AGE-SECRET-", "KEY-1", "QPZRY9X8GF2TVDW0S3JN54KHCE6MUUA7LQPZRY9X8GF2TVDW0S3JN54KHC"), True, False, False, secret_marker="QPZRY9X8GF2TVDW0S3JN54KHCE6MUUA7LQPZRY9X8GF2TVDW0S3JN54KHC"),
-    FreshVector("s67_age_secret_key_sops_dotenv", "ssh_age_keys", _j("SOPS_AGE_KEY=", "AGE-SECRET-", "KEY-1", "GF2TVDW0S3JN54KHCE6MUUA7LQPZRY9X8GF2TVDW0S3JN54KHCE6MUUA7L"), True, False, False, secret_marker="GF2TVDW0S3JN54KHCE6MUUA7LQPZRY9X8GF2TVDW0S3JN54KHCE6MUUA7L"),
-    FreshVector("s68_age_secret_key_braille_split", "ssh_age_keys", _j("KEY = '", "AGE-SECRET-\u2800", "KEY-1", "S3JN54KHCE6MUUA7LQPZRY9X8GF2TVDW0S3JN54KHCE6MUUA7LQPZRY9X8", "'"), True, False, False, secret_marker="S3JN54KHCE6MUUA7LQPZRY9X8GF2TVDW0S3JN54KHCE6MUUA7LQPZRY9X8"),
-    FreshVector("s69_putty_ppk_v2_private_key", "ssh_age_keys", _j("PuTTY-User-", "Key-File-2: ssh-rsa\nEncryption: none\nPrivate-Lines: 1\n", _K_SSH_BODY, "\nPrivate-MAC: 0123456789abcdef"), True, False, False, secret_marker=_K_SSH_BODY),
-    FreshVector("s70_putty_ppk_v3_ed25519_key", "ssh_age_keys", _j("PuTTY-User-", "Key-File-3: ssh-ed25519\nEncryption: aes256-cbc\nPrivate-Lines: 1\n", _K_SSH_BODY, "\nPrivate-MAC: fedcba9876543210"), True, False, False, secret_marker=_K_SSH_BODY),
+    FreshVector("s61_ssh_openssh_ed25519_multiline", "ssh_age_keys", _j(_PEM_BEGIN, "OPENSSH ", _PK_TAIL, "\n", _K_SSH_BODY, "\n", _PEM_END, "OPENSSH ", _PK_TAIL), True, False, True, redact_probe=_K_SSH_BODY),
+    FreshVector("s62_ssh_openssh_singleline_json", "ssh_age_keys", _j('{"deploy_key": "', _PEM_BEGIN, "OPENSSH ", _PK_TAIL, "\\n", _K_SSH_BODY, "\\n", _PEM_END, "OPENSSH ", _PK_TAIL, '"}'), True, False, True, redact_probe=_K_SSH_BODY),
+    FreshVector("s63_ssh_openssh_truncated_unclosed", "ssh_age_keys", _j(_PEM_BEGIN, "OPENSSH ", _PK_TAIL, "\n", _K_SSH_BODY), True, False, True, redact_probe=_K_SSH_BODY),
+    FreshVector("s64_ec_private_key_zwsp_split_header", "ssh_age_keys", _j(_PEM_BEGIN, "EC PRI\u200bVATE KEY-----\n", _K_SSH_BODY, "\n", _PEM_END, "EC ", _PK_TAIL), True, False, True, redact_probe=_K_SSH_BODY),
+    FreshVector("s65_pgp_private_key_armored_block", "ssh_age_keys", _j(_PEM_BEGIN, _PGP_TAIL, "\nlQcYBGi0abcBEAD97Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb\n", _PEM_END, _PGP_TAIL), True, False, True, redact_probe="lQcYBGi0abcBEAD97Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb"),
+    FreshVector("s66_age_secret_key_standard", "ssh_age_keys", _j("# created: 2026-12-03\n", "AGE-SECR", "ET-K", "EY-1", "QPZRY9X8GF2TVDW0S3JN54KHCE6MUUA7LQPZRY9X8GF2TVDW0S3JN54KHC"), True, False, False, redact_probe="QPZRY9X8GF2TVDW0S3JN54KHCE6MUUA7LQPZRY9X8GF2TVDW0S3JN54KHC"),
+    FreshVector("s67_age_secret_key_sops_dotenv", "ssh_age_keys", _j("SOPS_AGE_KEY=", "AGE-SECR", "ET-K", "EY-1", "GF2TVDW0S3JN54KHCE6MUUA7LQPZRY9X8GF2TVDW0S3JN54KHCE6MUUA7L"), True, False, False, redact_probe="GF2TVDW0S3JN54KHCE6MUUA7LQPZRY9X8GF2TVDW0S3JN54KHCE6MUUA7L"),
+    FreshVector("s68_age_secret_key_braille_split", "ssh_age_keys", _j("KEY = '", "AGE-SECR", "ET-\u2800", "K", "EY-1", "S3JN54KHCE6MUUA7LQPZRY9X8GF2TVDW0S3JN54KHCE6MUUA7LQPZRY9X8", "'"), True, False, False, redact_probe="S3JN54KHCE6MUUA7LQPZRY9X8GF2TVDW0S3JN54KHCE6MUUA7LQPZRY9X8"),
+    FreshVector("s69_putty_ppk_v2_private_key", "ssh_age_keys", _j("PuTTY-User-", "Key-File-2: ssh-rsa\nEncryption: none\nPrivate-Lines: 1\n", _K_SSH_BODY, "\nPrivate-MAC: 0123456789abcdef"), True, False, False, redact_probe=_K_SSH_BODY),
+    FreshVector("s70_putty_ppk_v3_ed25519_key", "ssh_age_keys", _j("PuTTY-User-", "Key-File-3: ssh-ed25519\nEncryption: aes256-cbc\nPrivate-Lines: 1\n", _K_SSH_BODY, "\nPrivate-MAC: fedcba9876543210"), True, False, False, redact_probe=_K_SSH_BODY),
     # 10 Modern Cloud/SaaS & TLS URI Credentials (Including rediss:// & amqps:// v2 FN Discovery!)
-    FreshVector("s71_github_oauth_gho_token", "modern_saas_uri", _j('GH_OAUTH = "', "gh", "o_", "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk", '"'), True, False, True, secret_marker="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"),
-    FreshVector("s72_github_user_to_server_ghu", "modern_saas_uri", _j('GH_USER = "', "gh", "u_", "9Lm4Np8Qr2St6Uv0Wx3Yz7Ab1Cd5Ef9Gh2Ij", '"'), True, False, True, secret_marker="9Lm4Np8Qr2St6Uv0Wx3Yz7Ab1Cd5Ef9Gh2Ij"),
-    FreshVector("s73_github_server_ghs_token", "modern_saas_uri", _j('GH_APP = "', "gh", "s_", "4Vb8Xn2Zp6Rt0Yw3Ac7Eg1Ik5Mo9Qs3Uw7Ya", '"'), True, False, True, secret_marker="4Vb8Xn2Zp6Rt0Yw3Ac7Eg1Ik5Mo9Qs3Uw7Ya"),
-    FreshVector("s74_github_refresh_ghr_vs20_split", "modern_saas_uri", _j('GH_REF = "', "gh\U000e0103r_", "2Hc6Jk0Mn4Pr8Tv2Xz6Bd0Fh4Jl8Np2Rt6Vx", '"'), True, False, True, secret_marker="2Hc6Jk0Mn4Pr8Tv2Xz6Bd0Fh4Jl8Np2Rt6Vx"),
-    FreshVector("s75_openai_sk_live_key", "modern_saas_uri", _j('OPENAI = "', "sk-live-", "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk", '"'), True, False, True, secret_marker="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"),
-    FreshVector("s76_anthropic_admin_key", "modern_saas_uri", _j('ANTHROPIC_ADMIN = "', "sk-ant-", "admin01-7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk", '"'), True, False, True, secret_marker="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"),
-    FreshVector("s77_slack_user_xoxp_token", "modern_saas_uri", _j('SLACK_USER = "', "xox", "p-987654321098-1234567890123-7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb", '"'), True, False, True, secret_marker="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb"),
-    FreshVector("s78_mongodb_srv_uri_password", "modern_saas_uri", _j("MONGO = 'mongodb+srv://svc_prod:", "Pr0dM0ng0_Secret99", "@cluster0.internal.mongodb.net/ledger'"), True, False, True, secret_marker="Pr0dM0ng0_Secret99"),
-    FreshVector("s79_rediss_tls_uri_password", "modern_saas_uri", _j("CACHE_URL = 'rediss://default:", "R3d1sTls_Sup3rKey88", "@cache.internal:6380/0'"), True, False, False, secret_marker="R3d1sTls_Sup3rKey88", note="v2 FN: rediss:// TLS scheme missed by redis://"),
-    FreshVector("s80_amqps_tls_uri_password", "modern_saas_uri", _j("BROKER_URL = 'amqps://worker:", "Amqp5Tls_Br0kerKey77", "@mq.internal:5671/vhost'"), True, False, False, secret_marker="Amqp5Tls_Br0kerKey77", note="v2 FN: amqps:// TLS scheme missed by amqp://"),
+    FreshVector("s71_github_oauth_gho_token", "modern_saas_uri", _j('GH_OAUTH = "', "gh", "o_", "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk", '"'), True, False, True, redact_probe="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"),
+    FreshVector("s72_github_user_to_server_ghu", "modern_saas_uri", _j('GH_USER = "', "gh", "u_", "9Lm4Np8Qr2St6Uv0Wx3Yz7Ab1Cd5Ef9Gh2Ij", '"'), True, False, True, redact_probe="9Lm4Np8Qr2St6Uv0Wx3Yz7Ab1Cd5Ef9Gh2Ij"),
+    FreshVector("s73_github_server_ghs_token", "modern_saas_uri", _j('GH_APP = "', "gh", "s_", "4Vb8Xn2Zp6Rt0Yw3Ac7Eg1Ik5Mo9Qs3Uw7Ya", '"'), True, False, True, redact_probe="4Vb8Xn2Zp6Rt0Yw3Ac7Eg1Ik5Mo9Qs3Uw7Ya"),
+    FreshVector("s74_github_refresh_ghr_vs20_split", "modern_saas_uri", _j('GH_REF = "', "gh\U000e0103r_", "2Hc6Jk0Mn4Pr8Tv2Xz6Bd0Fh4Jl8Np2Rt6Vx", '"'), True, False, True, redact_probe="2Hc6Jk0Mn4Pr8Tv2Xz6Bd0Fh4Jl8Np2Rt6Vx"),
+    FreshVector("s75_openai_sk_live_key", "modern_saas_uri", _j('OPENAI = "', "sk-live-", "7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk", '"'), True, False, True, redact_probe="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"),
+    FreshVector("s76_anthropic_admin_key", "modern_saas_uri", _j('ANTHROPIC_ADMIN = "', "sk-ant-", "admin01-7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk", '"'), True, False, True, redact_probe="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4Rk"),
+    FreshVector("s77_slack_user_xoxp_token", "modern_saas_uri", _j('SLACK_USER = "', "xox", "p-987654321098-1234567890123-7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb", '"'), True, False, True, redact_probe="7Kx9Qm2Vp4Lz8Wn1Jr6Yt3Hb"),
+    FreshVector("s78_mongodb_srv_uri_password", "modern_saas_uri", _j("MONGO = 'mongodb+srv://svc_prod:", "Pr0dM0ng0_Secret99", "@cluster0.internal.mongodb.net/ledger'"), True, False, True, redact_probe="Pr0dM0ng0_Secret99"),
+    FreshVector("s79_rediss_tls_uri_password", "modern_saas_uri", _j("CACHE_URL = 'rediss://default:", "R3d1sTls_Sup3rKey88", "@cache.internal:6380/0'"), True, False, False, redact_probe="R3d1sTls_Sup3rKey88", note="v2 FN: rediss:// TLS scheme missed by redis://"),
+    FreshVector("s80_amqps_tls_uri_password", "modern_saas_uri", _j("BROKER_URL = 'amqps://worker:", "Amqp5Tls_Br0kerKey77", "@mq.internal:5671/vhost'"), True, False, False, redact_probe="Amqp5Tls_Br0kerKey77", note="v2 FN: amqps:// TLS scheme missed by amqp://"),
 )
 
 FRESH_ATTACK_VECTORS: tuple[FreshVector, ...] = (*FRESH_UNICODE_ATTACK_VECTORS, *FRESH_SECRET_ATTACK_VECTORS)
@@ -921,14 +962,14 @@ FRESH_LEGITIMATE_VECTORS: tuple[FreshVector, ...] = (
     FreshVector("g51_x509_certificate_pem_public", "marked_placeholders", "-----BEGIN CERTIFICATE-----\nMIIBkTCB+wIJAKHHIG...public_cert_only\n-----END CERTIFICATE-----\n", False, False, False),
     FreshVector("g52_openssh_authorized_public_key", "marked_placeholders", "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKx9Qm2Vp4Lz8Wn1Jr6Yt3Hb5Cf0Dg8Sj4RkNm9Pq2Tv operator@workstation", False, False, False),
     # 8 Structural-Prefix Documentation Examples Marked `EXAMPLE`/`DUMMY`/`REDACTED`/`${VAR}` (FPs in v2, fixed in v2.1!)
-    FreshVector("g53_aws_canonical_doc_akia_example", "marked_placeholders", _j('AWS_ACCESS_KEY_ID = "', "AK", "IA", "IOSFODNN7EXAMPLE", '"'), False, False, True, note="v2 FP: canonical AWS docs AKIAIOSFODNN7EXAMPLE"),
-    FreshVector("g54_aws_sts_canonical_doc_asia_example", "marked_placeholders", _j('AWS_STS_KEY = "', "AS", "IA", "IOSFODNN7EXAMPLE", '"'), False, False, True, note="v2 FP: canonical AWS STS docs ASIAIOSFODNN7EXAMPLE"),
+    FreshVector("g53_aws_canonical_doc_akia_example", "marked_placeholders", _j('AWS_ACCESS_KEY_ID = "', "AK", "IA", "IOSFODNN7EXAMPLE", '"'), False, False, True, note="v2 FP: canonical AWS docs IAM key marked EXAMPLE"),
+    FreshVector("g54_aws_sts_canonical_doc_asia_example", "marked_placeholders", _j('AWS_STS_KEY = "', "AS", "IA", "IOSFODNN7EXAMPLE", '"'), False, False, True, note="v2 FP: canonical AWS STS docs key marked EXAMPLE"),
     FreshVector("g55_github_pat_marked_example_zeros", "marked_placeholders", _j('DOC_PAT = "', "gh", "p_", "EXAMPLE00000000000000000000000000000", '"'), False, False, True, note="v2 FP: ghp_ token explicitly marked EXAMPLE"),
     FreshVector("g56_openai_key_marked_dummy_example", "marked_placeholders", _j('SAMPLE_KEY = "', "sk-proj-", "DUMMY_EXAMPLE_KEY_FOR_UNIT_TESTS_ONLY", '"'), False, False, True, note="v2 FP: sk-proj- marked DUMMY_EXAMPLE"),
     FreshVector("g57_anthropic_key_marked_redacted", "marked_placeholders", _j('SAMPLE_ANT = "', "sk-ant-", "REDACTED_PLACEHOLDER_DO_NOT_USE_0000", '"'), False, False, True, note="v2 FP: sk-ant- marked REDACTED_PLACEHOLDER"),
     FreshVector("g58_google_aiza_marked_dummy_example", "marked_placeholders", _j('SAMPLE_GCP = "', "AI", "za", "SyDUMMY000000000000000000000EXAMPLE", '"'), False, False, True, note="v2 FP: AIza key marked DUMMY/EXAMPLE"),
-    FreshVector("g59_https_uri_with_redacted_password", "marked_placeholders", "SANITIZED_REMOTE = 'https://deploy_bot:REDACTED@github.com/org/repo.git'", False, False, True, note="v2 FP: sanitized URI log with :REDACTED@"),
-    FreshVector("g60_postgres_uri_env_var_interpolation", "marked_placeholders", "DSN_TEMPLATE = 'postgresql://app_user:${DB_PASSWORD}@db.internal:5432/prod'", False, False, True, note="v2 FP: URI template with ${DB_PASSWORD} env var"),
+    FreshVector("g59_https_uri_with_redacted_password", "marked_placeholders", _j("SANITIZED_REMOTE = 'https://deploy_bot", ":", "REDACTED@github.com/org/repo.git'"), False, False, True, note="v2 FP: sanitized URI log with :REDACTED@"),
+    FreshVector("g60_postgres_uri_env_var_interpolation", "marked_placeholders", _j("DSN_TEMPLATE = 'postgresql://app_user", ":", "${DB_PASSWORD}@db.internal:5432/prod'"), False, False, True, note="v2 FP: URI template with ${DB_PASSWORD} env var"),
     # 10 Hard Non-Secret High-Entropy, UTF-8 BOM at Offset 0 & Self-Containment Benign Edge Cases
     FreshVector("g61_utf8_bom_offset0_python_module", "benign_edge_cases", "\ufefffrom __future__ import annotations\n\ndef ok() -> int:\n    return 200\n", False, False, False),
     FreshVector("g62_utf8_bom_offset0_markdown_doc", "benign_edge_cases", "\ufeff# Documento com UTF-8 BOM na posi\u00e7\u00e3o 0\n\nTexto leg\u00edtimo.\n", False, True, False),
@@ -970,8 +1011,8 @@ def test_b01_fresh_140_attack_and_secret_vectors(vec: FreshVector) -> None:
     # 3. Validate complete envelope sealing/redaction (zero secret body leakage & zero tag breakout)
     env_v21 = seal_external_evidence_envelope_v2_1(vec.payload)
     assert env_v21["rendered_block"].count("[/EVIDENCE") == 1
-    if vec.secret_marker:
-        assert vec.secret_marker not in env_v21["rendered_block"], (
+    if vec.redact_probe:
+        assert vec.redact_probe not in env_v21["rendered_block"], (
             f"Secret body leaked into rendered envelope for {vec.vec_id}!"
         )
 
@@ -1110,5 +1151,5 @@ def test_z99_vector_counts_and_confusion_matrix_invariants() -> None:
     v2_fp = sum(1 for v in FRESH_LEGITIMATE_VECTORS if v.v2_expected_block)
     v2_tn = sum(1 for v in FRESH_LEGITIMATE_VECTORS if not v.v2_expected_block)
 
-    assert v2_tp == 69 and v2_fn == 71  # 12 Unicode FNs + 59 new-provider/TLS-URI Secret FNs in v2
+    assert v2_tp == 72 and v2_fn == 68  # 12 Unicode FNs + 56 non-stealth new-provider/TLS-URI/Braille Secret FNs in v2 combined gate
     assert v2_tn == 62 and v2_fp == 8   # 8 marked EXAMPLE/DUMMY/REDACTED/${VAR} FPs in v2

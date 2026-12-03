@@ -1295,6 +1295,63 @@ def _is_balanced_single_gha_if_scalar(if_scalars: list[str]) -> bool:
     return True
 
 
+# Immutable numeric/runtime GHA contexts never controllable by external PR actors
+SAFE_IMMUTABLE_GHA_CONTEXT_EXPRS = frozenset(
+    {
+        "strategy.job-index",
+        "strategy.job-total",
+        "strategy.max-parallel",
+        "strategy.fail-fast",
+        "runner.os",
+        "runner.arch",
+        "runner.name",
+        "github.run_id",
+        "github.run_number",
+        "github.run_attempt",
+        "github.sha",
+        "github.event_name",
+        "github.repository_id",
+        "github.repository_owner_id",
+        "github.actor_id",
+        "github.retention_days",
+    }
+)
+
+
+def _is_safe_immutable_template_injection_fp(zizmor_item: dict[str, Any]) -> bool:
+    """Return True only when zizmor flags an Informational/Low template-injection on strictly immutable contexts."""
+    det = zizmor_item.get("determinations")
+    if not isinstance(det, dict):
+        return False
+    if det.get("severity") != "Informational" or det.get("confidence") != "Low":
+        return False
+
+    locations = zizmor_item.get("locations")
+    if not isinstance(locations, list) or not locations:
+        return False
+
+    primary_fragments: list[str] = []
+    for loc in locations:
+        if not isinstance(loc, dict):
+            continue
+        sym = loc.get("symbolic")
+        if not isinstance(sym, dict) or sym.get("kind") != "Primary":
+            continue
+        fk = sym.get("feature_kind")
+        if not isinstance(fk, dict):
+            continue
+        sub = fk.get("Subfeature")
+        if not isinstance(sub, dict):
+            continue
+        frag = sub.get("fragment")
+        if isinstance(frag, dict) and isinstance(frag.get("Raw"), str):
+            primary_fragments.append(frag["Raw"].strip().lower())
+
+    return bool(primary_fragments) and all(
+        frag in SAFE_IMMUTABLE_GHA_CONTEXT_EXPRS for frag in primary_fragments
+    )
+
+
 def _all_local_uses_are_repo_relative(uses_refs: list[str]) -> bool:
     for u in uses_refs:
         if u.startswith("./"):
@@ -1450,6 +1507,13 @@ class SmardGhaVerifier:
                         doc.if_scalars
                     ):
                         suppressed_notes.append("Filtered zizmor unsound-condition FP on balanced block if: scalar.")
+                        continue
+                    if ident == "template-injection" and _is_safe_immutable_template_injection_fp(
+                        item
+                    ):
+                        suppressed_notes.append(
+                            "Filtered zizmor Informational/Low template-injection FP on immutable strategy/runner scalar."
+                        )
                         continue
                     if ident in {"bot-conditions", "adhoc-packages"}:
                         suppressed_notes.append(f"Delegated zizmor {ident} to jactionlint dataflow analysis.")

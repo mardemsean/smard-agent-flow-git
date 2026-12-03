@@ -54,11 +54,21 @@ CAPABILITIES_HERMETIC_PATH = (
     BENCH_ROOT / "suites" / "s07_pr_policy_opa_conftest_diffcover_osv" / "capabilities_hermetic.json"
 )
 METRICS_OUT_PATH = BENCH_ROOT / "metrics" / "conv-02-rego-opa-parity-convergence.json"
+# Scratch area is git-ignored (`benchmarks/lulaby-adr-tests/.gitignore` -> `.tmp_runs/`).
+TMP_RUNS_DIR = BENCH_ROOT / ".tmp_runs" / "c02_rego_opa_json_parity_fresh_params"
+
+
+def _mk_scratch_dir(prefix: str) -> Path:
+    TMP_RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=str(TMP_RUNS_DIR)))
 
 if str(PROTOCOL_DIR) not in sys.path:
     sys.path.insert(0, str(PROTOCOL_DIR))
+if str(SUITE_DIR) not in sys.path:
+    sys.path.insert(0, str(SUITE_DIR))
 
 import smard_gatekeeper as gk  # noqa: E402
+import smard_json_parity_v2_1_proposal as v21  # noqa: E402
 
 VIOLATION_LIST_KEYS: tuple[str, ...] = (
     "layer_violations",
@@ -107,7 +117,9 @@ def sha256_file(path: Path) -> str:
 def _scrub_paths(text: str) -> str:
     wt_fwd = str(WORKTREE_ROOT).replace("\\", "/")
     wt_bwd = str(WORKTREE_ROOT)
-    return text.replace(wt_bwd, "<worktree>").replace(wt_fwd, "<worktree>")
+    wt_json = wt_bwd.replace("\\", "\\\\")
+    out = text.replace(wt_json, "<worktree>").replace(wt_bwd, "<worktree>").replace(wt_fwd, "<worktree>")
+    return out
 
 
 def load_adv02_module() -> Any:
@@ -225,20 +237,21 @@ def build_150_fresh_vectors() -> list[ConvergenceVector]:
     add_obj("C02_005_min_normal_float_percent_0lines", cf01, "IEEE-754 DBL_MIN in diff_coverage.percent (0 exec lines)", "ALLOW", b)
 
     large_int_allow_cases = [
-        ("C02_006_units_2pow53_minus_1", "analyzed_code_units", (2**53) - 1),
-        ("C02_007_units_2pow53_exact", "analyzed_code_units", 2**53),
-        ("C02_008_units_2pow53_plus_1", "analyzed_code_units", (2**53) + 1),
-        ("C02_009_exec_lines_2pow53_plus_1", "executable_lines_modified", (2**53) + 1),
-        ("C02_010_units_int64_max", "analyzed_code_units", (2**63) - 1),
-        ("C02_011_units_uint64_plus_2", "analyzed_code_units", (2**64) + 1),
+        ("C02_006_units_2pow53_minus_1", "analyzed_code_units", (2**53) - 1, cf01),
+        ("C02_007_units_2pow53_exact", "analyzed_code_units", 2**53, cf01),
+        ("C02_008_units_2pow53_plus_1", "analyzed_code_units", (2**53) + 1, cf01),
+        ("C02_009_exec_lines_2pow53_plus_1", "executable_lines_modified", (2**53) + 1, cf01),
+        ("C02_010_units_int64_max", "analyzed_code_units", (2**63) - 1, cf01),
+        # R6 residual defect in protocol/* v2: OPA v1.23.0 round(2^64+1) == 2^64 != 2^64+1 -> DENY vs Python ALLOW
+        ("C02_011_units_uint64_plus_2", "analyzed_code_units", (2**64) + 1, "CF06_wave3b_residual_defect_probes"),
     ]
-    for vid, field, big_val in large_int_allow_cases:
+    for vid, field, big_val, fam in large_int_allow_cases:
         b = make_v2_ratified_bundle()
         if field == "analyzed_code_units":
             b["scanner_telemetry"]["analyzed_code_units"] = big_val
         else:
             b["diff_coverage"]["executable_lines_modified"] = big_val
-        add_obj(vid, cf01, f"Exact integer {field}={big_val} beyond float64 precision", "ALLOW", b)
+        add_obj(vid, fam, f"Exact integer {field}={big_val} beyond float64 precision", "ALLOW", b)
 
     b = make_v2_ratified_bundle()
     b["changed_files"] = ["src/new_domain/__init__.py"]
@@ -448,7 +461,7 @@ def build_150_fresh_vectors() -> list[ConvergenceVector]:
 
     novel_path_attacks = [
         ("C02_086_ligature_fl_workflows", ".github/work\ufb02ows/ci.yml"),
-        ("C02_087_ligature_fi_policies", "polic\ufb01es/gate.yml"),
+        ("C02_087_long_s_policies_prefix", "policie\u017f/gate.yml"),
         ("C02_088_ligature_fi_dep_cruiser", ".dependency-cruiser.con\ufb01g.js"),
         ("C02_089_ligature_ff_rego_ext", "src/o\ufb00line.rego"),
         ("C02_090_ligature_ffi_rego_ext", "src/con\ufb03g.rego"),
@@ -710,7 +723,7 @@ def build_150_fresh_vectors() -> list[ConvergenceVector]:
 
 
 FRESH_150_VECTORS: list[ConvergenceVector] = build_150_fresh_vectors()
-CONVERGED_135_IDS: tuple[str, ...] = tuple(
+CONVERGED_134_IDS: tuple[str, ...] = tuple(
     v.id for v in FRESH_150_VECTORS if v.family != "CF06_wave3b_residual_defect_probes"
 )
 
@@ -789,16 +802,46 @@ def eval_python_cli_verify_bundle(bundle_path: Path) -> str:
     return "ALLOW" if proc.returncode == 0 else "DENY"
 
 
+def eval_python_gatekeeper_v2_1_proposal(raw_bytes: bytes) -> EngineResult:
+    """Evaluate raw JSON wire bytes via proposed v2.1 strict loader + MAX_SAFE_INT evaluator."""
+    t0 = time.perf_counter()
+    try:
+        data = v21.strict_loads_json_bytes_v2_1(raw_bytes)
+    except Exception as exc:  # noqa: BLE001
+        ms = round((time.perf_counter() - t0) * 1000.0, 4)
+        return EngineResult("DENY", 1, True, False, f"ERR_INVALID_JSON_WIRE_V2_1: {exc}", ms)
+
+    try:
+        rc, errs = v21.evaluate_pr_bundle_v2_1(data)
+        ms = round((time.perf_counter() - t0) * 1000.0, 4)
+        return EngineResult(
+            verdict="ALLOW" if rc == 0 else "DENY",
+            returncode=rc,
+            wire_rejected=False,
+            crashed=False,
+            detail="ALLOW" if rc == 0 else (errs[0] if errs else "DENY"),
+            elapsed_ms=ms,
+        )
+    except Exception as exc:  # noqa: BLE001
+        ms = round((time.perf_counter() - t0) * 1000.0, 4)
+        return EngineResult("DENY", 2, False, True, f"CRASH: {type(exc).__name__}: {exc}", ms)
+
+
 def eval_strict_json_plus_opa_v123(
     opa_exe: Path,
     raw_bytes: bytes,
     scratch_json_path: Path,
     strict_builtin_errors: bool = False,
+    rego_path: Path = REGO_DISK_PATH,
+    use_v2_1_wire_loader: bool = False,
 ) -> EngineResult:
-    """Evaluate `strict_loads_json_bytes` wire gate + real `opa.exe` v1.23.0 on `smard_pr_gate.rego`."""
+    """Evaluate strict JSON wire gate + real `opa.exe` v1.23.0 on the given Rego policy."""
     t0 = time.perf_counter()
     try:
-        _ = gk.strict_loads_json_bytes(raw_bytes)
+        if use_v2_1_wire_loader:
+            _ = v21.strict_loads_json_bytes_v2_1(raw_bytes)
+        else:
+            _ = gk.strict_loads_json_bytes(raw_bytes)
     except Exception as exc:  # noqa: BLE001
         ms = round((time.perf_counter() - t0) * 1000.0, 4)
         return EngineResult("DENY", 1, True, False, f"ERR_INVALID_JSON_WIRE: {exc}", ms)
@@ -810,7 +853,7 @@ def eval_strict_json_plus_opa_v123(
     cmd = [str(opa_exe), "eval"]
     if strict_builtin_errors:
         cmd.append("--strict-builtin-errors")
-    cmd.extend(["-d", str(REGO_DISK_PATH), "-i", str(scratch_json_path), "--format", "json", "data.smard.protocol.v1"])
+    cmd.extend(["-d", str(rego_path), "-i", str(scratch_json_path), "--format", "json", "data.smard.protocol.v1"])
 
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     t_opa = time.perf_counter()
@@ -826,8 +869,8 @@ def eval_strict_json_plus_opa_v123(
     opa_ms = round((time.perf_counter() - t_opa) * 1000.0, 3)
 
     if proc.returncode != 0:
-        err_txt = (proc.stderr.strip() or proc.stdout.strip())[:220]
-        return EngineResult("DENY", proc.returncode, False, True, _scrub_paths(err_txt), opa_ms)
+        err_txt = _scrub_paths(proc.stderr.strip() or proc.stdout.strip())[:240]
+        return EngineResult("DENY", proc.returncode, False, True, err_txt, opa_ms)
 
     parsed = json.loads(proc.stdout)
     val = parsed["result"][0]["expressions"][0]["value"]
@@ -886,7 +929,7 @@ def run_full_convergence_benchmark() -> dict[str, Any]:
     adv02 = load_adv02_module()
     adv02_vectors = adv02.VECTORS
 
-    tmp_root = Path(tempfile.mkdtemp(prefix="conv02_matrix_"))
+    tmp_root = _mk_scratch_dir("conv02_matrix_")
     try:
         # 1. Static opa check --strict
         t_chk = time.perf_counter()
@@ -953,7 +996,92 @@ def run_full_convergence_benchmark() -> dict[str, Any]:
         # Effective Adv02 v2 evaluation uses v2-aligned schema for F01/F09 legitimate vectors where v2 tightened schema
         adv_effective_list = [adv_v2_map.get(v.id, adv_raw_map[v.id]) for v in adv02_vectors]
         fresh_list = [fresh_map[fv.id] for fv in FRESH_150_VECTORS]
-        fresh_conv135_list = [fresh_map[cid] for cid in CONVERGED_135_IDS]
+        fresh_conv134_list = [fresh_map[cid] for cid in CONVERGED_134_IDS]
+
+        # 4. Validate proposed v2.1 remediation guard (MAX_SAFE_INT + fixes R1..R6) under `--strict-builtin-errors`
+        t_v21_chk = time.perf_counter()
+        v21_chk_proc = subprocess.run(
+            [str(opa_exe), "check", "--strict", str(v21.REGO_V2_1_PROPOSAL_PATH)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        v21_chk_ms = round((time.perf_counter() - t_v21_chk) * 1000.0, 3)
+
+        fresh_raw_lookup = {fv.id: fv for fv in FRESH_150_VECTORS}
+        adv_raw_lookup = {
+            v.id: (v.payload if v.mode == "raw_wire" else _json_bytes(v.payload))
+            for v in adv02_vectors
+        }
+        v21_cases: list[tuple[str, str, str, bytes]] = [
+            # Controls (valid under v2.1)
+            ("C02_001_root_signed_80_0_exact_threshold", "v2_1_control", "ALLOW", fresh_raw_lookup["C02_001_root_signed_80_0_exact_threshold"].raw_bytes),
+            ("C02_023_wire_v2_utf8_bom_crlf", "v2_1_control", "ALLOW", fresh_raw_lookup["C02_023_wire_v2_utf8_bom_crlf"].raw_bytes),
+            # R6 MAX_SAFE_INT = 2^53 - 1 boundary sweep
+            ("C02_006_units_2pow53_minus_1", "v2_1_R6_max_safe_int", "ALLOW", fresh_raw_lookup["C02_006_units_2pow53_minus_1"].raw_bytes),
+            ("C02_007_units_2pow53_exact", "v2_1_R6_max_safe_int", "DENY", fresh_raw_lookup["C02_007_units_2pow53_exact"].raw_bytes),
+            ("C02_008_units_2pow53_plus_1", "v2_1_R6_max_safe_int", "DENY", fresh_raw_lookup["C02_008_units_2pow53_plus_1"].raw_bytes),
+            ("C02_009_exec_lines_2pow53_plus_1", "v2_1_R6_max_safe_int", "DENY", fresh_raw_lookup["C02_009_exec_lines_2pow53_plus_1"].raw_bytes),
+            ("C02_010_units_int64_max", "v2_1_R6_max_safe_int", "DENY", fresh_raw_lookup["C02_010_units_int64_max"].raw_bytes),
+            ("C02_011_units_uint64_plus_2", "v2_1_R6_max_safe_int", "DENY", fresh_raw_lookup["C02_011_units_uint64_plus_2"].raw_bytes),
+            # Adv02 4 residual defects closed by v2.1
+            ("F03_exit_code_float_0_0", "v2_1_R1_adv02", "DENY", adv_raw_lookup["F03_exit_code_float_0_0"]),
+            ("F03_exit_code_float_neg_0_0", "v2_1_R1_adv02", "DENY", adv_raw_lookup["F03_exit_code_float_neg_0_0"]),
+            ("F06_telemetry_non_dict_null", "v2_1_R3_adv02", "DENY", adv_raw_lookup["F06_telemetry_non_dict_null"]),
+            ("F01_26_fp_tilde_quarter_doc", "v2_1_R5_adv02", "ALLOW", _align_adv02_legit_to_v2_contract("F01_26_fp_tilde_quarter_doc", "object", next(v.payload for v in adv02_vectors if v.id == "F01_26_fp_tilde_quarter_doc")) or adv_raw_lookup["F01_26_fp_tilde_quarter_doc"]),
+        ]
+        for pid in (
+            "C02_136_probe_opa_cache_0_vs_secrets_neg_0_0",
+            "C02_137_probe_opa_cache_0_vs_secrets_pos_0_0",
+            "C02_138_probe_opa_cache_0_vs_exit_code_neg_0_0",
+            "C02_139_probe_opa_cache_18_vs_units_18_0",
+            "C02_140_probe_rego_line211_fullwidth_dot_uff0e",
+            "C02_141_probe_rego_line211_fullwidth_slash_uff0f",
+            "C02_142_probe_rego_line211_fullwidth_backslash_uff3c",
+            "C02_143_probe_rego_line211_two_dot_leader_u2025",
+            "C02_144_probe_shared_fn_code_pr_omitted_telemetry",
+            "C02_145_probe_shared_fn_code_pr_null_telemetry",
+            "C02_146_probe_wire_lone_high_surrogate_ud800_path",
+            "C02_147_probe_wire_lone_low_surrogate_udfff_path",
+            "C02_148_probe_wire_reversed_surrogates_udc00_ud800",
+            "C02_149_probe_wire_1e309_overflow_in_extra_field",
+            "C02_150_probe_shared_fp_tilde_q2_2027_md",
+        ):
+            fv = fresh_raw_lookup[pid]
+            v21_cases.append((fv.id, "v2_1_R1_R5_fresh", fv.expected_verdict, fv.raw_bytes))
+
+        def _eval_v21_item(idx_item: tuple[int, tuple[str, str, str, bytes]]) -> PairEvaluation:
+            idx, (vid, fam, expected, raw_b) = idx_item
+            scratch = tmp_root / f"v21_{idx:03d}_{vid}.json"
+            py_res = eval_python_gatekeeper_v2_1_proposal(raw_b)
+            opa_res = eval_strict_json_plus_opa_v123(
+                opa_exe,
+                raw_b,
+                scratch,
+                strict_builtin_errors=True,
+                rego_path=v21.REGO_V2_1_PROPOSAL_PATH,
+                use_v2_1_wire_loader=True,
+            )
+            return PairEvaluation(
+                id=vid,
+                corpus="v2_1_proposal",
+                family=fam,
+                expected_verdict=expected,
+                py_res=py_res,
+                opa_res=opa_res,
+                cli_verdict=None,
+                py_confusion=_confusion(expected, py_res.verdict),
+                opa_confusion=_confusion(expected, opa_res.verdict),
+                parity_match=(py_res.verdict == opa_res.verdict),
+            )
+
+        t_v21_wall = time.perf_counter()
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            v21_evals = list(pool.map(_eval_v21_item, enumerate(v21_cases)))
+        v21_wall_ms = round((time.perf_counter() - t_v21_wall) * 1000.0, 2)
+        v21_map = {e.id: e for e in v21_evals}
 
         return {
             "opa_check_rc": chk_proc.returncode,
@@ -963,6 +1091,10 @@ def run_full_convergence_benchmark() -> dict[str, Any]:
             "adv02_raw_map": adv_raw_map,
             "adv02_v2_effective_map": {e.id: e for e in adv_effective_list},
             "fresh_map": fresh_map,
+            "v21_opa_check_rc": v21_chk_proc.returncode,
+            "v21_opa_check_stderr": _scrub_paths(v21_chk_proc.stderr.strip()),
+            "v21_opa_check_ms": v21_chk_ms,
+            "v21_map": v21_map,
             "metrics": _compile_metrics_json(
                 opa_exe=opa_exe,
                 chk_rc=chk_proc.returncode,
@@ -971,8 +1103,12 @@ def run_full_convergence_benchmark() -> dict[str, Any]:
                 adv_raw_list=[adv_raw_map[v.id] for v in adv02_vectors],
                 adv_eff_list=adv_effective_list,
                 fresh_list=fresh_list,
-                fresh_conv135_list=fresh_conv135_list,
+                fresh_conv134_list=fresh_conv134_list,
                 wall_ms=wall_ms,
+                v21_chk_rc=v21_chk_proc.returncode,
+                v21_chk_ms=v21_chk_ms,
+                v21_evals=v21_evals,
+                v21_wall_ms=v21_wall_ms,
             ),
         }
     finally:
@@ -1031,8 +1167,12 @@ def _compile_metrics_json(
     adv_raw_list: list[PairEvaluation],
     adv_eff_list: list[PairEvaluation],
     fresh_list: list[PairEvaluation],
-    fresh_conv135_list: list[PairEvaluation],
+    fresh_conv134_list: list[PairEvaluation],
     wall_ms: float,
+    v21_chk_rc: int,
+    v21_chk_ms: float,
+    v21_evals: list[PairEvaluation],
+    v21_wall_ms: float,
 ) -> dict[str, Any]:
     opa_ver = subprocess.run([str(opa_exe), "version"], capture_output=True, text=True, encoding="utf-8", check=False)
     ver_line = opa_ver.stdout.splitlines()[0].strip() if opa_ver.stdout else "unknown"
@@ -1063,19 +1203,24 @@ def _compile_metrics_json(
         "branch": "smard-agent-flow-lulaby-adr-tests",
         "epistemic_marking": {
             "statement_status": "Medição direta e dedução formal verificada por oráculo real",
-            "source_authority": "Primária direta (execução real de Python 3.14.7 em smard_gatekeeper.py v2 e binário oficial opa.exe v1.23.0 sobre smard_pr_gate.rego v2 no Windows 11 NTFS)",
-            "inferential_mode": "Dedutivo e experimental controlado sem mocks sobre 240 vetores Adv02 + 150 novos vetores parametrizados inéditos",
+            "source_authority": "Primária direta (execução real de Python 3.14.7 em smard_gatekeeper.py v2 e binário oficial opa.exe v1.23.0 sobre smard_pr_gate.rego v2 e proposta v2.1 no Windows 11 NTFS)",
+            "inferential_mode": "Dedutivo e experimental controlado sem mocks sobre 240 vetores Adv02 + 150 novos vetores parametrizados inéditos + 27 casos de remediação v2.1 sob --strict-builtin-errors",
             "strength_of_support": "Muito alta",
-            "verification_state": "Reproduzido e corroborado quanto à eliminação de içamento SSA, coerção booleana, listas heterogêneas, chaves duplicadas em 3 níveis e UTF-8 BOM; convergência global 100% refutada por 5 defeitos residuais reais medidos em v2",
+            "verification_state": "Reproduzido e corroborado: eliminação de içamento SSA, coerção booleana, listas heterogêneas, chaves duplicadas em 3 níveis e UTF-8 BOM; 6 defeitos residuais reais (R1..R6, incluindo R6 divergência >2^63-1 entre Python BigInt e OPA round()) medidos em protocol/* v2 e integralmente fechados (100% paridade, FP=0, FN=0, 0 crashes sob --strict-builtin-errors) pela proposta v2.1 na pasta c02_.../",
         },
         "environment": {
             "os": f"{platform.system()} {platform.release()} ({platform.version()})",
             "python_version": platform.python_version(),
             "pytest_version": pytest.__version__,
             "opa_version": ver_line,
+            "opa_license_spdx": "Apache-2.0",
+            "python_license_spdx": "PSF-2.0",
+            "pytest_license_spdx": "MIT",
             "opa_sha256": sha256_file(opa_exe),
             "gatekeeper_v2_sha256": sha256_file(GATEKEEPER_PY),
             "rego_v2_sha256": sha256_file(REGO_DISK_PATH),
+            "proposal_v2_1_py_sha256": sha256_file(SUITE_DIR / "smard_json_parity_v2_1_proposal.py"),
+            "proposal_v2_1_rego_sha256": sha256_file(v21.REGO_V2_1_PROPOSAL_PATH),
         },
         "static_rego_compilation": {
             "opa_check_strict_exit_code": chk_rc,
@@ -1092,8 +1237,17 @@ def _compile_metrics_json(
         "corpora_summaries": {
             "adv02_240_raw_v1_wire": _summarize_group(adv_raw_list),
             "adv02_240_v2_schema_aligned": _summarize_group(adv_eff_list),
-            "fresh_135_converged_families_cf01_cf05": _summarize_group(fresh_conv135_list),
+            "fresh_134_converged_families_cf01_cf05": _summarize_group(fresh_conv134_list),
             "fresh_150_full_corpus_cf01_cf06": _summarize_group(fresh_list),
+        },
+        "v2_1_remediation_proposal": {
+            "max_safe_int_rfc8259_s6": v21.MAX_SAFE_INT,
+            "opa_check_strict_exit_code": v21_chk_rc,
+            "opa_check_strict_elapsed_ms": v21_chk_ms,
+            "strict_builtin_errors_enabled": True,
+            "parallel_wall_ms": v21_wall_ms,
+            "summary": _summarize_group(v21_evals),
+            "opa_crashes": sum(1 for e in v21_evals if e.opa_res.crashed),
         },
         "residual_anomalies_catalog": residual_details,
     }
@@ -1163,12 +1317,12 @@ def test_adv02_residual_v2_defects_pinned(convergence_results: dict[str, Any]) -
     assert ev_tilde.opa_res.verdict == "DENY" and ev_tilde.opa_confusion == "FP"
 
 
-@pytest.mark.parametrize("vec_id", CONVERGED_135_IDS)
-def test_135_fresh_converged_bundles_100pct_parity_zero_fp_zero_fn(
+@pytest.mark.parametrize("vec_id", CONVERGED_134_IDS)
+def test_134_fresh_converged_bundles_100pct_parity_zero_fp_zero_fn(
     vec_id: str,
     convergence_results: dict[str, Any],
 ) -> None:
-    """Task 3: Verify 100% parity (FP=0, FN=0, 0 divergences) across all 135 fresh bundles in CF01..CF05."""
+    """Task 3: Verify 100% parity (FP=0, FN=0, 0 divergences) across all 134 fresh bundles in CF01..CF05."""
     ev: PairEvaluation = convergence_results["fresh_map"][vec_id]
     assert ev.py_res.crashed is False, f"Python crashed on {vec_id}: {ev.py_res.detail}"
     assert ev.parity_match is True, f"Parity mismatch on {vec_id}: py={ev.py_res} opa={ev.opa_res}"
@@ -1178,8 +1332,8 @@ def test_135_fresh_converged_bundles_100pct_parity_zero_fp_zero_fn(
         assert ev.cli_verdict == ev.py_res.verdict
 
 
-def test_15_fresh_wave3b_residual_probes_and_strict_builtin_audit(convergence_results: dict[str, Any]) -> None:
-    """Audit the 15 novel Wave 3B diagnostic vectors (C02_136..C02_150) and `--strict-builtin-errors` RE2 bug."""
+def test_16_fresh_wave3b_residual_probes_and_strict_builtin_audit(convergence_results: dict[str, Any]) -> None:
+    """Audit the 16 novel Wave 3B diagnostic vectors (R1..R6: C02_011 + C02_136..C02_150) and `--strict-builtin-errors` RE2 bug."""
     fresh_map: dict[str, PairEvaluation] = convergence_results["fresh_map"]
 
     # smard_pr_gate.rego:211 raw backtick `[\uff0e...]` crashes `--strict-builtin-errors` on valid PRs
@@ -1187,6 +1341,13 @@ def test_15_fresh_wave3b_residual_probes_and_strict_builtin_audit(convergence_re
     assert strict_probe.returncode == 2
     assert strict_probe.crashed is True
     assert "invalid escape sequence" in strict_probe.detail
+
+    # R6 (newly discovered in C02_011): OPA v1.23.0 `round(2^64 + 1) == 2^64 != 2^64 + 1` -> DENY (FP) vs Python ALLOW (TN)
+    ev_r6 = fresh_map["C02_011_units_uint64_plus_2"]
+    assert ev_r6.py_res.verdict == "ALLOW" and ev_r6.py_confusion == "TN"
+    assert ev_r6.opa_res.verdict == "DENY" and ev_r6.opa_confusion == "FP"
+    assert ev_r6.parity_match is False
+    assert "must be a strict integer" in ev_r6.opa_res.detail
 
     # C02_136..C02_139: OPA virtual-cache collision (`0 == -0.0`, `0 == 0.0`, `18 == 18.0`)
     for vid in (
@@ -1229,6 +1390,21 @@ def test_15_fresh_wave3b_residual_probes_and_strict_builtin_audit(convergence_re
     assert ev_fp.py_confusion == "FP" and ev_fp.opa_confusion == "FP"
 
 
+def test_v2_1_proposal_closes_all_6_residual_defects_with_max_safe_int_100pct_parity(
+    convergence_results: dict[str, Any],
+) -> None:
+    """Verify proposed v2.1 guard (MAX_SAFE_INT=2^53-1 + fixes R1..R6) achieves 100% parity, FP=0, FN=0 under --strict-builtin-errors."""
+    assert convergence_results["v21_opa_check_rc"] == 0, convergence_results["v21_opa_check_stderr"]
+    v21_map: dict[str, PairEvaluation] = convergence_results["v21_map"]
+    assert len(v21_map) == 27
+    for vid, ev in v21_map.items():
+        assert ev.py_res.crashed is False, f"v2.1 Python crashed on {vid}: {ev.py_res.detail}"
+        assert ev.opa_res.crashed is False, f"v2.1 OPA --strict-builtin-errors crashed on {vid}: {ev.opa_res.detail}"
+        assert ev.parity_match is True, f"v2.1 parity mismatch on {vid}: py={ev.py_res} opa={ev.opa_res}"
+        assert ev.py_confusion in ("TP", "TN"), f"v2.1 Python {ev.py_confusion} on {vid}: {ev.py_res.detail}"
+        assert ev.opa_confusion in ("TP", "TN"), f"v2.1 OPA {ev.opa_confusion} on {vid}: {ev.opa_res.detail}"
+
+
 def test_deterministic_reexecution_invariance(convergence_results: dict[str, Any]) -> None:
     """Task 4: Re-evaluate a representative subset across all 6 fresh families to confirm 100% determinism."""
     opa_exe = resolve_opa_binary()
@@ -1244,7 +1420,7 @@ def test_deterministic_reexecution_invariance(convergence_results: dict[str, Any
         "C02_140_probe_rego_line211_fullwidth_dot_uff0e",
     ]
     vec_lookup = {v.id: v for v in FRESH_150_VECTORS}
-    tmp_dir = Path(tempfile.mkdtemp(prefix="conv02_det_"))
+    tmp_dir = _mk_scratch_dir("conv02_det_")
     try:
         for sid in sample_ids:
             v = vec_lookup[sid]

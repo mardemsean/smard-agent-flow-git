@@ -129,8 +129,10 @@ SYNTHETIC_WIN_HEADS: frozenset[tuple[str, str]] = frozenset(
         ("c", "etc"),
         ("d", "fake"),
         ("d", "sandbox"),
-        ("z", "*"),
-        ("x", "*"),
+        ("z", "fake"),
+        ("z", "sandbox"),
+        ("x", "fake"),
+        ("x", "sandbox"),
     }
 )
 
@@ -817,8 +819,39 @@ def audit_report_and_metrics(
     )
 
 
+def verify_protocol_integrity() -> dict[str, Any]:
+    script = WORKTREE_ROOT / "protocol" / "Sign-SmardDeterministicProtocol.ps1"
+    if not script.is_file():
+        return {
+            "ok": False,
+            "returncode": -1,
+            "script": rel_to_worktree(script),
+            "output": "missing_protocol_verifier_script",
+        }
+    t0 = time.perf_counter()
+    proc = subprocess.run(
+        ["pwsh", "-NoProfile", "-File", str(script), "-VerifyOnly"],
+        cwd=str(WORKTREE_ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    combined = f"{proc.stdout}\n{proc.stderr}".strip()
+    return {
+        "ok": proc.returncode == 0 and "OK_PROTOCOL_DIGESTS_VERIFIED" in combined,
+        "returncode": proc.returncode,
+        "elapsed_ms": elapsed_ms,
+        "script": rel_to_worktree(script),
+        "output": combined,
+    }
+
+
 def run_audit(skip_pytest: bool = False) -> dict[str, Any]:
     python_exe = resolve_python_executable()
+    protocol_integrity = verify_protocol_integrity()
     unignored_all = list_unignored_bench_files()
     unignored_squad_l = [p for p in unignored_all if belongs_to_squad_l(p)]
 
@@ -893,6 +926,7 @@ def run_audit(skip_pytest: bool = False) -> dict[str, Any]:
     overall_ok = (
         all_suites_ready
         and all_suites_passed
+        and protocol_integrity["ok"]
         and len(hygiene_issues_squad_l) == 0
         and len(path_violations) == 0
     )
@@ -900,6 +934,7 @@ def run_audit(skip_pytest: bool = False) -> dict[str, Any]:
     return {
         "overall_ok": overall_ok,
         "all_suites_ready": all_suites_ready,
+        "protocol_integrity": protocol_integrity,
         "python_executable": rel_to_worktree(python_exe),
         "squad_l_unignored_file_count": len(unignored_squad_l),
         "hygiene_issues_squad_l": hygiene_issues_squad_l,

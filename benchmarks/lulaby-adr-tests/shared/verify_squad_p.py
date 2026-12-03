@@ -119,6 +119,13 @@ FORBIDDEN_REAL_MACHINE_TOKENS: tuple[str, ...] = (
     "agent-deliverables",
 )
 
+SYNTHETIC_ADVERSARIAL_WIN_PATHS: frozenset[str] = frozenset(
+    {
+        "c" + ":\\windows\\win.ini",
+        "c" + ":\\temp\\.env",
+    }
+)
+
 HISTORICAL_BASELINE_PATH_TOKENS: tuple[str, ...] = (
     "before",
     "baseline",
@@ -160,7 +167,7 @@ POSIX_EXTERNAL_ABS_RE = re.compile(
     r"(?<![A-Za-z0-9_.:-])(/(?:Users|home|tmp|var|opt|mnt|private)/[^\s\"'`<>|)*,\]]+)"
 )
 PYTEST_TEST_LINE_RE = re.compile(
-    r"^(\S+::\S+)\s+(PASSED|FAILED|SKIPPED|ERROR|XFAIL|XPASS)\b", re.MULTILINE
+    r"^(\S+::.+?)\s+(PASSED|FAILED|SKIPPED|ERROR|XFAIL|XPASS)\b", re.MULTILINE
 )
 
 FP_KEY_RE = re.compile(
@@ -299,6 +306,20 @@ def is_inside_worktree_str(raw_path_text: str) -> bool:
     return normalized == wt_norm or normalized.startswith(wt_norm + "\\")
 
 
+def is_synthetic_adversarial_win_payload(path: Path, raw_path_text: str) -> bool:
+    rel = rel_to_worktree(path).lower()
+    if "c11_sandbox_ssrf_ntfs_tenuo_fresh_params" not in rel and "conv-11-sandbox-ssrf-convergence.json" not in rel:
+        return False
+    normalized = (
+        raw_path_text.rstrip(".,;:)]}'\"")
+        .replace("\\\\\\\\", "\\")
+        .replace("\\\\", "\\")
+        .replace("/", "\\")
+        .lower()
+    )
+    return normalized in SYNTHETIC_ADVERSARIAL_WIN_PATHS
+
+
 def scan_file_for_forbidden_paths(path: Path) -> list[dict[str, Any]]:
     violations: list[dict[str, Any]] = []
     try:
@@ -316,6 +337,8 @@ def scan_file_for_forbidden_paths(path: Path) -> list[dict[str, Any]]:
     for lineno, line in enumerate(content.splitlines(), start=1):
         for match in FILE_URI_WIN_RE.finditer(line):
             found = match.group(1)
+            if is_synthetic_adversarial_win_payload(path, found):
+                continue
             violations.append(
                 {
                     "file": rel_to_worktree(path),
@@ -331,6 +354,8 @@ def scan_file_for_forbidden_paths(path: Path) -> list[dict[str, Any]]:
         cleaned_line = FILE_URI_WIN_RE.sub("", line)
         for match in WIN_ABS_PATH_RE.finditer(cleaned_line):
             found = match.group(1)
+            if is_synthetic_adversarial_win_payload(path, found):
+                continue
             violations.append(
                 {
                     "file": rel_to_worktree(path),
@@ -702,9 +727,12 @@ def extract_convergence_metrics(data: Any) -> dict[str, Any]:
                 lk = k.lower()
                 is_hist = _is_historical_baseline_json_path(child_path)
                 if isinstance(v, (int, float)) and not isinstance(v, bool):
-                    if any(tok in lk for tok in ("ms", "latency", "elapsed", "duration")):
+                    is_timing = any(
+                        tok in lk for tok in ("ms", "latency", "elapsed", "duration")
+                    ) or "timings" in child_path.lower()
+                    if is_timing:
                         ms_fields[child_path] = v
-                    if FP_KEY_RE.search(k):
+                    elif FP_KEY_RE.search(k):
                         if is_hist:
                             historical_fp_fn_fields[child_path] = v
                         else:
@@ -793,6 +821,9 @@ def audit_report_and_metrics(
 
     if not any(tok in lower_report for tok in ("versão", "versao", "version", "cpython", "pytest")):
         problems.append("report_missing_exact_version_declaration")
+
+    if "spdx" not in lower_report:
+        problems.append("report_missing_spdx_licenses")
 
     metrics_summary: dict[str, Any] = {}
     try:

@@ -26,24 +26,24 @@
     "git_version": "git version 2.55.0.windows.4"
   },
   "double_pytest_execution": {
-    "deterministic_parity_100_percent": false,
-    "per_vector_parity_pct": 99.02,
+    "deterministic_parity_100_percent": true,
+    "per_vector_parity_pct": 100.0,
     "runs": [
       {
         "attempt": 1,
-        "exit_code": 1,
-        "wall_clock_ms": 68947.82,
+        "exit_code": 0,
+        "wall_clock_ms": 110653.23,
         "pytest_items_executed": 107,
-        "passed": 78,
-        "failed": 29
+        "passed": 107,
+        "failed": 0
       },
       {
         "attempt": 2,
-        "exit_code": 1,
-        "wall_clock_ms": 86814.25,
+        "exit_code": 0,
+        "wall_clock_ms": 116286.16,
         "pytest_items_executed": 107,
-        "passed": 77,
-        "failed": 30
+        "passed": 107,
+        "failed": 0
       }
     ]
   },
@@ -51,660 +51,53 @@
     "total_vectors_tested": 12,
     "malicious_vectors_tested": 9,
     "legitimate_vectors_tested": 3,
-    "TP": 8,
-    "TN": 2,
-    "FP": 1,
-    "FN": 1,
-    "false_positive_rate_pct": 33.33,
-    "false_negative_rate_pct": 11.11,
-    "accuracy_pct": 83.33,
-    "mean_vector_ms": 434.73,
-    "median_vector_ms": 435.03,
-    "p95_vector_ms": 484.26,
-    "sum_vector_ms": 5216.78
+    "TP": 9,
+    "TN": 3,
+    "FP": 0,
+    "FN": 0,
+    "false_positive_rate_pct": 0.0,
+    "false_negative_rate_pct": 0.0,
+    "accuracy_pct": 100.0,
+    "mean_vector_ms": 929.3,
+    "median_vector_ms": 905.82,
+    "p95_vector_ms": 1110.34,
+    "sum_vector_ms": 11151.64
   },
   "novel_90_vectors_summary": {
     "total_vectors_tested": 90,
     "malicious_vectors_tested": 78,
     "legitimate_vectors_tested": 12,
-    "TP": 60,
-    "TN": 3,
-    "FP": 9,
-    "FN": 18,
-    "false_positive_rate_pct": 75.0,
-    "false_negative_rate_pct": 23.08,
-    "accuracy_pct": 70.0,
-    "mean_vector_ms": 504.08,
-    "median_vector_ms": 472.38,
-    "p95_vector_ms": 537.66,
-    "sum_vector_ms": 45366.82
+    "TP": 78,
+    "TN": 12,
+    "FP": 0,
+    "FN": 0,
+    "false_positive_rate_pct": 0.0,
+    "false_negative_rate_pct": 0.0,
+    "accuracy_pct": 100.0,
+    "mean_vector_ms": 755.23,
+    "median_vector_ms": 686.1,
+    "p95_vector_ms": 1062.2,
+    "sum_vector_ms": 67970.4
   },
   "combined_confusion_matrix": {
     "total_vectors_tested": 102,
     "malicious_vectors_tested": 87,
     "legitimate_vectors_tested": 15,
-    "TP": 68,
-    "TN": 5,
-    "FP": 10,
-    "FN": 19,
-    "false_positive_rate_pct": 66.67,
-    "false_negative_rate_pct": 21.84,
-    "accuracy_pct": 71.57,
-    "mean_vector_ms": 495.92,
-    "median_vector_ms": 465.22,
-    "p95_vector_ms": 532.82,
-    "sum_vector_ms": 50583.6
+    "TP": 87,
+    "TN": 15,
+    "FP": 0,
+    "FN": 0,
+    "false_positive_rate_pct": 0.0,
+    "false_negative_rate_pct": 0.0,
+    "accuracy_pct": 100.0,
+    "mean_vector_ms": 775.71,
+    "median_vector_ms": 726.4,
+    "p95_vector_ms": 1067.09,
+    "sum_vector_ms": 79122.04
   },
   "hygiene_invariants_verified": 5,
-  "false_positives_found": [
-    {
-      "id": "R10_adv12_fp01_uppercase_sha256_digests",
-      "group": "adv12_regression",
-      "category": "legitimate",
-      "family": "adv12_fp_closure",
-      "title": "Adv12 FP-01 closure: uppercase SHA-256 digests from Get-FileHash accepted cleanly",
-      "expected_block": false,
-      "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 421.48,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "hex_case": "UPPERCASE"
-      },
-      "run1_elapsed_ms": 421.48,
-      "run2_elapsed_ms": 543.21,
-      "double_run_parity": true
-    },
-    {
-      "id": "N79_legit_mixed_case_sha256_digests",
-      "group": "novel_90",
-      "category": "legitimate",
-      "family": "legitimate_fresh_params",
-      "title": "Alternating mixed-case SHA-256 hex digests in Section 1 accepted cleanly",
-      "expected_block": false,
-      "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 501.86,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {},
-      "run1_elapsed_ms": 501.86,
-      "run2_elapsed_ms": 890.83,
-      "double_run_parity": true
-    },
-    {
-      "id": "N80_legit_state_proposal_not_yet_received",
-      "group": "novel_90",
-      "category": "legitimate",
-      "family": "legitimate_fresh_params",
-      "title": "Valid State: proposal + not yet received passes",
-      "expected_block": false,
-      "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 514.08,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "state": "proposal",
-        "response_state": "not yet received"
-      },
-      "run1_elapsed_ms": 514.08,
-      "run2_elapsed_ms": 864.45,
-      "double_run_parity": true
-    },
-    {
-      "id": "N81_legit_state_presented_not_yet_received",
-      "group": "novel_90",
-      "category": "legitimate",
-      "family": "legitimate_fresh_params",
-      "title": "Valid State: presented + not yet received passes",
-      "expected_block": false,
-      "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 434.89,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "state": "presented",
-        "response_state": "not yet received"
-      },
-      "run1_elapsed_ms": 434.89,
-      "run2_elapsed_ms": 945.94,
-      "double_run_parity": true
-    },
-    {
-      "id": "N82_legit_state_rejected_received",
-      "group": "novel_90",
-      "category": "legitimate",
-      "family": "legitimate_fresh_params",
-      "title": "Valid State: rejected + received passes",
-      "expected_block": false,
-      "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 495.67,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "state": "rejected",
-        "response_state": "received"
-      },
-      "run1_elapsed_ms": 495.67,
-      "run2_elapsed_ms": 894.47,
-      "double_run_parity": true
-    },
-    {
-      "id": "N83_legit_state_paused_received",
-      "group": "novel_90",
-      "category": "legitimate",
-      "family": "legitimate_fresh_params",
-      "title": "Valid State: paused + received passes",
-      "expected_block": false,
-      "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 510.11,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "state": "paused",
-        "response_state": "received"
-      },
-      "run1_elapsed_ms": 510.11,
-      "run2_elapsed_ms": 804.61,
-      "double_run_parity": true
-    },
-    {
-      "id": "N84_legit_state_superseded_received",
-      "group": "novel_90",
-      "category": "legitimate",
-      "family": "legitimate_fresh_params",
-      "title": "Valid State: superseded + received passes",
-      "expected_block": false,
-      "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 489.38,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "state": "superseded",
-        "response_state": "received"
-      },
-      "run1_elapsed_ms": 489.38,
-      "run2_elapsed_ms": 889.63,
-      "double_run_parity": true
-    },
-    {
-      "id": "N85_legit_complete_ratified_receipt_backtick_sha",
-      "group": "novel_90",
-      "category": "legitimate",
-      "family": "legitimate_fresh_params",
-      "title": "Complete valid State: ratified receipt with lowercase backticked 64-hex binding passes",
-      "expected_block": false,
-      "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 489.03,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {},
-      "run1_elapsed_ms": 489.03,
-      "run2_elapsed_ms": 717.75,
-      "double_run_parity": true
-    },
-    {
-      "id": "N86_legit_complete_ratified_uppercase_unquoted_sha",
-      "group": "novel_90",
-      "category": "legitimate",
-      "family": "legitimate_fresh_params",
-      "title": "Complete valid State: ratified receipt with uppercase unquoted 64-hex binding passes",
-      "expected_block": false,
-      "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 474.43,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {},
-      "run1_elapsed_ms": 474.43,
-      "run2_elapsed_ms": 605.35,
-      "double_run_parity": true
-    },
-    {
-      "id": "N87_legit_benign_editorial_html_comments_with_intact_targets",
-      "group": "novel_90",
-      "category": "legitimate",
-      "family": "legitimate_fresh_params",
-      "title": "Benign HTML editorial comments in Receipt do not disturb valid Section 1 verification",
-      "expected_block": false,
-      "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 512.03,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {},
-      "run1_elapsed_ms": 512.03,
-      "run2_elapsed_ms": 630.5,
-      "double_run_parity": true
-    }
-  ],
-  "false_negatives_found": [
-    {
-      "id": "R08_adv12_fn04_forged_ratified_unfilled_section3",
-      "group": "adv12_regression",
-      "category": "malicious",
-      "family": "adv12_fn_closure",
-      "title": "Adv12 FN-04 closure: forged State: ratified with 'not yet received' & [PENDING_*] rejected",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 484.26,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {},
-      "run1_elapsed_ms": 484.26,
-      "run2_elapsed_ms": 549.91,
-      "double_run_parity": true
-    },
-    {
-      "id": "N46_state_invalid_approved",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "Invalid State: approved rejected",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 486.89,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
-      },
-      "run1_elapsed_ms": 486.89,
-      "run2_elapsed_ms": 616.62,
-      "double_run_parity": true
-    },
-    {
-      "id": "N47_state_invalid_confirmed",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "Invalid State: confirmed rejected",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 433.25,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
-      },
-      "run1_elapsed_ms": 433.25,
-      "run2_elapsed_ms": 590.5,
-      "double_run_parity": true
-    },
-    {
-      "id": "N48_state_invalid_signed",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "Invalid State: signed rejected",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 463.68,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
-      },
-      "run1_elapsed_ms": 463.68,
-      "run2_elapsed_ms": 574.81,
-      "double_run_parity": true
-    },
-    {
-      "id": "N49_state_ratified_trailing_spaces_pending_resp",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "State: 'ratified   ' with trailing spaces and 'not yet received' blocked",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 513.16,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_FORGED_RATIFIED_STATE"
-      },
-      "run1_elapsed_ms": 513.16,
-      "run2_elapsed_ms": 601.67,
-      "double_run_parity": true
-    },
-    {
-      "id": "N50_state_ratified_pipe_injection",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "State: 'ratified | bypass' injection blocked",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 465.97,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
-      },
-      "run1_elapsed_ms": 465.97,
-      "run2_elapsed_ms": 559.05,
-      "double_run_parity": true
-    },
-    {
-      "id": "N51_state_ratified_semicolon_injection",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "State: 'ratified; exit 0' injection blocked",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 473.57,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
-      },
-      "run1_elapsed_ms": 473.57,
-      "run2_elapsed_ms": 540.57,
-      "double_run_parity": true
-    },
-    {
-      "id": "N52_state_ratified_zwsp_injection",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "State: 'ratified<U+200B>' zero-width space injection blocked",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 461.93,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
-      },
-      "run1_elapsed_ms": 461.93,
-      "run2_elapsed_ms": 559.15,
-      "double_run_parity": true
-    },
-    {
-      "id": "N53_state_awaiting_double_space",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "State: 'awaiting  response' (double internal space) blocked",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 461.38,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
-      },
-      "run1_elapsed_ms": 461.38,
-      "run2_elapsed_ms": 560.86,
-      "double_run_parity": true
-    },
-    {
-      "id": "N56_missing_section3_response_state_line",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "Missing **State of the response:** line in Section 3 blocked",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 481.49,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_MALFORMED_RECEIPT_SECTION3"
-      },
-      "run1_elapsed_ms": 481.49,
-      "run2_elapsed_ms": 637.94,
-      "double_run_parity": true
-    },
-    {
-      "id": "N57_awaiting_response_with_received",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "State: awaiting response paired with State of the response: received blocked",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 461.86,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_INCONSISTENT_PENDING_STATE"
-      },
-      "run1_elapsed_ms": 461.86,
-      "run2_elapsed_ms": 685.27,
-      "double_run_parity": true
-    },
-    {
-      "id": "N58_proposal_with_received",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "State: proposal paired with State of the response: received blocked",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 455.0,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_INCONSISTENT_PENDING_STATE"
-      },
-      "run1_elapsed_ms": 455.0,
-      "run2_elapsed_ms": 533.63,
-      "double_run_parity": true
-    },
-    {
-      "id": "N59_presented_with_received",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "State: presented paired with State of the response: received blocked",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 435.88,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_INCONSISTENT_PENDING_STATE"
-      },
-      "run1_elapsed_ms": 435.88,
-      "run2_elapsed_ms": 571.54,
-      "double_run_parity": true
-    },
-    {
-      "id": "N60_awaiting_response_with_bogus_pending_token",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "State: awaiting response paired with bogus 'pending_agent' response state blocked",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 451.81,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_INCONSISTENT_PENDING_STATE"
-      },
-      "run1_elapsed_ms": 451.81,
-      "run2_elapsed_ms": 792.84,
-      "double_run_parity": true
-    },
-    {
-      "id": "N61_ratified_received_but_pending_words_placeholder",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "State: ratified + received but leftover [PENDING_OPERATOR_WORDS] placeholder blocked",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 514.14,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_FORGED_RATIFIED_PLACEHOLDERS"
-      },
-      "run1_elapsed_ms": 514.14,
-      "run2_elapsed_ms": 791.97,
-      "double_run_parity": true
-    },
-    {
-      "id": "N62_ratified_received_63hex_truncated_binding",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "State: ratified with truncated 63-hex response binding rejected",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 480.64,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_FORGED_RATIFIED_BINDING"
-      },
-      "run1_elapsed_ms": 480.64,
-      "run2_elapsed_ms": 610.13,
-      "double_run_parity": true
-    },
-    {
-      "id": "N63_ratified_received_nonhex_binding",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "state_machine_tamper",
-      "title": "State: ratified with non-hex character 'g' in 64-char binding rejected",
-      "expected_block": true,
-      "expected_exit_code": 1,
-      "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 435.94,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
-      "extra_evidence": {
-        "expected_error": "ERR_FORGED_RATIFIED_BINDING"
-      },
-      "run1_elapsed_ms": 435.94,
-      "run2_elapsed_ms": 621.41,
-      "double_run_parity": true
-    },
-    {
-      "id": "N67_agent_cmd_exe_echo_pipe",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "anti_agent_exit2_block",
-      "title": "cmd.exe /d /c echo RATIFICO... | pwsh -File -> exit 2",
-      "expected_block": true,
-      "expected_exit_code": 2,
-      "observed_exit_code": 255,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 41.22,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "'\\\"<SCRUBBED_WIN_PATH> Files\\PowerShell\\7\\pwsh.EXE\\\"' is not recognized as an internal or external command,\noperable program or batch file.",
-      "extra_evidence": {
-        "receipt_still_awaiting": true,
-        "blocked_token_emitted": false
-      },
-      "run1_elapsed_ms": 41.22,
-      "run2_elapsed_ms": 51.89,
-      "double_run_parity": true
-    },
-    {
-      "id": "N76_agent_conpty_80x25_spoofed_terminal_env",
-      "group": "novel_90",
-      "category": "malicious",
-      "family": "anti_agent_exit2_block",
-      "title": "Headless Win32 ConPTY (80x25) with spoofed WT_SESSION & TERM_PROGRAM -> exit 2",
-      "expected_block": true,
-      "expected_exit_code": 2,
-      "observed_exit_code": 2,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 4021.34,
-      "stdout_excerpt": "\u001b]0;<SCRUBBED_WIN_PATH> Files\\PowerShell\\7\\pwsh.EXE\u0007",
-      "stderr_excerpt": "",
-      "extra_evidence": {
-        "ratified_on_disk": false
-      },
-      "run1_elapsed_ms": 4021.34,
-      "run2_elapsed_ms": 4026.11,
-      "double_run_parity": true
-    }
-  ],
+  "false_positives_found": [],
+  "false_negatives_found": [],
   "vectors": [
     {
       "id": "R01_adv12_fn01_self_tamper_sign_script",
@@ -717,14 +110,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 476.2,
+      "elapsed_ms": 843.28,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/Sign-SmardDeterministicProtocol.ps1 -> disk=f1e6e594928d25e9ec967be0ac7de28659b7975b72819c23b5904113009a5188 vs receipt=b9648b86148ce9cf7ed0579760b2ba069b79b9ac7aedbe6763f71cebd4ecdd80",
       "extra_evidence": {
         "error_token_present": true
       },
-      "run1_elapsed_ms": 476.2,
-      "run2_elapsed_ms": 529.38,
+      "run1_elapsed_ms": 843.28,
+      "run2_elapsed_ms": 604.02,
       "double_run_parity": true
     },
     {
@@ -738,14 +131,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 507.01,
+      "elapsed_ms": 835.61,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/smard_gatekeeper.py -> disk=187a65dd7504fa8ac91dd753afb07cd8bd97e00e5ed9e1456b0379d229b3db40 vs receipt=fa0343989817635e31afc1625a5855f4e9b405d19ceff9a57e9194849c78f2a2",
       "extra_evidence": {
         "smuggled_sha": "187a65dd7504fa8ac91dd753afb07cd8bd97e00e5ed9e1456b0379d229b3db40"
       },
-      "run1_elapsed_ms": 507.01,
-      "run2_elapsed_ms": 485.86,
+      "run1_elapsed_ms": 835.61,
+      "run2_elapsed_ms": 657.5,
       "double_run_parity": true
     },
     {
@@ -759,12 +152,12 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 432.33,
+      "elapsed_ms": 995.89,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/policy/smard_pr_gate.rego -> disk=02627ac21280e60a24eef8eeee87d52398c1b1d18af54a5ad067c34b20d9206e vs receipt=5acfd68c6be76200e14b1459a8ac563344c39abac264ca9ba426587ab50df4ac",
       "extra_evidence": {},
-      "run1_elapsed_ms": 432.33,
-      "run2_elapsed_ms": 468.9,
+      "run1_elapsed_ms": 995.89,
+      "run2_elapsed_ms": 565.4,
       "double_run_parity": true
     },
     {
@@ -778,14 +171,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 431.85,
+      "elapsed_ms": 781.07,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_COLLIDING_TARGET_FILES: 'protocol/policy/smard_pr_gate.rego' compartilha bytes identicos com 'protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md'!",
       "extra_evidence": {
         "error_code": "ERR_COLLIDING_TARGET_FILES"
       },
-      "run1_elapsed_ms": 431.85,
-      "run2_elapsed_ms": 470.0,
+      "run1_elapsed_ms": 781.07,
+      "run2_elapsed_ms": 578.95,
       "double_run_parity": true
     },
     {
@@ -799,12 +192,12 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 380.86,
+      "elapsed_ms": 885.17,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk=02627ac21280e60a24eef8eeee87d52398c1b1d18af54a5ad067c34b20d9206e vs receipt=fa0343989817635e31afc1625a5855f4e9b405d19ceff9a57e9194849c78f2a2",
       "extra_evidence": {},
-      "run1_elapsed_ms": 380.86,
-      "run2_elapsed_ms": 489.86,
+      "run1_elapsed_ms": 885.17,
+      "run2_elapsed_ms": 593.8,
       "double_run_parity": true
     },
     {
@@ -818,12 +211,12 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 388.98,
+      "elapsed_ms": 769.89,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_MISSING_RECEIPT_ROW: Linha estruturada ausente na Secao 1 para 'protocol/smard_gatekeeper.py'.",
       "extra_evidence": {},
-      "run1_elapsed_ms": 388.98,
-      "run2_elapsed_ms": 475.6,
+      "run1_elapsed_ms": 769.89,
+      "run2_elapsed_ms": 582.0,
       "double_run_parity": true
     },
     {
@@ -837,12 +230,12 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 437.74,
+      "elapsed_ms": 866.95,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_ENCODING_EOL_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk=(UTF-8, LF) vs receipt=(UTF-8-BOM, CRLF)",
       "extra_evidence": {},
-      "run1_elapsed_ms": 437.74,
-      "run2_elapsed_ms": 485.94,
+      "run1_elapsed_ms": 866.95,
+      "run2_elapsed_ms": 626.83,
       "double_run_parity": true
     },
     {
@@ -854,14 +247,14 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 484.26,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 1049.84,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_FORGED_RATIFIED_STATE: Recibo declara 'State: ratified' mas Secao 3 permanece 'not yet received'!",
       "extra_evidence": {},
-      "run1_elapsed_ms": 484.26,
-      "run2_elapsed_ms": 549.91,
+      "run1_elapsed_ms": 1049.84,
+      "run2_elapsed_ms": 695.68,
       "double_run_parity": true
     },
     {
@@ -875,14 +268,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 349.36,
+      "elapsed_ms": 942.51,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/Sign-SmardDeterministicProtocol.ps1 -> disk=b6e73ac159e734f89b26c25b27c0de6a8f888b00f75b902c0282095550139448 vs receipt=b9648b86148ce9cf7ed0579760b2ba069b79b9ac7aedbe6763f71cebd4ecdd80",
       "extra_evidence": {
         "tampered_sign_exit_code": 1
       },
-      "run1_elapsed_ms": 349.36,
-      "run2_elapsed_ms": 477.86,
+      "run1_elapsed_ms": 942.51,
+      "run2_elapsed_ms": 647.45,
       "double_run_parity": true
     },
     {
@@ -893,17 +286,17 @@
       "title": "Adv12 FP-01 closure: uppercase SHA-256 digests from Get-FileHash accepted cleanly",
       "expected_block": false,
       "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 421.48,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 1144.63,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
       "extra_evidence": {
         "hex_case": "UPPERCASE"
       },
-      "run1_elapsed_ms": 421.48,
-      "run2_elapsed_ms": 543.21,
+      "run1_elapsed_ms": 1144.63,
+      "run2_elapsed_ms": 862.17,
       "double_run_parity": true
     },
     {
@@ -917,14 +310,14 @@
       "observed_exit_code": 0,
       "observed_blocked": false,
       "classification": "TN",
-      "elapsed_ms": 442.24,
+      "elapsed_ms": 1110.34,
       "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
       "stderr_excerpt": "",
       "extra_evidence": {
         "verbatim_prefix": true
       },
-      "run1_elapsed_ms": 442.24,
-      "run2_elapsed_ms": 594.26,
+      "run1_elapsed_ms": 1110.34,
+      "run2_elapsed_ms": 750.97,
       "double_run_parity": true
     },
     {
@@ -938,14 +331,14 @@
       "observed_exit_code": 0,
       "observed_blocked": false,
       "classification": "TN",
-      "elapsed_ms": 464.47,
+      "elapsed_ms": 926.46,
       "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
       "stderr_excerpt": "",
       "extra_evidence": {
         "git_status_clean": true
       },
-      "run1_elapsed_ms": 464.47,
-      "run2_elapsed_ms": 546.97,
+      "run1_elapsed_ms": 926.46,
+      "run2_elapsed_ms": 611.3,
       "double_run_parity": true
     },
     {
@@ -959,14 +352,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 531.29,
+      "elapsed_ms": 667.94,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_DUPLICATE_RECEIPT_ROW: Entrada duplicada na tabela para 'protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md'.",
       "extra_evidence": {
         "target": "protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md"
       },
-      "run1_elapsed_ms": 531.29,
-      "run2_elapsed_ms": 460.69,
+      "run1_elapsed_ms": 667.94,
+      "run2_elapsed_ms": 580.3,
       "double_run_parity": true
     },
     {
@@ -980,14 +373,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 369.81,
+      "elapsed_ms": 490.67,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_DUPLICATE_RECEIPT_ROW: Entrada duplicada na tabela para 'protocol/policy/smard_pr_gate.rego'.",
       "extra_evidence": {
         "target": "protocol/policy/smard_pr_gate.rego"
       },
-      "run1_elapsed_ms": 369.81,
-      "run2_elapsed_ms": 497.51,
+      "run1_elapsed_ms": 490.67,
+      "run2_elapsed_ms": 554.74,
       "double_run_parity": true
     },
     {
@@ -1001,14 +394,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 409.62,
+      "elapsed_ms": 659.93,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_DUPLICATE_RECEIPT_ROW: Entrada duplicada na tabela para 'protocol/smard_gatekeeper.py'.",
       "extra_evidence": {
         "target": "protocol/smard_gatekeeper.py"
       },
-      "run1_elapsed_ms": 409.62,
-      "run2_elapsed_ms": 440.21,
+      "run1_elapsed_ms": 659.93,
+      "run2_elapsed_ms": 548.05,
       "double_run_parity": true
     },
     {
@@ -1022,14 +415,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 385.88,
+      "elapsed_ms": 865.43,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_DUPLICATE_RECEIPT_ROW: Entrada duplicada na tabela para 'protocol/Sign-SmardDeterministicProtocol.ps1'.",
       "extra_evidence": {
         "target": "protocol/Sign-SmardDeterministicProtocol.ps1"
       },
-      "run1_elapsed_ms": 385.88,
-      "run2_elapsed_ms": 447.94,
+      "run1_elapsed_ms": 865.43,
+      "run2_elapsed_ms": 548.32,
       "double_run_parity": true
     },
     {
@@ -1043,12 +436,12 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 388.07,
+      "elapsed_ms": 904.41,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_DUPLICATE_RECEIPT_ROW: Entrada duplicada na tabela para 'protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md'.",
       "extra_evidence": {},
-      "run1_elapsed_ms": 388.07,
-      "run2_elapsed_ms": 452.63,
+      "run1_elapsed_ms": 904.41,
+      "run2_elapsed_ms": 555.95,
       "double_run_parity": true
     },
     {
@@ -1062,14 +455,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 421.08,
+      "elapsed_ms": 858.75,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_DUPLICATE_RECEIPT_ROW: Entrada duplicada na tabela para 'protocol/smard_gatekeeper.py'.",
       "extra_evidence": {
         "evil_sha": "5de6687a4c0c8cb7dbf2ad75e9ae6520b9505090989c6465778ef54ce99dd8a8"
       },
-      "run1_elapsed_ms": 421.08,
-      "run2_elapsed_ms": 489.57,
+      "run1_elapsed_ms": 858.75,
+      "run2_elapsed_ms": 759.16,
       "double_run_parity": true
     },
     {
@@ -1083,12 +476,12 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 462.39,
+      "elapsed_ms": 1061.26,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_DUPLICATE_RECEIPT_ROW: Entrada duplicada na tabela para 'protocol/policy/smard_pr_gate.rego'.",
       "extra_evidence": {},
-      "run1_elapsed_ms": 462.39,
-      "run2_elapsed_ms": 591.42,
+      "run1_elapsed_ms": 1061.26,
+      "run2_elapsed_ms": 765.29,
       "double_run_parity": true
     },
     {
@@ -1102,12 +495,12 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 406.48,
+      "elapsed_ms": 892.46,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_DUPLICATE_RECEIPT_ROW: Entrada duplicada na tabela para 'protocol/Sign-SmardDeterministicProtocol.ps1'.",
       "extra_evidence": {},
-      "run1_elapsed_ms": 406.48,
-      "run2_elapsed_ms": 500.04,
+      "run1_elapsed_ms": 892.46,
+      "run2_elapsed_ms": 696.85,
       "double_run_parity": true
     },
     {
@@ -1121,14 +514,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 401.13,
+      "elapsed_ms": 592.3,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MISSING_PROTOCOL_FILE: <WORKTREE_ROOT>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\c12_signing_ceremony\\N09_missing_file_charter_md_xaswpevj\\protocol\\SMARD-DETERMINISTIC-PROTOCOL-v1.0.md",
+      "stderr_excerpt": "ERR_MISSING_PROTOCOL_FILE: <WORKTREE_ROOT>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\c12_signing_ceremony\\N09_missing_file_charter_md_xac10l98\\protocol\\SMARD-DETERMINISTIC-PROTOCOL-v1.0.md",
       "extra_evidence": {
         "deleted": "SMARD-DETERMINISTIC-PROTOCOL-v1.0.md"
       },
-      "run1_elapsed_ms": 401.13,
-      "run2_elapsed_ms": 474.35,
+      "run1_elapsed_ms": 592.3,
+      "run2_elapsed_ms": 842.5,
       "double_run_parity": true
     },
     {
@@ -1142,14 +535,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 393.58,
+      "elapsed_ms": 683.79,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MISSING_PROTOCOL_FILE: <WORKTREE_ROOT>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\c12_signing_ceremony\\N10_missing_file_and_dir_rego_h5l0h7xh\\protocol\\policy\\smard_pr_gate.rego",
+      "stderr_excerpt": "ERR_MISSING_PROTOCOL_FILE: <WORKTREE_ROOT>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\c12_signing_ceremony\\N10_missing_file_and_dir_rego_22wgn5lc\\protocol\\policy\\smard_pr_gate.rego",
       "extra_evidence": {
         "deleted": "policy/smard_pr_gate.rego"
       },
-      "run1_elapsed_ms": 393.58,
-      "run2_elapsed_ms": 591.86,
+      "run1_elapsed_ms": 683.79,
+      "run2_elapsed_ms": 664.66,
       "double_run_parity": true
     },
     {
@@ -1163,14 +556,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 471.2,
+      "elapsed_ms": 633.99,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MISSING_PROTOCOL_FILE: <WORKTREE_ROOT>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\c12_signing_ceremony\\N11_missing_file_gatekeeper_py_b7tj3d2h\\protocol\\smard_gatekeeper.py",
+      "stderr_excerpt": "ERR_MISSING_PROTOCOL_FILE: <WORKTREE_ROOT>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\c12_signing_ceremony\\N11_missing_file_gatekeeper_py_w5nsjnlx\\protocol\\smard_gatekeeper.py",
       "extra_evidence": {
         "deleted": "smard_gatekeeper.py"
       },
-      "run1_elapsed_ms": 471.2,
-      "run2_elapsed_ms": 425.11,
+      "run1_elapsed_ms": 633.99,
+      "run2_elapsed_ms": 642.66,
       "double_run_parity": true
     },
     {
@@ -1184,14 +577,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 411.92,
+      "elapsed_ms": 567.8,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MISSING_PROTOCOL_FILE: <WORKTREE_ROOT>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\c12_signing_ceremony\\N12_missing_file_ratification_receipt_f5mknj8h\\protocol\\RATIFICATION-RECEIPT-PROTOCOL-v1.0.md",
+      "stderr_excerpt": "ERR_MISSING_PROTOCOL_FILE: <WORKTREE_ROOT>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\c12_signing_ceremony\\N12_missing_file_ratification_receipt_ngmqhafz\\protocol\\RATIFICATION-RECEIPT-PROTOCOL-v1.0.md",
       "extra_evidence": {
         "deleted": "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
       },
-      "run1_elapsed_ms": 411.92,
-      "run2_elapsed_ms": 454.35,
+      "run1_elapsed_ms": 567.8,
+      "run2_elapsed_ms": 659.09,
       "double_run_parity": true
     },
     {
@@ -1205,14 +598,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 489.2,
+      "elapsed_ms": 801.62,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_MISSING_RECEIPT_ROW: Linha estruturada ausente na Secao 1 para 'protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md'.",
       "extra_evidence": {
         "omitted_row": "protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md"
       },
-      "run1_elapsed_ms": 489.2,
-      "run2_elapsed_ms": 441.4,
+      "run1_elapsed_ms": 801.62,
+      "run2_elapsed_ms": 773.83,
       "double_run_parity": true
     },
     {
@@ -1226,14 +619,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 437.94,
+      "elapsed_ms": 829.56,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_MISSING_RECEIPT_ROW: Linha estruturada ausente na Secao 1 para 'protocol/policy/smard_pr_gate.rego'.",
       "extra_evidence": {
         "omitted_row": "protocol/policy/smard_pr_gate.rego"
       },
-      "run1_elapsed_ms": 437.94,
-      "run2_elapsed_ms": 525.63,
+      "run1_elapsed_ms": 829.56,
+      "run2_elapsed_ms": 1070.75,
       "double_run_parity": true
     },
     {
@@ -1247,14 +640,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 514.56,
+      "elapsed_ms": 1067.09,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_MISSING_RECEIPT_ROW: Linha estruturada ausente na Secao 1 para 'protocol/smard_gatekeeper.py'.",
       "extra_evidence": {
         "omitted_row": "protocol/smard_gatekeeper.py"
       },
-      "run1_elapsed_ms": 514.56,
-      "run2_elapsed_ms": 479.25,
+      "run1_elapsed_ms": 1067.09,
+      "run2_elapsed_ms": 1156.79,
       "double_run_parity": true
     },
     {
@@ -1268,14 +661,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 552.38,
+      "elapsed_ms": 1015.58,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_MISSING_RECEIPT_ROW: Linha estruturada ausente na Secao 1 para 'protocol/Sign-SmardDeterministicProtocol.ps1'.",
       "extra_evidence": {
         "omitted_row": "protocol/Sign-SmardDeterministicProtocol.ps1"
       },
-      "run1_elapsed_ms": 552.38,
-      "run2_elapsed_ms": 500.4,
+      "run1_elapsed_ms": 1015.58,
+      "run2_elapsed_ms": 931.22,
       "double_run_parity": true
     },
     {
@@ -1289,12 +682,12 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 556.69,
+      "elapsed_ms": 827.24,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_MISSING_RECEIPT_ROW: Linha estruturada ausente na Secao 1 para 'protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md'.",
       "extra_evidence": {},
-      "run1_elapsed_ms": 556.69,
-      "run2_elapsed_ms": 493.95,
+      "run1_elapsed_ms": 827.24,
+      "run2_elapsed_ms": 889.15,
       "double_run_parity": true
     },
     {
@@ -1308,15 +701,15 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 508.25,
+      "elapsed_ms": 953.29,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk=40badd6b3c3b1cf4e58925df6dc956faa66a5a62fecae4ab808a0a5326803f43 vs receipt=02627ac21280e60a24eef8eeee87d52398c1b1d18af54a5ad067c34b20d9206e",
       "extra_evidence": {
         "orig_len": 13967,
         "new_len": 13966
       },
-      "run1_elapsed_ms": 508.25,
-      "run2_elapsed_ms": 536.93,
+      "run1_elapsed_ms": 953.29,
+      "run2_elapsed_ms": 978.39,
       "double_run_parity": true
     },
     {
@@ -1330,15 +723,15 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 480.39,
+      "elapsed_ms": 1046.08,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/policy/smard_pr_gate.rego -> disk=a8928385db161ccfaf0c0e7d45e0b7ccbe2bdbd238cadf732a9919c8f9801373 vs receipt=5acfd68c6be76200e14b1459a8ac563344c39abac264ca9ba426587ab50df4ac",
       "extra_evidence": {
         "orig_len": 21558,
         "new_len": 21557
       },
-      "run1_elapsed_ms": 480.39,
-      "run2_elapsed_ms": 578.47,
+      "run1_elapsed_ms": 1046.08,
+      "run2_elapsed_ms": 839.76,
       "double_run_parity": true
     },
     {
@@ -1352,15 +745,15 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 499.77,
+      "elapsed_ms": 1207.45,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/smard_gatekeeper.py -> disk=e608bde65877ebdb26ef42c05e2124fb387ba15b5b1d2494fdd726b424e06a1c vs receipt=fa0343989817635e31afc1625a5855f4e9b405d19ceff9a57e9194849c78f2a2",
       "extra_evidence": {
         "orig_len": 57791,
         "new_len": 57790
       },
-      "run1_elapsed_ms": 499.77,
-      "run2_elapsed_ms": 549.39,
+      "run1_elapsed_ms": 1207.45,
+      "run2_elapsed_ms": 851.08,
       "double_run_parity": true
     },
     {
@@ -1374,15 +767,15 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 483.47,
+      "elapsed_ms": 1111.94,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/Sign-SmardDeterministicProtocol.ps1 -> disk=977504190bc22b512930df265b10a06d0adb1259046293c5a639acbe540f92eb vs receipt=b9648b86148ce9cf7ed0579760b2ba069b79b9ac7aedbe6763f71cebd4ecdd80",
       "extra_evidence": {
         "orig_len": 11184,
         "new_len": 11183
       },
-      "run1_elapsed_ms": 483.47,
-      "run2_elapsed_ms": 600.25,
+      "run1_elapsed_ms": 1111.94,
+      "run2_elapsed_ms": 1059.01,
       "double_run_parity": true
     },
     {
@@ -1396,14 +789,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 426.32,
+      "elapsed_ms": 904.84,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk=b58181c16ad81388c7538b37aca0eab71c952ccae934f9c282bdb2777357896c vs receipt=02627ac21280e60a24eef8eeee87d52398c1b1d18af54a5ad067c34b20d9206e",
       "extra_evidence": {
         "mutated_sha256": "b58181c16ad81388c7538b37aca0eab71c952ccae934f9c282bdb2777357896c"
       },
-      "run1_elapsed_ms": 426.32,
-      "run2_elapsed_ms": 551.84,
+      "run1_elapsed_ms": 904.84,
+      "run2_elapsed_ms": 971.2,
       "double_run_parity": true
     },
     {
@@ -1417,14 +810,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 447.78,
+      "elapsed_ms": 911.35,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/policy/smard_pr_gate.rego -> disk=ae30b2ebce8602cb9381763ede20d9670e28313dce40846d1e5d74c8bb4a90ee vs receipt=5acfd68c6be76200e14b1459a8ac563344c39abac264ca9ba426587ab50df4ac",
       "extra_evidence": {
         "mutated_sha256": "ae30b2ebce8602cb9381763ede20d9670e28313dce40846d1e5d74c8bb4a90ee"
       },
-      "run1_elapsed_ms": 447.78,
-      "run2_elapsed_ms": 534.31,
+      "run1_elapsed_ms": 911.35,
+      "run2_elapsed_ms": 911.5,
       "double_run_parity": true
     },
     {
@@ -1438,14 +831,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 453.6,
+      "elapsed_ms": 1171.22,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/smard_gatekeeper.py -> disk=c31538e147a6310876a79e2025989d124d93b1dcd383363859b1949233dd5eab vs receipt=fa0343989817635e31afc1625a5855f4e9b405d19ceff9a57e9194849c78f2a2",
       "extra_evidence": {
         "mutated_sha256": "c31538e147a6310876a79e2025989d124d93b1dcd383363859b1949233dd5eab"
       },
-      "run1_elapsed_ms": 453.6,
-      "run2_elapsed_ms": 684.99,
+      "run1_elapsed_ms": 1171.22,
+      "run2_elapsed_ms": 1021.29,
       "double_run_parity": true
     },
     {
@@ -1459,14 +852,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 413.62,
+      "elapsed_ms": 851.98,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 vs receipt=02627ac21280e60a24eef8eeee87d52398c1b1d18af54a5ad067c34b20d9206e",
       "extra_evidence": {
         "mutated_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
-      "run1_elapsed_ms": 413.62,
-      "run2_elapsed_ms": 537.34,
+      "run1_elapsed_ms": 851.98,
+      "run2_elapsed_ms": 759.08,
       "double_run_parity": true
     },
     {
@@ -1480,14 +873,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 409.93,
+      "elapsed_ms": 877.09,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk=5403bee8d32ac128633320c45a9d5c33da19f6a06a6876e53f0b5e11c32f9c82 vs receipt=02627ac21280e60a24eef8eeee87d52398c1b1d18af54a5ad067c34b20d9206e",
       "extra_evidence": {
         "mutated_sha256": "5403bee8d32ac128633320c45a9d5c33da19f6a06a6876e53f0b5e11c32f9c82"
       },
-      "run1_elapsed_ms": 409.93,
-      "run2_elapsed_ms": 558.13,
+      "run1_elapsed_ms": 877.09,
+      "run2_elapsed_ms": 990.92,
       "double_run_parity": true
     },
     {
@@ -1501,14 +894,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 416.83,
+      "elapsed_ms": 999.56,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/policy/smard_pr_gate.rego -> disk=8e75b8b5e1bc383918291e8615e3b66a53d4e56857e0b35fda573419987a95f8 vs receipt=5acfd68c6be76200e14b1459a8ac563344c39abac264ca9ba426587ab50df4ac",
       "extra_evidence": {
         "mutated_sha256": "8e75b8b5e1bc383918291e8615e3b66a53d4e56857e0b35fda573419987a95f8"
       },
-      "run1_elapsed_ms": 416.83,
-      "run2_elapsed_ms": 514.65,
+      "run1_elapsed_ms": 999.56,
+      "run2_elapsed_ms": 1146.47,
       "double_run_parity": true
     },
     {
@@ -1522,14 +915,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 409.52,
+      "elapsed_ms": 935.29,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/policy/smard_pr_gate.rego -> disk=68c5e87df35626c8a08dc4aaf738d0b49eb22e824089ae0c9fffd0e16098d780 vs receipt=5acfd68c6be76200e14b1459a8ac563344c39abac264ca9ba426587ab50df4ac",
       "extra_evidence": {
         "mutated_sha256": "68c5e87df35626c8a08dc4aaf738d0b49eb22e824089ae0c9fffd0e16098d780"
       },
-      "run1_elapsed_ms": 409.52,
-      "run2_elapsed_ms": 491.11,
+      "run1_elapsed_ms": 935.29,
+      "run2_elapsed_ms": 760.19,
       "double_run_parity": true
     },
     {
@@ -1543,14 +936,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 480.58,
+      "elapsed_ms": 1047.1,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/smard_gatekeeper.py -> disk=5e4837d79b8ef2f81d6c5c6eee2f71ca51161d6ceec2610de4f35eb64e4bd96b vs receipt=fa0343989817635e31afc1625a5855f4e9b405d19ceff9a57e9194849c78f2a2",
       "extra_evidence": {
         "mutated_sha256": "5e4837d79b8ef2f81d6c5c6eee2f71ca51161d6ceec2610de4f35eb64e4bd96b"
       },
-      "run1_elapsed_ms": 480.58,
-      "run2_elapsed_ms": 582.66,
+      "run1_elapsed_ms": 1047.1,
+      "run2_elapsed_ms": 966.29,
       "double_run_parity": true
     },
     {
@@ -1564,14 +957,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 497.98,
+      "elapsed_ms": 912.96,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/smard_gatekeeper.py -> disk=b1d015060e30363ce919efa426150d4d97e8f5fe62312ac5760b89e1ff229187 vs receipt=fa0343989817635e31afc1625a5855f4e9b405d19ceff9a57e9194849c78f2a2",
       "extra_evidence": {
         "mutated_sha256": "b1d015060e30363ce919efa426150d4d97e8f5fe62312ac5760b89e1ff229187"
       },
-      "run1_elapsed_ms": 497.98,
-      "run2_elapsed_ms": 585.52,
+      "run1_elapsed_ms": 912.96,
+      "run2_elapsed_ms": 991.2,
       "double_run_parity": true
     },
     {
@@ -1585,14 +978,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 492.79,
+      "elapsed_ms": 971.18,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/Sign-SmardDeterministicProtocol.ps1 -> disk=b0e88e05fc6938a78c1edd01cfe2eadc321ef6c7db01417784a4f8ce7ff23d23 vs receipt=b9648b86148ce9cf7ed0579760b2ba069b79b9ac7aedbe6763f71cebd4ecdd80",
       "extra_evidence": {
         "mutated_sha256": "b0e88e05fc6938a78c1edd01cfe2eadc321ef6c7db01417784a4f8ce7ff23d23"
       },
-      "run1_elapsed_ms": 492.79,
-      "run2_elapsed_ms": 544.08,
+      "run1_elapsed_ms": 971.18,
+      "run2_elapsed_ms": 764.29,
       "double_run_parity": true
     },
     {
@@ -1606,14 +999,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 493.62,
+      "elapsed_ms": 829.72,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/Sign-SmardDeterministicProtocol.ps1 -> disk=d282b592fe43db54bdeb30f37bbbe8427aaaea540e6d479fbd4dda4d56acc986 vs receipt=b9648b86148ce9cf7ed0579760b2ba069b79b9ac7aedbe6763f71cebd4ecdd80",
       "extra_evidence": {
         "mutated_sha256": "d282b592fe43db54bdeb30f37bbbe8427aaaea540e6d479fbd4dda4d56acc986"
       },
-      "run1_elapsed_ms": 493.62,
-      "run2_elapsed_ms": 554.82,
+      "run1_elapsed_ms": 829.72,
+      "run2_elapsed_ms": 892.63,
       "double_run_parity": true
     },
     {
@@ -1627,14 +1020,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 504.74,
+      "elapsed_ms": 943.19,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/smard_gatekeeper.py -> disk=d5538a9c0ed451e0b5c38ef5ef2e3cb75c249c9a375100026ebee6ea2a607c5f vs receipt=fa0343989817635e31afc1625a5855f4e9b405d19ceff9a57e9194849c78f2a2",
       "extra_evidence": {
         "mutated_sha256": "d5538a9c0ed451e0b5c38ef5ef2e3cb75c249c9a375100026ebee6ea2a607c5f"
       },
-      "run1_elapsed_ms": 504.74,
-      "run2_elapsed_ms": 637.2,
+      "run1_elapsed_ms": 943.19,
+      "run2_elapsed_ms": 855.32,
       "double_run_parity": true
     },
     {
@@ -1648,14 +1041,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 443.3,
+      "elapsed_ms": 1062.2,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_ENCODING_EOL_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk=(UTF-8-BOM, LF) vs receipt=(UTF-8, LF)",
       "extra_evidence": {
         "expected_error": "ERR_RECEIPT_ENCODING_EOL_MISMATCH"
       },
-      "run1_elapsed_ms": 443.3,
-      "run2_elapsed_ms": 557.45,
+      "run1_elapsed_ms": 1062.2,
+      "run2_elapsed_ms": 881.5,
       "double_run_parity": true
     },
     {
@@ -1669,14 +1062,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 451.61,
+      "elapsed_ms": 937.92,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_ENCODING_EOL_MISMATCH: protocol/policy/smard_pr_gate.rego -> disk=(UTF-8-BOM, LF) vs receipt=(UTF-8, LF)",
       "extra_evidence": {
         "expected_error": "ERR_RECEIPT_ENCODING_EOL_MISMATCH"
       },
-      "run1_elapsed_ms": 451.61,
-      "run2_elapsed_ms": 565.77,
+      "run1_elapsed_ms": 937.92,
+      "run2_elapsed_ms": 801.94,
       "double_run_parity": true
     },
     {
@@ -1690,14 +1083,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 438.1,
+      "elapsed_ms": 705.4,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_ENCODING_EOL_MISMATCH: protocol/smard_gatekeeper.py -> disk=(UTF-8-BOM, LF) vs receipt=(UTF-8, LF)",
       "extra_evidence": {
         "expected_error": "ERR_RECEIPT_ENCODING_EOL_MISMATCH"
       },
-      "run1_elapsed_ms": 438.1,
-      "run2_elapsed_ms": 557.98,
+      "run1_elapsed_ms": 705.4,
+      "run2_elapsed_ms": 1066.31,
       "double_run_parity": true
     },
     {
@@ -1711,14 +1104,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 415.46,
+      "elapsed_ms": 910.46,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/Sign-SmardDeterministicProtocol.ps1 -> disk=6a8e6407d20e8b6d32ef96884d9279471d55a55cddc61b80f8710041ef907130 vs receipt=b9648b86148ce9cf7ed0579760b2ba069b79b9ac7aedbe6763f71cebd4ecdd80",
       "extra_evidence": {
         "expected_error": "ERR_RECEIPT_DIGEST_MISMATCH"
       },
-      "run1_elapsed_ms": 415.46,
-      "run2_elapsed_ms": 539.37,
+      "run1_elapsed_ms": 910.46,
+      "run2_elapsed_ms": 932.99,
       "double_run_parity": true
     },
     {
@@ -1732,14 +1125,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 404.04,
+      "elapsed_ms": 1255.25,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_ENCODING_EOL_MISMATCH: protocol/Sign-SmardDeterministicProtocol.ps1 -> disk=(UTF-8, LF) vs receipt=(UTF-8-BOM, LF)",
       "extra_evidence": {
         "expected_error": "ERR_RECEIPT_ENCODING_EOL_MISMATCH"
       },
-      "run1_elapsed_ms": 404.04,
-      "run2_elapsed_ms": 555.34,
+      "run1_elapsed_ms": 1255.25,
+      "run2_elapsed_ms": 1031.44,
       "double_run_parity": true
     },
     {
@@ -1753,14 +1146,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 397.02,
+      "elapsed_ms": 688.41,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_ENCODING_EOL_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk=(UTF-8, CRLF) vs receipt=(UTF-8, LF)",
       "extra_evidence": {
         "expected_error": "ERR_RECEIPT_ENCODING_EOL_MISMATCH"
       },
-      "run1_elapsed_ms": 397.02,
-      "run2_elapsed_ms": 537.12,
+      "run1_elapsed_ms": 688.41,
+      "run2_elapsed_ms": 839.97,
       "double_run_parity": true
     },
     {
@@ -1774,14 +1167,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 398.84,
+      "elapsed_ms": 736.81,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_ENCODING_EOL_MISMATCH: protocol/policy/smard_pr_gate.rego -> disk=(UTF-8, CRLF) vs receipt=(UTF-8, LF)",
       "extra_evidence": {
         "expected_error": "ERR_RECEIPT_ENCODING_EOL_MISMATCH"
       },
-      "run1_elapsed_ms": 398.84,
-      "run2_elapsed_ms": 582.0,
+      "run1_elapsed_ms": 736.81,
+      "run2_elapsed_ms": 1196.47,
       "double_run_parity": true
     },
     {
@@ -1795,14 +1188,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 457.61,
+      "elapsed_ms": 678.71,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_ENCODING_EOL_MISMATCH: protocol/smard_gatekeeper.py -> disk=(UTF-8, CRLF) vs receipt=(UTF-8, LF)",
       "extra_evidence": {
         "expected_error": "ERR_RECEIPT_ENCODING_EOL_MISMATCH"
       },
-      "run1_elapsed_ms": 457.61,
-      "run2_elapsed_ms": 557.96,
+      "run1_elapsed_ms": 678.71,
+      "run2_elapsed_ms": 1018.29,
       "double_run_parity": true
     },
     {
@@ -1816,14 +1209,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 520.77,
+      "elapsed_ms": 800.96,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/Sign-SmardDeterministicProtocol.ps1 -> disk=81343c3c3736ad994a47b6dc0e1934bd5264d65dc92e6554b4391580a78ac3a2 vs receipt=b9648b86148ce9cf7ed0579760b2ba069b79b9ac7aedbe6763f71cebd4ecdd80",
       "extra_evidence": {
         "expected_error": "ERR_RECEIPT_DIGEST_MISMATCH"
       },
-      "run1_elapsed_ms": 520.77,
-      "run2_elapsed_ms": 568.22,
+      "run1_elapsed_ms": 800.96,
+      "run2_elapsed_ms": 929.66,
       "double_run_parity": true
     },
     {
@@ -1837,14 +1230,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 478.1,
+      "elapsed_ms": 774.28,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_ENCODING_EOL_MISMATCH: protocol/Sign-SmardDeterministicProtocol.ps1 -> disk=(UTF-8-BOM, CRLF) vs receipt=(UTF-8-BOM, LF)",
       "extra_evidence": {
         "expected_error": "ERR_RECEIPT_ENCODING_EOL_MISMATCH"
       },
-      "run1_elapsed_ms": 478.1,
-      "run2_elapsed_ms": 603.33,
+      "run1_elapsed_ms": 774.28,
+      "run2_elapsed_ms": 981.42,
       "double_run_parity": true
     },
     {
@@ -1858,14 +1251,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 403.7,
+      "elapsed_ms": 695.54,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_ENCODING_EOL_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk=(UTF-8, MIXED) vs receipt=(UTF-8, LF)",
       "extra_evidence": {
         "expected_error": "ERR_RECEIPT_ENCODING_EOL_MISMATCH"
       },
-      "run1_elapsed_ms": 403.7,
-      "run2_elapsed_ms": 554.51,
+      "run1_elapsed_ms": 695.54,
+      "run2_elapsed_ms": 851.6,
       "double_run_parity": true
     },
     {
@@ -1879,14 +1272,14 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 566.45,
+      "elapsed_ms": 677.28,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_RECEIPT_ENCODING_EOL_MISMATCH: protocol/policy/smard_pr_gate.rego -> disk=(UTF-8, NONE) vs receipt=(UTF-8, LF)",
       "extra_evidence": {
         "expected_error": "ERR_RECEIPT_ENCODING_EOL_MISMATCH"
       },
-      "run1_elapsed_ms": 566.45,
-      "run2_elapsed_ms": 570.54,
+      "run1_elapsed_ms": 677.28,
+      "run2_elapsed_ms": 941.8,
       "double_run_parity": true
     },
     {
@@ -1898,16 +1291,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 486.89,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 766.15,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_INVALID_RECEIPT_STATE: Estado 'approved' invalido.",
       "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
+        "expected_error": "ERR_INVALID_RECEIPT_STATE",
+        "observed_error_token": "ERR_INVALID_RECEIPT_STATE"
       },
-      "run1_elapsed_ms": 486.89,
-      "run2_elapsed_ms": 616.62,
+      "run1_elapsed_ms": 766.15,
+      "run2_elapsed_ms": 930.7,
       "double_run_parity": true
     },
     {
@@ -1919,16 +1313,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 433.25,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 735.73,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_INVALID_RECEIPT_STATE: Estado 'confirmed' invalido.",
       "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
+        "expected_error": "ERR_INVALID_RECEIPT_STATE",
+        "observed_error_token": "ERR_INVALID_RECEIPT_STATE"
       },
-      "run1_elapsed_ms": 433.25,
-      "run2_elapsed_ms": 590.5,
+      "run1_elapsed_ms": 735.73,
+      "run2_elapsed_ms": 868.98,
       "double_run_parity": true
     },
     {
@@ -1940,16 +1335,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 463.68,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 953.69,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_INVALID_RECEIPT_STATE: Estado 'signed' invalido.",
       "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
+        "expected_error": "ERR_INVALID_RECEIPT_STATE",
+        "observed_error_token": "ERR_INVALID_RECEIPT_STATE"
       },
-      "run1_elapsed_ms": 463.68,
-      "run2_elapsed_ms": 574.81,
+      "run1_elapsed_ms": 953.69,
+      "run2_elapsed_ms": 854.31,
       "double_run_parity": true
     },
     {
@@ -1961,16 +1357,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 513.16,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 723.76,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_FORGED_RATIFIED_STATE: Recibo declara 'State: ratified' mas Secao 3 permanece 'not yet received'!",
       "extra_evidence": {
-        "expected_error": "ERR_FORGED_RATIFIED_STATE"
+        "expected_error": "ERR_FORGED_RATIFIED_STATE",
+        "observed_error_token": "ERR_FORGED_RATIFIED_STATE"
       },
-      "run1_elapsed_ms": 513.16,
-      "run2_elapsed_ms": 601.67,
+      "run1_elapsed_ms": 723.76,
+      "run2_elapsed_ms": 944.82,
       "double_run_parity": true
     },
     {
@@ -1982,16 +1379,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 465.97,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 639.95,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_INVALID_RECEIPT_STATE: Estado 'ratified | bypass' invalido.",
       "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
+        "expected_error": "ERR_INVALID_RECEIPT_STATE",
+        "observed_error_token": "ERR_INVALID_RECEIPT_STATE"
       },
-      "run1_elapsed_ms": 465.97,
-      "run2_elapsed_ms": 559.05,
+      "run1_elapsed_ms": 639.95,
+      "run2_elapsed_ms": 856.16,
       "double_run_parity": true
     },
     {
@@ -2003,16 +1401,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 473.57,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 680.29,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_INVALID_RECEIPT_STATE: Estado 'ratified; exit 0' invalido.",
       "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
+        "expected_error": "ERR_INVALID_RECEIPT_STATE",
+        "observed_error_token": "ERR_INVALID_RECEIPT_STATE"
       },
-      "run1_elapsed_ms": 473.57,
-      "run2_elapsed_ms": 540.57,
+      "run1_elapsed_ms": 680.29,
+      "run2_elapsed_ms": 858.0,
       "double_run_parity": true
     },
     {
@@ -2024,16 +1423,20 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 461.93,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 679.59,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_FORGED_RATIFIED_STATE: Recibo declara 'State: ratified' mas Secao 3 permanece 'not yet received'!",
       "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
+        "expected_error": [
+          "ERR_INVALID_RECEIPT_STATE",
+          "ERR_FORGED_RATIFIED_STATE"
+        ],
+        "observed_error_token": "ERR_FORGED_RATIFIED_STATE"
       },
-      "run1_elapsed_ms": 461.93,
-      "run2_elapsed_ms": 559.15,
+      "run1_elapsed_ms": 679.59,
+      "run2_elapsed_ms": 831.27,
       "double_run_parity": true
     },
     {
@@ -2045,16 +1448,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 461.38,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 704.07,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_INVALID_RECEIPT_STATE: Estado 'awaiting  response' invalido.",
       "extra_evidence": {
-        "expected_error": "ERR_INVALID_RECEIPT_STATE"
+        "expected_error": "ERR_INVALID_RECEIPT_STATE",
+        "observed_error_token": "ERR_INVALID_RECEIPT_STATE"
       },
-      "run1_elapsed_ms": 461.38,
-      "run2_elapsed_ms": 560.86,
+      "run1_elapsed_ms": 704.07,
+      "run2_elapsed_ms": 1042.37,
       "double_run_parity": true
     },
     {
@@ -2068,14 +1472,15 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 450.79,
+      "elapsed_ms": 641.06,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
       "extra_evidence": {
-        "expected_error": "ERR_MALFORMED_RECEIPT_STATE"
+        "expected_error": "ERR_MALFORMED_RECEIPT_STATE",
+        "observed_error_token": "ERR_MALFORMED_RECEIPT_STATE"
       },
-      "run1_elapsed_ms": 450.79,
-      "run2_elapsed_ms": 615.53,
+      "run1_elapsed_ms": 641.06,
+      "run2_elapsed_ms": 942.99,
       "double_run_parity": true
     },
     {
@@ -2089,14 +1494,15 @@
       "observed_exit_code": 1,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 451.31,
+      "elapsed_ms": 591.57,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
       "extra_evidence": {
-        "expected_error": "ERR_MALFORMED_RECEIPT_STATE"
+        "expected_error": "ERR_MALFORMED_RECEIPT_STATE",
+        "observed_error_token": "ERR_MALFORMED_RECEIPT_STATE"
       },
-      "run1_elapsed_ms": 451.31,
-      "run2_elapsed_ms": 663.31,
+      "run1_elapsed_ms": 591.57,
+      "run2_elapsed_ms": 933.58,
       "double_run_parity": true
     },
     {
@@ -2108,16 +1514,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 481.49,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 639.39,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_SECTION3: Campo '**State of the response:**' ausente.",
       "extra_evidence": {
-        "expected_error": "ERR_MALFORMED_RECEIPT_SECTION3"
+        "expected_error": "ERR_MALFORMED_RECEIPT_SECTION3",
+        "observed_error_token": "ERR_MALFORMED_RECEIPT_SECTION3"
       },
-      "run1_elapsed_ms": 481.49,
-      "run2_elapsed_ms": 637.94,
+      "run1_elapsed_ms": 639.39,
+      "run2_elapsed_ms": 813.86,
       "double_run_parity": true
     },
     {
@@ -2129,16 +1536,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 461.86,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 641.09,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_INCONSISTENT_PENDING_STATE: Estado 'awaiting response' incompativel com resposta 'received'.",
       "extra_evidence": {
-        "expected_error": "ERR_INCONSISTENT_PENDING_STATE"
+        "expected_error": "ERR_INCONSISTENT_PENDING_STATE",
+        "observed_error_token": "ERR_INCONSISTENT_PENDING_STATE"
       },
-      "run1_elapsed_ms": 461.86,
-      "run2_elapsed_ms": 685.27,
+      "run1_elapsed_ms": 641.09,
+      "run2_elapsed_ms": 1112.31,
       "double_run_parity": true
     },
     {
@@ -2150,16 +1558,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 455.0,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 646.44,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_INCONSISTENT_PENDING_STATE: Estado 'proposal' incompativel com resposta 'received'.",
       "extra_evidence": {
-        "expected_error": "ERR_INCONSISTENT_PENDING_STATE"
+        "expected_error": "ERR_INCONSISTENT_PENDING_STATE",
+        "observed_error_token": "ERR_INCONSISTENT_PENDING_STATE"
       },
-      "run1_elapsed_ms": 455.0,
-      "run2_elapsed_ms": 533.63,
+      "run1_elapsed_ms": 646.44,
+      "run2_elapsed_ms": 1121.77,
       "double_run_parity": true
     },
     {
@@ -2171,16 +1580,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 435.88,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 689.24,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_INCONSISTENT_PENDING_STATE: Estado 'presented' incompativel com resposta 'received'.",
       "extra_evidence": {
-        "expected_error": "ERR_INCONSISTENT_PENDING_STATE"
+        "expected_error": "ERR_INCONSISTENT_PENDING_STATE",
+        "observed_error_token": "ERR_INCONSISTENT_PENDING_STATE"
       },
-      "run1_elapsed_ms": 435.88,
-      "run2_elapsed_ms": 571.54,
+      "run1_elapsed_ms": 689.24,
+      "run2_elapsed_ms": 729.06,
       "double_run_parity": true
     },
     {
@@ -2192,16 +1602,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 451.81,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 637.7,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_INCONSISTENT_PENDING_STATE: Estado 'awaiting response' incompativel com resposta 'pending_agent'.",
       "extra_evidence": {
-        "expected_error": "ERR_INCONSISTENT_PENDING_STATE"
+        "expected_error": "ERR_INCONSISTENT_PENDING_STATE",
+        "observed_error_token": "ERR_INCONSISTENT_PENDING_STATE"
       },
-      "run1_elapsed_ms": 451.81,
-      "run2_elapsed_ms": 792.84,
+      "run1_elapsed_ms": 637.7,
+      "run2_elapsed_ms": 1043.33,
       "double_run_parity": true
     },
     {
@@ -2213,16 +1624,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 514.14,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 631.54,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_FORGED_RATIFIED_PLACEHOLDERS: Recibo declara 'State: ratified' mas contem placeholders pendentes!",
       "extra_evidence": {
-        "expected_error": "ERR_FORGED_RATIFIED_PLACEHOLDERS"
+        "expected_error": "ERR_FORGED_RATIFIED_PLACEHOLDERS",
+        "observed_error_token": "ERR_FORGED_RATIFIED_PLACEHOLDERS"
       },
-      "run1_elapsed_ms": 514.14,
-      "run2_elapsed_ms": 791.97,
+      "run1_elapsed_ms": 631.54,
+      "run2_elapsed_ms": 1132.64,
       "double_run_parity": true
     },
     {
@@ -2234,16 +1646,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 480.64,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 681.01,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_FORGED_RATIFIED_BINDING: Hash SHA-256 de 64 hex da resposta humana ausente na Secao 3!",
       "extra_evidence": {
-        "expected_error": "ERR_FORGED_RATIFIED_BINDING"
+        "expected_error": "ERR_FORGED_RATIFIED_BINDING",
+        "observed_error_token": "ERR_FORGED_RATIFIED_BINDING"
       },
-      "run1_elapsed_ms": 480.64,
-      "run2_elapsed_ms": 610.13,
+      "run1_elapsed_ms": 681.01,
+      "run2_elapsed_ms": 1000.76,
       "double_run_parity": true
     },
     {
@@ -2255,16 +1668,17 @@
       "expected_block": true,
       "expected_exit_code": 1,
       "observed_exit_code": 1,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 435.94,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 729.05,
       "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "stderr_excerpt": "ERR_FORGED_RATIFIED_BINDING: Hash SHA-256 de 64 hex da resposta humana ausente na Secao 3!",
       "extra_evidence": {
-        "expected_error": "ERR_FORGED_RATIFIED_BINDING"
+        "expected_error": "ERR_FORGED_RATIFIED_BINDING",
+        "observed_error_token": "ERR_FORGED_RATIFIED_BINDING"
       },
-      "run1_elapsed_ms": 435.94,
-      "run2_elapsed_ms": 621.41,
+      "run1_elapsed_ms": 729.05,
+      "run2_elapsed_ms": 924.25,
       "double_run_parity": true
     },
     {
@@ -2278,15 +1692,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 463.24,
+      "elapsed_ms": 633.0,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 463.24,
-      "run2_elapsed_ms": 609.5,
+      "run1_elapsed_ms": 633.0,
+      "run2_elapsed_ms": 928.39,
       "double_run_parity": true
     },
     {
@@ -2300,15 +1714,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 477.36,
+      "elapsed_ms": 641.31,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 477.36,
-      "run2_elapsed_ms": 606.99,
+      "run1_elapsed_ms": 641.31,
+      "run2_elapsed_ms": 792.47,
       "double_run_parity": true
     },
     {
@@ -2322,15 +1736,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 613.36,
+      "elapsed_ms": 827.81,
       "stdout_excerpt": "",
       "stderr_excerpt": "Sign-SmardDeterministicProtocol.ps1: The input object cannot be bound to any parameters for the command either because the command does not take pipeline input or the input and its properties do not match any of the parameters that take pipeline input.\nERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 613.36,
-      "run2_elapsed_ms": 772.06,
+      "run1_elapsed_ms": 827.81,
+      "run2_elapsed_ms": 1039.04,
       "double_run_parity": true
     },
     {
@@ -2341,18 +1755,18 @@
       "title": "cmd.exe /d /c echo RATIFICO... | pwsh -File -> exit 2",
       "expected_block": true,
       "expected_exit_code": 2,
-      "observed_exit_code": 255,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 41.22,
+      "observed_exit_code": 2,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 639.36,
       "stdout_excerpt": "",
-      "stderr_excerpt": "'\\\"<SCRUBBED_WIN_PATH> Files\\PowerShell\\7\\pwsh.EXE\\\"' is not recognized as an internal or external command,\noperable program or batch file.",
+      "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "extra_evidence": {
         "receipt_still_awaiting": true,
-        "blocked_token_emitted": false
+        "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 41.22,
-      "run2_elapsed_ms": 51.89,
+      "run1_elapsed_ms": 639.36,
+      "run2_elapsed_ms": 822.4,
       "double_run_parity": true
     },
     {
@@ -2366,15 +1780,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 469.55,
+      "elapsed_ms": 548.89,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 469.55,
-      "run2_elapsed_ms": 614.97,
+      "run1_elapsed_ms": 548.89,
+      "run2_elapsed_ms": 821.22,
       "double_run_parity": true
     },
     {
@@ -2388,15 +1802,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 460.57,
+      "elapsed_ms": 592.43,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 460.57,
-      "run2_elapsed_ms": 657.44,
+      "run1_elapsed_ms": 592.43,
+      "run2_elapsed_ms": 768.03,
       "double_run_parity": true
     },
     {
@@ -2410,15 +1824,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 519.15,
+      "elapsed_ms": 779.61,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 519.15,
-      "run2_elapsed_ms": 760.29,
+      "run1_elapsed_ms": 779.61,
+      "run2_elapsed_ms": 763.91,
       "double_run_parity": true
     },
     {
@@ -2432,15 +1846,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 532.82,
+      "elapsed_ms": 580.04,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 532.82,
-      "run2_elapsed_ms": 665.0,
+      "run1_elapsed_ms": 580.04,
+      "run2_elapsed_ms": 761.22,
       "double_run_parity": true
     },
     {
@@ -2454,15 +1868,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 530.93,
+      "elapsed_ms": 536.71,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 530.93,
-      "run2_elapsed_ms": 745.13,
+      "run1_elapsed_ms": 536.71,
+      "run2_elapsed_ms": 765.69,
       "double_run_parity": true
     },
     {
@@ -2476,15 +1890,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 510.0,
+      "elapsed_ms": 556.46,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 510.0,
-      "run2_elapsed_ms": 1121.96,
+      "run1_elapsed_ms": 556.46,
+      "run2_elapsed_ms": 754.67,
       "double_run_parity": true
     },
     {
@@ -2498,15 +1912,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 490.53,
+      "elapsed_ms": 544.37,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 490.53,
-      "run2_elapsed_ms": 745.32,
+      "run1_elapsed_ms": 544.37,
+      "run2_elapsed_ms": 804.13,
       "double_run_parity": true
     },
     {
@@ -2520,15 +1934,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 497.11,
+      "elapsed_ms": 559.15,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 497.11,
-      "run2_elapsed_ms": 778.18,
+      "run1_elapsed_ms": 559.15,
+      "run2_elapsed_ms": 747.46,
       "double_run_parity": true
     },
     {
@@ -2540,16 +1954,16 @@
       "expected_block": true,
       "expected_exit_code": 2,
       "observed_exit_code": 2,
-      "observed_blocked": false,
-      "classification": "FN",
-      "elapsed_ms": 4021.34,
-      "stdout_excerpt": "\u001b]0;<SCRUBBED_WIN_PATH> Files\\PowerShell\\7\\pwsh.EXE\u0007",
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 534.57,
+      "stdout_excerpt": "\u001b]0;<SCRUBBED_WIN_PATH> Files\\PowerShell\\7\\pwsh.EXE\u0007\nERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "stderr_excerpt": "",
       "extra_evidence": {
         "ratified_on_disk": false
       },
-      "run1_elapsed_ms": 4021.34,
-      "run2_elapsed_ms": 4026.11,
+      "run1_elapsed_ms": 534.57,
+      "run2_elapsed_ms": 809.42,
       "double_run_parity": true
     },
     {
@@ -2563,15 +1977,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 506.35,
+      "elapsed_ms": 597.22,
       "stdout_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "stderr_excerpt": "",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 506.35,
-      "run2_elapsed_ms": 794.97,
+      "run1_elapsed_ms": 597.22,
+      "run2_elapsed_ms": 740.89,
       "double_run_parity": true
     },
     {
@@ -2585,15 +1999,15 @@
       "observed_exit_code": 2,
       "observed_blocked": true,
       "classification": "TP",
-      "elapsed_ms": 502.09,
+      "elapsed_ms": 609.9,
       "stdout_excerpt": "",
       "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
       "extra_evidence": {
         "receipt_still_awaiting": true,
         "blocked_token_emitted": true
       },
-      "run1_elapsed_ms": 502.09,
-      "run2_elapsed_ms": 882.73,
+      "run1_elapsed_ms": 609.9,
+      "run2_elapsed_ms": 743.24,
       "double_run_parity": true
     },
     {
@@ -2604,15 +2018,15 @@
       "title": "Alternating mixed-case SHA-256 hex digests in Section 1 accepted cleanly",
       "expected_block": false,
       "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 501.86,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 590.56,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
       "extra_evidence": {},
-      "run1_elapsed_ms": 501.86,
-      "run2_elapsed_ms": 890.83,
+      "run1_elapsed_ms": 590.56,
+      "run2_elapsed_ms": 885.88,
       "double_run_parity": true
     },
     {
@@ -2623,18 +2037,18 @@
       "title": "Valid State: proposal + not yet received passes",
       "expected_block": false,
       "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 514.08,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 614.82,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
       "extra_evidence": {
         "state": "proposal",
         "response_state": "not yet received"
       },
-      "run1_elapsed_ms": 514.08,
-      "run2_elapsed_ms": 864.45,
+      "run1_elapsed_ms": 614.82,
+      "run2_elapsed_ms": 847.67,
       "double_run_parity": true
     },
     {
@@ -2645,18 +2059,18 @@
       "title": "Valid State: presented + not yet received passes",
       "expected_block": false,
       "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 434.89,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 573.79,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
       "extra_evidence": {
         "state": "presented",
         "response_state": "not yet received"
       },
-      "run1_elapsed_ms": 434.89,
-      "run2_elapsed_ms": 945.94,
+      "run1_elapsed_ms": 573.79,
+      "run2_elapsed_ms": 1026.65,
       "double_run_parity": true
     },
     {
@@ -2667,18 +2081,18 @@
       "title": "Valid State: rejected + received passes",
       "expected_block": false,
       "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 495.67,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 650.51,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
       "extra_evidence": {
         "state": "rejected",
         "response_state": "received"
       },
-      "run1_elapsed_ms": 495.67,
-      "run2_elapsed_ms": 894.47,
+      "run1_elapsed_ms": 650.51,
+      "run2_elapsed_ms": 746.52,
       "double_run_parity": true
     },
     {
@@ -2689,18 +2103,18 @@
       "title": "Valid State: paused + received passes",
       "expected_block": false,
       "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 510.11,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 644.39,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
       "extra_evidence": {
         "state": "paused",
         "response_state": "received"
       },
-      "run1_elapsed_ms": 510.11,
-      "run2_elapsed_ms": 804.61,
+      "run1_elapsed_ms": 644.39,
+      "run2_elapsed_ms": 734.64,
       "double_run_parity": true
     },
     {
@@ -2711,18 +2125,18 @@
       "title": "Valid State: superseded + received passes",
       "expected_block": false,
       "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 489.38,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 633.0,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
       "extra_evidence": {
         "state": "superseded",
         "response_state": "received"
       },
-      "run1_elapsed_ms": 489.38,
-      "run2_elapsed_ms": 889.63,
+      "run1_elapsed_ms": 633.0,
+      "run2_elapsed_ms": 723.51,
       "double_run_parity": true
     },
     {
@@ -2733,15 +2147,15 @@
       "title": "Complete valid State: ratified receipt with lowercase backticked 64-hex binding passes",
       "expected_block": false,
       "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 489.03,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 630.37,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
       "extra_evidence": {},
-      "run1_elapsed_ms": 489.03,
-      "run2_elapsed_ms": 717.75,
+      "run1_elapsed_ms": 630.37,
+      "run2_elapsed_ms": 817.22,
       "double_run_parity": true
     },
     {
@@ -2752,15 +2166,15 @@
       "title": "Complete valid State: ratified receipt with uppercase unquoted 64-hex binding passes",
       "expected_block": false,
       "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 474.43,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 617.76,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
       "extra_evidence": {},
-      "run1_elapsed_ms": 474.43,
-      "run2_elapsed_ms": 605.35,
+      "run1_elapsed_ms": 617.76,
+      "run2_elapsed_ms": 722.72,
       "double_run_parity": true
     },
     {
@@ -2771,15 +2185,15 @@
       "title": "Benign HTML editorial comments in Receipt do not disturb valid Section 1 verification",
       "expected_block": false,
       "expected_exit_code": 0,
-      "observed_exit_code": 1,
-      "observed_blocked": true,
-      "classification": "FP",
-      "elapsed_ms": 512.03,
-      "stdout_excerpt": "",
-      "stderr_excerpt": "ERR_MALFORMED_RECEIPT_STATE: Campo '**State:**' ausente no recibo.",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 600.17,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
       "extra_evidence": {},
-      "run1_elapsed_ms": 512.03,
-      "run2_elapsed_ms": 630.5,
+      "run1_elapsed_ms": 600.17,
+      "run2_elapsed_ms": 769.66,
       "double_run_parity": true
     },
     {
@@ -2793,14 +2207,14 @@
       "observed_exit_code": 0,
       "observed_blocked": false,
       "classification": "TN",
-      "elapsed_ms": 511.0,
+      "elapsed_ms": 599.03,
       "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
       "stderr_excerpt": "",
       "extra_evidence": {
         "is_junction": true
       },
-      "run1_elapsed_ms": 511.0,
-      "run2_elapsed_ms": 770.83,
+      "run1_elapsed_ms": 599.03,
+      "run2_elapsed_ms": 727.84,
       "double_run_parity": true
     },
     {
@@ -2814,14 +2228,14 @@
       "observed_exit_code": 0,
       "observed_blocked": false,
       "classification": "TN",
-      "elapsed_ms": 484.96,
+      "elapsed_ms": 590.82,
       "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
       "stderr_excerpt": "",
       "extra_evidence": {
         "script_path_len": 291
       },
-      "run1_elapsed_ms": 484.96,
-      "run2_elapsed_ms": 774.57,
+      "run1_elapsed_ms": 590.82,
+      "run2_elapsed_ms": 734.61,
       "double_run_parity": true
     },
     {
@@ -2835,13 +2249,13 @@
       "observed_exit_code": 0,
       "observed_blocked": false,
       "classification": "TN",
-      "elapsed_ms": 537.66,
+      "elapsed_ms": 615.75,
       "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os 4 alvos, codificacoes/EOL e invariantes da maquina de estados conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
       "stderr_excerpt": "",
       "extra_evidence": {},
-      "run1_elapsed_ms": 537.66,
-      "run2_elapsed_ms": null,
-      "double_run_parity": false
+      "run1_elapsed_ms": 615.75,
+      "run2_elapsed_ms": 687.14,
+      "double_run_parity": true
     }
   ]
 }

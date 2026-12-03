@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -508,7 +509,7 @@ def evaluate_adv09_via_guard(case: adv09.AdversarialCase, scratch: Path) -> dict
 
 
 def _run_fresh_openapi_vector(vid: str, scratch: Path) -> dict[str, Any]:
-    if "_30_" in vid:
+    if "_allow_30_" in vid or "_block_30_" in vid:
         b_txt = PAYMENTS_OAS30_YAML
         r_txt = PAYMENTS_OAS30_YAML
         base_f = scratch / "base.yaml"
@@ -1003,7 +1004,7 @@ def _run_fresh_manifest_config_rego_vector(vid: str, scratch: Path) -> dict[str,
         f = scratch / "package-lock.json"
         f.write_bytes(
             UTF8_BOM
-            + b'{"name":"clean-pkg","version":"1.0.0","lockfileVersion":3,"requires":true,"packages":{"":{"name":"clean-pkg","version":"1.0.0"}}}\r\n'
+            + b'{"name":"clean-pkg","version":"1.0.0","lockfileVersion":3,"requires":true,"packages":{"":{"name":"clean-pkg","version":"1.0.0"},"node_modules/picocolors":{"version":"1.1.1"}}}\r\n'
         )
         return guard.verify_lockfile_or_manifest(f, policy="normalize_then_scan")
 
@@ -1179,6 +1180,21 @@ def test_03_convergence_confusion_matrix_and_self_containment() -> None:
         for r in _SESSION_FRESH_GUARD.values():
             f_counts[r["classification"]] += 1
         assert f_counts == {"TP": 45, "TN": 45, "FP": 0, "FN": 0}
+
+    telemetry_out = os.environ.get("SMARD_C09_TELEMETRY_OUT")
+    if telemetry_out and len(_SESSION_ADV09_GUARD) == 48 and len(_SESSION_FRESH_GUARD) == 90:
+        out_path = Path(telemetry_out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(
+            json.dumps(
+                {
+                    "adv09": list(_SESSION_ADV09_GUARD.values()),
+                    "fresh_90": list(_SESSION_FRESH_GUARD.values()),
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
 
     guard.rmtree_ntfs_safe(TMP_TEST_ROOT)
     guard.rmtree_ntfs_safe(guard.TMP_C09_ROOT)

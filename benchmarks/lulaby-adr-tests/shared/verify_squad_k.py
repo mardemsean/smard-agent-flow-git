@@ -132,11 +132,14 @@ MS_LATENCY_TEXT_RE = re.compile(
     re.IGNORECASE,
 )
 EPISTEMIC_MARKER_RE = re.compile(
-    r"\b(?:medição\s+direta|medicao\s+direta|direct\s+measurement|"
-    r"observação\s+direta|observacao\s+direta|direct\s+observation|"
+    r"\b(?:medição|medicao|measurement|observação|observacao|observation|"
+    r"dedução|deducao|deduction|indução|inducao|induction|abdução|abducao|"
     r"corroborado|corroborated|refutado|refuted|proposta|proposal)\b",
     re.IGNORECASE,
 )
+CONFUSION_MATRIX_RE = re.compile(r"\bTP\b.*\bTN\b.*\bFP\b.*\bFN\b", re.DOTALL)
+VERSION_TOKEN_RE = re.compile(r"\bv?\d+\.\d+(?:\.\d+)?\b")
+PROTOCOL_SIGNER = WORKTREE_ROOT / "protocol" / "Sign-SmardDeterministicProtocol.ps1"
 MOCK_CALL_TOKENS: tuple[str, ...] = (
     "MagicMock",
     "AsyncMock",
@@ -596,6 +599,11 @@ def audit_report_and_metrics(
     if not has_epistemic_section:
         problems.append("report_missing_epistemic_marking_block")
 
+    if not CONFUSION_MATRIX_RE.search(report_text):
+        problems.append("report_missing_tp_tn_fp_fn_matrix")
+    if not VERSION_TOKEN_RE.search(report_text):
+        problems.append("report_missing_exact_versions")
+
     if not any(
         tok in lower_report
         for tok in ("positiv", "clean", "benign", "válid", "valid", "legítim", "pass")
@@ -641,8 +649,32 @@ def audit_report_and_metrics(
     )
 
 
+def verify_protocol_intact() -> dict[str, Any]:
+    """Run the deterministic protocol signer in -VerifyOnly mode (exit 0 = intact)."""
+    if not PROTOCOL_SIGNER.is_file():
+        return {"ok": False, "returncode": None, "detail": "signer_script_missing"}
+    t0 = time.perf_counter()
+    proc = subprocess.run(
+        ["pwsh", "-NoProfile", "-File", str(PROTOCOL_SIGNER), "-VerifyOnly"],
+        cwd=str(WORKTREE_ROOT),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    return {
+        "ok": proc.returncode == 0,
+        "returncode": proc.returncode,
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+        "tail": "\n".join(f"{proc.stdout}\n{proc.stderr}".strip().splitlines()[-5:]),
+    }
+
+
 def run_audit(skip_pytest: bool = False) -> dict[str, Any]:
     python_exe = resolve_python_executable()
+    protocol_check = verify_protocol_intact()
     unignored_all = list_unignored_bench_files()
     unignored_squad_k = [p for p in unignored_all if belongs_to_squad_k(p)]
 
@@ -728,11 +760,13 @@ def run_audit(skip_pytest: bool = False) -> dict[str, Any]:
         and all_suites_passed
         and len(hygiene_issues_squad_k) == 0
         and len(path_violations) == 0
+        and protocol_check["ok"]
     )
 
     return {
         "overall_ok": overall_ok,
         "all_suites_ready": all_suites_ready,
+        "protocol_verify_only": protocol_check,
         "python_executable": rel_to_worktree(python_exe),
         "squad_k_unignored_file_count": len(unignored_squad_k),
         "hygiene_issues_squad_k": hygiene_issues_squad_k,

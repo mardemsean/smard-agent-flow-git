@@ -234,6 +234,45 @@ EPISTEMIC_MARKER_RE = re.compile(
 
 VERSION_RE = re.compile(r"\bv?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?\b")
 
+CONFUSION_TOKEN_RE = re.compile(r"\b(TP|TN|FP|FN)\b")
+
+PROTOCOL_DIR = WORKTREE_ROOT / "protocol"
+PROTOCOL_SIGNER = PROTOCOL_DIR / "Sign-SmardDeterministicProtocol.ps1"
+
+
+def verify_protocol_intact() -> dict[str, Any]:
+    """Run the protocol signer in -VerifyOnly mode; exit 0 means protocol/* is untouched."""
+    if not PROTOCOL_SIGNER.is_file():
+        return {"ok": False, "returncode": None, "issue": "protocol_signer_missing"}
+    t0 = time.perf_counter()
+    proc = subprocess.run(
+        ["pwsh", "-NoProfile", "-NonInteractive", "-File", str(PROTOCOL_SIGNER), "-VerifyOnly"],
+        cwd=str(WORKTREE_ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        stdin=subprocess.DEVNULL,
+        check=False,
+    )
+    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    git_diff = subprocess.run(
+        ["git", "-C", str(WORKTREE_ROOT), "status", "--porcelain", "--", "protocol", ".gitattributes"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    dirty = [ln for ln in git_diff.stdout.splitlines() if ln.strip() and "__pycache__" not in ln]
+    return {
+        "ok": proc.returncode == 0 and not dirty,
+        "returncode": proc.returncode,
+        "elapsed_ms": elapsed_ms,
+        "git_dirty_protected_paths": dirty,
+        "tail": "\n".join(f"{proc.stdout}\n{proc.stderr}".strip().splitlines()[-6:]),
+    }
+
 
 def resolve_python_executable() -> Path:
     candidates = (
@@ -840,6 +879,10 @@ def audit_report_and_metrics(
         problems.append("report_missing_explicit_epistemic_marking_block")
     if len(telemetry["versions_detected_sample"]) == 0:
         problems.append("report_missing_exact_tool_versions")
+    confusion_tokens = {m.group(1) for m in CONFUSION_TOKEN_RE.finditer(report_text)}
+    telemetry["confusion_matrix_tokens_in_report"] = sorted(confusion_tokens)
+    if confusion_tokens != {"TP", "TN", "FP", "FN"}:
+        problems.append("report_missing_tp_tn_fp_fn_matrix")
 
     return (
         {
@@ -941,16 +984,20 @@ def run_audit(skip_pytest: bool = False) -> dict[str, Any]:
             "pytest": pytest_check,
         }
 
+    protocol_check = verify_protocol_intact()
+
     overall_ok = (
         all_suites_ready
         and all_suites_passed
         and len(hygiene_issues_squad_i) == 0
         and len(path_violations) == 0
+        and protocol_check["ok"]
     )
 
     return {
         "overall_ok": overall_ok,
         "all_suites_ready": all_suites_ready,
+        "protocol_intact": protocol_check,
         "python_executable": rel_to_worktree(python_exe),
         "squad_i_unignored_file_count": len(unignored_squad_i),
         "hygiene_issues_squad_i": hygiene_issues_squad_i,

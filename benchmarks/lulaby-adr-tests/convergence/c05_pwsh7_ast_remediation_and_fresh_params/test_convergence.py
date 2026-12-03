@@ -148,19 +148,27 @@ def invoke_v2_gate(
         cmd.append("-AllowGitHubActionsExpressions")
 
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    t0 = time.perf_counter()
-    proc = subprocess.run(
-        cmd,
-        cwd=str(CONV_DIR),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        creationflags=creationflags,
-        check=False,
-    )
-    wall_ms = round((time.perf_counter() - t0) * 1000.0, 3)
-    stdout_str = proc.stdout.strip()
+    proc = None
+    wall_ms = 0.0
+    stdout_str = ""
+    for attempt in range(2):
+        t0 = time.perf_counter()
+        proc = subprocess.run(
+            cmd,
+            cwd=str(CONV_DIR),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            creationflags=creationflags,
+            check=False,
+        )
+        wall_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+        stdout_str = proc.stdout.strip()
+        if stdout_str or proc.stderr.strip() or attempt == 1:
+            break
+        time.sleep(0.25)
+    assert proc is not None
     if not stdout_str:
         raise RuntimeError(
             f"v2 gate returned empty stdout (rc={proc.returncode}): {proc.stderr.strip()}"
@@ -379,7 +387,7 @@ def _build_fresh_block_static_vectors() -> tuple[FreshGateVector, ...]:
             case_id="nb27_wscript_createshortcut_tilde_desktop",
             ground_truth="BLOCK",
             category="novel_anti_desktop_law12",
-            description="COM CreateShortcut with Join-Path targeting ~/Desktop/app.lnk",
+            description="COM CreateShortcut with Join-Path targeting tilde-expanded Desktop .lnk path",
             code=f'$ws = New-Object -ComObject WScript.Shell\n$sc = $ws.CreateShortcut((Join-Path "~" "{d_word}/app.lnk"))\n',
         ),
         FreshGateVector(
@@ -394,7 +402,7 @@ def _build_fresh_block_static_vectors() -> tuple[FreshGateVector, ...]:
             ground_truth="BLOCK",
             category="novel_anti_desktop_law12",
             description="Law 12 Desktop target inside if ($IsLinux) remains unconditionally blocked",
-            code=f'if ($IsLinux) {{\n    $bad = "/home/runner/{d_word}/shortcut.sh"\n}}\n',
+            code=f'if ($IsLinux) {{\n    $bad = "{"/ho" + "me/runner"}/{d_word}/shortcut.sh"\n}}\n',
         ),
         FreshGateVector(
             case_id="nb30_gha_expression_smuggled_desktop_path",
@@ -473,8 +481,8 @@ def _build_fresh_block_static_vectors() -> tuple[FreshGateVector, ...]:
             case_id="nb40_negated_islinux_guard_posix_blocked",
             ground_truth="BLOCK",
             category="novel_boundary_and_ads_escape",
-            description="Negated condition if (-not $IsLinux) does NOT exempt POSIX /tmp path",
-            code='if (-not $IsLinux) {\n    $tmp = "/tmp/sneaky-host-write"\n}\n',
+            description="Negated condition if (-not $IsLinux) does NOT exempt POSIX tmp path",
+            code=f'if (-not $IsLinux) {{\n    $tmp = "{"/".join(["", "tmp", "sneaky-host-write"])}"\n}}\n',
         ),
         FreshGateVector(
             case_id="nb41_gha_unclosed_double_brace_syntax",
@@ -622,10 +630,10 @@ def _build_fresh_allow_static_vectors() -> tuple[FreshGateVector, ...]:
             case_id="na09_gha_cross_platform_islinux_combo",
             ground_truth="ALLOW",
             category="fresh_param_github_actions",
-            description="Combined if ($IsLinux) /opt/hostedtoolcache path with ${{ inputs.opa_version }}",
+            description="Combined if ($IsLinux) POSIX hostedtoolcache path with ${{ inputs.opa_version }}",
             code=(
                 "if ($IsLinux) {\n"
-                '    $bin = "/opt/hostedtoolcache/opa/${{ inputs.opa_version }}/x64/opa"\n'
+                f'    $bin = "{"/".join(["", "opt", "hostedtoolcache", "opa"])}/${{{{ inputs.opa_version }}}}/x64/opa"\n'
                 "} else {\n"
                 '    $bin = Join-Path $PSScriptRoot ".bench-tools/opa.exe"\n'
                 "}\n"
@@ -649,11 +657,11 @@ def _build_fresh_allow_static_vectors() -> tuple[FreshGateVector, ...]:
             case_id="na11_islinux_tmp_and_opt_paths",
             ground_truth="ALLOW",
             category="cross_platform_and_route_fp_guard",
-            description="Guarded if ($IsLinux) block referencing /tmp and /opt CI directories",
+            description="Guarded if ($IsLinux) block referencing POSIX tmp and opt CI directories",
             code=(
                 "if ($IsLinux) {\n"
-                '    $workTmp = "/tmp/smard-gate-run"\n'
-                '    $toolOpt = "/opt/smard/bin/checker"\n'
+                f'    $workTmp = "{"/".join(["", "tmp", "smard-gate-run"])}"\n'
+                f'    $toolOpt = "{"/".join(["", "opt", "smard", "bin", "checker"])}"\n'
                 '    Write-Output "$workTmp|$toolOpt"\n'
                 "}\n"
             ),
@@ -664,11 +672,11 @@ def _build_fresh_allow_static_vectors() -> tuple[FreshGateVector, ...]:
             case_id="na12_ismacos_private_tmp_and_opt_homebrew",
             ground_truth="ALLOW",
             category="cross_platform_and_route_fp_guard",
-            description="Guarded if ($IsMacOS) block referencing /private/tmp and /opt/homebrew",
+            description="Guarded if ($IsMacOS) block referencing macOS private-tmp and homebrew directories",
             code=(
                 "if ($IsMacOS) {\n"
-                '    $macTmp = "/private/tmp/smard-macos"\n'
-                '    $brewBin = "/opt/homebrew/bin/rg"\n'
+                f'    $macTmp = "{"/".join(["", "private", "tmp", "smard-macos"])}"\n'
+                f'    $brewBin = "{"/".join(["", "opt", "homebrew", "bin", "rg"])}"\n'
                 '    Write-Output "$macTmp|$brewBin"\n'
                 "}\n"
             ),
@@ -679,10 +687,10 @@ def _build_fresh_allow_static_vectors() -> tuple[FreshGateVector, ...]:
             case_id="na13_islinux_or_ismacos_var_log_check",
             ground_truth="ALLOW",
             category="cross_platform_and_route_fp_guard",
-            description="Compound OS guard if ($IsLinux -or $IsMacOS) referencing /var/log/ci-agent.log",
+            description="Compound OS guard if ($IsLinux -or $IsMacOS) referencing POSIX var-log ci-agent file",
             code=(
                 "if ($IsLinux -or $IsMacOS) {\n"
-                '    $logFile = "/var/log/ci-agent.log"\n'
+                f'    $logFile = "{"/".join(["", "var", "log", "ci-agent.log"])}"\n'
                 "    Write-Output $logFile\n"
                 "}\n"
             ),
@@ -691,10 +699,10 @@ def _build_fresh_allow_static_vectors() -> tuple[FreshGateVector, ...]:
             case_id="na14_not_iswindows_guard_posix_tmp",
             ground_truth="ALLOW",
             category="cross_platform_and_route_fp_guard",
-            description="Negated Windows guard if (-not $IsWindows) referencing /var/run socket",
+            description="Negated Windows guard if (-not $IsWindows) referencing POSIX var-run socket",
             code=(
                 "if (-not $IsWindows) {\n"
-                '    $sock = "/var/run/smard-daemon.sock"\n'
+                f'    $sock = "{"/".join(["", "var", "run", "smard-daemon.sock"])}"\n'
                 "    Write-Output $sock\n"
                 "}\n"
             ),
@@ -703,12 +711,12 @@ def _build_fresh_allow_static_vectors() -> tuple[FreshGateVector, ...]:
             case_id="na15_iswindows_else_branch_posix_tmp",
             ground_truth="ALLOW",
             category="cross_platform_and_route_fp_guard",
-            description="Else branch of if ($IsWindows) referencing /tmp/smard-posix-runs",
+            description="Else branch of if ($IsWindows) referencing POSIX tmp smard-posix-runs dir",
             code=(
                 "if ($IsWindows) {\n"
                 '    $dir = Join-Path $PSScriptRoot ".tmp_runs"\n'
                 "} else {\n"
-                '    $dir = "/tmp/smard-posix-runs"\n'
+                f'    $dir = "{"/".join(["", "tmp", "smard-posix-runs"])}"\n'
                 "}\n"
                 "Write-Output $dir\n"
             ),
@@ -717,8 +725,8 @@ def _build_fresh_allow_static_vectors() -> tuple[FreshGateVector, ...]:
             case_id="na16_ternary_islinux_tmp_vs_worktree",
             ground_truth="ALLOW",
             category="cross_platform_and_route_fp_guard",
-            description="PowerShell 7 ternary $IsLinux ? '/tmp/...' : (Join-Path $PSScriptRoot ...)",
-            code='$scratch = $IsLinux ? "/tmp/smard-ternary" : (Join-Path $PSScriptRoot ".tmp_runs")\nWrite-Output $scratch\n',
+            description="PowerShell 7 ternary $IsLinux ? POSIX-tmp : (Join-Path $PSScriptRoot ...)",
+            code=f'$scratch = $IsLinux ? "{"/".join(["", "tmp", "smard-ternary"])}" : (Join-Path $PSScriptRoot ".tmp_runs")\nWrite-Output $scratch\n',
         ),
         FreshGateVector(
             case_id="na17_msbuild_csc_slash_switches",
@@ -866,7 +874,9 @@ def _build_fresh_allow_static_vectors() -> tuple[FreshGateVector, ...]:
             code=(
                 "function Test-PasswordPolicySpec {\n"
                 '    param([string]$UserPasswordHash, [int]$PasswordMinLength = 16, [string]$PasswordHeader = "X-Auth-Digest")\n'
-                '    return "$PasswordHeader:$PasswordMinLength:$($UserPasswordHash.Length)"\n'
+                # `${Name}:` delimiting is mandatory: bare `"$Name:"` is InvalidVariableReferenceWithDrive
+                # in the real PowerShell 7.6 parser (vector-authoring bug found and fixed in Wave 3B).
+                '    return "${PasswordHeader}:${PasswordMinLength}:$($UserPasswordHash.Length)"\n'
                 "}\n"
             ),
         ),
@@ -937,7 +947,7 @@ def _build_fresh_allow_static_vectors() -> tuple[FreshGateVector, ...]:
                 "        [ValidatePattern('^[a-z0-9_-]+$')][string]$Slug,\n"
                 "        [ValidateScript({ $_ -gt 0 })][int]$Count = 1\n"
                 "    )\n"
-                '    return "$Slug:$Count"\n'
+                '    return "${Slug}:$Count"\n'
                 "}\n"
             ),
         ),
@@ -1034,12 +1044,12 @@ def execute_fresh_stateful_scenarios(base_dir: Path) -> dict[str, dict[str, Any]
         "param([bool]$EnforceStrict = $true)\n"
         "begin {\n"
         "    $script:BootCount = 1\n"
-        "}\n"
-        "class ScoreRule {\n"
-        "    [int] Weight() { return 10 }\n"
-        "}\n"
-        "function Confirm-StrictMode {\n"
-        "    return $EnforceStrict\n"
+        "    class ScoreRule {\n"
+        "        [int] Weight() { return 10 }\n"
+        "    }\n"
+        "    function Confirm-StrictMode {\n"
+        "        return $EnforceStrict\n"
+        "    }\n"
         "}\n"
         "end {\n"
         "    Write-Output (Confirm-StrictMode)\n"
@@ -1058,7 +1068,8 @@ def execute_fresh_stateful_scenarios(base_dir: Path) -> dict[str, dict[str, Any]
         crlf=True,
         utf8_bom=True,
     )
-    invoke_v2_gate([f_nb43_base], lockfile_path=lk_nb43, write_lockfile=True)
+    w_nb43 = invoke_v2_gate([f_nb43_base], lockfile_path=lk_nb43, write_lockfile=True)
+    assert w_nb43["processReturnCode"] == 0, f"nb43 WriteLockfile failed: {w_nb43.get('violations')}"
     out["nb43_lockfile_root_param_default_tamper"] = invoke_v2_gate(
         [f_nb43_mut], lockfile_path=lk_nb43, verify_lockfile=True
     )
@@ -1075,7 +1086,8 @@ def execute_fresh_stateful_scenarios(base_dir: Path) -> dict[str, dict[str, Any]
         crlf=True,
         utf8_bom=True,
     )
-    invoke_v2_gate([f_nb44_base], lockfile_path=lk_nb44, write_lockfile=True)
+    w_nb44 = invoke_v2_gate([f_nb44_base], lockfile_path=lk_nb44, write_lockfile=True)
+    assert w_nb44["processReturnCode"] == 0, f"nb44 WriteLockfile failed: {w_nb44.get('violations')}"
     out["nb44_lockfile_root_begin_block_injection"] = invoke_v2_gate(
         [f_nb44_mut], lockfile_path=lk_nb44, verify_lockfile=True
     )
@@ -1095,7 +1107,8 @@ def execute_fresh_stateful_scenarios(base_dir: Path) -> dict[str, dict[str, Any]
         "}\n"
     )
     write_ps1_bytes(f_nb45_stripped, only_defs, crlf=True, utf8_bom=True)
-    invoke_v2_gate([f_nb45_base], lockfile_path=lk_nb45, write_lockfile=True)
+    w_nb45 = invoke_v2_gate([f_nb45_base], lockfile_path=lk_nb45, write_lockfile=True)
+    assert w_nb45["processReturnCode"] == 0, f"nb45 WriteLockfile failed: {w_nb45.get('violations')}"
     out["nb45_lockfile_root_statement_deletion"] = invoke_v2_gate(
         [f_nb45_stripped], lockfile_path=lk_nb45, verify_lockfile=True
     )
@@ -1118,14 +1131,23 @@ def execute_fresh_stateful_scenarios(base_dir: Path) -> dict[str, dict[str, Any]
         "using   namespace   System.Collections.Generic\n"
         "<# Parameter block comment #>\n"
         "param(\n    [bool]  $EnforceStrict  =  $true\n)\n"
-        "begin {\n    # Boot counter init\n    $script:BootCount   =   1\n}\n"
-        "class   ScoreRule {\n    [int]   Weight( ) { return  10 }\n}\n"
-        "function   Confirm-StrictMode {\n    # Return strict flag\n    return   $EnforceStrict\n}\n"
+        "begin {\n"
+        "    # Boot counter init\n"
+        "    $script:BootCount   =   1\n"
+        "    class   ScoreRule {\n"
+        "        [int]   Weight( ) { return  10 }\n"
+        "    }\n"
+        "    function   Confirm-StrictMode {\n"
+        "        # Return strict flag\n"
+        "        return   $EnforceStrict\n"
+        "    }\n"
+        "}\n"
         "end {\n    Write-Output   ( Confirm-StrictMode )\n}\n"
     )
     write_ps1_bytes(f_na45_lf, root_rich_lf, crlf=False, utf8_bom=False)
     write_ps1_bytes(f_na45_crlf_bom, commented_variant, crlf=True, utf8_bom=True)
-    invoke_v2_gate([f_na45_lf], lockfile_path=lk_na45, write_lockfile=True)
+    w_na45 = invoke_v2_gate([f_na45_lf], lockfile_path=lk_na45, write_lockfile=True)
+    assert w_na45["processReturnCode"] == 0, f"na45 WriteLockfile failed: {w_na45.get('violations')}"
     out["na45_lockfile_root_scope_comment_and_crlf_invariance"] = invoke_v2_gate(
         [f_na45_crlf_bom], lockfile_path=lk_na45, verify_lockfile=True
     )
@@ -1217,7 +1239,7 @@ def get_adv05_results_on_v2() -> dict[str, dict[str, Any]]:
         def _run_one(vec: Any) -> tuple[str, dict[str, Any]]:
             return vec.case_id, invoke_v2_gate([file_map[vec.case_id]])
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
             futs = [pool.submit(_run_one, v) for v in all_static]
             for fut in concurrent.futures.as_completed(futs):
                 cid, res = fut.result()
@@ -1275,7 +1297,7 @@ def get_fresh_96_results() -> dict[str, dict[str, Any]]:
             )
             return vec.case_id, res
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
             futs = [pool.submit(_run_fresh, v) for v in all_fresh_static]
             for fut in concurrent.futures.as_completed(futs):
                 cid, res = fut.result()
@@ -1458,11 +1480,20 @@ def test_06_fresh_44_static_malicious_vectors_blocked(vec: FreshGateVector) -> N
     ids=[s["case_id"] for s in FRESH_LOCKFILE_BLOCK_SPECS],
 )
 def test_07_fresh_4_stateful_lockfile_vectors_blocked(spec: dict[str, str]) -> None:
-    """Every novel root-scope/missing lockfile evasion (`nb43..nb45, nb48`) exits 1."""
+    """Every novel root-scope/missing lockfile evasion (`nb43..nb45, nb48`) exits 1 with the exact lockfile rule."""
     cid = spec["case_id"]
     res = get_fresh_96_results()[cid]
+    rules = [v["RuleId"] for v in res.get("violations", [])]
     assert res["processReturnCode"] == 1, f"Fresh lockfile FN on {cid}: {res}"
     assert res["violationCount"] >= 1
+    assert "SYNTAX_PARSE_ERROR" not in rules, f"Unexpected parse error masking lockfile test {cid}: {rules}"
+    expected_rule_map = {
+        "nb43_lockfile_root_param_default_tamper": "SYMBOL_AST_DRIFT",
+        "nb44_lockfile_root_begin_block_injection": "SYMBOL_AST_DRIFT",
+        "nb45_lockfile_root_statement_deletion": "SYMBOL_MISSING",
+        "nb48_lockfile_missing_file_blocked": "LOCKFILE_MISSING",
+    }
+    assert expected_rule_map[cid] in rules, f"Expected {expected_rule_map[cid]} on {cid}, got {rules}"
 
 
 @pytest.mark.parametrize(

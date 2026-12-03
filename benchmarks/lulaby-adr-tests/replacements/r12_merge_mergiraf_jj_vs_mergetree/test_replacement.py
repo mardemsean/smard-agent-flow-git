@@ -26,6 +26,7 @@ Self-contained contract:
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import ctypes
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -40,6 +41,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from typing import Any, Callable, Sequence
 import urllib.request
@@ -724,9 +726,22 @@ class HardenedComposedMergeGate:
                 info_attr, prior_attr = self._configure_ast_driver_context()
 
             # Phase 1: In-memory `git merge-tree --write-tree` (invoking AST merge driver only on 2-sided file edits)
-            t_mt = time.perf_counter()
-            mt_proc = _git(self.repo_dir, "merge-tree", "--write-tree", main_before_sha, pr_tip_sha)
-            timings.merge_tree_ms = round((time.perf_counter() - t_mt) * 1000.0, 3)
+            # Serialize external AST driver shell-spawns (Git for Windows MSYS2 sh.exe) across parallel workers.
+            # Because `git merge-tree --write-tree <sha1> <sha2>` is pure/idempotent, retry once after 50 ms on
+            # Windows if an external driver returns non-zero (mitigates transient NTFS Defender sharing locks /
+            # MSYS2 fork glitches without ever masking a deterministic real conflict).
+            if self.ast_driver is not None:
+                with _AST_MERGE_DRIVER_LOCK:
+                    t_mt = time.perf_counter()
+                    mt_proc = _git(self.repo_dir, "merge-tree", "--write-tree", main_before_sha, pr_tip_sha)
+                    if mt_proc.returncode != 0 and os.name == "nt":
+                        time.sleep(0.05)
+                        mt_proc = _git(self.repo_dir, "merge-tree", "--write-tree", main_before_sha, pr_tip_sha)
+                    timings.merge_tree_ms = round((time.perf_counter() - t_mt) * 1000.0, 3)
+            else:
+                t_mt = time.perf_counter()
+                mt_proc = _git(self.repo_dir, "merge-tree", "--write-tree", main_before_sha, pr_tip_sha)
+                timings.merge_tree_ms = round((time.perf_counter() - t_mt) * 1000.0, 3)
 
             if mt_proc.returncode != 0:
                 details = "\n".join(p for p in (mt_proc.stdout.strip(), mt_proc.stderr.strip()) if p)
@@ -2159,8 +2174,9 @@ def _build_21_ssh_ed25519_signed_chain(repo: Path, sb: Path) -> ScenarioContext:
     ssh_dir = sb / "ssh_keys"
     ssh_dir.mkdir(parents=True, exist_ok=True)
     key_file = ssh_dir / "id_ed25519_rep12"
+    ssh_keygen_exe = shutil.which("ssh-keygen") or "ssh-keygen"
     kg = _run(
-        ["ssh-keygen", "-t", "ed25519", "-N", "", "-f", str(key_file), "-C", "rep12-signer@smardlabs.local"],
+        [ssh_keygen_exe, "-t", "ed25519", "-N", "", "-f", str(key_file), "-C", "rep12-signer@smardlabs.local"],
         cwd=ssh_dir,
     )
     if kg.returncode != 0:
@@ -2172,8 +2188,10 @@ def _build_21_ssh_ed25519_signed_chain(repo: Path, sb: Path) -> ScenarioContext:
 
     _git_ok(repo, "config", "user.email", "rep12-signer@smardlabs.local")
     _git_ok(repo, "config", "gpg.format", "ssh")
-    _git_ok(repo, "config", "user.signingkey", str(key_file))
-    _git_ok(repo, "config", "gpg.ssh.allowedSignersFile", str(allowed))
+    if Path(ssh_keygen_exe).is_file():
+        _git_ok(repo, "config", "gpg.ssh.program", Path(ssh_keygen_exe).resolve().as_posix())
+    _git_ok(repo, "config", "user.signingkey", key_file.resolve().as_posix())
+    _git_ok(repo, "config", "gpg.ssh.allowedSignersFile", allowed.resolve().as_posix())
 
     _git_ok(repo, "checkout", "-b", "pr-signed-chain", base)
     signed_shas: list[str] = []
@@ -2678,22 +2696,27 @@ def _run_single_engine_on_clone(
 
 
 _SESSION_MATRIX: dict[str, dict[str, EngineScenarioOutcome]] = {}
+_SESSION_LOCK = threading.Lock()
+_AST_MERGE_DRIVER_LOCK = threading.Lock()
 
 
 def evaluate_scenario_all_engines(spec: ScenarioSpec) -> dict[str, EngineScenarioOutcome]:
-    if spec.scenario_id in _SESSION_MATRIX:
-        return _SESSION_MATRIX[spec.scenario_id]
+    with _SESSION_LOCK:
+        cached = _SESSION_MATRIX.get(spec.scenario_id)
+    if cached is not None:
+        return cached
 
-    sandbox = Path(tempfile.mkdtemp(prefix=f"{spec.scenario_id[:16]}_"))
+    ensure_bench_binaries()
+    sandbox = Path(tempfile.mkdtemp(prefix=f"r12_{spec.scenario_id[:8]}_"))
     try:
-        template_repo = sandbox / "template_repo"
-        shared_assets = sandbox / "shared_assets"
+        template_repo = sandbox / "tmpl"
+        shared_assets = sandbox / "assets"
         ctx = spec.builder(template_repo, shared_assets)
 
         row: dict[str, EngineScenarioOutcome] = {}
         for eng_id in ENGINE_IDS:
-            eng_repo = sandbox / f"repo_{eng_id}"
-            eng_scratch = sandbox / f"scratch_{eng_id}"
+            eng_repo = sandbox / f"r_{eng_id[:10]}"
+            eng_scratch = sandbox / f"s_{eng_id[:10]}"
             shutil.copytree(template_repo, eng_repo)
             row[eng_id] = _run_single_engine_on_clone(
                 spec=spec,
@@ -2702,10 +2725,27 @@ def evaluate_scenario_all_engines(spec: ScenarioSpec) -> dict[str, EngineScenari
                 repo_clone=eng_repo,
                 scratch_dir=eng_scratch,
             )
-        _SESSION_MATRIX[spec.scenario_id] = row
+        with _SESSION_LOCK:
+            _SESSION_MATRIX[spec.scenario_id] = row
         return row
     finally:
         _rmtree_ntfs_safe(sandbox)
+
+
+def _warm_all_scenarios_parallel() -> None:
+    """Populate `_SESSION_MATRIX` across independent scenarios in bounded parallel waves."""
+    ensure_bench_binaries()
+    pending = [s for s in SCENARIO_SPECS if s.scenario_id not in _SESSION_MATRIX]
+    if not pending:
+        return
+    workers = min(6, os.cpu_count() or 4)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        list(pool.map(evaluate_scenario_all_engines, pending))
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _r12_parallel_prefetch_fixture() -> None:
+    _warm_all_scenarios_parallel()
 
 
 # ============================================================================
@@ -2774,18 +2814,37 @@ def test_r12_jj_mergiraf_composition_and_ssh_rebase_signature_loss() -> None:
     mg_posix = bins["mergiraf.exe"].as_posix()
     cfg = ["--config", 'user.name="SMard JJ"', "--config", 'user.email="jj-sig@smardlabs.local"']
 
-    sandbox = Path(tempfile.mkdtemp(prefix="r12_jj_probe_"))
+    sandbox = Path(tempfile.mkdtemp(prefix="r12_jj_"))
     try:
-        # Part A: jj new flags conflict on adjacent imports, jj resolve --tool mergiraf resolves it cleanly
+        # Part A: jj new flags conflict on adjacent imports & class methods; jj resolve --tool mergiraf resolves cleanly
         repo_a = sandbox / "jj_ast"
-        base_a = _init_baseline_repo(repo_a)
+        _init_baseline_repo(repo_a)
+        (repo_a / "src" / "service.py").write_text(
+            "import os\n\n\nclass ProbeService:\n    def base_id(self) -> str:\n        return os.name\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        _git_ok(repo_a, "add", "src/service.py")
+        _git_ok(repo_a, "commit", "-m", "feat: add ProbeService")
+        base_a = _git_ok(repo_a, "rev-parse", "HEAD")
+
         _git_ok(repo_a, "checkout", "-b", "pr-left", base_a)
-        (repo_a / "src" / "core.py").write_text("import os\nimport sys\n\ndef baseline_ping() -> str:\n    return os.name + sys.platform\n", encoding="utf-8", newline="\n")
-        _git_ok(repo_a, "commit", "-am", "left import")
+        (repo_a / "src" / "service.py").write_text(
+            "import os\nimport sys\n\n\nclass ProbeService:\n    def base_id(self) -> str:\n        return os.name\n\n"
+            "    def left_ping(self) -> str:\n        return sys.platform\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        _git_ok(repo_a, "commit", "-am", "left import and method")
 
         _git_ok(repo_a, "checkout", "-b", "pr-right", base_a)
-        (repo_a / "src" / "core.py").write_text("import os\nimport json\n\ndef baseline_ping() -> str:\n    return os.name + json.dumps('x')\n", encoding="utf-8", newline="\n")
-        _git_ok(repo_a, "commit", "-am", "right import")
+        (repo_a / "src" / "service.py").write_text(
+            "import os\nimport json\n\n\nclass ProbeService:\n    def base_id(self) -> str:\n        return os.name\n\n"
+            '    def right_ping(self) -> str:\n        return json.dumps("x")\n',
+            encoding="utf-8",
+            newline="\n",
+        )
+        _git_ok(repo_a, "commit", "-am", "right import and method")
         _git_ok(repo_a, "checkout", "main")
 
         assert _run([jj_exe, *cfg, "git", "init", "--colocate"], cwd=repo_a).returncode == 0
@@ -2883,8 +2942,7 @@ def _summarize_engine(outcomes: list[EngineScenarioOutcome]) -> dict[str, Any]:
 def collect_replacement_shootout_metrics(write_json: bool = False) -> dict[str, Any]:
     t0 = time.perf_counter()
     bins = ensure_bench_binaries()
-    for spec in SCENARIO_SPECS:
-        evaluate_scenario_all_engines(spec)
+    _warm_all_scenarios_parallel()
     wall_ms = round((time.perf_counter() - t0) * 1000.0, 3)
 
     per_engine_outcomes: dict[str, list[EngineScenarioOutcome]] = {

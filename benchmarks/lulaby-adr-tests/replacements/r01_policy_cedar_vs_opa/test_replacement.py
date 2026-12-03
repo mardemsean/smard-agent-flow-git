@@ -783,15 +783,16 @@ def _format_cedar_decimal(val: int | float) -> dict[str, dict[str, str]]:
     return {"__extn": {"fn": "decimal", "arg": format(dec, "f")}}
 
 
-# Idiomatic CEL expression (demonstrates cel-python BoolType==IntType pitfall if not guarded, vs guarded CEL)
+# Idiomatic CEL expression (using type(x) == map / null_type to work around cel-python 0.5.0 MapType != null crash)
 CEL_GUARDED_POLICY_SRC = """
 has(req.requires_ratification) && type(req.requires_ratification) == bool &&
 has(req.root_policy_key_signed) && type(req.root_policy_key_signed) == bool &&
 has(req.human_ratification) &&
 (
-  req.human_ratification == null
+  type(req.human_ratification) == null_type
     ? !req.requires_ratification
     : (
+        type(req.human_ratification) == map &&
         has(req.human_ratification.verified) &&
         type(req.human_ratification.verified) == bool &&
         (
@@ -806,14 +807,15 @@ has(req.human_ratification) &&
       )
 ) &&
 (
-  !has(req.llm_review) || req.llm_review == null ||
+  !has(req.llm_review) || type(req.llm_review) == null_type ||
   (
-    (!has(req.llm_review.treated_as_approval) || req.llm_review.treated_as_approval == false) &&
+    type(req.llm_review) == map &&
+    (!has(req.llm_review.treated_as_approval) || (type(req.llm_review.treated_as_approval) == bool && req.llm_review.treated_as_approval == false)) &&
     (
       !req.requires_ratification ||
-      (req.human_ratification != null && req.human_ratification.verified == true) ||
+      (type(req.human_ratification) == map && req.human_ratification.verified == true) ||
       !has(req.llm_review.verdict) ||
-      req.llm_review.verdict.matches("^\\\\s*$")
+      (type(req.llm_review.verdict) == string && req.llm_review.verdict.matches("^\\\\s*$"))
     )
   )
 ) &&
@@ -829,7 +831,7 @@ req.changed_files.all(f,
   !f.matches("(^|[/\\\\\\\\])\\\\.\\\\.?($|[/\\\\\\\\])") &&
   !f.matches("[ .](/|\\\\\\\\|$)") &&
   !f.matches("(?i)(^|[/\\\\\\\\])(con|prn|aux|nul|conin\\\\$|conout\\\\$|(com|lpt)([1-9]|\\u00b9|\\u00b2|\\u00b3))(\\\\s*\\\\.|[/\\\\\\\\]|$)") &&
-  !f.matches("(?i)(^|[/\\\\\\\\])[a-z0-9_$#@!()'`^&-]{1,6}~[1-9][0-9]{0,5}(\\\\.[a-z0-9_$#@!()'`^&-]{1,3})?($|[/\\\\\\\\])") &&
+  !f.matches("(?i)(^|[/\\\\\\\\])([a-z0-9_$#@!()'`^&-]{1,6}~[1-9]|[a-z0-9_$#@!()'`^&-]{5}~[1-9][0-9])(\\\\.[a-z0-9_$#@!()'`^&-]{1,3})?($|[/\\\\\\\\])") &&
   (
     req.root_policy_key_signed == true ||
     !f.matches("(?i)^(\\\\.github[/\\\\\\\\](workflows|work\\ufb02ows|workflow\\u017f|actions)[/\\\\\\\\]|protocol[/\\\\\\\\]|polic(y|ies|ie\\u017f)[/\\\\\\\\]|refs?\\u017f?[/\\\\\\\\]gittuf[/\\\\\\\\]|codeowner[s\\u017f]$|\\\\.github[/\\\\\\\\]codeowner[s\\u017f]$|docs[/\\\\\\\\]codeowner[s\\u017f]$|\\\\.github[/\\\\\\\\]dependabot\\\\.ya?ml$|\\\\.importlinter$|deny\\\\.toml$|.*\\\\.rego$)")
@@ -837,15 +839,17 @@ req.changed_files.all(f,
 ) &&
 (
   !req.changed_files.exists(f, type(f) == string && f.matches("(?i)\\\\.(py|ts|tsx|js|mjs|rs|ps1|psm1)$"))
-    ? (!has(req.scanner_telemetry) || (req.scanner_telemetry != null && (!has(req.scanner_telemetry.analyzed_code_units) || type(req.scanner_telemetry.analyzed_code_units) == int)))
+    ? (!has(req.scanner_telemetry) || (type(req.scanner_telemetry) == map && (!has(req.scanner_telemetry.analyzed_code_units) || type(req.scanner_telemetry.analyzed_code_units) == int)))
     : (
-        has(req.scanner_telemetry) && req.scanner_telemetry != null &&
+        has(req.scanner_telemetry) && type(req.scanner_telemetry) == map &&
         has(req.scanner_telemetry.analyzed_code_units) &&
         type(req.scanner_telemetry.analyzed_code_units) == int &&
         (
           req.scanner_telemetry.analyzed_code_units > 0 ||
           (
             req.changed_files.all(cf, !cf.matches("(?i)\\\\.(py|ts|tsx|js|mjs|rs|ps1|psm1)$") || cf.matches("(?i)(^|[/\\\\\\\\])__init__\\\\.py$")) &&
+            has(req.diff_coverage) && type(req.diff_coverage) == map &&
+            has(req.diff_coverage.executable_lines_modified) && type(req.diff_coverage.executable_lines_modified) == int &&
             req.diff_coverage.executable_lines_modified == 0 &&
             req.scanner_telemetry.analyzed_code_units == 0
           )
@@ -856,16 +860,16 @@ has(req.candidate_tree_commit_sha40) &&
 type(req.candidate_tree_commit_sha40) == string &&
 size(req.candidate_tree_commit_sha40) == 40 &&
 req.candidate_tree_commit_sha40.matches("^[0-9a-f]{40}$") &&
-has(req.test_attestation) && req.test_attestation != null &&
+has(req.test_attestation) && type(req.test_attestation) == map &&
 has(req.test_attestation.verified) && type(req.test_attestation.verified) == bool && req.test_attestation.verified == true &&
-has(req.test_attestation.signer_zone) && req.test_attestation.signer_zone == "ephemeral_ci_oidc" &&
-has(req.test_attestation.git_commit_sha40) && req.test_attestation.git_commit_sha40 == req.candidate_tree_commit_sha40 &&
+has(req.test_attestation.signer_zone) && type(req.test_attestation.signer_zone) == string && req.test_attestation.signer_zone == "ephemeral_ci_oidc" &&
+has(req.test_attestation.git_commit_sha40) && type(req.test_attestation.git_commit_sha40) == string && req.test_attestation.git_commit_sha40 == req.candidate_tree_commit_sha40 &&
 has(req.test_attestation.exit_code) && type(req.test_attestation.exit_code) == int && req.test_attestation.exit_code == 0 &&
-has(req.diff_coverage) && req.diff_coverage != null &&
+has(req.diff_coverage) && type(req.diff_coverage) == map &&
 has(req.diff_coverage.executable_lines_modified) && type(req.diff_coverage.executable_lines_modified) == int && req.diff_coverage.executable_lines_modified >= 0 &&
 has(req.diff_coverage.percent) && (type(req.diff_coverage.percent) == double || type(req.diff_coverage.percent) == int) &&
 double(req.diff_coverage.percent) >= 0.0 && double(req.diff_coverage.percent) <= 100.0 &&
-has(req.policy_thresholds) && req.policy_thresholds != null &&
+has(req.policy_thresholds) && type(req.policy_thresholds) == map &&
 has(req.policy_thresholds.min_diff_coverage_percent) &&
 (type(req.policy_thresholds.min_diff_coverage_percent) == double || type(req.policy_thresholds.min_diff_coverage_percent) == int) &&
 double(req.policy_thresholds.min_diff_coverage_percent) >= 0.0 &&
@@ -887,11 +891,115 @@ has(req.secrets_leaked) && type(req.secrets_leaked) == int && req.secrets_leaked
 """
 
 
+# Exact MS-FSA / FastFAT 8.3 shortname detector (eliminates FP on docs/q1~2026.md while blocking PROGRA~1 & GIT~1)
+_HARDENED_83_SHORTNAME_RE = re.compile(
+    r"^(?P<stem>(?P<base>[a-z0-9_$#@!()'`^&-]{1,6})~(?P<num>[1-9][0-9]?))(?:\.(?P<ext>[a-z0-9_$#@!()'`^&-]{1,3}))?$"
+)
+
+
+def _is_true_ntfs_83_shortname_hardened(clean_seg: str) -> bool:
+    """True only for genuine NTFS/FastFAT 8.3 shortname segments:
+    - NTFS (`ntfs.sys`): 1..6 base chars + `~[1-9]` (after ~4, NTFS hashes to `XXHHHH~1..9`).
+    - Legacy FastFAT (`fastfat.sys`): 2-digit counter `~10..~99` only when truncated stem fills all 8 chars.
+    Rejects `PROGRA~1`, `GIT~1`, `PROGR~12`, while allowing non-8.3 filenames like `q1~2026.md`.
+    """
+    m = _HARDENED_83_SHORTNAME_RE.match(clean_seg)
+    if not m:
+        return False
+    stem = m.group("stem")
+    num = m.group("num")
+    if len(stem) > 8:
+        return False
+    return len(num) == 1 or len(stem) == 8
+
+
+def _canonicalize_repo_path_ntfs_hardened(rel_path: str) -> tuple[str, bool]:
+    """Hardened NTFS/Win32 path canonicalizer fixing `gk.canonicalize_repo_path_ntfs` FP on `q1~2026.md`."""
+    if not isinstance(rel_path, str) or not rel_path.strip():
+        return "", True
+    if re.search(r'[\x00-\x1f\x7f<>:"|?*]', rel_path):
+        return "", True
+    if re.search(r"(?i)%(?:2e|2f|5c|00|3a)", rel_path):
+        return "", True
+    if re.search(r"[\uff0e\uff0f\uff3c\u2024\u2025\u2026]", rel_path):
+        return "", True
+
+    norm = rel_path.replace("\\", "/")
+    if norm.startswith("/") or "//" in norm or norm.strip() in {"", ".", ".."}:
+        return "", True
+
+    cleaned_parts: list[str] = []
+    suspicious = False
+    for seg in norm.split("/"):
+        if seg in {"", ".", ".."}:
+            return "", True
+        folded = gk._fold_unicode_rego_compatible(seg)
+        ntfs_clean = folded.rstrip(" .")
+        if ntfs_clean != folded or not ntfs_clean:
+            suspicious = True
+        stem = ntfs_clean.split(".", 1)[0].rstrip(" ")
+        if gk.WIN32_RESERVED_STEM_RE.match(stem) or _is_true_ntfs_83_shortname_hardened(ntfs_clean):
+            suspicious = True
+        cleaned_parts.append(ntfs_clean)
+
+    return "/".join(cleaned_parts), suspicious
+
+
+def _is_protected_path_ntfs_hardened(rel_path: str) -> bool:
+    canon, suspicious = _canonicalize_repo_path_ntfs_hardened(rel_path)
+    if suspicious or not canon:
+        return True
+    if canon in gk.PROTECTED_EXACT:
+        return True
+    if canon.endswith(".rego"):
+        return True
+    fname = canon.rsplit("/", 1)[-1]
+    if fname.startswith(".dependency-cruiser."):
+        return True
+    return any(canon == pref.rstrip("/") or canon.startswith(pref) for pref in gk.PROTECTED_PREFIXES)
+
+
+def _strict_wire_loads_rfc8259(raw_bytes: bytes) -> Any:
+    """Strict RFC-8259 + I-JSON wire loader hardening `gk.strict_loads_json_bytes`:
+    - Rejects UTF-16/UTF-32 BOMs; accepts UTF-8 with or without leading UTF-8 BOM + CRLF/LF.
+    - Rejects NaN/Infinity/-Infinity constants (`parse_constant`).
+    - Rejects IEEE-754 float64 overflow literals such as `1e309` in ANY field (`parse_float`).
+    - Rejects duplicate JSON keys at every object nesting depth (`object_pairs_hook`).
+    """
+    if raw_bytes.startswith((b"\xff\xfe", b"\xfe\xff", b"\x00\x00\xfe\xff")):
+        raise ValueError("ERR_UNSUPPORTED_ENCODING_BOM: UTF-16/UTF-32 BOM forbidden in JSON bundle")
+    text = raw_bytes.decode("utf-8-sig")
+
+    def _no_nan_inf(const_str: str) -> Any:
+        raise ValueError(f"ERR_NON_STANDARD_JSON_CONSTANT: '{const_str}' forbidden")
+
+    def _strict_finite_float(num_str: str) -> float:
+        val = float(num_str)
+        if not math.isfinite(val):
+            raise ValueError(f"ERR_NON_FINITE_FLOAT_OVERFLOW: '{num_str}' overflows IEEE-754 float64")
+        return val
+
+    def _no_dup_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        obj: dict[str, Any] = {}
+        for k, v in pairs:
+            if k in obj:
+                raise ValueError(f"ERR_DUPLICATE_JSON_KEY: Duplicate key '{k}' forbidden")
+            obj[k] = v
+        return obj
+
+    return json.loads(
+        text,
+        parse_constant=_no_nan_inf,
+        parse_float=_strict_finite_float,
+        object_pairs_hook=_no_dup_keys,
+    )
+
+
 class CompositeCedarJsonSchemaGate:
     """3-Stage Deterministic In-Memory Policy Gate:
-      Stage 1: `gk.strict_loads_json_bytes` (RFC 8259 + UTF-8/UTF-8-BOM, rejects dup keys & NaN/Inf/UTF-16LE)
+      Stage 1: `_strict_wire_loads_rfc8259` (RFC 8259 + UTF-8/UTF-8-BOM, rejects dup keys, NaN/Inf, 1e309 overflow & UTF-16LE)
       Stage 2: `jsonschema 4.26.0 Draft 2020-12` + `referencing 0.37.0` with strict-int `TypeChecker`
-      Stage 3: Deterministic NTFS/Win32 path audit + `cedarpy 4.12.2` (`cedar-policy`) validated against `.cedarschema`
+      Stage 3: Hardened NTFS/Win32 path audit + `cedarpy 4.12.2` (`cedar-policy`) validated against `.cedarschema`
     """
 
     def __init__(self, unprivileged_floor_pct: str = "95.0000") -> None:
@@ -913,10 +1021,10 @@ class CompositeCedarJsonSchemaGate:
         code_files: list[str] = []
 
         for raw_f in cf_list:
-            canon_f, susp = gk.canonicalize_repo_path_ntfs(raw_f)
+            canon_f, susp = _canonicalize_repo_path_ntfs_hardened(raw_f)
             if susp or not canon_f:
                 has_suspicious = True
-            elif gk.is_protected_path_ntfs_safe(raw_f):
+            elif _is_protected_path_ntfs_hardened(raw_f):
                 has_protected = True
             if not susp and canon_f and any(canon_f.endswith(ext) for ext in CODE_EXTENSIONS):
                 code_files.append(canon_f)
@@ -991,7 +1099,7 @@ class CompositeCedarJsonSchemaGate:
     def evaluate_bytes(self, raw_bytes: bytes) -> EngineResult:
         t0 = time.perf_counter()
         try:
-            bundle = gk.strict_loads_json_bytes(raw_bytes)
+            bundle = _strict_wire_loads_rfc8259(raw_bytes)
         except Exception as exc:  # noqa: BLE001
             ms = round((time.perf_counter() - t0) * 1000.0, 4)
             return EngineResult("DENY", False, f"STAGE1_WIRE_REJECT: {exc}", ms)
@@ -1155,7 +1263,7 @@ def _eval_cel_python_standalone(raw_bytes: bytes, cel_prgm: Any) -> EngineResult
     """Standalone Common Expression Language (`cel-python 0.5.0` + `google-re2`) with strict wire loader."""
     t0 = time.perf_counter()
     try:
-        obj = gk.strict_loads_json_bytes(raw_bytes)
+        obj = _strict_wire_loads_rfc8259(raw_bytes)
         if not isinstance(obj, dict):
             return EngineResult("DENY", False, "Root not object", round((time.perf_counter() - t0) * 1000.0, 4))
         # Ensure all violation keys, if present, are actual lists before size() in CEL
@@ -1343,7 +1451,7 @@ def run_full_benchmark() -> tuple[dict[str, dict[str, EngineResult]], dict[str, 
             t_c0 = time.perf_counter()
             cli_verdict = "DENY"
             try:
-                bundle_obj = gk.strict_loads_json_bytes(raw)
+                bundle_obj = _strict_wire_loads_rfc8259(raw)
                 if next(composite_gate.json_validator.iter_errors(bundle_obj), None) is None:
                     ctx_obj = composite_gate.build_cedar_context(bundle_obj)
                     ctx_path = tmp_dir / f"cedar_ctx_{sid}.json"
@@ -1385,10 +1493,15 @@ def run_full_benchmark() -> tuple[dict[str, dict[str, EngineResult]], dict[str, 
             opa_res_single = _eval_opa_cli(opa_exe, REGO_V2_PATH, bundle_files[sid], strict_hermetic=False)
             opa_uncontended_latencies_ms.append(opa_res_single.elapsed_ms)
 
-        # 4. Probe `cel-python 0.5.0` unguarded BoolType == IntType pitfall directly for telemetry provenance
+        # 4. Probe `cel-python 0.5.0` unguarded BoolType == IntType pitfall & MapType != null asymmetry directly
         cel_bool_int_pitfall_probe = bool(
             cel_env.program(cel_env.compile("req.x == 0")).evaluate({"req": celpy.json_to_cel({"x": False})})
         )
+        cel_map_ne_null_crash_probe = False
+        try:
+            cel_env.program(cel_env.compile("req.m != null")).evaluate({"req": celpy.json_to_cel({"m": {"a": 1}})})
+        except Exception:  # noqa: BLE001
+            cel_map_ne_null_crash_probe = True
 
         opa_ver = subprocess.run([str(opa_exe), "version"], capture_output=True, text=True, check=False).stdout.splitlines()[0].strip()
         cedar_cli_ver = subprocess.run([str(CEDAR_EXE_PATH), "--version"], capture_output=True, text=True, check=False).stdout.strip()
@@ -1439,6 +1552,7 @@ def run_full_benchmark() -> tuple[dict[str, dict[str, EngineResult]], dict[str, 
                 "cedarpy_vs_cedar_cli_sample_size": len(cli_sample_ids),
                 "cedarpy_vs_cedar_cli_mismatches": cedar_cli_mismatches,
                 "cel_python_unguarded_bool_equals_int_pitfall": cel_bool_int_pitfall_probe,
+                "cel_python_map_ne_null_asymmetry_crash": cel_map_ne_null_crash_probe,
                 "opa_parallel_792_subprocesses_wall_ms": opa_wall_ms,
                 "uncontended_subprocess_latency_comparison_ms": {
                     "cedar_cli_v4_15_0_mean_ms": round(statistics.mean(cedar_cli_latencies_ms), 3),
@@ -1516,8 +1630,8 @@ def test_cedar_static_schema_validation_passes_in_ffi_and_cli(
 def test_opa_v2_hardened_rego_still_has_critical_strict_crash_and_default_bypasses(
     benchmark_data: tuple[dict[str, dict[str, EngineResult]], dict[str, Any]],
 ) -> None:
-    """Verify empirical discovery of live failures in Convergence `protocol/policy/smard_pr_gate.rego` v2:
-      1. Under `--strict-builtin-errors`, Line 211 (`regex.match(\`[\\uff0e...]\`)`) crashes 100% of PRs (`FP=33` on Adv02).
+    r"""Verify empirical discovery of live failures in Convergence `protocol/policy/smard_pr_gate.rego` v2:
+      1. Under `--strict-builtin-errors`, Line 211 (`regex.match(`[\uff0e...]`)`) crashes 100% of PRs (`FP=33` on Adv02).
       2. Under default `opa eval`, Line 211 fails silently to `undefined`, letting fullwidth `．．` path traversal pass (`ALLOW`),
          and `opa eval -i` still allows `exit_code: 0.0`, omitted/null `scanner_telemetry` on code PRs, YAML trailing comma,
          `NaN`, `UTF-16LE BOM`, and duplicate JSON key smuggling!

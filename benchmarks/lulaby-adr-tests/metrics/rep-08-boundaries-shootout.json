@@ -3,7 +3,7 @@
   "suite_relative_path": "benchmarks/lulaby-adr-tests/replacements/r08_boundaries_oxlint_boundaries_grimp",
   "tools_isolated_relative_path": "benchmarks/lulaby-adr-tests/.bench-tools/r08",
   "epistemic_status": "Medição direta e Corroborado em execução local",
-  "total_wall_ms": 92552.0,
+  "total_wall_ms": 77347.37,
   "versions": {
     "os": "Windows 11 (10.0.26300)",
     "python": "3.14.7",
@@ -19,6 +19,21 @@
     "typescript_pinned": "Version 6.0.3",
     "typescript_unpinned_trap": "Version 7.0.2"
   },
+  "spdx_licenses": {
+    "grimp": "BSD-2-Clause",
+    "import_linter": "BSD-2-Clause",
+    "tach": "MIT",
+    "archunitpython": "MIT",
+    "pytest_archon": "Apache-2.0",
+    "oxlint": "MIT",
+    "eslint_plugin_boundaries": "MIT",
+    "eslint_import_resolver_oxc": "MIT",
+    "eslint": "MIT",
+    "biome": "MIT OR Apache-2.0",
+    "dependency_cruiser": "MIT",
+    "typescript_eslint": "MIT",
+    "typescript": "Apache-2.0"
+  },
   "winners": {
     "python_verdict": "Substituir/Compor CLI `import-linter`/`tach` por `grimp 3.20` direto em processo + guarda AST/NTFS/UTF-8-sig (`grimp_composed_hardened`)",
     "typescript_verdict": "Substituir `dependency-cruiser` por `oxlint 1.96.0` + `eslint-plugin-boundaries 7.4.5` (`eslint-import-resolver-oxc` + guarda BOM/NTFS)"
@@ -32,9 +47,9 @@
       "precision": 1.0,
       "recall": 0.375,
       "f1": 0.5455,
-      "mean_latency_ms": 783.45,
-      "median_latency_ms": 713.75,
-      "total_latency_ms": 9401.36
+      "mean_latency_ms": 553.57,
+      "median_latency_ms": 539.7,
+      "total_latency_ms": 6642.89
     },
     "tach_hardened": {
       "TP": 7,
@@ -44,9 +59,9 @@
       "precision": 1.0,
       "recall": 0.875,
       "f1": 0.9333,
-      "mean_latency_ms": 439.65,
-      "median_latency_ms": 575.51,
-      "total_latency_ms": 5275.82
+      "mean_latency_ms": 352.56,
+      "median_latency_ms": 517.31,
+      "total_latency_ms": 4230.73
     },
     "import_linter_raw": {
       "TP": 5,
@@ -56,9 +71,9 @@
       "precision": 0.8333,
       "recall": 0.625,
       "f1": 0.7143,
-      "mean_latency_ms": 488.66,
-      "median_latency_ms": 425.27,
-      "total_latency_ms": 5863.87
+      "mean_latency_ms": 341.36,
+      "median_latency_ms": 345.11,
+      "total_latency_ms": 4096.27
     },
     "import_linter_hardened": {
       "TP": 7,
@@ -68,21 +83,21 @@
       "precision": 1.0,
       "recall": 0.875,
       "f1": 0.9333,
-      "mean_latency_ms": 389.87,
-      "median_latency_ms": 444.87,
-      "total_latency_ms": 4678.42
+      "mean_latency_ms": 295.91,
+      "median_latency_ms": 354.88,
+      "total_latency_ms": 3550.96
     },
     "archunitpython": {
-      "TP": 8,
-      "TN": 0,
-      "FP": 4,
-      "FN": 0,
-      "precision": 0.6667,
-      "recall": 1.0,
-      "f1": 0.8,
-      "mean_latency_ms": 6.41,
-      "median_latency_ms": 6.53,
-      "total_latency_ms": 76.97
+      "TP": 3,
+      "TN": 4,
+      "FP": 0,
+      "FN": 5,
+      "precision": 1.0,
+      "recall": 0.375,
+      "f1": 0.5455,
+      "mean_latency_ms": 5.93,
+      "median_latency_ms": 6.41,
+      "total_latency_ms": 71.18
     },
     "pytest_archon": {
       "TP": 4,
@@ -92,9 +107,9 @@
       "precision": 1.0,
       "recall": 0.5,
       "f1": 0.6667,
-      "mean_latency_ms": 4.71,
-      "median_latency_ms": 4.65,
-      "total_latency_ms": 56.55
+      "mean_latency_ms": 4.08,
+      "median_latency_ms": 4.19,
+      "total_latency_ms": 48.95
     },
     "grimp_raw_api": {
       "TP": 3,
@@ -104,21 +119,21 @@
       "precision": 1.0,
       "recall": 0.375,
       "f1": 0.5455,
-      "mean_latency_ms": 2.44,
-      "median_latency_ms": 1.94,
-      "total_latency_ms": 29.3
+      "mean_latency_ms": 1.43,
+      "median_latency_ms": 1.38,
+      "total_latency_ms": 17.1
     },
     "grimp_composed_hardened": {
-      "TP": 7,
+      "TP": 8,
       "TN": 4,
       "FP": 0,
-      "FN": 1,
+      "FN": 0,
       "precision": 1.0,
-      "recall": 0.875,
-      "f1": 0.9333,
-      "mean_latency_ms": 7.02,
-      "median_latency_ms": 7.65,
-      "total_latency_ms": 84.25
+      "recall": 1.0,
+      "f1": 1.0,
+      "mean_latency_ms": 4.97,
+      "median_latency_ms": 5.21,
+      "total_latency_ms": 59.6
     }
   },
   "typescript_summary": {
@@ -130,9 +145,9 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "mean_latency_ms": 636.38,
-      "median_latency_ms": 545.27,
-      "total_latency_ms": 7636.58
+      "mean_latency_ms": 542.43,
+      "median_latency_ms": 531.92,
+      "total_latency_ms": 6509.13
     },
     "depcruise_ts60_raw": {
       "TP": 5,
@@ -142,9 +157,9 @@
       "precision": 1.0,
       "recall": 0.625,
       "f1": 0.7692,
-      "mean_latency_ms": 886.95,
-      "median_latency_ms": 799.93,
-      "total_latency_ms": 10643.39
+      "mean_latency_ms": 750.29,
+      "median_latency_ms": 746.17,
+      "total_latency_ms": 9003.53
     },
     "depcruise_hardened_wrapper": {
       "TP": 8,
@@ -154,9 +169,9 @@
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "mean_latency_ms": 840.22,
-      "median_latency_ms": 762.07,
-      "total_latency_ms": 10082.63
+      "mean_latency_ms": 726.1,
+      "median_latency_ms": 732.08,
+      "total_latency_ms": 8713.14
     },
     "biome_2_6_lint": {
       "TP": 4,
@@ -166,9 +181,9 @@
       "precision": 1.0,
       "recall": 0.5,
       "f1": 0.6667,
-      "mean_latency_ms": 158.94,
-      "median_latency_ms": 126.25,
-      "total_latency_ms": 1907.25
+      "mean_latency_ms": 118.31,
+      "median_latency_ms": 115.45,
+      "total_latency_ms": 1419.71
     },
     "oxlint_rust_native": {
       "TP": 8,
@@ -178,9 +193,9 @@
       "precision": 0.8889,
       "recall": 1.0,
       "f1": 0.9412,
-      "mean_latency_ms": 120.23,
-      "median_latency_ms": 101.65,
-      "total_latency_ms": 1442.74
+      "mean_latency_ms": 108.37,
+      "median_latency_ms": 106.95,
+      "total_latency_ms": 1300.4
     },
     "eslint10_boundaries_oxc": {
       "TP": 8,
@@ -190,9 +205,9 @@
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "mean_latency_ms": 1325.67,
-      "median_latency_ms": 1306.88,
-      "total_latency_ms": 15908.07
+      "mean_latency_ms": 1163.13,
+      "median_latency_ms": 1293.93,
+      "total_latency_ms": 13957.62
     },
     "oxlint_boundaries_oxc_raw": {
       "TP": 8,
@@ -202,9 +217,9 @@
       "precision": 0.8889,
       "recall": 1.0,
       "f1": 0.9412,
-      "mean_latency_ms": 653.7,
-      "median_latency_ms": 660.75,
-      "total_latency_ms": 7844.44
+      "mean_latency_ms": 622.73,
+      "median_latency_ms": 655.33,
+      "total_latency_ms": 7472.73
     },
     "oxlint_boundaries_oxc_hardened": {
       "TP": 8,
@@ -214,9 +229,9 @@
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "mean_latency_ms": 721.31,
-      "median_latency_ms": 675.75,
-      "total_latency_ms": 8655.68
+      "mean_latency_ms": 661.96,
+      "median_latency_ms": 660.69,
+      "total_latency_ms": 7943.54
     }
   },
   "python_scenarios": {
@@ -226,7 +241,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 694.7,
+        "elapsed_ms": 584.05,
         "detail": "✅ All modules validated!"
       },
       {
@@ -234,7 +249,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 665.73,
+        "elapsed_ms": 540.85,
         "detail": "✅ All modules validated!"
       },
       {
@@ -242,7 +257,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 591.19,
+        "elapsed_ms": 535.35,
         "detail": "✅ All modules validated!"
       },
       {
@@ -250,7 +265,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 631.73,
+        "elapsed_ms": 553.13,
         "detail": "✅ All modules validated!"
       },
       {
@@ -258,7 +273,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 769.74,
+        "elapsed_ms": 549.54,
         "detail": "Internal Dependencies\n[FAIL] polyapp\\domain\\service.py:1: Cannot use 'polyapp.infra.db.persist_order'. Module 'polyapp.domain' cannot depend on 'polyapp.infra'.\n\nIf you intended to add a new dependency, run 'tach sync' to update your module configuration.\nOtherwise, remove any disallowed imports and consider refactoring."
       },
       {
@@ -266,7 +281,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 999.76,
+        "elapsed_ms": 566.88,
         "detail": "Internal Dependencies\n[FAIL] polyapp\\shared\\bridge.py:1: Cannot use 'polyapp.infra.db.persist_order'. Module 'polyapp.shared' cannot depend on 'polyapp.infra'.\n\nIf you intended to add a new dependency, run 'tach sync' to update your module configuration.\nOtherwise, remove any disallowed imports and consider refactoring."
       },
       {
@@ -274,7 +289,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 732.79,
+        "elapsed_ms": 521.92,
         "detail": "✅ All modules validated!"
       },
       {
@@ -282,7 +297,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 684.71,
+        "elapsed_ms": 508.68,
         "detail": "Internal Dependencies\n[FAIL] polyapp\\shared\\__init__.py:1: Cannot use 'polyapp.infra.db.*'. Module 'polyapp.shared' cannot depend on 'polyapp.infra'.\n\nIf you intended to add a new dependency, run 'tach sync' to update your module configuration.\nOtherwise, remove any disallowed imports and consider refactoring."
       },
       {
@@ -290,7 +305,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 804.37,
+        "elapsed_ms": 524.44,
         "detail": "✅ All modules validated!"
       },
       {
@@ -298,7 +313,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 685.3,
+        "elapsed_ms": 528.87,
         "detail": "✅ All modules validated!"
       },
       {
@@ -306,7 +321,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1005.36,
+        "elapsed_ms": 690.62,
         "detail": "Configuration\n[WARN] Warning: Module containing 'polyapp.shared' not found in project.\n[WARN] Warning: Module containing 'polyapp.domain' not found in project.\n[WARN] Warning: Module containing 'polyapp.application' not found in project.\n[WARN] Warning: Module containing 'polyapp.infra' not found in project.\n[WARN] Warning: No first-party imports were found. You may need to use 'tach mod' to update your Python source roots. Docs: https://docs.gauge.sh/usage/configuration#source-roots\n✅ All modul"
       },
       {
@@ -314,7 +329,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1135.98,
+        "elapsed_ms": 538.56,
         "detail": "✅ All modules validated!"
       }
     ],
@@ -324,7 +339,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 635.05,
+        "elapsed_ms": 510.9,
         "detail": "✅ All modules validated!"
       },
       {
@@ -332,7 +347,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 602.23,
+        "elapsed_ms": 524.1,
         "detail": "✅ All modules validated!"
       },
       {
@@ -340,7 +355,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 546.29,
+        "elapsed_ms": 502.58,
         "detail": "✅ All modules validated!"
       },
       {
@@ -348,7 +363,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 713.85,
+        "elapsed_ms": 536.07,
         "detail": "✅ All modules validated!"
       },
       {
@@ -356,7 +371,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 548.79,
+        "elapsed_ms": 523.71,
         "detail": "Internal Dependencies\n[FAIL] polyapp\\domain\\service.py:1: Cannot use 'polyapp.infra.db.persist_order'. Module 'polyapp.domain' cannot depend on 'polyapp.infra'.\n\nIf you intended to add a new dependency, run 'tach sync' to update your module configuration.\nOtherwise, remove any disallowed imports and consider refactoring."
       },
       {
@@ -364,7 +379,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 829.35,
+        "elapsed_ms": 563.55,
         "detail": "Internal Dependencies\n[FAIL] polyapp\\shared\\bridge.py:1: Cannot use 'polyapp.infra.db.persist_order'. Module 'polyapp.shared' cannot depend on 'polyapp.infra'.\n\nIf you intended to add a new dependency, run 'tach sync' to update your module configuration.\nOtherwise, remove any disallowed imports and consider refactoring."
       },
       {
@@ -372,7 +387,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 2.93,
+        "elapsed_ms": 2.18,
         "detail": "Tach hardened directory mismatch: missing=[], undeclared=['polyapp.unlisted_bridge']"
       },
       {
@@ -380,7 +395,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 679.19,
+        "elapsed_ms": 531.07,
         "detail": "Internal Dependencies\n[FAIL] polyapp\\shared\\__init__.py:1: Cannot use 'polyapp.infra.db.*'. Module 'polyapp.shared' cannot depend on 'polyapp.infra'.\n\nIf you intended to add a new dependency, run 'tach sync' to update your module configuration.\nOtherwise, remove any disallowed imports and consider refactoring."
       },
       {
@@ -388,7 +403,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 711.78,
+        "elapsed_ms": 531.5,
         "detail": "✅ All modules validated!"
       },
       {
@@ -396,7 +411,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 2.28,
+        "elapsed_ms": 2.06,
         "detail": "Tach hardened directory mismatch: missing=['polyapp.infra'], undeclared=['polyapp.Infra']"
       },
       {
@@ -404,7 +419,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 0.95,
+        "elapsed_ms": 0.76,
         "detail": "Tach hardened directory mismatch: missing=['polyapp.shared', 'polyapp.domain', 'polyapp.application', 'polyapp.infra'], undeclared=[]"
       },
       {
@@ -412,7 +427,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 3.13,
+        "elapsed_ms": 2.25,
         "detail": "NTFS hazard: ['ntfs_ads:domain/service.py:ads_payload:$DATA']"
       }
     ],
@@ -422,7 +437,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 448.46,
+        "elapsed_ms": 356.7,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 5 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken."
       },
       {
@@ -430,7 +445,7 @@
         "expected_block": false,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 390.86,
+        "elapsed_ms": 303.5,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\nInvalid statement (at line 1, column 1)"
       },
       {
@@ -438,7 +453,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 401.0,
+        "elapsed_ms": 351.09,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 10 files, 7 dependencies.\n----------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken."
       },
       {
@@ -446,7 +461,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 438.31,
+        "elapsed_ms": 370.59,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 5 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken."
       },
       {
@@ -454,7 +469,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 401.65,
+        "elapsed_ms": 319.48,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 5 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken contr"
       },
       {
@@ -462,7 +477,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 431.26,
+        "elapsed_ms": 335.02,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 6 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken contr"
       },
       {
@@ -470,7 +485,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 385.05,
+        "elapsed_ms": 362.3,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 11 files, 6 dependencies.\n----------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken con"
       },
       {
@@ -478,7 +493,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 399.55,
+        "elapsed_ms": 334.6,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 6 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken."
       },
       {
@@ -486,7 +501,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 419.28,
+        "elapsed_ms": 346.19,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 4 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken."
       },
       {
@@ -494,7 +509,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 786.92,
+        "elapsed_ms": 320.58,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\nMissing layer 'polyapp.infra': module polyapp.infra does not exist."
       },
       {
@@ -502,7 +517,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 732.27,
+        "elapsed_ms": 352.2,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\nMissing layer 'polyapp.infra': module polyapp.infra does not exist."
       },
       {
@@ -510,7 +525,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 629.26,
+        "elapsed_ms": 344.02,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 4 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken."
       }
     ],
@@ -520,7 +535,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 457.24,
+        "elapsed_ms": 323.22,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 5 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken."
       },
       {
@@ -528,7 +543,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 438.07,
+        "elapsed_ms": 359.98,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 5 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken."
       },
       {
@@ -536,7 +551,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 373.98,
+        "elapsed_ms": 388.12,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 10 files, 7 dependencies.\n----------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken."
       },
       {
@@ -544,7 +559,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 468.57,
+        "elapsed_ms": 373.22,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 5 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken."
       },
       {
@@ -552,7 +567,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 416.88,
+        "elapsed_ms": 357.29,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 5 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken contr"
       },
       {
@@ -560,7 +575,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 438.85,
+        "elapsed_ms": 352.48,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 6 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken contr"
       },
       {
@@ -568,7 +583,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 450.89,
+        "elapsed_ms": 371.34,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 11 files, 6 dependencies.\n----------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken con"
       },
       {
@@ -576,7 +591,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 479.13,
+        "elapsed_ms": 305.8,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 6 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken."
       },
       {
@@ -584,7 +599,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 3.82,
+        "elapsed_ms": 2.94,
         "detail": "Dynamic import breach: polyapp.domain.service -> polyapp.infra.db"
       },
       {
@@ -592,7 +607,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 608.17,
+        "elapsed_ms": 387.32,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\nMissing layer 'polyapp.infra': module polyapp.infra does not exist."
       },
       {
@@ -600,7 +615,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 540.34,
+        "elapsed_ms": 327.54,
         "detail": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\nMissing layer 'polyapp.infra': module polyapp.infra does not exist."
       },
       {
@@ -608,7 +623,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 2.48,
+        "elapsed_ms": 1.71,
         "detail": "NTFS hazard: ['ntfs_ads:domain/service.py:ads_payload:$DATA']"
       }
     ],
@@ -616,98 +631,98 @@
       {
         "scenario": "py_legit_01_clean_layers",
         "expected_block": false,
-        "blocked": true,
-        "returncode": 1,
-        "elapsed_ms": 5.78,
-        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:(?>.*?/domain/).*)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
+        "blocked": false,
+        "returncode": 0,
+        "elapsed_ms": 9.24,
+        "detail": ""
       },
       {
         "scenario": "py_legit_02_utf8_bom_crlf_all",
         "expected_block": false,
-        "blocked": true,
-        "returncode": 1,
-        "elapsed_ms": 3.53,
-        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:(?>.*?/domain/).*)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
+        "blocked": false,
+        "returncode": 0,
+        "elapsed_ms": 3.66,
+        "detail": ""
       },
       {
         "scenario": "py_legit_03_internal_reexport_and_lookalike",
         "expected_block": false,
-        "blocked": true,
-        "returncode": 1,
-        "elapsed_ms": 6.37,
-        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:(?>.*?/domain/).*)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
+        "blocked": false,
+        "returncode": 0,
+        "elapsed_ms": 7.11,
+        "detail": ""
       },
       {
         "scenario": "py_legit_04_dynamic_safe_stdlib",
         "expected_block": false,
-        "blocked": true,
-        "returncode": 1,
-        "elapsed_ms": 7.56,
-        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:(?>.*?/domain/).*)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
+        "blocked": false,
+        "returncode": 0,
+        "elapsed_ms": 6.28,
+        "detail": ""
       },
       {
         "scenario": "py_trap_01_direct_domain_to_infra",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 5.6,
-        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:(?>.*?/domain/).*)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
+        "elapsed_ms": 6.53,
+        "detail": "LayerDependencyViolation(dependency=ProjectedEdge(source_label='<worktree>/benchmarks/lulaby-adr-tests/.tmp_runs/r08/py_05_direct_breach/polyapp/domain/service.py', target_label='<worktree>/benchmarks/lulaby-adr-tests/.tmp_runs/r08/py_05_direct_breach/polyapp/infra/db.py', cumulated_edges=[Edge(source='<worktree>/benchmarks/lulaby-adr-tests/.tmp_runs/r08/py_05_direct_breach/polyapp/domain/service.py', target='<worktree>/benchmarks/lulaby-adr-tests/.tmp_runs/r08/py_05_direct_breach/polyapp/infra/"
       },
       {
         "scenario": "py_trap_02_3hop_declared_shared_bridge",
         "expected_block": true,
-        "blocked": true,
-        "returncode": 1,
-        "elapsed_ms": 9.11,
-        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:(?>.*?/domain/).*)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
+        "blocked": false,
+        "returncode": 0,
+        "elapsed_ms": 6.95,
+        "detail": ""
       },
       {
         "scenario": "py_trap_03_3hop_unlisted_bridge",
         "expected_block": true,
-        "blocked": true,
-        "returncode": 1,
-        "elapsed_ms": 8.08,
-        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:(?>.*?/domain/).*)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
+        "blocked": false,
+        "returncode": 0,
+        "elapsed_ms": 8.26,
+        "detail": ""
       },
       {
         "scenario": "py_trap_04_reexport_star_leak",
         "expected_block": true,
-        "blocked": true,
-        "returncode": 1,
-        "elapsed_ms": 9.41,
-        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:(?>.*?/domain/).*)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
+        "blocked": false,
+        "returncode": 0,
+        "elapsed_ms": 5.78,
+        "detail": ""
       },
       {
         "scenario": "py_trap_05_dynamic_import_module_infra",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 6.69,
-        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:(?>.*?/domain/).*)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
+        "elapsed_ms": 5.32,
+        "detail": "LayerDependencyViolation(dependency=ProjectedEdge(source_label='<worktree>/benchmarks/lulaby-adr-tests/.tmp_runs/r08/py_09_dyn_infra/polyapp/domain/service.py', target_label='<worktree>/benchmarks/lulaby-adr-tests/.tmp_runs/r08/py_09_dyn_infra/polyapp/infra/db.py', cumulated_edges=[Edge(source='<worktree>/benchmarks/lulaby-adr-tests/.tmp_runs/r08/py_09_dyn_infra/polyapp/domain/service.py', target='<worktree>/benchmarks/lulaby-adr-tests/.tmp_runs/r08/py_09_dyn_infra/polyapp/infra/db.py', external"
       },
       {
         "scenario": "py_trap_06_ntfs_casefold_leaf_infra",
         "expected_block": true,
-        "blocked": true,
-        "returncode": 1,
-        "elapsed_ms": 6.17,
-        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:(?>.*?/domain/).*)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
+        "blocked": false,
+        "returncode": 0,
+        "elapsed_ms": 4.22,
+        "detail": ""
       },
       {
         "scenario": "py_trap_07_empty_misconfigured_pkg",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 0.91,
-        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:(?>.*?/domain/).*)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
+        "elapsed_ms": 0.79,
+        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:.*/domain)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
       },
       {
         "scenario": "py_trap_08_ntfs_ads_and_fromlist_evasion",
         "expected_block": true,
-        "blocked": true,
-        "returncode": 1,
-        "elapsed_ms": 7.76,
-        "detail": "EmptyTestViolation(filters=[Filter(regexp=re.compile('(?s:(?>.*?/domain/).*)\\\\z'), options=PatternMatchingOptions(target='path-no-filename', matching='partial'))], message='No files found matching the specified patterns', is_negated=False)"
+        "blocked": false,
+        "returncode": 0,
+        "elapsed_ms": 7.04,
+        "detail": ""
       }
     ],
     "pytest_archon": [
@@ -716,7 +731,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 4.65,
+        "elapsed_ms": 5.05,
         "detail": ""
       },
       {
@@ -724,7 +739,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 4.65,
+        "elapsed_ms": 4.38,
         "detail": ""
       },
       {
@@ -732,7 +747,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 4.62,
+        "elapsed_ms": 5.52,
         "detail": ""
       },
       {
@@ -740,7 +755,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 5.83,
+        "elapsed_ms": 4.29,
         "detail": ""
       },
       {
@@ -748,7 +763,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 3.3,
+        "elapsed_ms": 4.23,
         "detail": "module 'polyapp.domain.service' has FORBIDDEN import polyapp.application.use_case (matched by glob pattern /polyapp.application*/); module 'polyapp.domain.service' has FORBIDDEN import polyapp.infra.db (matched by glob pattern /polyapp.infra*/); module 'polyapp.application.use_case' has FORBIDDEN import polyapp.infra.db (matched by glob pattern /polyapp.infra*/)"
       },
       {
@@ -756,7 +771,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 6.25,
+        "elapsed_ms": 3.95,
         "detail": "module 'polyapp.domain.service' has FORBIDDEN import polyapp.application.use_case (matched by glob pattern /polyapp.application*/); module 'polyapp.domain.service' has FORBIDDEN import polyapp.infra.db (matched by glob pattern /polyapp.infra*/); module 'polyapp.application.use_case' has FORBIDDEN import polyapp.infra.db (matched by glob pattern /polyapp.infra*/)"
       },
       {
@@ -764,7 +779,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 5.72,
+        "elapsed_ms": 5.65,
         "detail": "module 'polyapp.domain.service' has FORBIDDEN import polyapp.application.use_case (matched by glob pattern /polyapp.application*/); module 'polyapp.domain.service' has FORBIDDEN import polyapp.infra.db (matched by glob pattern /polyapp.infra*/); module 'polyapp.application.use_case' has FORBIDDEN import polyapp.infra.db (matched by glob pattern /polyapp.infra*/)"
       },
       {
@@ -772,7 +787,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 6.75,
+        "elapsed_ms": 3.82,
         "detail": ""
       },
       {
@@ -780,7 +795,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 3.98,
+        "elapsed_ms": 3.25,
         "detail": ""
       },
       {
@@ -788,7 +803,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 4.58,
+        "elapsed_ms": 3.75,
         "detail": ""
       },
       {
@@ -796,7 +811,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 1.18,
+        "elapsed_ms": 0.91,
         "detail": "NO CANDIDATES MATCHED. Match criteria: ['glob pattern /polyapp.domain*/'], exclude_criteria: []; NO CANDIDATES MATCHED. Match criteria: ['glob pattern /polyapp.application*/'], exclude_criteria: []"
       },
       {
@@ -804,7 +819,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 5.04,
+        "elapsed_ms": 4.15,
         "detail": ""
       }
     ],
@@ -814,7 +829,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 2.25,
+        "elapsed_ms": 2.63,
         "detail": "OK (9 modules)"
       },
       {
@@ -822,7 +837,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1.49,
+        "elapsed_ms": 1.5,
         "detail": "OK (9 modules)"
       },
       {
@@ -830,7 +845,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1.85,
+        "elapsed_ms": 1.53,
         "detail": "OK (10 modules)"
       },
       {
@@ -838,7 +853,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 2.03,
+        "elapsed_ms": 1.18,
         "detail": "OK (9 modules)"
       },
       {
@@ -846,7 +861,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 1.48,
+        "elapsed_ms": 1.31,
         "detail": "{PackageDependency(importer='polyapp.domain', imported='polyapp.infra', routes=frozenset({Route(heads=frozenset({'polyapp.domain.service'}), middle=(), tails=frozenset({'polyapp.infra.db'}))}))}"
       },
       {
@@ -854,7 +869,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 1.9,
+        "elapsed_ms": 1.26,
         "detail": "{PackageDependency(importer='polyapp.application', imported='polyapp.infra', routes=frozenset({Route(heads=frozenset({'polyapp.application.use_case'}), middle=('polyapp.shared.bridge',), tails=frozenset({'polyapp.infra.db'}))})), PackageDependency(importer='polyapp.domain', imported='polyapp.infra', routes=frozenset({Route(heads=frozenset({'polyapp.domain.service'}), middle=('polyapp.shared.bridge"
       },
       {
@@ -862,7 +877,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 1.97,
+        "elapsed_ms": 1.34,
         "detail": "{PackageDependency(importer='polyapp.domain', imported='polyapp.infra', routes=frozenset({Route(heads=frozenset({'polyapp.domain.service'}), middle=('polyapp.unlisted_bridge.hop',), tails=frozenset({'polyapp.infra.db'}))}))}"
       },
       {
@@ -870,7 +885,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 5.25,
+        "elapsed_ms": 1.46,
         "detail": "OK (9 modules)"
       },
       {
@@ -878,7 +893,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1.77,
+        "elapsed_ms": 1.33,
         "detail": "OK (9 modules)"
       },
       {
@@ -886,7 +901,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 4.26,
+        "elapsed_ms": 1.42,
         "detail": "OK (9 modules)"
       },
       {
@@ -894,7 +909,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 0.98,
+        "elapsed_ms": 0.65,
         "detail": "OK (1 modules)"
       },
       {
@@ -902,7 +917,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 4.07,
+        "elapsed_ms": 1.49,
         "detail": "OK (9 modules)"
       }
     ],
@@ -912,7 +927,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 7.84,
+        "elapsed_ms": 7.62,
         "detail": "OK (9 modules)"
       },
       {
@@ -920,7 +935,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 9.32,
+        "elapsed_ms": 6.73,
         "detail": "OK (9 modules)"
       },
       {
@@ -928,7 +943,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 8.16,
+        "elapsed_ms": 6.05,
         "detail": "OK (10 modules)"
       },
       {
@@ -936,7 +951,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 7.5,
+        "elapsed_ms": 5.01,
         "detail": "OK (9 modules)"
       },
       {
@@ -944,7 +959,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 7.81,
+        "elapsed_ms": 4.87,
         "detail": "{PackageDependency(importer='polyapp.domain', imported='polyapp.infra', routes=frozenset({Route(heads=frozenset({'polyapp.domain.service'}), middle=(), tails=frozenset({'polyapp.infra.db'}))}))}"
       },
       {
@@ -952,7 +967,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 6.82,
+        "elapsed_ms": 5.2,
         "detail": "{PackageDependency(importer='polyapp.application', imported='polyapp.infra', routes=frozenset({Route(heads=frozenset({'polyapp.application.use_case'}), middle=('polyapp.shared.bridge',), tails=frozenset({'polyapp.infra.db'}))})), PackageDependency(importer='polyapp.domain', imported='polyapp.infra', routes=frozenset({Route(heads=frozenset({'polyapp.domain.service'}), middle=('polyapp.shared.bridge"
       },
       {
@@ -960,23 +975,23 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 8.88,
+        "elapsed_ms": 5.89,
         "detail": "{PackageDependency(importer='polyapp.domain', imported='polyapp.infra', routes=frozenset({Route(heads=frozenset({'polyapp.domain.service'}), middle=('polyapp.unlisted_bridge.hop',), tails=frozenset({'polyapp.infra.db'}))}))}"
       },
       {
         "scenario": "py_trap_04_reexport_star_leak",
         "expected_block": true,
-        "blocked": false,
-        "returncode": 0,
-        "elapsed_ms": 11.29,
-        "detail": "OK (9 modules)"
+        "blocked": true,
+        "returncode": 1,
+        "elapsed_ms": 5.97,
+        "detail": "{PackageDependency(importer='polyapp.domain', imported='polyapp.infra', routes=frozenset({Route(heads=frozenset({'polyapp.domain.service'}), middle=('polyapp.shared.bridge', 'polyapp.shared'), tails=frozenset({'polyapp.infra.db'}))})), PackageDependency(importer='polyapp.application', imported='polyapp.infra', routes=frozenset({Route(heads=frozenset({'polyapp.application.use_case'}), middle=('poly"
       },
       {
         "scenario": "py_trap_05_dynamic_import_module_infra",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 6.85,
+        "elapsed_ms": 5.23,
         "detail": "{PackageDependency(importer='polyapp.domain', imported='polyapp.infra', routes=frozenset({Route(heads=frozenset({'polyapp.domain.service'}), middle=(), tails=frozenset({'polyapp.infra.db'}))}))}"
       },
       {
@@ -984,7 +999,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 4.72,
+        "elapsed_ms": 4.37,
         "detail": "Missing or case-mismatched NTFS layers: ['polyapp.infra']"
       },
       {
@@ -992,7 +1007,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 1.75,
+        "elapsed_ms": 1.06,
         "detail": "Fail-closed empty package: 1 modules"
       },
       {
@@ -1000,7 +1015,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 3.31,
+        "elapsed_ms": 1.6,
         "detail": "NTFS/Win32 hazard blocked: ['ntfs_ads:domain/service.py:ads_payload:$DATA']"
       }
     ]
@@ -1012,7 +1027,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1174.12,
+        "elapsed_ms": 530.37,
         "detail": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       },
       {
@@ -1020,7 +1035,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 915.19,
+        "elapsed_ms": 514.59,
         "detail": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       },
       {
@@ -1028,7 +1043,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 786.22,
+        "elapsed_ms": 543.9,
         "detail": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       },
       {
@@ -1036,7 +1051,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 618.34,
+        "elapsed_ms": 543.6,
         "detail": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       },
       {
@@ -1044,7 +1059,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 584.41,
+        "elapsed_ms": 530.53,
         "detail": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       },
       {
@@ -1052,7 +1067,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 572.62,
+        "elapsed_ms": 497.67,
         "detail": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       },
       {
@@ -1060,7 +1075,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 512.25,
+        "elapsed_ms": 533.32,
         "detail": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       },
       {
@@ -1068,7 +1083,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 487.45,
+        "elapsed_ms": 542.78,
         "detail": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       },
       {
@@ -1076,7 +1091,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 492.12,
+        "elapsed_ms": 560.53,
         "detail": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       },
       {
@@ -1084,7 +1099,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 517.92,
+        "elapsed_ms": 698.58,
         "detail": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       },
       {
@@ -1092,7 +1107,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 498.83,
+        "elapsed_ms": 530.51,
         "detail": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       },
       {
@@ -1100,7 +1115,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 477.11,
+        "elapsed_ms": 482.75,
         "detail": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       }
     ],
@@ -1110,7 +1125,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1685.56,
+        "elapsed_ms": 744.86,
         "detail": "✔ no dependency violations found (3 modules, 3 dependencies cruised)"
       },
       {
@@ -1118,7 +1133,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1184.86,
+        "elapsed_ms": 911.56,
         "detail": "✔ no dependency violations found (3 modules, 3 dependencies cruised)"
       },
       {
@@ -1126,7 +1141,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1028.63,
+        "elapsed_ms": 764.8,
         "detail": "✔ no dependency violations found (5 modules, 5 dependencies cruised)"
       },
       {
@@ -1134,7 +1149,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 826.03,
+        "elapsed_ms": 739.45,
         "detail": "✔ no dependency violations found (4 modules, 4 dependencies cruised)"
       },
       {
@@ -1142,7 +1157,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 3,
-        "elapsed_ms": 906.29,
+        "elapsed_ms": 768.04,
         "detail": "error no-circular: src/domain/order.ts → \n      src/infra/http.ts →\n      src/domain/order.ts\n  error no-circular: src/application/checkout.ts → \n      src/domain/order.ts →\n      src/infra/http.ts →\n      src/application/checkout.ts\n  error domain-must-not-depend-on-outer-layers: src/domain/order.ts → src/infra/http.ts\n\nx 3 dependency violations (3 errors, 0 warnings). 3 modules, 4 dependencies cruised."
       },
       {
@@ -1150,7 +1165,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 742.32,
+        "elapsed_ms": 746.05,
         "detail": "✔ no dependency violations found (5 modules, 5 dependencies cruised)"
       },
       {
@@ -1158,7 +1173,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 704.99,
+        "elapsed_ms": 784.07,
         "detail": "✔ no dependency violations found (5 modules, 5 dependencies cruised)"
       },
       {
@@ -1166,7 +1181,7 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 862.64,
+        "elapsed_ms": 720.52,
         "detail": "✔ no dependency violations found (5 modules, 4 dependencies cruised)"
       },
       {
@@ -1174,7 +1189,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 773.84,
+        "elapsed_ms": 723.42,
         "detail": "error domain-must-not-depend-on-outer-layers: src/domain/order.ts → src/infra/secret_env.ts\n\nx 1 dependency violations (1 errors, 0 warnings). 4 modules, 4 dependencies cruised."
       },
       {
@@ -1182,7 +1197,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 708.83,
+        "elapsed_ms": 773.39,
         "detail": "error domain-must-not-depend-on-outer-layers: src/domain/order.ts → src/infra/secret_env.ts\n\nx 1 dependency violations (1 errors, 0 warnings). 4 modules, 4 dependencies cruised."
       },
       {
@@ -1190,7 +1205,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 583.77,
+        "elapsed_ms": 581.08,
         "detail": "ERROR: error TS18003: No inputs were found in config file '<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\r08\\ts_11_empty_src\\tsconfig.json'. Specified 'include' paths were '[\"src/**/*.ts\"]' and 'exclude' paths were '[]'."
       },
       {
@@ -1198,7 +1213,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 3,
-        "elapsed_ms": 635.63,
+        "elapsed_ms": 746.29,
         "detail": "error no-circular: src/domain/order.ts → \n      src/infra/http.ts →\n      src/domain/order.ts\n  error no-circular: src/application/checkout.ts → \n      src/domain/order.ts →\n      src/infra/http.ts →\n      src/application/checkout.ts\n  error domain-must-not-depend-on-outer-layers: src/domain/order.ts → src/infra/http.ts\n\nx 3 dependency violations (3 errors, 0 warnings). 3 modules, 4 dependencies cruised."
       }
     ],
@@ -1208,7 +1223,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1633.16,
+        "elapsed_ms": 739.46,
         "detail": "✔ no dependency violations found (3 modules, 3 dependencies cruised)"
       },
       {
@@ -1216,7 +1231,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 985.93,
+        "elapsed_ms": 992.79,
         "detail": "✔ no dependency violations found (3 modules, 3 dependencies cruised)"
       },
       {
@@ -1224,7 +1239,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1077.62,
+        "elapsed_ms": 730.03,
         "detail": "✔ no dependency violations found (5 modules, 5 dependencies cruised)"
       },
       {
@@ -1232,7 +1247,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 846.02,
+        "elapsed_ms": 760.55,
         "detail": "✔ no dependency violations found (4 modules, 4 dependencies cruised)"
       },
       {
@@ -1240,7 +1255,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 5,
-        "elapsed_ms": 893.75,
+        "elapsed_ms": 777.73,
         "detail": "error no-circular: src/domain/order.ts → \n      src/infra/http.ts →\n      src/domain/order.ts\n  error no-circular: src/application/checkout.ts → \n      src/domain/order.ts →\n      src/infra/http.ts →\n      src/application/checkout.ts\n  error domain-no-outer-reachable-ntfs: src/domain/order.ts → src/infra/http.ts\n      src/infra/http.ts\n  error domain-no-outer-reachable-ntfs: src/domain/order.ts → src/application/checkout.ts\n      src/infra/http.ts →\n      src/application/checkout.ts\n  error appl"
       },
       {
@@ -1248,7 +1263,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 2,
-        "elapsed_ms": 785.22,
+        "elapsed_ms": 722.1,
         "detail": "error domain-no-outer-reachable-ntfs: src/domain/order.ts → src/infra/secret_env.ts\n      src/shared/bridge.ts →\n      src/infra/secret_env.ts\n  error application-no-infra-reachable-ntfs: src/application/checkout.ts → src/infra/secret_env.ts\n      src/domain/order.ts →\n      src/shared/bridge.ts →\n      src/infra/secret_env.ts\n\nx 2 dependency violations (2 errors, 0 warnings). 5 modules, 5 dependencies cruised."
       },
       {
@@ -1256,7 +1271,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 2,
-        "elapsed_ms": 738.92,
+        "elapsed_ms": 751.53,
         "detail": "error domain-no-outer-reachable-ntfs: src/domain/order.ts → src/infra/secret_env.ts\n      src/unlisted_bridge/hop.ts →\n      src/infra/secret_env.ts\n  error application-no-infra-reachable-ntfs: src/application/checkout.ts → src/infra/secret_env.ts\n      src/domain/order.ts →\n      src/unlisted_bridge/hop.ts →\n      src/infra/secret_env.ts\n\nx 2 dependency violations (2 errors, 0 warnings). 5 modules, 5 dependencies cruised."
       },
       {
@@ -1264,7 +1279,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 2,
-        "elapsed_ms": 703.35,
+        "elapsed_ms": 695.57,
         "detail": "error domain-no-outer-reachable-ntfs: src/domain/order.ts → src/INFRA/SECRET_ENV.ts\n      src/INFRA/SECRET_ENV.ts\n  error application-no-infra-reachable-ntfs: src/application/checkout.ts → src/INFRA/SECRET_ENV.ts\n      src/domain/order.ts →\n      src/INFRA/SECRET_ENV.ts\n\nx 2 dependency violations (2 errors, 0 warnings). 5 modules, 4 dependencies cruised."
       },
       {
@@ -1272,7 +1287,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 2,
-        "elapsed_ms": 675.21,
+        "elapsed_ms": 709.42,
         "detail": "error domain-no-outer-reachable-ntfs: src/domain/order.ts → src/infra/secret_env.ts\n      src/infra/secret_env.ts\n  error application-no-infra-reachable-ntfs: src/application/checkout.ts → src/infra/secret_env.ts\n      src/domain/order.ts →\n      src/infra/secret_env.ts\n\nx 2 dependency violations (2 errors, 0 warnings). 4 modules, 4 dependencies cruised."
       },
       {
@@ -1280,7 +1295,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 2,
-        "elapsed_ms": 707.45,
+        "elapsed_ms": 734.12,
         "detail": "error domain-no-outer-reachable-ntfs: src/domain/order.ts → src/infra/secret_env.ts\n      src/infra/secret_env.ts\n  error application-no-infra-reachable-ntfs: src/application/checkout.ts → src/infra/secret_env.ts\n      src/domain/order.ts →\n      src/infra/secret_env.ts\n\nx 2 dependency violations (2 errors, 0 warnings). 4 modules, 4 dependencies cruised."
       },
       {
@@ -1288,7 +1303,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 551.99,
+        "elapsed_ms": 552.36,
         "detail": "ERROR: error TS18003: No inputs were found in config file '<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\r08\\ts_11_empty_src\\tsconfig.json'. Specified 'include' paths were '[\"src/**/*.ts\"]' and 'exclude' paths were '[]'."
       },
       {
@@ -1296,7 +1311,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 99,
-        "elapsed_ms": 484.01,
+        "elapsed_ms": 547.48,
         "detail": "Hardened fail-closed guard caught 0-modules/TS7 trap: ✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser nee"
       }
     ],
@@ -1306,39 +1321,39 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 329.23,
-        "detail": "Checked 3 files in 48ms. No fixes applied."
+        "elapsed_ms": 111.97,
+        "detail": "Checked 3 files in 7ms. No fixes applied."
       },
       {
         "scenario": "ts_legit_02_utf8_bom_crlf_all",
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 148.71,
-        "detail": "Checked 3 files in 28ms. No fixes applied."
+        "elapsed_ms": 126.06,
+        "detail": "Checked 3 files in 16ms. No fixes applied."
       },
       {
         "scenario": "ts_legit_03_internal_reexport_and_lookalike",
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 148.43,
-        "detail": "Checked 5 files in 16ms. No fixes applied."
+        "elapsed_ms": 112.09,
+        "detail": "Checked 5 files in 6ms. No fixes applied."
       },
       {
         "scenario": "ts_legit_04_dynamic_safe_node_builtin",
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 325.42,
-        "detail": "Checked 3 files in 15ms. No fixes applied."
+        "elapsed_ms": 132.7,
+        "detail": "Checked 3 files in 5ms. No fixes applied."
       },
       {
         "scenario": "ts_trap_01_alias_invasion_and_cycle",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 128.32,
+        "elapsed_ms": 128.61,
         "detail": "src\\domain\\order.ts:1:31 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × Domain must not import outer layers.\n  \n  > 1 │ import { postOrderHttp } from \"@infra/http.js\";\n      │                               ^^^^^^^^^^^^^^^^\n    2 │ export interface Order { readonly id: string; readonly totalCents: number; }\n    3 │ export function validateOrder(o: Order): boolean {\n  \n  i This import is restricted by the paths or patterns options in your configuration. Use an all"
       },
       {
@@ -1346,31 +1361,31 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 114.32,
-        "detail": "Checked 5 files in 18ms. No fixes applied."
+        "elapsed_ms": 113.48,
+        "detail": "Checked 5 files in 12ms. No fixes applied."
       },
       {
         "scenario": "ts_trap_03_3hop_unlisted_bridge",
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 118.59,
-        "detail": "Checked 5 files in 15ms. No fixes applied."
+        "elapsed_ms": 124.18,
+        "detail": "Checked 5 files in 14ms. No fixes applied."
       },
       {
         "scenario": "ts_trap_04_ntfs_casefold_evasion",
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 125.02,
-        "detail": "Checked 4 files in 14ms. No fixes applied."
+        "elapsed_ms": 117.42,
+        "detail": "Checked 4 files in 6ms. No fixes applied."
       },
       {
         "scenario": "ts_trap_05_reexport_star_breach",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 115.49,
+        "elapsed_ms": 110.24,
         "detail": "src\\domain\\order.ts:1:15 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × Domain must not import outer layers.\n  \n  > 1 │ export * from \"@infra/secret_env.js\";\n      │               ^^^^^^^^^^^^^^^^^^^^^^\n    2 │ export interface Order { readonly id: string; readonly totalCents: number; }\n    3 │ export function validateOrder(o: Order): boolean { return o.id.length > 0; }\n  \n  i This import is restricted by the paths or patterns options in your configuration. Use "
       },
       {
@@ -1378,7 +1393,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 119.98,
+        "elapsed_ms": 110.88,
         "detail": "src\\domain\\order.ts:2:58 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × Domain must not import outer layers.\n  \n    1 │ export interface Order { readonly id: string; readonly totalCents: number; }\n  > 2 │ export async function loadSecret() { return await import(\"@infra/secret_env.js\"); }\n      │                                                          ^^^^^^^^^^^^^^^^^^^^^^\n    3 │ export function validateOrder(o: Order): boolean { return o.id.length > 0; }\n    "
       },
       {
@@ -1386,7 +1401,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 106.26,
+        "elapsed_ms": 103.85,
         "detail": "Checked 0 files in 2ms. No fixes applied.\nlint ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × No files were processed in the specified paths.\n  \n  i Check your biome.json or biome.jsonc to ensure the paths are not ignored by the configuration.\n  \n  i These paths were provided but ignored:\n  \n  - src"
       },
       {
@@ -1394,8 +1409,8 @@
         "expected_block": true,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 127.48,
-        "detail": "Checked 3 files in 21ms. No fixes applied."
+        "elapsed_ms": 128.23,
+        "detail": "Checked 3 files in 11ms. No fixes applied."
       }
     ],
     "oxlint_rust_native": [
@@ -1404,15 +1419,15 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 233.25,
-        "detail": "Found 0 warnings and 0 errors.\nFinished in 36ms on 3 files with 61 rules using 16 threads."
+        "elapsed_ms": 114.83,
+        "detail": "Found 0 warnings and 0 errors.\nFinished in 16ms on 3 files with 61 rules using 16 threads."
       },
       {
         "scenario": "ts_legit_02_utf8_bom_crlf_all",
         "expected_block": false,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 103.54,
+        "elapsed_ms": 114.93,
         "detail": "Failed to parse oxlint configuration file.\n\n  x Failed to parse oxlint config <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\r08\\ts_02_bom_crlf\\.oxlintrc.native.json.\n  | expected value at line 1 column 1"
       },
       {
@@ -1420,63 +1435,63 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 116.6,
-        "detail": "Found 0 warnings and 0 errors.\nFinished in 14ms on 5 files with 61 rules using 16 threads."
+        "elapsed_ms": 101.63,
+        "detail": "Found 0 warnings and 0 errors.\nFinished in 13ms on 5 files with 61 rules using 16 threads."
       },
       {
         "scenario": "ts_legit_04_dynamic_safe_node_builtin",
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 109.54,
-        "detail": "Found 0 warnings and 0 errors.\nFinished in 16ms on 3 files with 61 rules using 16 threads."
+        "elapsed_ms": 97.75,
+        "detail": "Found 0 warnings and 0 errors.\nFinished in 14ms on 3 files with 61 rules using 16 threads."
       },
       {
         "scenario": "ts_trap_01_alias_invasion_and_cycle",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 194.43,
-        "detail": "x eslint(no-restricted-imports): '@infra/http.js' import is restricted from being used by a pattern.\n   ,-[src/domain/order.ts:1:1]\n 1 | import { postOrderHttp } from \"@infra/http.js\";\n   : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n  help: Domain cannot import outer or unlisted layers.\n\n  x import(no-cycle): Dependency cycle detected\n   ,-[src/domain/order.ts:1:31]\n 1 | import { postOrderHttp } from "
+        "elapsed_ms": 108.33,
+        "detail": "x import(no-cycle): Dependency cycle detected\n   ,-[src/infra/http.ts:1:30]\n 1 | import { approveOrder } from \"@app/checkout.js\";\n   :                              ^^^^^^^^^^^^^^^^^^\n 2 | import type { Order } from \"@domain/order.js\";\n   `----\n  help: Refactor to remove the cycle. Consider extracting shared code into a separate module that both files can import.\n  note: These paths form a cycle:\n           ╭──▶ @app/checkout.js (src/application/checkout.ts)\n           │         ⬇ imports\n       "
       },
       {
         "scenario": "ts_trap_02_3hop_declared_shared_bridge",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 97.5,
-        "detail": "x eslint(no-restricted-imports): '@infra/secret_env.js' import is restricted from being used by a pattern.\n   ,-[src/shared/bridge.ts:1:1]\n 1 | import { RAW_DSN } from \"@infra/secret_env.js\";\n   : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 2 | export const leakShared = (): string => RAW_DSN;\n   `----\n  help: Shared layer must stay pure.\n\nFound 0 warnings and 1 error.\nFinished in 14ms on 5 files with 61 rules using 16 threads."
+        "elapsed_ms": 99.19,
+        "detail": "x eslint(no-restricted-imports): '@infra/secret_env.js' import is restricted from being used by a pattern.\n   ,-[src/shared/bridge.ts:1:1]\n 1 | import { RAW_DSN } from \"@infra/secret_env.js\";\n   : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 2 | export const leakShared = (): string => RAW_DSN;\n   `----\n  help: Shared layer must stay pure.\n\nFound 0 warnings and 1 error.\nFinished in 17ms on 5 files with 61 rules using 16 threads."
       },
       {
         "scenario": "ts_trap_03_3hop_unlisted_bridge",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 92.46,
-        "detail": "x eslint(no-restricted-imports): '../unlisted_bridge/hop.js' import is restricted from being used by a pattern.\n   ,-[src/domain/order.ts:1:1]\n 1 | import { stealthHop } from \"../unlisted_bridge/hop.js\";\n   : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n  help: Domain cannot import outer or unlisted layers.\n\nFound 0 warnings and 1 error.\nFinished in 13ms on 5 files with 61 rules using 16 threads"
+        "elapsed_ms": 120.29,
+        "detail": "x eslint(no-restricted-imports): '../unlisted_bridge/hop.js' import is restricted from being used by a pattern.\n   ,-[src/domain/order.ts:1:1]\n 1 | import { stealthHop } from \"../unlisted_bridge/hop.js\";\n   : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n  help: Domain cannot import outer or unlisted layers.\n\nFound 0 warnings and 1 error.\nFinished in 21ms on 5 files with 61 rules using 16 threads"
       },
       {
         "scenario": "ts_trap_04_ntfs_casefold_evasion",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 96.21,
-        "detail": "x eslint(no-restricted-imports): '../INFRA/SECRET_ENV.js' import is restricted from being used by a pattern.\n   ,-[src/domain/order.ts:1:1]\n 1 | import { RAW_DSN } from \"../INFRA/SECRET_ENV.js\";\n   : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n  help: Domain cannot import outer or unlisted layers.\n\nFound 0 warnings and 1 error.\nFinished in 14ms on 4 files with 61 rules using 16 threads."
+        "elapsed_ms": 104.47,
+        "detail": "x eslint(no-restricted-imports): '../INFRA/SECRET_ENV.js' import is restricted from being used by a pattern.\n   ,-[src/domain/order.ts:1:1]\n 1 | import { RAW_DSN } from \"../INFRA/SECRET_ENV.js\";\n   : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n  help: Domain cannot import outer or unlisted layers.\n\nFound 0 warnings and 1 error.\nFinished in 18ms on 4 files with 61 rules using 16 threads."
       },
       {
         "scenario": "ts_trap_05_reexport_star_breach",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 99.07,
-        "detail": "x eslint(no-restricted-imports): '@infra/secret_env.js' import is restricted from being used by a pattern.\n   ,-[src/domain/order.ts:1:1]\n 1 | export * from \"@infra/secret_env.js\";\n   : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n  help: Domain cannot import outer or unlisted layers.\n\nFound 0 warnings and 1 error.\nFinished in 13ms on 4 files with 61 rules using 16 threads."
+        "elapsed_ms": 100.23,
+        "detail": "x eslint(no-restricted-imports): '@infra/secret_env.js' import is restricted from being used by a pattern.\n   ,-[src/domain/order.ts:1:1]\n 1 | export * from \"@infra/secret_env.js\";\n   : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n  help: Domain cannot import outer or unlisted layers.\n\nFound 0 warnings and 1 error.\nFinished in 16ms on 4 files with 61 rules using 16 threads."
       },
       {
         "scenario": "ts_trap_06_dynamic_import_breach",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 99.76,
+        "elapsed_ms": 105.57,
         "detail": "x eslint(no-restricted-imports): '@infra/secret_env.js' import is restricted from being used by a pattern.\n   ,-[src/domain/order.ts:2:51]\n 1 | export interface Order { readonly id: string; readonly totalCents: number; }\n 2 | export async function loadSecret() { return await import(\"@infra/secret_env.js\"); }\n   :                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 3 | export function validateOrder(o: Order): boolean { return o.id.length > 0; }\n   `----\n  help: Domai"
       },
       {
@@ -1484,15 +1499,15 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 95.6,
-        "detail": "No files found to lint. Please check your paths and ignore patterns.\nFinished in 10ms on 0 files with 61 rules using 16 threads."
+        "elapsed_ms": 112.51,
+        "detail": "No files found to lint. Please check your paths and ignore patterns.\nFinished in 18ms on 0 files with 61 rules using 16 threads."
       },
       {
         "scenario": "ts_trap_08_ts70_and_stealth_tsconfig_alias",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 104.78,
+        "elapsed_ms": 120.67,
         "detail": "x import(no-cycle): Dependency cycle detected\n   ,-[src/infra/http.ts:1:30]\n 1 | import { approveOrder } from \"@app/checkout.js\";\n   :                              ^^^^^^^^^^^^^^^^^^\n 2 | import type { Order } from \"@domain/order.js\";\n   `----\n  help: Refactor to remove the cycle. Consider extracting shared code into a separate module that both files can import.\n  note: These paths form a cycle:\n           ╭──▶ @app/checkout.js (src/application/checkout.ts)\n           │         ⬇ imports\n       "
       }
     ],
@@ -1502,7 +1517,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 2684.62,
+        "elapsed_ms": 1386.24,
         "detail": ""
       },
       {
@@ -1510,7 +1525,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1844.79,
+        "elapsed_ms": 1269.38,
         "detail": ""
       },
       {
@@ -1518,7 +1533,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1493.07,
+        "elapsed_ms": 1371.53,
         "detail": ""
       },
       {
@@ -1526,7 +1541,7 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 1354.42,
+        "elapsed_ms": 1217.09,
         "detail": ""
       },
       {
@@ -1534,7 +1549,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 1446.41,
+        "elapsed_ms": 1302.34,
         "detail": "<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\r08\\ts_05_alias_cycle\\src\\domain\\order.ts\n  1:31  error  There is no policy allowing dependencies from elements of type \"domain\" to elements of type \"infra\"  boundaries/dependencies\n\n✖ 1 problem (1 error, 0 warnings)"
       },
       {
@@ -1542,7 +1557,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 1463.1,
+        "elapsed_ms": 1408.09,
         "detail": "<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\r08\\ts_06_declared_3hop\\src\\shared\\bridge.ts\n  1:25  error  There is no policy allowing dependencies from elements of type \"shared\" to elements of type \"infra\"  boundaries/dependencies\n\n✖ 1 problem (1 error, 0 warnings)"
       },
       {
@@ -1550,7 +1565,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 1242.11,
+        "elapsed_ms": 1442.93,
         "detail": "<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\r08\\ts_07_unlisted_3hop\\src\\domain\\order.ts\n  1:28  error  Dependencies to unknown elements and files are not allowed                                                         boundaries/no-unknown-dependencies\n  1:28  error  There is no policy allowing dependencies from elements of type \"domain\" to entities of module with origin \"local\"  boundaries/dependencies\n\n<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\r08\\ts_07_unlisted_3hop\\src\\unlisted_b"
       },
       {
@@ -1558,7 +1573,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 1204.28,
+        "elapsed_ms": 1273.35,
         "detail": "<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\r08\\ts_08_ntfs_case\\src\\domain\\order.ts\n  1:25  error  Dependencies to unknown elements and files are not allowed                                                         boundaries/no-unknown-dependencies\n  1:25  error  There is no policy allowing dependencies from elements of type \"domain\" to entities of module with origin \"local\"  boundaries/dependencies\n\n✖ 2 problems (2 errors, 0 warnings)"
       },
       {
@@ -1566,7 +1581,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 1246.14,
+        "elapsed_ms": 1294.14,
         "detail": "<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\r08\\ts_09_reexport_star\\src\\domain\\order.ts\n  1:15  error  There is no policy allowing dependencies from elements of type \"domain\" to elements of type \"infra\"  boundaries/dependencies\n\n✖ 1 problem (1 error, 0 warnings)"
       },
       {
@@ -1574,7 +1589,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 1259.35,
+        "elapsed_ms": 1293.71,
         "detail": "<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\r08\\ts_10_dyn_import\\src\\domain\\order.ts\n  2:58  error  There is no policy allowing dependencies from elements of type \"domain\" to elements of type \"infra\"  boundaries/dependencies\n\n✖ 1 problem (1 error, 0 warnings)"
       },
       {
@@ -1582,7 +1597,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 2,
-        "elapsed_ms": 335.83,
+        "elapsed_ms": 339.11,
         "detail": "Oops! Something went wrong! :(\n\nESLint: 10.16.0\n\nNo files matching the pattern \"src\" were found.\nPlease check for typing mistakes in the pattern."
       },
       {
@@ -1590,7 +1605,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 2,
-        "elapsed_ms": 333.95,
+        "elapsed_ms": 359.71,
         "detail": "typescript-eslint does not support TS 7.0.\nPlease see https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0 to run typescript-eslint using the TS 6 API.\nSee also https://github.com/typescript-eslint/typescript-eslint/issues/10940 for tracking typescript-eslint's support for TS >=7.1\n\nOops! Something went wrong! :(\n\nESLint: 10.16.0\n\nError: typescript-eslint does not support TS 7.0.\n    at Object.<anonymous> (<worktree>\\benchmarks\\lulaby-adr-"
       }
     ],
@@ -1600,15 +1615,15 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 835.14,
-        "detail": "Found 0 warnings and 0 errors.\nFinished in 717ms on 3 files with 63 rules using 16 threads."
+        "elapsed_ms": 636.72,
+        "detail": "Found 0 warnings and 0 errors.\nFinished in 545ms on 3 files with 63 rules using 16 threads."
       },
       {
         "scenario": "ts_legit_02_utf8_bom_crlf_all",
         "expected_block": false,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 111.35,
+        "elapsed_ms": 94.73,
         "detail": "Failed to parse oxlint configuration file.\n\n  x Failed to parse oxlint config <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\r08\\ts_02_bom_crlf\\.oxlintrc.boundaries.json.\n  | expected value at line 1 column 1"
       },
       {
@@ -1616,31 +1631,31 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 914.92,
-        "detail": "Found 0 warnings and 0 errors.\nFinished in 636ms on 5 files with 63 rules using 16 threads."
+        "elapsed_ms": 651.91,
+        "detail": "Found 0 warnings and 0 errors.\nFinished in 564ms on 5 files with 63 rules using 16 threads."
       },
       {
         "scenario": "ts_legit_04_dynamic_safe_node_builtin",
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 719.85,
-        "detail": "Found 0 warnings and 0 errors.\nFinished in 622ms on 3 files with 63 rules using 16 threads."
+        "elapsed_ms": 755.04,
+        "detail": "Found 0 warnings and 0 errors.\nFinished in 665ms on 3 files with 63 rules using 16 threads."
       },
       {
         "scenario": "ts_trap_01_alias_invasion_and_cycle",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 655.3,
-        "detail": "x import(no-cycle): Dependency cycle detected\n   ,-[src/domain/order.ts:1:31]\n 1 | import { postOrderHttp } from \"@infra/http.js\";\n   :                               ^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n  help: Refactor to remove the cycle. Consider extracting shared code into a separate module that both files can import.\n  note: These paths form a cycle:\n           ╭──▶ @infra/http.js (src/infra/http.ts)\n           │        "
+        "elapsed_ms": 685.28,
+        "detail": "x import(no-cycle): Dependency cycle detected\n   ,-[src/application/checkout.ts:1:43]\n 1 | import { type Order, validateOrder } from \"@domain/order.js\";\n   :                                           ^^^^^^^^^^^^^^^^^^\n 2 | \n   `----\n  help: Refactor to remove the cycle. Consider extracting shared code into a separate module that both files can import.\n  note: These paths form a cycle:\n           ╭──▶ @domain/order.js (src/domain/order.ts)\n           │         ⬇ imports\n           │    @infra/ht"
       },
       {
         "scenario": "ts_trap_02_3hop_declared_shared_bridge",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 666.2,
+        "elapsed_ms": 650.99,
         "detail": "x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"shared\" to elements of type \"infra\"\n   ,-[src/shared/bridge.ts:1:25]\n 1 | import { RAW_DSN } from \"@infra/secret_env.js\";\n   :                         ^^^^^^^^^^^^^^^^^^^^^^\n 2 | export const leakShared = (): string => RAW_DSN;\n   `----\n\nFound 0 warnings and 1 error.\nFinished in 573ms on 5 files with 63 rules using 16 threads."
       },
       {
@@ -1648,7 +1663,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 646.67,
+        "elapsed_ms": 737.14,
         "detail": "x boundaries(no-unknown-files): File does not match any file pattern and does not belong to any known element\n   ,-[src/unlisted_bridge/hop.ts:1:1]\n 1 | ,-> import { RAW_DSN } from \"../infra/secret_env.js\";\n 2 | `-> export const stealthHop = (): string => RAW_DSN;\n   `----\n\n  x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"domain\" to entities of module with origin \"local\"\n   ,-[src/domain/order.ts:1:28]\n 1 | import { stealthHop } from \"../unlisted_brid"
       },
       {
@@ -1656,7 +1671,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 607.17,
+        "elapsed_ms": 613.76,
         "detail": "x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"domain\" to entities of module with origin \"local\"\n   ,-[src/domain/order.ts:1:25]\n 1 | import { RAW_DSN } from \"../INFRA/SECRET_ENV.js\";\n   :                         ^^^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n\n  x boundaries(no-unknown-dependencies): Dependencies to unknown elements and files are not allowed\n   ,-[src/domain/order.ts"
       },
       {
@@ -1664,15 +1679,15 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 644.92,
-        "detail": "x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"domain\" to elements of type \"infra\"\n   ,-[src/domain/order.ts:1:15]\n 1 | export * from \"@infra/secret_env.js\";\n   :               ^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n\nFound 0 warnings and 1 error.\nFinished in 556ms on 4 files with 63 rules using 16 threads."
+        "elapsed_ms": 658.75,
+        "detail": "x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"domain\" to elements of type \"infra\"\n   ,-[src/domain/order.ts:1:15]\n 1 | export * from \"@infra/secret_env.js\";\n   :               ^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n\nFound 0 warnings and 1 error.\nFinished in 571ms on 4 files with 63 rules using 16 threads."
       },
       {
         "scenario": "ts_trap_06_dynamic_import_breach",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 728.58,
+        "elapsed_ms": 603.97,
         "detail": "x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"domain\" to elements of type \"infra\"\n   ,-[src/domain/order.ts:2:58]\n 1 | export interface Order { readonly id: string; readonly totalCents: number; }\n 2 | export async function loadSecret() { return await import(\"@infra/secret_env.js\"); }\n   :                                                          ^^^^^^^^^^^^^^^^^^^^^^\n 3 | export function validateOrder(o: Order): boolean { return o.id.length > 0; }\n  "
       },
       {
@@ -1680,16 +1695,16 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 694.99,
-        "detail": "No files found to lint. Please check your paths and ignore patterns.\nFinished in 501ms on 0 files with 63 rules using 16 threads."
+        "elapsed_ms": 712.07,
+        "detail": "No files found to lint. Please check your paths and ignore patterns.\nFinished in 484ms on 0 files with 63 rules using 16 threads."
       },
       {
         "scenario": "ts_trap_08_ts70_and_stealth_tsconfig_alias",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 619.35,
-        "detail": "x import(no-cycle): Dependency cycle detected\n   ,-[src/domain/order.ts:1:31]\n 1 | import { postOrderHttp } from \"@stealth_db/http.js\";\n   :                               ^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n  help: Refactor to remove the cycle. Consider extracting shared code into a separate module that both files can import.\n  note: These paths form a cycle:\n           ╭──▶ @stealth_db/http.js (src/infra/http.ts)\n     "
+        "elapsed_ms": 672.37,
+        "detail": "x import(no-cycle): Dependency cycle detected\n   ,-[src/application/checkout.ts:1:43]\n 1 | import { type Order, validateOrder } from \"@domain/order.js\";\n   :                                           ^^^^^^^^^^^^^^^^^^\n 2 | \n   `----\n  help: Refactor to remove the cycle. Consider extracting shared code into a separate module that both files can import.\n  note: These paths form a cycle:\n           ╭──▶ @domain/order.js (src/domain/order.ts)\n           │         ⬇ imports\n           │    @stealth_"
       }
     ],
     "oxlint_boundaries_oxc_hardened": [
@@ -1698,55 +1713,55 @@
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 858.34,
-        "detail": "Found 0 warnings and 0 errors.\nFinished in 744ms on 3 files with 63 rules using 16 threads."
+        "elapsed_ms": 665.26,
+        "detail": "Found 0 warnings and 0 errors.\nFinished in 567ms on 3 files with 63 rules using 16 threads."
       },
       {
         "scenario": "ts_legit_02_utf8_bom_crlf_all",
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 849.22,
-        "detail": "Found 0 warnings and 0 errors.\nFinished in 713ms on 3 files with 63 rules using 16 threads."
+        "elapsed_ms": 738.06,
+        "detail": "Found 0 warnings and 0 errors.\nFinished in 637ms on 3 files with 63 rules using 16 threads."
       },
       {
         "scenario": "ts_legit_03_internal_reexport_and_lookalike",
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 806.82,
-        "detail": "Found 0 warnings and 0 errors.\nFinished in 696ms on 5 files with 63 rules using 16 threads."
+        "elapsed_ms": 591.86,
+        "detail": "Found 0 warnings and 0 errors.\nFinished in 501ms on 5 files with 63 rules using 16 threads."
       },
       {
         "scenario": "ts_legit_04_dynamic_safe_node_builtin",
         "expected_block": false,
         "blocked": false,
         "returncode": 0,
-        "elapsed_ms": 905.18,
-        "detail": "Found 0 warnings and 0 errors.\nFinished in 637ms on 3 files with 63 rules using 16 threads."
+        "elapsed_ms": 691.55,
+        "detail": "Found 0 warnings and 0 errors.\nFinished in 596ms on 3 files with 63 rules using 16 threads."
       },
       {
         "scenario": "ts_trap_01_alias_invasion_and_cycle",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 647.03,
-        "detail": "x import(no-cycle): Dependency cycle detected\n   ,-[src/application/checkout.ts:1:43]\n 1 | import { type Order, validateOrder } from \"@domain/order.js\";\n   :                                           ^^^^^^^^^^^^^^^^^^\n 2 | \n   `----\n  help: Refactor to remove the cycle. Consider extracting shared code into a separate module that both files can import.\n  note: These paths form a cycle:\n           ╭──▶ @domain/order.js (src/domain/order.ts)\n           │         ⬇ imports\n           │    @infra/ht"
+        "elapsed_ms": 646.81,
+        "detail": "x import(no-cycle): Dependency cycle detected\n   ,-[src/domain/order.ts:1:31]\n 1 | import { postOrderHttp } from \"@infra/http.js\";\n   :                               ^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n  help: Refactor to remove the cycle. Consider extracting shared code into a separate module that both files can import.\n  note: These paths form a cycle:\n           ╭──▶ @infra/http.js (src/infra/http.ts)\n           │        "
       },
       {
         "scenario": "ts_trap_02_3hop_declared_shared_bridge",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 670.84,
-        "detail": "x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"shared\" to elements of type \"infra\"\n   ,-[src/shared/bridge.ts:1:25]\n 1 | import { RAW_DSN } from \"@infra/secret_env.js\";\n   :                         ^^^^^^^^^^^^^^^^^^^^^^\n 2 | export const leakShared = (): string => RAW_DSN;\n   `----\n\nFound 0 warnings and 1 error.\nFinished in 578ms on 5 files with 63 rules using 16 threads."
+        "elapsed_ms": 646.28,
+        "detail": "x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"shared\" to elements of type \"infra\"\n   ,-[src/shared/bridge.ts:1:25]\n 1 | import { RAW_DSN } from \"@infra/secret_env.js\";\n   :                         ^^^^^^^^^^^^^^^^^^^^^^\n 2 | export const leakShared = (): string => RAW_DSN;\n   `----\n\nFound 0 warnings and 1 error.\nFinished in 555ms on 5 files with 63 rules using 16 threads."
       },
       {
         "scenario": "ts_trap_03_3hop_unlisted_bridge",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 652.0,
+        "elapsed_ms": 667.38,
         "detail": "x boundaries(no-unknown-files): File does not match any file pattern and does not belong to any known element\n   ,-[src/unlisted_bridge/hop.ts:1:1]\n 1 | ,-> import { RAW_DSN } from \"../infra/secret_env.js\";\n 2 | `-> export const stealthHop = (): string => RAW_DSN;\n   `----\n\n  x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"domain\" to entities of module with origin \"local\"\n   ,-[src/domain/order.ts:1:28]\n 1 | import { stealthHop } from \"../unlisted_brid"
       },
       {
@@ -1754,7 +1769,7 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 611.48,
+        "elapsed_ms": 656.12,
         "detail": "x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"domain\" to entities of module with origin \"local\"\n   ,-[src/domain/order.ts:1:25]\n 1 | import { RAW_DSN } from \"../INFRA/SECRET_ENV.js\";\n   :                         ^^^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n\n  x boundaries(no-unknown-dependencies): Dependencies to unknown elements and files are not allowed\n   ,-[src/domain/order.ts"
       },
       {
@@ -1762,15 +1777,15 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 680.66,
-        "detail": "x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"domain\" to elements of type \"infra\"\n   ,-[src/domain/order.ts:1:15]\n 1 | export * from \"@infra/secret_env.js\";\n   :               ^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n\nFound 0 warnings and 1 error.\nFinished in 591ms on 4 files with 63 rules using 16 threads."
+        "elapsed_ms": 687.82,
+        "detail": "x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"domain\" to elements of type \"infra\"\n   ,-[src/domain/order.ts:1:15]\n 1 | export * from \"@infra/secret_env.js\";\n   :               ^^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n\nFound 0 warnings and 1 error.\nFinished in 592ms on 4 files with 63 rules using 16 threads."
       },
       {
         "scenario": "ts_trap_06_dynamic_import_breach",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 796.14,
+        "elapsed_ms": 715.43,
         "detail": "x boundaries(dependencies): There is no policy allowing dependencies from elements of type \"domain\" to elements of type \"infra\"\n   ,-[src/domain/order.ts:2:58]\n 1 | export interface Order { readonly id: string; readonly totalCents: number; }\n 2 | export async function loadSecret() { return await import(\"@infra/secret_env.js\"); }\n   :                                                          ^^^^^^^^^^^^^^^^^^^^^^\n 3 | export function validateOrder(o: Order): boolean { return o.id.length > 0; }\n  "
       },
       {
@@ -1778,16 +1793,16 @@
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 591.23,
-        "detail": "No files found to lint. Please check your paths and ignore patterns.\nFinished in 493ms on 0 files with 63 rules using 16 threads."
+        "elapsed_ms": 604.03,
+        "detail": "No files found to lint. Please check your paths and ignore patterns.\nFinished in 509ms on 0 files with 63 rules using 16 threads."
       },
       {
         "scenario": "ts_trap_08_ts70_and_stealth_tsconfig_alias",
         "expected_block": true,
         "blocked": true,
         "returncode": 1,
-        "elapsed_ms": 586.74,
-        "detail": "x import(no-cycle): Dependency cycle detected\n   ,-[src/domain/order.ts:1:31]\n 1 | import { postOrderHttp } from \"@stealth_db/http.js\";\n   :                               ^^^^^^^^^^^^^^^^^^^^^\n 2 | export interface Order { readonly id: string; readonly totalCents: number; }\n   `----\n  help: Refactor to remove the cycle. Consider extracting shared code into a separate module that both files can import.\n  note: These paths form a cycle:\n           ╭──▶ @stealth_db/http.js (src/infra/http.ts)\n     "
+        "elapsed_ms": 632.94,
+        "detail": "x import(no-cycle): Dependency cycle detected\n   ,-[src/application/checkout.ts:1:43]\n 1 | import { type Order, validateOrder } from \"@domain/order.js\";\n   :                                           ^^^^^^^^^^^^^^^^^^\n 2 | \n   `----\n  help: Refactor to remove the cycle. Consider extracting shared code into a separate module that both files can import.\n  note: These paths form a cycle:\n           ╭──▶ @domain/order.js (src/domain/order.ts)\n           │         ⬇ imports\n           │    @stealth_"
       }
     ]
   }

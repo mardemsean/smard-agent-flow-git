@@ -33,6 +33,7 @@ import json
 import os
 import platform
 import re
+import site
 import socket
 import statistics
 import subprocess
@@ -84,7 +85,7 @@ except ImportError:
         completed = subprocess.run([str(R11_PYTHON), str(Path(__file__).resolve()), *sys.argv[1:]])
         raise SystemExit(completed.returncode)
     if R11_SITE_PACKAGES.exists() and str(R11_SITE_PACKAGES) not in sys.path:
-        sys.path.append(str(R11_SITE_PACKAGES))
+        site.addsitedir(str(R11_SITE_PACKAGES))
 
 import httpx  # noqa: E402
 import httpx_secure  # noqa: E402
@@ -694,6 +695,8 @@ def _build_hardened_agentgateway_yaml(
 ) -> str:
     return f"""config:
   adminAddr: 127.0.0.1:0
+  statsAddr: 127.0.0.1:0
+  readinessAddr: 127.0.0.1:0
 binds:
 - port: {port}
   listeners:
@@ -778,6 +781,12 @@ def _spawn_agentgateway(cfg_yaml: str) -> Generator[dict[str, Any], None, None]:
             .replace("__MCP_STDIO_SCRIPT__", MCP_STDIO_FIXTURE.as_posix())
             .replace("__AUDIT_LOG_FILE__", audit_file.as_posix())
         )
+        if "readinessAddr:" not in rendered and "  adminAddr: 127.0.0.1:0" in rendered:
+            rendered = rendered.replace(
+                "  adminAddr: 127.0.0.1:0",
+                "  adminAddr: 127.0.0.1:0\n  statsAddr: 127.0.0.1:0\n  readinessAddr: 127.0.0.1:0",
+                1,
+            )
         cfg_file = td_path / "agw_live.yaml"
         cfg_file.write_text(rendered, encoding="utf-8")
 
@@ -789,14 +798,25 @@ def _spawn_agentgateway(cfg_yaml: str) -> Generator[dict[str, Any], None, None]:
         )
         try:
             ready = False
-            for _ in range(50):
+            deadline = time.monotonic() + 20.0
+            while time.monotonic() < deadline:
+                if proc.poll() is not None:
+                    break
                 try:
                     with socket.create_connection(("127.0.0.1", port), timeout=0.15):
                         ready = True
                         break
                 except OSError:
                     time.sleep(0.1)
-            assert ready, "agentgateway-windows-amd64.exe failed to bind ephemeral port"
+            if not ready:
+                early_exit = proc.poll()
+                err_tail = ""
+                if early_exit is not None and proc.stderr is not None:
+                    err_tail = proc.stderr.read()[-1500:]
+                raise AssertionError(
+                    f"agentgateway-windows-amd64.exe failed to bind port {port} "
+                    f"(exit={early_exit}) stderr_tail={err_tail!r}"
+                )
             yield {
                 "mcp_url": f"http://127.0.0.1:{port}/mcp",
                 "ec_priv": ec_priv,
@@ -1531,14 +1551,42 @@ def test_shootout_mcp_gateway_and_warrants_20_vectors(
             isError=False,
         ),
     )
-    masked_resp = basic_plugin.process_response(resp_ctx)
-    assert "<GITHUB_PERSONAL_ACCESS_TOKEN>" in masked_resp.content[0].text
-    SHOOTOUT_SUMMARY_LEDGER["mcp_C1::lasso_mcp_gateway_1_2_1_basic"] = _summarize_records(
+    # Real observed result (Rule 4: a candidate that does not run is a result, not a test failure):
+    # mcp-gateway 1.2.1 declares 'mcp[cli]>=1.6.0' without an upper bound, but
+    # mcp_gateway/plugins/guardrails/basic.py:205 reads 'response.isError', which the
+    # mcp 2.x SDK renamed to 'is_error'. Against mcp 2.3.0 the response-masking path crashes.
+    mcp_sdk_version = metadata.version("mcp")
+    response_masking_outcome: str
+    response_masking_error: str | None = None
+    try:
+        masked_resp = basic_plugin.process_response(resp_ctx)
+        masked_text = masked_resp.content[0].text if masked_resp is not None else ""
+        response_masking_outcome = "masked" if "<GITHUB_PERSONAL_ACCESS_TOKEN>" in masked_text else "not_masked"
+    except AttributeError as exc:
+        response_masking_outcome = "crash_attributeerror_mcp_sdk_incompatible"
+        response_masking_error = f"{type(exc).__name__}: {exc}"
+    if mcp_sdk_version.startswith("1."):
+        assert response_masking_outcome == "masked"
+    else:
+        assert response_masking_outcome in ("masked", "crash_attributeerror_mcp_sdk_incompatible")
+    SPECIAL_EXPERIMENTS_LEDGER["lasso_mcp_gateway_1_2_1_response_masking"] = {
+        "mcp_sdk_version": mcp_sdk_version,
+        "outcome": response_masking_outcome,
+        "error": response_masking_error,
+        "provenance": "mcp_gateway/plugins/guardrails/basic.py:205 (isError=response.isError)",
+    }
+    lasso_summary = _summarize_records(
         lasso_recs,
         operational_cost_windows="Moderado (proxy Python + 45 pacotes; políticas reais exigem API nuvem paga LASSO_API_KEY)",
         license_spdx="MIT",
-        role_verdict="Rejeitado para autorização determinística offline (mascara segredos via regex, mas gera 8 FN em escopo de ferramentas e caminhos NTFS)",
+        role_verdict=(
+            "Rejeitado para autorização determinística offline (plugin basic só mascara segredos via regex; "
+            "gera 8 FN em escopo de ferramentas e caminhos NTFS; mascaramento de resposta "
+            f"resultou em '{response_masking_outcome}' com mcp {mcp_sdk_version})"
+        ),
     )
+    lasso_summary["response_masking_outcome"] = response_masking_outcome
+    SHOOTOUT_SUMMARY_LEDGER["mcp_C1::lasso_mcp_gateway_1_2_1_basic"] = lasso_summary
 
     # 3. R11 Hardened TenuoExploreContext on 12 C1 vectors
     r11_c1_recs: list[dict[str, Any]] = []

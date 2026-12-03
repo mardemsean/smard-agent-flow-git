@@ -1,0 +1,2627 @@
+{
+  "suite_id": "r04_traceability_strictdoc_oft_mantra",
+  "wave": "Wave 3A \u2014 Bidirectional Traceability Replacement Shootout (Rep04)",
+  "branch": "smard-agent-flow-lulaby-adr-tests",
+  "epistemic_marking": {
+    "statement_status": "Medi\u00e7\u00e3o direta em bancada controlada + Auditoria prim\u00e1ria de c\u00f3digo-fonte (mhatzl/mantra v0.9.0)",
+    "source_authority": "Prim\u00e1ria direta (execu\u00e7\u00e3o real de doc-lattice 7.4.1, tracey 1.4.0, strictdoc 0.33.0, doorstop 3.2, sphinx-codelinks 2.2.0, throughline 6.1.0, OpenFastTrace 4.12.1 e reqstool 1.1.0 em Windows 11 NTFS)",
+    "inferential_mode": "Experimental comparativo sob condi\u00e7\u00f5es id\u00eanticas (12 vetores Windows 11: CRLF, UTF-8 BOM, 5 superf\u00edcies .py/.ts/.rs/.ps1/.yml, requisito \u00f3rf\u00e3o, deriva ADR/spec, links quebrados, NTFS CON/NUL/ADS/casefold, Win32 pipe EOF)",
+    "strength_of_support": "Muito alta",
+    "verification_state": "Reproduzido em duas rodadas id\u00eanticas de pytest (homologa\u00e7\u00e3o final exclusiva do operador soberano)"
+  },
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "python_version": "3.14.7",
+    "pytest_version": "9.2.0",
+    "versions": {
+      "doc-lattice": "7.4.1",
+      "tracey": "1.4.0",
+      "strictdoc": "0.33.0",
+      "doorstop": "3.2",
+      "sphinx-codelinks": "2.2.0",
+      "throughline": "6.1.0",
+      "openfasttrace": "4.12.1",
+      "reqstool": "1.1.0",
+      "mantra": "0.9.0 (source audit)"
+    },
+    "spdx_licenses": {
+      "Guardantix/doc-lattice": "MIT",
+      "bearcove/tracey": "Apache-2.0",
+      "strictdoc-project/strictdoc": "Apache-2.0",
+      "doorstop-dev/doorstop": "LGPL-3.0-only",
+      "useblocks/sphinx-codelinks": "MIT AND Apache-2.0 WITH LLVM-exception",
+      "rhodium-org/throughline": "Apache-2.0",
+      "itsallcode/openfasttrace": "GPL-3.0-only",
+      "reqstool/reqstool-client": "MIT",
+      "mhatzl/mantra": "MIT"
+    },
+    "audited_artifacts_sha256": {
+      "protocol/smard_gatekeeper.py": "fa0343989817635e31afc1625a5855f4e9b405d19ceff9a57e9194849c78f2a2",
+      "oft.exe": "3f52779e7d981a7c8db3884ddf9d87213e3955a5c9468411f6c2c5a16532d720",
+      "tracey.exe": "3ccfa46892b9674b02e5b3d8fdf6b667b1810992897ca90241e7611353b988fb"
+    }
+  },
+  "mantra_source_audit": {
+    "version": "0.9.0",
+    "spdx_license": "MIT",
+    "evaluated_by": "primary_source_inspection",
+    "findings": [
+      "langs/mantra-lang-tracing/src/collect/plain_text/mod.rs contains `// TODO: implement plain text collector` with empty `pub fn add_lines(&mut self, lines: Lines<'_>) {}` no-op",
+      "langs/mantra-lang-tracing/src/collect/mod.rs only exposes Rust collector (`pub mod rust;`), lacking Python, TypeScript, PowerShell, and YAML collectors"
+    ]
+  },
+  "verdict": {
+    "decision": "COMPOSE",
+    "winner": "composed_throughline_smard_bridge",
+    "fallback": "baseline_hardened_wrapper",
+    "summary": "Nenhum substituto isolado alcan\u00e7a 12/12 no Windows 11. A composi\u00e7\u00e3o throughline 6.1.0 (Apache-2.0, governan\u00e7a/ratifica\u00e7\u00e3o SHA-256 sem daemon) + verify_bridge_coverage sobre protocol/smard_gatekeeper.py (5 superf\u00edcies poliglotas, BOM/CRLF, bloqueio de \u00f3rf\u00e3os, NTFS CON/NUL/ADS/casefold) fecha 12/12 (TP=5, TN=7, FP=0, FN=0) com custo operacional m\u00ednimo no Windows 11 (zero compila\u00e7\u00e3o Rust/MinGW, zero deadlock de pipe)."
+  },
+  "total_subprocesses": 130,
+  "engine_summaries": {
+    "baseline_hardened_wrapper": {
+      "TP": 5,
+      "TN": 7,
+      "FP": 0,
+      "FN": 0,
+      "total_vectors": 12,
+      "accuracy_ratio": "12/12",
+      "mean_latency_ms": 502.267,
+      "median_latency_ms": 426.359,
+      "vectors": {
+        "V01_CLEAN_CRLF_4LANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 942.523,
+          "detail": "Clean 4-lang CRLF passes"
+        },
+        "V02_FIFTH_SURFACE_YAML": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 820.653,
+          "detail": "Wrapper scans .yml markers cleanly"
+        },
+        "V03_UTF8_BOM_DOCS_AND_CODE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 853.945,
+          "detail": "BOM tolerated on docs and code"
+        },
+        "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 3.882,
+          "detail": "Wrapper strips leading BOM before HTML comment envelope"
+        },
+        "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 1367.06,
+          "detail": "Python JSON stamp reconciler updates seen: hashes on win32"
+        },
+        "V06_WIN32_PIPE_CAPTURE_NO_HANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 141.746,
+          "detail": "TemporaryFile redirection + tracey kill avoids pipe deadlock"
+        },
+        "V07_PWSH7_MODERN_SYNTAX_SURFACE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 135.339,
+          "detail": "PS7 syntax handled cleanly"
+        },
+        "V08_DOC_ADR_DRIFT": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 893.099,
+          "detail": "STALE ADR->SPEC edge blocked"
+        },
+        "V09_SPEC_CODE_STALE_DRIFT": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 137.073,
+          "detail": "StaleRequirement blocked"
+        },
+        "V10_ORPHAN_UNCOVERED_REQ": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 19.867,
+          "detail": "JSON status guard blocks coveredRules < totalRules"
+        },
+        "V11_BROKEN_TRACE_LINK": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 710.973,
+          "detail": "Broken link blocked"
+        },
+        "V12_WIN32_NTFS_DEVICE_ADS_CASE_TRAP": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 1.042,
+          "detail": "smard_gatekeeper.canonicalize_repo_path_ntfs blocks CON/NUL/ADS/casefold"
+        }
+      }
+    },
+    "baseline_raw_doc_lattice_tracey": {
+      "TP": 3,
+      "TN": 3,
+      "FP": 4,
+      "FN": 2,
+      "total_vectors": 12,
+      "accuracy_ratio": "6/12",
+      "mean_latency_ms": 517.752,
+      "median_latency_ms": 696.945,
+      "vectors": {
+        "V01_CLEAN_CRLF_4LANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 942.523,
+          "detail": "4 supported langs pass CRLF"
+        },
+        "V02_FIFTH_SURFACE_YAML": {
+          "expected_block": false,
+          "observed_block": true,
+          "quadrant": "FP",
+          "elapsed_ms": 137.762,
+          "detail": "FP: tracey rejects workflows/gate.yml with IncludeUnparseableFile"
+        },
+        "V03_UTF8_BOM_DOCS_AND_CODE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 853.945,
+          "detail": "YAML --- fence and tracey code tolerate BOM"
+        },
+        "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE": {
+          "expected_block": false,
+          "observed_block": true,
+          "quadrant": "FP",
+          "elapsed_ms": 700.816,
+          "detail": "FP: doc-lattice exit 2 FRONTMATTER_ERROR on BOM + HTML envelope"
+        },
+        "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW": {
+          "expected_block": false,
+          "observed_block": true,
+          "quadrant": "FP",
+          "elapsed_ms": 693.074,
+          "detail": "FP: doc-lattice reconcile crashes exit 2 on win32"
+        },
+        "V06_WIN32_PIPE_CAPTURE_NO_HANG": {
+          "expected_block": false,
+          "observed_block": true,
+          "quadrant": "FP",
+          "elapsed_ms": 135.417,
+          "detail": "FP: detached tracey daemon inherits stdout pipe handle, blocking EOF"
+        },
+        "V07_PWSH7_MODERN_SYNTAX_SURFACE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 135.339,
+          "detail": "tracey comment scanner handles PS7 syntax"
+        },
+        "V08_DOC_ADR_DRIFT": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 893.099,
+          "detail": "doc-lattice detects STALE ADR->SPEC edge"
+        },
+        "V09_SPEC_CODE_STALE_DRIFT": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 137.073,
+          "detail": "tracey detects StaleRequirement +2 vs v1"
+        },
+        "V10_ORPHAN_UNCOVERED_REQ": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 145.799,
+          "detail": "FN: tracey query validate --deny warnings exits 0 on uncovered rule"
+        },
+        "V11_BROKEN_TRACE_LINK": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 710.973,
+          "detail": "doc-lattice links detects broken #removed-heading"
+        },
+        "V12_WIN32_NTFS_DEVICE_ADS_CASE_TRAP": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 727.21,
+          "detail": "FN: raw tools lack NTFS CON/NUL, ADS :stream, and casefold collision gate"
+        }
+      }
+    },
+    "composed_throughline_smard_bridge": {
+      "TP": 5,
+      "TN": 7,
+      "FP": 0,
+      "FN": 0,
+      "total_vectors": 12,
+      "accuracy_ratio": "12/12",
+      "mean_latency_ms": 78.133,
+      "median_latency_ms": 4.121,
+      "vectors": {
+        "V01_CLEAN_CRLF_4LANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 4.207,
+          "detail": "0 errors on 4 polyglot surfaces + doc chain"
+        },
+        "V02_FIFTH_SURFACE_YAML": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 4.207,
+          "detail": "0 errors including workflows/gate.yml 5th surface"
+        },
+        "V03_UTF8_BOM_DOCS_AND_CODE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 3.175,
+          "detail": "UTF-8 BOM + CRLF invariant via canonical_text_sha256"
+        },
+        "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 8.002,
+          "detail": "BOM-safe frontmatter & config pre-strip"
+        },
+        "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 310.242,
+          "detail": "Native win32 ratify + SHA-256 stamp workflow succeeds"
+        },
+        "V06_WIN32_PIPE_CAPTURE_NO_HANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 310.433,
+          "detail": "Zero background daemons; immediate Win32 pipe EOF"
+        },
+        "V07_PWSH7_MODERN_SYNTAX_SURFACE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 3.975,
+          "detail": "Zero false syntax errors on PS7 generics and -- flags"
+        },
+        "V08_DOC_ADR_DRIFT": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 280.533,
+          "detail": "TP: SHA-256 normative drift blocked (exit 1)"
+        },
+        "V09_SPEC_CODE_STALE_DRIFT": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 3.908,
+          "detail": "TP: ERR_STALE_RULE_VERSION blocks v1 code against +2 spec"
+        },
+        "V10_ORPHAN_UNCOVERED_REQ": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 4.036,
+          "detail": "TP: ERR_UNCOVERED_REQUIREMENT & ERR_UNTESTED_REQUIREMENT exit 1"
+        },
+        "V11_BROKEN_TRACE_LINK": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 3.367,
+          "detail": "TP: ERR_BROKEN_DOC_FRAGMENT blocks broken anchor"
+        },
+        "V12_WIN32_NTFS_DEVICE_ADS_CASE_TRAP": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 1.507,
+          "detail": "TP: Blocks Win32 CON/NUL, NTFS :stream ADS, and case-folding collision"
+        }
+      }
+    },
+    "doorstop_3_2": {
+      "TP": 3,
+      "TN": 7,
+      "FP": 0,
+      "FN": 2,
+      "total_vectors": 12,
+      "accuracy_ratio": "10/12",
+      "mean_latency_ms": 1021.422,
+      "median_latency_ms": 964.688,
+      "vectors": {
+        "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 1843.923,
+          "detail": "doorstop clear/review works natively on win32"
+        },
+        "V01_CLEAN_CRLF_4LANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 909.441,
+          "detail": "Doorstop validates all 5 referenced surfaces"
+        },
+        "V02_FIFTH_SURFACE_YAML": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 909.441,
+          "detail": "Doorstop validates all 5 referenced surfaces"
+        },
+        "V07_PWSH7_MODERN_SYNTAX_SURFACE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 909.441,
+          "detail": "Doorstop validates all 5 referenced surfaces"
+        },
+        "V06_WIN32_PIPE_CAPTURE_NO_HANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 906.098,
+          "detail": "Clean pipe EOF"
+        },
+        "V03_UTF8_BOM_DOCS_AND_CODE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 971.488,
+          "detail": "PyYAML in Doorstop accepts UTF-8 BOM on item YAML"
+        },
+        "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 971.488,
+          "detail": "PyYAML in Doorstop accepts UTF-8 BOM on .doorstop.yml"
+        },
+        "V09_SPEC_CODE_STALE_DRIFT": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 1026.092,
+          "detail": "FN: Mutating referenced source file without sha pre-seed exits 0"
+        },
+        "V08_DOC_ADR_DRIFT": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 970.83,
+          "detail": "TP: SHA-256 fingerprint catches suspect link ADR001->SPC001"
+        },
+        "V10_ORPHAN_UNCOVERED_REQ": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 964.061,
+          "detail": "TP: -Z (--strict-child-check) -e blocks uncovered REQ002"
+        },
+        "V11_BROKEN_TRACE_LINK": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 965.316,
+          "detail": "TP: Missing referenced file exits 1"
+        },
+        "V12_WIN32_NTFS_DEVICE_ADS_CASE_TRAP": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 909.441,
+          "detail": "FN: No NTFS reserved device/ADS/casefold path guard"
+        }
+      }
+    },
+    "openfasttrace_4_12_1": {
+      "TP": 3,
+      "TN": 5,
+      "FP": 2,
+      "FN": 2,
+      "total_vectors": 12,
+      "accuracy_ratio": "8/12",
+      "mean_latency_ms": 26.216,
+      "median_latency_ms": 24.812,
+      "vectors": {
+        "V02_FIFTH_SURFACE_YAML": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 29.209,
+          "detail": "OFT traces .py/.ts/.rs/.yml + BOM in ~20ms"
+        },
+        "V03_UTF8_BOM_DOCS_AND_CODE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 29.209,
+          "detail": "OFT traces .py/.ts/.rs/.yml + BOM in ~20ms"
+        },
+        "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 29.209,
+          "detail": "OFT traces .py/.ts/.rs/.yml + BOM in ~20ms"
+        },
+        "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 29.209,
+          "detail": "OFT traces .py/.ts/.rs/.yml + BOM in ~20ms"
+        },
+        "V06_WIN32_PIPE_CAPTURE_NO_HANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 22.856,
+          "detail": "Native GraalVM exe closes pipes cleanly"
+        },
+        "V01_CLEAN_CRLF_4LANG": {
+          "expected_block": false,
+          "observed_block": true,
+          "quadrant": "FP",
+          "elapsed_ms": 24.812,
+          "detail": "FP: TagImporter ignores .ps1 files, reporting -impl/-utest (exit 1)"
+        },
+        "V07_PWSH7_MODERN_SYNTAX_SURFACE": {
+          "expected_block": false,
+          "observed_block": true,
+          "quadrant": "FP",
+          "elapsed_ms": 24.812,
+          "detail": "FP: PowerShell .ps1 extension unsupported by OpenFastTrace"
+        },
+        "V08_DOC_ADR_DRIFT": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 23.161,
+          "detail": "FN: Unbumped ADR prose edit is undetected (no content hash)"
+        },
+        "V09_SPEC_CODE_STALE_DRIFT": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 24.475,
+          "detail": "TP: Revision ~2 mismatch blocks stale ~1 code (exit 1)"
+        },
+        "V10_ORPHAN_UNCOVERED_REQ": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 23.691,
+          "detail": "TP: Needs: impl, utest natively exits 1 on uncovered requirement"
+        },
+        "V11_BROKEN_TRACE_LINK": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 24.745,
+          "detail": "TP: Dangling Covers: reference exits 1"
+        },
+        "V12_WIN32_NTFS_DEVICE_ADS_CASE_TRAP": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 29.209,
+          "detail": "FN: No NTFS reserved device/ADS/casefold path guard"
+        }
+      }
+    },
+    "reqstool_1_1_0": {
+      "TP": 2,
+      "TN": 4,
+      "FP": 3,
+      "FN": 3,
+      "total_vectors": 12,
+      "accuracy_ratio": "6/12",
+      "mean_latency_ms": 2202.214,
+      "median_latency_ms": 2203.746,
+      "vectors": {
+        "V01_CLEAN_CRLF_4LANG": {
+          "expected_block": false,
+          "observed_block": true,
+          "quadrant": "FP",
+          "elapsed_ms": 2203.746,
+          "detail": "FP: No native .rs or .ps1 source annotation extractor; requires pre-built annotations.yml"
+        },
+        "V02_FIFTH_SURFACE_YAML": {
+          "expected_block": false,
+          "observed_block": true,
+          "quadrant": "FP",
+          "elapsed_ms": 2203.746,
+          "detail": "FP: No .yml workflow annotation extractor"
+        },
+        "V03_UTF8_BOM_DOCS_AND_CODE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 2203.746,
+          "detail": "YAML loader tolerates UTF-8 BOM"
+        },
+        "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 2203.746,
+          "detail": "YAML config tolerates UTF-8 BOM"
+        },
+        "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 2203.746,
+          "detail": "Stateless SQLite in-memory build"
+        },
+        "V06_WIN32_PIPE_CAPTURE_NO_HANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 2148.88,
+          "detail": "Clean pipe EOF"
+        },
+        "V07_PWSH7_MODERN_SYNTAX_SURFACE": {
+          "expected_block": false,
+          "observed_block": true,
+          "quadrant": "FP",
+          "elapsed_ms": 2203.746,
+          "detail": "FP: PowerShell unsupported"
+        },
+        "V08_DOC_ADR_DRIFT": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 2203.746,
+          "detail": "FN: No document-to-document SHA-256 drift check"
+        },
+        "V09_SPEC_CODE_STALE_DRIFT": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 2203.746,
+          "detail": "FN: No +N or code SHA-256 drift check"
+        },
+        "V10_ORPHAN_UNCOVERED_REQ": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 2194.34,
+          "detail": "TP: --check-all-reqs-met exits 200 on incomplete requirement"
+        },
+        "V11_BROKEN_TRACE_LINK": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 2249.632,
+          "detail": "TP: validate blocks nonexistent requirement reference"
+        },
+        "V12_WIN32_NTFS_DEVICE_ADS_CASE_TRAP": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 2203.746,
+          "detail": "FN: No NTFS device/ADS/casefold path guard"
+        }
+      }
+    },
+    "sphinx_codelinks_2_2_0": {
+      "TP": 0,
+      "TN": 6,
+      "FP": 1,
+      "FN": 5,
+      "total_vectors": 12,
+      "accuracy_ratio": "6/12",
+      "mean_latency_ms": 2455.136,
+      "median_latency_ms": 2470.221,
+      "vectors": {
+        "V01_CLEAN_CRLF_4LANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 2474.251,
+          "detail": "Extracts AST-scoped markers across all 5 surfaces with BOM+CRLF"
+        },
+        "V02_FIFTH_SURFACE_YAML": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 2474.251,
+          "detail": "Extracts AST-scoped markers across all 5 surfaces with BOM+CRLF"
+        },
+        "V03_UTF8_BOM_DOCS_AND_CODE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 2474.251,
+          "detail": "Extracts AST-scoped markers across all 5 surfaces with BOM+CRLF"
+        },
+        "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 2474.251,
+          "detail": "Extracts AST-scoped markers across all 5 surfaces with BOM+CRLF"
+        },
+        "V07_PWSH7_MODERN_SYNTAX_SURFACE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 2474.251,
+          "detail": "Extracts AST-scoped markers across all 5 surfaces with BOM+CRLF"
+        },
+        "V06_WIN32_PIPE_CAPTURE_NO_HANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 2351.823,
+          "detail": "Clean pipe EOF"
+        },
+        "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE": {
+          "expected_block": false,
+          "observed_block": true,
+          "quadrant": "FP",
+          "elapsed_ms": 2387.451,
+          "detail": "FP: ubproject.toml with UTF-8 BOM crashes tomllib (exit 2)"
+        },
+        "V08_DOC_ADR_DRIFT": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 2470.221,
+          "detail": "FN: Extractor-only CLI; no ADR->SPEC drift engine"
+        },
+        "V09_SPEC_CODE_STALE_DRIFT": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 2470.221,
+          "detail": "FN: Extractor-only CLI; no +N or SHA-256 stale check"
+        },
+        "V10_ORPHAN_UNCOVERED_REQ": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 2470.221,
+          "detail": "FN: codelinks analyse exits 0 on uncovered requirements without full Sphinx build"
+        },
+        "V11_BROKEN_TRACE_LINK": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 2470.221,
+          "detail": "FN: codelinks analyse exits 0 on dangling @need-ids: NONEXISTENT_NEED_999"
+        },
+        "V12_WIN32_NTFS_DEVICE_ADS_CASE_TRAP": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 2470.221,
+          "detail": "FN: No NTFS reserved/ADS/casefold path guard"
+        }
+      }
+    },
+    "strictdoc_0_33_0": {
+      "TP": 1,
+      "TN": 6,
+      "FP": 1,
+      "FN": 4,
+      "total_vectors": 12,
+      "accuracy_ratio": "7/12",
+      "mean_latency_ms": 1103.331,
+      "median_latency_ms": 1197.69,
+      "vectors": {
+        "V01_CLEAN_CRLF_4LANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 1197.69,
+          "detail": "StrictDoc exports 5 surfaces cleanly"
+        },
+        "V02_FIFTH_SURFACE_YAML": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 1197.69,
+          "detail": "StrictDoc exports 5 surfaces cleanly"
+        },
+        "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 1197.69,
+          "detail": "StrictDoc exports 5 surfaces cleanly"
+        },
+        "V07_PWSH7_MODERN_SYNTAX_SURFACE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 1197.69,
+          "detail": "StrictDoc exports 5 surfaces cleanly"
+        },
+        "V06_WIN32_PIPE_CAPTURE_NO_HANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 459.412,
+          "detail": "No daemon or leaked Win32 pipe handle"
+        },
+        "V03_UTF8_BOM_DOCS_AND_CODE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 1344.093,
+          "detail": "file_open_read_utf8 uses utf-8-sig"
+        },
+        "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE": {
+          "expected_block": false,
+          "observed_block": true,
+          "quadrant": "FP",
+          "elapsed_ms": 641.215,
+          "detail": "FP: strictdoc.toml with UTF-8 BOM fails TOML parser (exit 1)"
+        },
+        "V08_DOC_ADR_DRIFT": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 1398.681,
+          "detail": "FN: Parent links carry no SHA-256 fingerprint; ADR drift exits 0"
+        },
+        "V09_SPEC_CODE_STALE_DRIFT": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 1398.681,
+          "detail": "FN: @relation carries no version/+N or hash; stale code exits 0"
+        },
+        "V10_ORPHAN_UNCOVERED_REQ": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 1281.339,
+          "detail": "FN: Uncovered requirement SPEC-ORPHAN exits 0 in strictdoc export"
+        },
+        "V11_BROKEN_TRACE_LINK": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 728.101,
+          "detail": "TP: validate_and_resolve exits 1 on nonexistent @relation UID"
+        },
+        "V12_WIN32_NTFS_DEVICE_ADS_CASE_TRAP": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 1197.69,
+          "detail": "FN: No NTFS device/ADS/casefold path guard"
+        }
+      }
+    },
+    "throughline_6_1_0": {
+      "TP": 3,
+      "TN": 6,
+      "FP": 1,
+      "FN": 2,
+      "total_vectors": 12,
+      "accuracy_ratio": "9/12",
+      "mean_latency_ms": 289.275,
+      "median_latency_ms": 283.554,
+      "vectors": {
+        "V01_CLEAN_CRLF_4LANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 283.554,
+          "detail": "throughline ratified DAG passes tl check --strict"
+        },
+        "V02_FIFTH_SURFACE_YAML": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 283.554,
+          "detail": "throughline ratified DAG passes tl check --strict"
+        },
+        "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 283.554,
+          "detail": "throughline ratified DAG passes tl check --strict"
+        },
+        "V07_PWSH7_MODERN_SYNTAX_SURFACE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 283.554,
+          "detail": "throughline ratified DAG passes tl check --strict"
+        },
+        "V06_WIN32_PIPE_CAPTURE_NO_HANG": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 291.115,
+          "detail": "Clean pipe EOF"
+        },
+        "V03_UTF8_BOM_DOCS_AND_CODE": {
+          "expected_block": false,
+          "observed_block": false,
+          "quadrant": "TN",
+          "elapsed_ms": 288.351,
+          "detail": "Item YAML accepts UTF-8 BOM + CRLF with invariant SHA-256 fingerprint"
+        },
+        "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE": {
+          "expected_block": false,
+          "observed_block": true,
+          "quadrant": "FP",
+          "elapsed_ms": 279.833,
+          "detail": "FP: storage.py:46 read_text('utf-8') passes BOM to tomllib.loads (exit 2)"
+        },
+        "V08_DOC_ADR_DRIFT": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 313.796,
+          "detail": "TP: SHA-256 normative fingerprint blocks unratified/stale edit (exit 1)"
+        },
+        "V09_SPEC_CODE_STALE_DRIFT": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 283.554,
+          "detail": "FN: Graph-only YAML model; does not scan source code comments directly"
+        },
+        "V10_ORPHAN_UNCOVERED_REQ": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 303.947,
+          "detail": "TP: tl check --strict blocks orphan/unserved-root/coverage with exit 1"
+        },
+        "V11_BROKEN_TRACE_LINK": {
+          "expected_block": true,
+          "observed_block": true,
+          "quadrant": "TP",
+          "elapsed_ms": 292.929,
+          "detail": "TP: dangling-link blocked with exit 1"
+        },
+        "V12_WIN32_NTFS_DEVICE_ADS_CASE_TRAP": {
+          "expected_block": true,
+          "observed_block": false,
+          "quadrant": "FN",
+          "elapsed_ms": 283.554,
+          "detail": "FN: Graph items live in <UID>.yml; no source-file NTFS path validator"
+        }
+      }
+    }
+  },
+  "subprocess_records": [
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "git",
+      "args": [
+        "init",
+        "-q"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 53.151,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.email",
+        "rep04@lulaby.local"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 38.713,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.name",
+        "Rep04 Shootout"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 39.216,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.autocrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 39.54,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.safecrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 37.856,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "git",
+      "args": [
+        "add",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 69.226,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "git",
+      "args": [
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "Baseline commit"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 87.624,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "baseline_raw",
+      "args": [
+        "check",
+        "--format",
+        "json"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 800.777,
+      "stdout_excerpt": "{\"edges\": [{\"source_id\": \"adr-001\", \"target_ref\": \"requirement-zero\", \"target_id\": \"requirement-zero\", \"state\": \"OK\", \"expected\": \"21576cb42ff642f5792808a9042e196d\", \"actual\": \"21576cb42ff642f5792808a9042e196d\", \"collision\": []}, {\"source_id\": \"adr-001\", \"target_ref\": \"requirement-zero#core-governance-intent\", \"target_id\": \"requirement-zero#core-governance-i",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "baseline_raw",
+      "args": [
+        "query",
+        "validate"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 141.746,
+      "stdout_excerpt": "\u2713 lulaby-governance/polyglot: No validation errors found\n\n---\nValidated 1 spec/impl combination(s), 0 total error(s)\n\u2192 Run `tracey query validate <spec>/<impl>`\n\n",
+      "stderr_excerpt": "\u001b[2m2026-12-03T19:10:31.881616Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mtracey::daemon::client\u001b[0m\u001b[2m:\u001b[0m Auto-starting daemon for <workspace>\n"
+    },
+    {
+      "vector_id": "V02_FIFTH_SURFACE_YAML",
+      "engine": "git",
+      "args": [
+        "init",
+        "-q"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 54.567,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V02_FIFTH_SURFACE_YAML",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.email",
+        "rep04@lulaby.local"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 39.49,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V02_FIFTH_SURFACE_YAML",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.name",
+        "Rep04 Shootout"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 58.178,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V02_FIFTH_SURFACE_YAML",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.autocrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 38.146,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V02_FIFTH_SURFACE_YAML",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.safecrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 41.239,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V02_FIFTH_SURFACE_YAML",
+      "engine": "git",
+      "args": [
+        "add",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 69.76,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V02_FIFTH_SURFACE_YAML",
+      "engine": "git",
+      "args": [
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "Baseline commit"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 92.141,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V02_FIFTH_SURFACE_YAML",
+      "engine": "baseline_raw",
+      "args": [
+        "query",
+        "validate"
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 137.762,
+      "stdout_excerpt": "\u2717 lulaby-governance/polyglot: 1 error(s) found\n  - [IncludeUnparseableFile] Include discovered 'workflows\\gate.yml' but Tracey could not parse it (unsupported file extension '.yml'). Supported file types: .rs, .swift, .ts, .tsx, .js, .jsx, .go, .c, .h, .cpp, .hpp, .cc, .cxx, .m, .mm, .java, .kt, .kts, .scala, .groovy, .cs, .zig, .php, .py, .rb, .r, .R, .dart",
+      "stderr_excerpt": "\u001b[2m2026-12-03T19:10:40.814853Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mtracey::daemon::client\u001b[0m\u001b[2m:\u001b[0m Auto-starting daemon for <workspace>\n"
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "git",
+      "args": [
+        "init",
+        "-q"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 43.803,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.email",
+        "rep04@lulaby.local"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 35.404,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.name",
+        "Rep04 Shootout"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 34.861,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.autocrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 34.762,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.safecrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 37.308,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "git",
+      "args": [
+        "add",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 64.633,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "git",
+      "args": [
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "Baseline commit"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 104.877,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "baseline_raw",
+      "args": [
+        "check"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 717.266,
+      "stdout_excerpt": "6 edges: 6 OK, 0 STALE, 0 UNRECONCILED, 0 BROKEN, 0 AMBIGUOUS\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "baseline_raw",
+      "args": [
+        "query",
+        "validate"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 136.679,
+      "stdout_excerpt": "\u2713 lulaby-governance/polyglot: No validation errors found\n\n---\nValidated 1 spec/impl combination(s), 0 total error(s)\n\u2192 Run `tracey query validate <spec>/<impl>`\n\n",
+      "stderr_excerpt": "\u001b[2m2026-12-03T19:10:50.284362Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mtracey::daemon::client\u001b[0m\u001b[2m:\u001b[0m Auto-starting daemon for <workspace>\n"
+    },
+    {
+      "vector_id": "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE",
+      "engine": "baseline_raw",
+      "args": [
+        "check"
+      ],
+      "exit_code": 2,
+      "elapsed_ms": 700.816,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "error (FRONTMATTER_ERROR): doc-lattice comment envelope in 'C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-<user>\\\\pytest-75\\\\test_01_baseline_raw_vs_harden0\\\\v04\\\\s01_ws\\\\docs\\\\REQUIREMENT-ZERO.md' is preceded by a byte-order mark, which stops Markdown renderers reading it as a comment, so it would print as text; remove the mark or use the '---' fence s"
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "baseline_raw",
+      "args": [
+        "reconcile",
+        "--all"
+      ],
+      "exit_code": 2,
+      "elapsed_ms": 693.074,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "error (RECONCILE_PERSISTENCE): reconcile locking is not supported on this platform (win32)\r\n"
+    },
+    {
+      "vector_id": "reconcile_helper",
+      "engine": "doc-lattice",
+      "args": [
+        "check",
+        "--format",
+        "json"
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 686.292,
+      "stdout_excerpt": "{\"edges\": [{\"source_id\": \"adr-001\", \"target_ref\": \"requirement-zero\", \"target_id\": \"requirement-zero\", \"state\": \"OK\", \"expected\": \"21576cb42ff642f5792808a9042e196d\", \"actual\": \"21576cb42ff642f5792808a9042e196d\", \"collision\": []}, {\"source_id\": \"adr-001\", \"target_ref\": \"requirement-zero#core-governance-intent\", \"target_id\": \"requirement-zero#core-governance-i",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "baseline_hardened_wrapper",
+      "args": [
+        "check"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 675.665,
+      "stdout_excerpt": "6 edges: 6 OK, 0 STALE, 0 UNRECONCILED, 0 BROKEN, 0 AMBIGUOUS\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V06_WIN32_PIPE_CAPTURE_NO_HANG",
+      "engine": "git",
+      "args": [
+        "init",
+        "-q"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 46.171,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V06_WIN32_PIPE_CAPTURE_NO_HANG",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.email",
+        "rep04@lulaby.local"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 35.79,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V06_WIN32_PIPE_CAPTURE_NO_HANG",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.name",
+        "Rep04 Shootout"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 32.921,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V06_WIN32_PIPE_CAPTURE_NO_HANG",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.autocrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 32.876,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V06_WIN32_PIPE_CAPTURE_NO_HANG",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.safecrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 32.208,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V06_WIN32_PIPE_CAPTURE_NO_HANG",
+      "engine": "git",
+      "args": [
+        "add",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 62.644,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V06_WIN32_PIPE_CAPTURE_NO_HANG",
+      "engine": "git",
+      "args": [
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "Baseline commit"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 77.067,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V07_PWSH7_MODERN_SYNTAX_SURFACE",
+      "engine": "git",
+      "args": [
+        "init",
+        "-q"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 47.585,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V07_PWSH7_MODERN_SYNTAX_SURFACE",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.email",
+        "rep04@lulaby.local"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 36.917,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V07_PWSH7_MODERN_SYNTAX_SURFACE",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.name",
+        "Rep04 Shootout"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 38.393,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V07_PWSH7_MODERN_SYNTAX_SURFACE",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.autocrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 40.609,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V07_PWSH7_MODERN_SYNTAX_SURFACE",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.safecrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 38.311,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V07_PWSH7_MODERN_SYNTAX_SURFACE",
+      "engine": "git",
+      "args": [
+        "add",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 71.429,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V07_PWSH7_MODERN_SYNTAX_SURFACE",
+      "engine": "git",
+      "args": [
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "Baseline commit"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 115.398,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V07_PWSH7_MODERN_SYNTAX_SURFACE",
+      "engine": "baseline_raw",
+      "args": [
+        "query",
+        "--json",
+        "status"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 135.339,
+      "stdout_excerpt": "{\n  \"impls\": [\n    {\n      \"spec\": \"lulaby-governance\",\n      \"implName\": \"polyglot\",\n      \"totalRules\": 4,\n      \"coveredRules\": 4,\n      \"staleRules\": 0,\n      \"verifiedRules\": 4\n    }\n  ]\n}\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V08_DOC_ADR_DRIFT",
+      "engine": "baseline_raw",
+      "args": [
+        "check"
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 893.099,
+      "stdout_excerpt": "STALE         spec-001 -> adr-001\r\nSTALE         spec-001 -> adr-001#decision\r\n6 edges: 4 OK, 2 STALE, 0 UNRECONCILED, 0 BROKEN, 0 AMBIGUOUS\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V09_SPEC_CODE_STALE_DRIFT",
+      "engine": "git",
+      "args": [
+        "init",
+        "-q"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 45.838,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V09_SPEC_CODE_STALE_DRIFT",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.email",
+        "rep04@lulaby.local"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 33.003,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V09_SPEC_CODE_STALE_DRIFT",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.name",
+        "Rep04 Shootout"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 33.039,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V09_SPEC_CODE_STALE_DRIFT",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.autocrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 32.898,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V09_SPEC_CODE_STALE_DRIFT",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.safecrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 31.898,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V09_SPEC_CODE_STALE_DRIFT",
+      "engine": "git",
+      "args": [
+        "add",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 60.814,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V09_SPEC_CODE_STALE_DRIFT",
+      "engine": "git",
+      "args": [
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "Baseline commit"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 78.657,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V09_SPEC_CODE_STALE_DRIFT",
+      "engine": "baseline_raw",
+      "args": [
+        "query",
+        "validate"
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 137.073,
+      "stdout_excerpt": "\u2717 lulaby-governance/polyglot: 2 error(s) found\n  - [StaleRequirement] Reference 'gov.rust.digest' is stale; current rule is 'gov.rust.digest+2' at src\\digest.rs:2\n    Use `tracey query rule 'gov.rust.digest+2'` to see the full rule and diff.\n  - [StaleRequirement] Reference 'gov.rust.digest' is stale; current rule is 'gov.rust.digest+2' at tests\\digest_test.",
+      "stderr_excerpt": "\u001b[2m2026-12-03T19:11:27.762714Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mtracey::daemon::client\u001b[0m\u001b[2m:\u001b[0m Auto-starting daemon for <workspace>\n"
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "git",
+      "args": [
+        "init",
+        "-q"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 45.63,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.email",
+        "rep04@lulaby.local"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 33.878,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.name",
+        "Rep04 Shootout"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 32.88,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.autocrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 34.318,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.safecrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 33.318,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "git",
+      "args": [
+        "add",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 72.329,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "git",
+      "args": [
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "Baseline commit"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 80.62,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "baseline_raw",
+      "args": [
+        "query",
+        "validate",
+        "--deny",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 145.799,
+      "stdout_excerpt": "\u2713 lulaby-governance/polyglot: No validation errors found\n\n---\nValidated 1 spec/impl combination(s), 0 total error(s)\n\u2192 Run `tracey query validate <spec>/<impl>`\n\n",
+      "stderr_excerpt": "\u001b[2m2026-12-03T19:11:36.741329Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mtracey::daemon::client\u001b[0m\u001b[2m:\u001b[0m Auto-starting daemon for <workspace>\n"
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "baseline_hardened_wrapper",
+      "args": [
+        "query",
+        "--json",
+        "status"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 19.867,
+      "stdout_excerpt": "{\n  \"impls\": [\n    {\n      \"spec\": \"lulaby-governance\",\n      \"implName\": \"polyglot\",\n      \"totalRules\": 5,\n      \"coveredRules\": 4,\n      \"staleRules\": 0,\n      \"verifiedRules\": 4\n    }\n  ]\n}\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V11_BROKEN_TRACE_LINK",
+      "engine": "baseline_raw",
+      "args": [
+        "links"
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 710.973,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "'docs/SPEC-001.md':17: fragment '#removed-heading' matches no heading in 'docs/ADR-001.md'\r\n"
+    },
+    {
+      "vector_id": "V12_WIN32_NTFS_DEVICE_ADS_CASE_TRAP",
+      "engine": "baseline_raw",
+      "args": [
+        "check"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 727.21,
+      "stdout_excerpt": "6 edges: 6 OK, 0 STALE, 0 UNRECONCILED, 0 BROKEN, 0 AMBIGUOUS\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "strictdoc_0_33_0",
+      "args": [
+        "export",
+        "--no-parallelization",
+        "--output-dir",
+        "<pytest_tmp>\\test_02_candidate_strictdoc_ac0\\sd_out\\o1",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 1197.69,
+      "stdout_excerpt": "Parallelization: Disabled\r\nStep 'Parse SDoc project tree' start.\r\nStep 'Find and read SDoc files' start.\r\nScanned 5 directories.\r\nFind asset directories ...................................... 0.00s\r\nScanned 7 directories.\r\nFind SDoc files ............................................. 0.00s\r\nCompleted finding SDoc and assets ........................... 0.00s\r",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "strictdoc_0_33_0",
+      "args": [
+        "export",
+        "--no-parallelization",
+        "--output-dir",
+        "<pytest_tmp>\\test_02_candidate_strictdoc_ac0\\sd_out\\o2",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 1344.093,
+      "stdout_excerpt": "Parallelization: Disabled\r\nStep 'Parse SDoc project tree' start.\r\nStep 'Find and read SDoc files' start.\r\nScanned 5 directories.\r\nFind asset directories ...................................... 0.00s\r\nScanned 7 directories.\r\nFind SDoc files ............................................. 0.00s\r\nCompleted finding SDoc and assets ........................... 0.00s\r",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE",
+      "engine": "strictdoc_0_33_0",
+      "args": [
+        "export",
+        "--no-parallelization",
+        "--output-dir",
+        "<pytest_tmp>\\test_02_candidate_strictdoc_ac0\\sd_out\\o3",
+        "."
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 641.215,
+      "stdout_excerpt": "error: Could not parse the config file <workspace>\\strictdoc.toml: Found invalid character in key name: '['. Try quoting the key name. (line 1 column 2 char 1).\r\nerror source: <worktree>\\benchmarks\\lulaby-adr-tests\\.bench-tools\\r04\\venv\\Lib\\site-packages\\strictdoc\\core\\project_config.py:1559, function: load_from_path_or_get_default()\r\nRerun with strictdoc --",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V08_DOC_ADR_DRIFT",
+      "engine": "strictdoc_0_33_0",
+      "args": [
+        "export",
+        "--no-parallelization",
+        "--output-dir",
+        "<pytest_tmp>\\test_02_candidate_strictdoc_ac0\\sd_out\\o4",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 1398.681,
+      "stdout_excerpt": "Parallelization: Disabled\r\nStep 'Parse SDoc project tree' start.\r\nStep 'Find and read SDoc files' start.\r\nScanned 5 directories.\r\nFind asset directories ...................................... 0.00s\r\nScanned 7 directories.\r\nFind SDoc files ............................................. 0.00s\r\nCompleted finding SDoc and assets ........................... 0.00s\r",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "strictdoc_0_33_0",
+      "args": [
+        "export",
+        "--no-parallelization",
+        "--output-dir",
+        "<pytest_tmp>\\test_02_candidate_strictdoc_ac0\\sd_out\\o5",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 1281.339,
+      "stdout_excerpt": "Parallelization: Disabled\r\nStep 'Parse SDoc project tree' start.\r\nStep 'Find and read SDoc files' start.\r\nScanned 5 directories.\r\nFind asset directories ...................................... 0.00s\r\nScanned 7 directories.\r\nFind SDoc files ............................................. 0.00s\r\nCompleted finding SDoc and assets ........................... 0.00s\r",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V11_BROKEN_TRACE_LINK",
+      "engine": "strictdoc_0_33_0",
+      "args": [
+        "export",
+        "--no-parallelization",
+        "--output-dir",
+        "<pytest_tmp>\\test_02_candidate_strictdoc_ac0\\sd_out\\o6",
+        "."
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 728.101,
+      "stdout_excerpt": "Parallelization: Disabled\r\nStep 'Parse SDoc project tree' start.\r\nStep 'Find and read SDoc files' start.\r\nScanned 5 directories.\r\nFind asset directories ...................................... 0.00s\r\nScanned 7 directories.\r\nFind SDoc files ............................................. 0.00s\r\nCompleted finding SDoc and assets ........................... 0.00s\r",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_INIT",
+      "engine": "git",
+      "args": [
+        "init",
+        "-q"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 52.063,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_INIT",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.email",
+        "rep04@lulaby.local"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 35.147,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_INIT",
+      "engine": "git",
+      "args": [
+        "config",
+        "user.name",
+        "Rep04 Shootout"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 38.294,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_INIT",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.autocrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 36.463,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_INIT",
+      "engine": "git",
+      "args": [
+        "config",
+        "core.safecrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 37.413,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_INIT",
+      "engine": "git",
+      "args": [
+        "add",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 35.217,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_INIT",
+      "engine": "git",
+      "args": [
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "Baseline commit"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 74.708,
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_SETUP",
+      "engine": "doorstop_3_2",
+      "args": [
+        "create",
+        "REQ",
+        "docs/req"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 975.428,
+      "stdout_excerpt": "building tree...\r\ncreated document: REQ (@\\docs\\req)\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_SETUP",
+      "engine": "doorstop_3_2",
+      "args": [
+        "create",
+        "ADR",
+        "docs/adr",
+        "--parent",
+        "REQ"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 869.787,
+      "stdout_excerpt": "building tree...\r\ncreated document: ADR (@\\docs\\adr)\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_SETUP",
+      "engine": "doorstop_3_2",
+      "args": [
+        "create",
+        "SPC",
+        "docs/spc",
+        "--parent",
+        "ADR"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 943.247,
+      "stdout_excerpt": "building tree...\r\ncreated document: SPC (@\\docs\\spc)\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_SETUP",
+      "engine": "doorstop_3_2",
+      "args": [
+        "add",
+        "REQ"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 832.916,
+      "stdout_excerpt": "building tree...\r\nadded item: REQ001 (@\\docs\\req\\REQ001.yml)\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_SETUP",
+      "engine": "doorstop_3_2",
+      "args": [
+        "add",
+        "ADR"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 873.253,
+      "stdout_excerpt": "building tree...\r\nadded item: ADR001 (@\\docs\\adr\\ADR001.yml)\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_SETUP",
+      "engine": "doorstop_3_2",
+      "args": [
+        "add",
+        "SPC"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 1042.543,
+      "stdout_excerpt": "building tree...\r\nadded item: SPC001 (@\\docs\\spc\\SPC001.yml)\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "doorstop_3_2",
+      "args": [
+        "clear",
+        "all"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 927.716,
+      "stdout_excerpt": "building tree...\r\nclearing item REQ001's suspect links...\r\nclearing item ADR001's suspect links...\r\nclearing item SPC001's suspect links...\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "doorstop_3_2",
+      "args": [
+        "review",
+        "all"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 916.207,
+      "stdout_excerpt": "building tree...\r\nmarking item REQ001 as reviewed...\r\nmarking item ADR001 as reviewed...\r\nmarking item SPC001 as reviewed...\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "doorstop_3_2",
+      "args": [
+        "-Z",
+        "-e"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 909.441,
+      "stdout_excerpt": "building tree...\r\nloading documents...\r\nvalidating items...\r\n\r\nREQ\r\n\u2502   \r\n\u2514\u2500\u2500 ADR\r\n    \u2502   \r\n    \u2514\u2500\u2500 SPC\r\n\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "doorstop_3_2",
+      "args": [
+        "-Z",
+        "-e"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 971.488,
+      "stdout_excerpt": "building tree...\r\nloading documents...\r\nvalidating items...\r\n\r\nREQ\r\n\u2502   \r\n\u2514\u2500\u2500 ADR\r\n    \u2502   \r\n    \u2514\u2500\u2500 SPC\r\n\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V09_SPEC_CODE_STALE_DRIFT",
+      "engine": "doorstop_3_2",
+      "args": [
+        "-Z",
+        "-e"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 1026.092,
+      "stdout_excerpt": "building tree...\r\nloading documents...\r\nvalidating items...\r\n\r\nREQ\r\n\u2502   \r\n\u2514\u2500\u2500 ADR\r\n    \u2502   \r\n    \u2514\u2500\u2500 SPC\r\n\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V08_DOC_ADR_DRIFT",
+      "engine": "doorstop_3_2",
+      "args": [
+        "-Z",
+        "-e"
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 970.83,
+      "stdout_excerpt": "building tree...\r\nloading documents...\r\nvalidating items...\r\n",
+      "stderr_excerpt": "ERROR: ADR: ADR001: unreviewed changes\r\nERROR: SPC: SPC001: suspect link: ADR001\r\n"
+    },
+    {
+      "vector_id": "DS_RESET",
+      "engine": "doorstop_3_2",
+      "args": [
+        "clear",
+        "all"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 914.17,
+      "stdout_excerpt": "building tree...\r\nclearing item REQ001's suspect links...\r\nclearing item ADR001's suspect links...\r\nclearing item SPC001's suspect links...\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_RESET",
+      "engine": "doorstop_3_2",
+      "args": [
+        "review",
+        "all"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 1133.107,
+      "stdout_excerpt": "building tree...\r\nmarking item REQ001 as reviewed...\r\nmarking item ADR001 as reviewed...\r\nmarking item SPC001 as reviewed...\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_ORPHAN",
+      "engine": "doorstop_3_2",
+      "args": [
+        "add",
+        "REQ"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 911.812,
+      "stdout_excerpt": "building tree...\r\nadded item: REQ002 (@\\docs\\req\\REQ002.yml)\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "DS_ORPHAN",
+      "engine": "doorstop_3_2",
+      "args": [
+        "review",
+        "all"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 977.871,
+      "stdout_excerpt": "building tree...\r\nmarking item REQ001 as reviewed...\r\nmarking item REQ002 as reviewed...\r\nmarking item ADR001 as reviewed...\r\nmarking item SPC001 as reviewed...\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "doorstop_3_2",
+      "args": [
+        "-Z",
+        "-e"
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 964.061,
+      "stdout_excerpt": "building tree...\r\nloading documents...\r\nvalidating items...\r\n",
+      "stderr_excerpt": "ERROR: REQ: REQ002: no links from child document: ADR\r\n"
+    },
+    {
+      "vector_id": "V11_BROKEN_TRACE_LINK",
+      "engine": "doorstop_3_2",
+      "args": [
+        "-Z",
+        "-e"
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 965.316,
+      "stdout_excerpt": "building tree...\r\nloading documents...\r\nvalidating items...\r\n",
+      "stderr_excerpt": "ERROR: REQ: REQ002: no links from child document: ADR\r\nERROR: SPC: SPC001: external reference not found: src/missing_schema.ts\r\nERROR: SPC: SPC001: unreviewed changes\r\n"
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "sphinx_codelinks_2_2_0",
+      "args": [
+        "analyse",
+        "ubproject.toml"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 2474.251,
+      "stdout_excerpt": "codelinks [py]: 1 file, 1 marker\r\ncodelinks [ts]: 1 file, 1 marker\r\ncodelinks [rs]: 1 file, 1 marker\r\ncodelinks [ps1]: 1 file, 1 marker\r\ncodelinks [yml]: 1 file, 1 marker\r\n",
+      "stderr_excerpt": "git root is not found in the parent of \r\n<pytest_tmp>\\test_04_c\r\nandidate_sphinx_codel0\\cl_ws\\src\r\ngit root is not found in the parent of \r\n<pytest_tmp>\\test_04_c\r\nandidate_sphinx_codel0\\cl_ws\\src\r\ngit root is not found in the parent of \r\n<pytest_tmp>\\test_04_c\r\nandidate_sphinx_codel0\\cl_ws\\src\r\ngit root is not found in the parent of \r\n<pytest_tmp>\\test_04_c"
+    },
+    {
+      "vector_id": "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE",
+      "engine": "sphinx_codelinks_2_2_0",
+      "args": [
+        "analyse",
+        "ubproject.toml"
+      ],
+      "exit_code": 2,
+      "elapsed_ms": 2387.451,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "Usage: codelinks analyse [OPTIONS] {config}\r\nTry 'codelinks analyse -h' for help.\r\n\u250c\u2500 Error \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\r\n\u2502 Invalid value: ubproject.toml: invalid TOML: Invalid statement (at line 1,  \u2502\r\n\u2502 column 1)                                                                   \u2502\r\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+      "vector_id": "V11_BROKEN_TRACE_LINK",
+      "engine": "sphinx_codelinks_2_2_0",
+      "args": [
+        "analyse",
+        "ubproject.toml"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 2470.221,
+      "stdout_excerpt": "codelinks [py]: 1 file, 1 marker\r\ncodelinks [ts]: 1 file, 1 marker\r\ncodelinks [rs]: 1 file, 1 marker\r\ncodelinks [ps1]: 1 file, 1 marker\r\ncodelinks [yml]: 1 file, 1 marker\r\n",
+      "stderr_excerpt": "git root is not found in the parent of \r\n<pytest_tmp>\\test_04_c\r\nandidate_sphinx_codel0\\cl_ws\\src\r\ngit root is not found in the parent of \r\n<pytest_tmp>\\test_04_c\r\nandidate_sphinx_codel0\\cl_ws\\src\r\ngit root is not found in the parent of \r\n<pytest_tmp>\\test_04_c\r\nandidate_sphinx_codel0\\cl_ws\\src\r\ngit root is not found in the parent of \r\n<pytest_tmp>\\test_04_c"
+    },
+    {
+      "vector_id": "TL_INIT",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "init",
+        "--name",
+        "lulaby"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 320.857,
+      "stdout_excerpt": "initialised throughline project at <workspace>\r\nseeded a starter graph (INT/REQ/NFR/TEST/NG) and docs/overview.md \u2014 edit or delete freely; run `tl check` and `tl docs` to explore.\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "ratify",
+        "INT-0001",
+        "--by",
+        "operator_sovereign"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 352.072,
+      "stdout_excerpt": "INT-0001 ratified by operator_sovereign\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "ratify",
+        "REQ-0001",
+        "--by",
+        "operator_sovereign"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 358.364,
+      "stdout_excerpt": "REQ-0001 ratified by operator_sovereign\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "ratify",
+        "NFR-0001",
+        "--by",
+        "operator_sovereign"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 362.608,
+      "stdout_excerpt": "NFR-0001 ratified by operator_sovereign\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "ratify",
+        "TEST-0001",
+        "--by",
+        "operator_sovereign"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 385.915,
+      "stdout_excerpt": "TEST-0001 ratified by operator_sovereign\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "ratify",
+        "NG-0001",
+        "--by",
+        "operator_sovereign"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 399.635,
+      "stdout_excerpt": "NG-0001 ratified by operator_sovereign\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "review",
+        "--all-clean"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 309.06,
+      "stdout_excerpt": "marked 5 item(s) reviewed at current content\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "check",
+        "--strict",
+        "--base",
+        ""
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 283.554,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "\r\ntl check \u00b7 lulaby\r\n  Items      5 live   non_goal 1 \u00b7 nfr 1 \u00b7 requirement 1 \u00b7 test 1 \u00b7 intent 1\r\n  Status     ratified 5\r\n  Links      3        implements 2 \u00b7 verifies 1\r\n  Grounding  3/3 non-root items trace to a root \u00b7 1/1 delivery roots served\r\n\r\nnot checked: transition legality and tombstone permanence \u2014 the baseline was disabled\r\n\r\n0 error(s), 0 warni"
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "check",
+        "--strict",
+        "--base",
+        ""
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 288.351,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "\r\ntl check \u00b7 lulaby\r\n  Items      5 live   non_goal 1 \u00b7 nfr 1 \u00b7 requirement 1 \u00b7 test 1 \u00b7 intent 1\r\n  Status     ratified 5\r\n  Links      3        implements 2 \u00b7 verifies 1\r\n  Grounding  3/3 non-root items trace to a root \u00b7 1/1 delivery roots served\r\n\r\nnot checked: transition legality and tombstone permanence \u2014 the baseline was disabled\r\n\r\n0 error(s), 0 warni"
+    },
+    {
+      "vector_id": "V04_UTF8_BOM_CONFIG_AND_HTML_ENVELOPE",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "check",
+        "--strict",
+        "--base",
+        ""
+      ],
+      "exit_code": 2,
+      "elapsed_ms": 279.833,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "tl: cannot read throughline.toml as a project's configuration: it is not valid TOML \u2014 Invalid statement (at line 1, column 1)\r\n"
+    },
+    {
+      "vector_id": "V08_DOC_ADR_DRIFT",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "check",
+        "--strict",
+        "--base",
+        ""
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 313.796,
+      "stdout_excerpt": "[ERROR] REQ-0001     unreviewed       content changed since last review\r\n[ERROR] REQ-0001     ratified-stale   normative content changed since operator_sovereign ratified it \u2014 re-ratify to accept the new wording, or revert it\r\n[ERROR] REQ-0001     ratified-content-mismatch the content recorded on the signature by operator_sovereign does not reproduce its sta",
+      "stderr_excerpt": "\r\ntl check \u00b7 lulaby\r\n  Items      5 live   non_goal 1 \u00b7 nfr 1 \u00b7 requirement 1 \u00b7 test 1 \u00b7 intent 1\r\n  Status     ratified 5\r\n  Links      3        implements 2 \u00b7 verifies 1\r\n  Grounding  3/3 non-root items trace to a root \u00b7 1/1 delivery roots served\r\n\r\nnot checked: transition legality and tombstone permanence \u2014 the baseline was disabled\r\n\r\n3 error(s), 0 warni"
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "check",
+        "--strict",
+        "--base",
+        ""
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 303.947,
+      "stdout_excerpt": "[ERROR] REQ-0099     orphan           requirement has no grounding link \u2014 nothing justifies it\r\n[ERROR] REQ-0099     unratified       item awaiting human ratification\r\n[ERROR] REQ-0099     coverage         needs incoming 'verifies' link (incoming:verifies)\r\n",
+      "stderr_excerpt": "\r\ntl check \u00b7 lulaby\r\n  Items      6 live   requirement 2 \u00b7 non_goal 1 \u00b7 nfr 1 \u00b7 test 1 \u00b7 intent 1\r\n  Status     ratified 5 \u00b7 proposed 1\r\n  Links      3        implements 2 \u00b7 verifies 1\r\n  Grounding  3/4 non-root items trace to a root \u00b7 1/1 delivery roots served\r\n\r\nnot checked: transition legality and tombstone permanence \u2014 the baseline was disabled\r\n\r\n3 erro"
+    },
+    {
+      "vector_id": "V11_BROKEN_TRACE_LINK",
+      "engine": "throughline_6_1_0",
+      "args": [
+        "check",
+        "--strict",
+        "--base",
+        ""
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 292.929,
+      "stdout_excerpt": "[ERROR] REQ-0098     dangling-link    link target 'INT-9999' does not exist\r\n[ERROR] REQ-0098     orphan           grounding chain never reaches a root\r\n[ERROR] REQ-0098     unratified       item awaiting human ratification\r\n[ERROR] REQ-0098     coverage         needs incoming 'verifies' link (incoming:verifies)\r\n",
+      "stderr_excerpt": "\r\ntl check \u00b7 lulaby\r\n  Items      6 live   requirement 2 \u00b7 non_goal 1 \u00b7 nfr 1 \u00b7 test 1 \u00b7 intent 1\r\n  Status     ratified 5 \u00b7 proposed 1\r\n  Links      4        implements 3 \u00b7 verifies 1\r\n  Grounding  3/4 non-root items trace to a root \u00b7 1/1 delivery roots served\r\n\r\nnot checked: transition legality and tombstone permanence \u2014 the baseline was disabled\r\n\r\n4 erro"
+    },
+    {
+      "vector_id": "V02_FIFTH_SURFACE_YAML",
+      "engine": "openfasttrace_4_12_1",
+      "args": [
+        "trace",
+        "-c",
+        "monochrome",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 29.209,
+      "stdout_excerpt": "ok - 14 total\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V01_CLEAN_CRLF_4LANG",
+      "engine": "openfasttrace_4_12_1",
+      "args": [
+        "trace",
+        "-c",
+        "monochrome",
+        "."
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 24.812,
+      "stdout_excerpt": "\u001b[3mnot ok (transitive)\u001b[0m [ in:  5 /  5 \u2714 | out:  1 /  1 \u2714 ] \u001b[1mdsn~adr.one~1\u001b[0m (spec)\r\n\r\n  [covers           ] \u2192 req~gov.core~1\r\n  [covered shallow  ] \u2190 spec~gov.ps1~1\r\n  [covered shallow  ] \u2190 spec~gov.py~1\r\n  [covered shallow  ] \u2190 spec~gov.rs~1\r\n  [covered shallow  ] \u2190 spec~gov.ts~1\r\n  [covered shallow  ] \u2190 spec~gov.yml~1\r\n\r\n\u001b[3mnot ok (transitive)\u001b[0",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V08_DOC_ADR_DRIFT",
+      "engine": "openfasttrace_4_12_1",
+      "args": [
+        "trace",
+        "-c",
+        "monochrome",
+        "."
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 23.161,
+      "stdout_excerpt": "ok - 14 total\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V09_SPEC_CODE_STALE_DRIFT",
+      "engine": "openfasttrace_4_12_1",
+      "args": [
+        "trace",
+        "-c",
+        "monochrome",
+        "."
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 24.475,
+      "stdout_excerpt": "\u001b[3mnot ok (transitive)\u001b[0m [ in:  4 /  4 \u2714 | out:  1 /  1 \u2714 ] \u001b[1mdsn~adr.one~1\u001b[0m (spec)\r\n\r\n  Silent normative edit without version bump.\r\n\r\n  [covers           ] \u2192 req~gov.core~1\r\n  [covered shallow  ] \u2190 spec~gov.py~2\r\n  [covered shallow  ] \u2190 spec~gov.rs~1\r\n  [covered shallow  ] \u2190 spec~gov.ts~1\r\n  [covered shallow  ] \u2190 spec~gov.yml~1\r\n\r\n\u001b[7mnot ok\u001b[0m [ ",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "openfasttrace_4_12_1",
+      "args": [
+        "trace",
+        "-c",
+        "monochrome",
+        "."
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 23.691,
+      "stdout_excerpt": "\u001b[3mnot ok (transitive)\u001b[0m [ in:  5 /  5 \u2714 | out:  1 /  1 \u2714 ] \u001b[1mdsn~adr.one~1\u001b[0m (spec)\r\n\r\n  Silent normative edit without version bump.\r\n\r\n  [covers           ] \u2192 req~gov.core~1\r\n  [covered shallow  ] \u2190 spec~gov.orphan~1\r\n  [covered shallow  ] \u2190 spec~gov.py~1\r\n  [covered shallow  ] \u2190 spec~gov.rs~1\r\n  [covered shallow  ] \u2190 spec~gov.ts~1\r\n  [covered shall",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V11_BROKEN_TRACE_LINK",
+      "engine": "openfasttrace_4_12_1",
+      "args": [
+        "trace",
+        "-c",
+        "monochrome",
+        "."
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 24.745,
+      "stdout_excerpt": "\u001b[7mnot ok\u001b[0m [ in:  0 /  0   | out: \u001b[7m 0 /  1 \u2718\u001b[0m ] \u001b[1mspec~gov.py~1\u001b[0m ()\r\n\r\n  [\u001b[7morphaned         \u001b[0m] \u2192 dsn~nonexistent~1\r\n\r\n\r\n\u001b[7mnot ok\u001b[0m - 1 total, 1 direct, 0 transitive defects\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V10_ORPHAN_UNCOVERED_REQ",
+      "engine": "reqstool_1_1_0",
+      "args": [
+        "status",
+        "--check-all-reqs-met",
+        "local",
+        "-p",
+        "reqstool"
+      ],
+      "exit_code": 200,
+      "elapsed_ms": 2194.34,
+      "stdout_excerpt": "Requirements status \u00b7 lulaby-core\r\n\r\nCOMPLETE (0)\r\n\r\nINCOMPLETE (1)\r\n  REQ_001             lulaby-core  not implemented\r\n0/1 complete \u00b7 1 incomplete \u00b7 FAIL\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V03_UTF8_BOM_DOCS_AND_CODE",
+      "engine": "reqstool_1_1_0",
+      "args": [
+        "status",
+        "--check-all-reqs-met",
+        "local",
+        "-p",
+        "reqstool"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 2203.746,
+      "stdout_excerpt": "Requirements status \u00b7 lulaby-core\r\n\r\nCOMPLETE (1)\r\n  REQ_001             lulaby-core\r\n\r\nINCOMPLETE (0)\r\n1/1 complete \u00b7 0 incomplete \u00b7 PASS\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V11_BROKEN_TRACE_LINK",
+      "engine": "reqstool_1_1_0",
+      "args": [
+        "validate",
+        "local",
+        "-p",
+        "reqstool"
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 2249.632,
+      "stdout_excerpt": "Validating reqstool setup \u00b7 lulaby-core\r\n\r\n\r\n\u2717 SVC '<lulaby-core:SVC_001>' refers to\r\n                                    non-existing requirement id: <lulaby-core:REQ_NONEXISTENT>\r\n\r\n\u26a0 lulaby-core:REQ_001    no SVC defined\r\n\r\n1 error \u00b7 1 warning\r\n\r\n",
+      "stderr_excerpt": "WARNING:reqstool.storage.database:SVC lulaby-core:SVC_001 references non-existent requirement lulaby-core:REQ_NONEXISTENT\r\n"
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "composed_throughline_smard_bridge",
+      "args": [
+        "init",
+        "--name",
+        "smard"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 307.224,
+      "stdout_excerpt": "initialised throughline project at <workspace>\r\nseeded a starter graph (INT/REQ/NFR/TEST/NG) and docs/overview.md \u2014 edit or delete freely; run `tl check` and `tl docs` to explore.\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "composed_throughline_smard_bridge",
+      "args": [
+        "ratify",
+        "INT-0001",
+        "--by",
+        "operator_sovereign"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 379.756,
+      "stdout_excerpt": "INT-0001 ratified by operator_sovereign\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "composed_throughline_smard_bridge",
+      "args": [
+        "ratify",
+        "REQ-0001",
+        "--by",
+        "operator_sovereign"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 377.26,
+      "stdout_excerpt": "REQ-0001 ratified by operator_sovereign\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "composed_throughline_smard_bridge",
+      "args": [
+        "ratify",
+        "NFR-0001",
+        "--by",
+        "operator_sovereign"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 373.311,
+      "stdout_excerpt": "NFR-0001 ratified by operator_sovereign\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "composed_throughline_smard_bridge",
+      "args": [
+        "ratify",
+        "TEST-0001",
+        "--by",
+        "operator_sovereign"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 371.278,
+      "stdout_excerpt": "TEST-0001 ratified by operator_sovereign\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "composed_throughline_smard_bridge",
+      "args": [
+        "ratify",
+        "NG-0001",
+        "--by",
+        "operator_sovereign"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 362.468,
+      "stdout_excerpt": "NG-0001 ratified by operator_sovereign\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "composed_throughline_smard_bridge",
+      "args": [
+        "review",
+        "--all-clean"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 321.352,
+      "stdout_excerpt": "marked 5 item(s) reviewed at current content\r\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "vector_id": "V05_WINDOWS_RECONCILE_STAMP_WORKFLOW",
+      "engine": "composed_throughline_smard_bridge",
+      "args": [
+        "check",
+        "--strict",
+        "--base",
+        ""
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 310.242,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "\r\ntl check \u00b7 smard\r\n  Items      5 live   non_goal 1 \u00b7 nfr 1 \u00b7 requirement 1 \u00b7 test 1 \u00b7 intent 1\r\n  Status     ratified 5\r\n  Links      3        implements 2 \u00b7 verifies 1\r\n  Grounding  3/3 non-root items trace to a root \u00b7 1/1 delivery roots served\r\n\r\nnot checked: transition legality and tombstone permanence \u2014 the baseline was disabled\r\n\r\n0 error(s), 0 warnin"
+    },
+    {
+      "vector_id": "V08_DOC_ADR_DRIFT",
+      "engine": "composed_throughline_smard_bridge",
+      "args": [
+        "check",
+        "--strict",
+        "--base",
+        ""
+      ],
+      "exit_code": 1,
+      "elapsed_ms": 280.533,
+      "stdout_excerpt": "[ERROR] REQ-0001     unreviewed       content changed since last review\r\n[ERROR] REQ-0001     ratified-stale   normative content changed since operator_sovereign ratified it \u2014 re-ratify to accept the new wording, or revert it\r\n[ERROR] REQ-0001     ratified-content-mismatch the content recorded on the signature by operator_sovereign does not reproduce its sta",
+      "stderr_excerpt": "\r\ntl check \u00b7 smard\r\n  Items      5 live   non_goal 1 \u00b7 nfr 1 \u00b7 requirement 1 \u00b7 test 1 \u00b7 intent 1\r\n  Status     ratified 5\r\n  Links      3        implements 2 \u00b7 verifies 1\r\n  Grounding  3/3 non-root items trace to a root \u00b7 1/1 delivery roots served\r\n\r\nnot checked: transition legality and tombstone permanence \u2014 the baseline was disabled\r\n\r\n3 error(s), 0 warnin"
+    }
+  ]
+}

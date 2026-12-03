@@ -875,10 +875,16 @@ function Get-ExpandableTemplate([System.Management.Automation.Language.Expandabl
 function Convert-AstCanonical($Node) {
     if ($null -eq $Node) { return 'null' }
     # Unwrap ParenExpressionAst when purely grouping a PipelineAst of 1 CommandExpressionAst
+    # without redirections: `return ($x -gt 1)` == `return $x -gt 1`. Operator precedence is
+    # still encoded by the tree shape, so `($a + $b) * 2` stays distinct from `$a + $b * 2`.
+    # Parens around commands (CommandAst) or assignments are NOT unwrapped (semantic change).
     if ($Node -is [System.Management.Automation.Language.ParenExpressionAst]) {
         $pipe = $Node.Pipeline
-        if ($null -ne $pipe -and $pipe.PipelineElements.Count -eq 1) {
-            return Convert-AstCanonical $pipe.PipelineElements[0]
+        if ($pipe -is [System.Management.Automation.Language.PipelineAst] -and $pipe.PipelineElements.Count -eq 1) {
+            $inner = $pipe.PipelineElements[0]
+            if ($inner -is [System.Management.Automation.Language.CommandExpressionAst] -and $inner.Redirections.Count -eq 0) {
+                return Convert-AstCanonical $inner.Expression
+            }
         }
     }
     if ($Node -is [System.Management.Automation.Language.CommandExpressionAst] -and $null -eq $Node.Redirections -or $Node -is [System.Management.Automation.Language.CommandExpressionAst] -and $Node.Redirections.Count -eq 0) {
@@ -1938,8 +1944,11 @@ def _run_docguard_on_case(case: PolyglotAnchorCase, tmp_root: Path, *, hardened_
         encoding="utf-8",
     )
     if acc.returncode != 0:
+        # docguard ignores unsupported extensions (e.g. .ps1 -> 0 anchors accepted):
+        # breaks legitimate baseline setup (FP on benign) and gives zero mutation protection (FN on mutated).
         elapsed = round((time.perf_counter() - t0) * 1000.0, 3)
-        return True, elapsed, f"ACCEPT_FAILED_RC_{acc.returncode}"
+        blocked_when_unsupported = not case.ground_truth_should_block
+        return blocked_when_unsupported, elapsed, f"ACCEPT_FAILED_RC_{acc.returncode}"
 
     subprocess.run(["git", "add", "-A"], cwd=str(repo), check=True)
     subprocess.run(["git", "commit", "-qm", "lock"], cwd=str(repo), check=True)

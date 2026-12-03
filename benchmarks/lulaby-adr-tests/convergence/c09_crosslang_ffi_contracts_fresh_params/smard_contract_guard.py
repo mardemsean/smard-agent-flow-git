@@ -28,6 +28,7 @@ Covers:
 from __future__ import annotations
 
 import ast
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -62,11 +63,31 @@ EXE_SUFFIX = ".exe" if sys.platform == "win32" else ""
 CMD_SUFFIX = ".cmd" if sys.platform == "win32" else ""
 
 OASDIFF_BIN = BENCH_ROOT / ".bench-tools" / "s09" / f"oasdiff{EXE_SUFFIX}"
-NODE_BIN_DIR = BENCH_ROOT / ".bench-tools" / "s09" / "node" / "node_modules" / ".bin"
+NODE_MODULES_DIR = BENCH_ROOT / ".bench-tools" / "s09" / "node" / "node_modules"
+NODE_BIN_DIR = NODE_MODULES_DIR / ".bin"
 TSC_BIN = NODE_BIN_DIR / f"tsc{CMD_SUFFIX}"
+TSC_JS = NODE_MODULES_DIR / "typescript" / "bin" / "tsc"
 PYRIGHT_BIN = NODE_BIN_DIR / f"pyright{CMD_SUFFIX}"
+PYRIGHT_JS = NODE_MODULES_DIR / "pyright" / "index.js"
+NODE_EXE = shutil.which("node")
 OPA_BIN = BENCH_ROOT / ".bench-tools" / "s07" / f"opa{EXE_SUFFIX}"
 OSV_BIN = BENCH_ROOT / ".bench-tools" / "s07" / f"osv-scanner{EXE_SUFFIX}"
+
+
+def _build_pyright_cmd(*args: str) -> list[str] | None:
+    if NODE_EXE and PYRIGHT_JS.is_file():
+        return [NODE_EXE, str(PYRIGHT_JS), *args]
+    if PYRIGHT_BIN.is_file():
+        return [str(PYRIGHT_BIN), *args]
+    return None
+
+
+def _build_tsc_cmd(*args: str) -> list[str] | None:
+    if NODE_EXE and TSC_JS.is_file():
+        return [NODE_EXE, str(TSC_JS), *args]
+    if TSC_BIN.is_file():
+        return [str(TSC_BIN), *args]
+    return None
 HERMETIC_CAPS = S07_DIR / "capabilities_hermetic.json"
 OFFICIAL_REGO = PROTOCOL_DIR / "policy" / "smard_pr_gate.rego"
 
@@ -395,12 +416,57 @@ def _flatten_openapi_to_dict(norm_spec: Path, oasdiff_bin: Path) -> tuple[dict[s
     return None, "flatten_non_object"
 
 
+def _resolve_local_ref(
+    obj: Any,
+    root_doc: dict[str, Any],
+    _depth: int = 0,
+) -> Any:
+    """Resolve local JSON Pointer `$ref` (`#/components/...`) with cycle protection."""
+    if _depth > 16 or not isinstance(obj, dict):
+        return obj
+    ref = obj.get("$ref")
+    if not isinstance(ref, str) or not ref.startswith("#/"):
+        return obj
+    cur: Any = root_doc
+    for part in ref[2:].split("/"):
+        key = part.replace("~1", "/").replace("~0", "~")
+        if isinstance(cur, dict) and key in cur:
+            cur = cur[key]
+        else:
+            return obj
+    return _resolve_local_ref(cur, root_doc, _depth + 1)
+
+
+def _load_openapi_doc_for_structural_audit(
+    norm_spec: Path,
+    oasdiff_bin: Path,
+) -> tuple[dict[str, Any] | None, str]:
+    """Load normalized OpenAPI spec as dict; fast-path pure JSON without `allOf`, else `oasdiff flatten`."""
+    if norm_spec.suffix.lower() == ".json":
+        try:
+            raw_text = norm_spec.read_text(encoding="utf-8")
+            if '"allOf"' not in raw_text:
+                parsed = json.loads(raw_text)
+                if isinstance(parsed, dict):
+                    return parsed, ""
+        except Exception:
+            pass
+    return _flatten_openapi_to_dict(norm_spec, oasdiff_bin)
+
+
 def _audit_2xx_response_schemas(
     base_schema: Any,
     rev_schema: Any,
+    base_doc: dict[str, Any],
+    rev_doc: dict[str, Any],
     schema_path: str,
     issues: list[dict[str, Any]],
+    _depth: int = 0,
 ) -> None:
+    if _depth > 16:
+        return
+    base_schema = _resolve_local_ref(base_schema, base_doc)
+    rev_schema = _resolve_local_ref(rev_schema, rev_doc)
     if not isinstance(base_schema, dict) or not isinstance(rev_schema, dict):
         return
 
@@ -440,10 +506,26 @@ def _audit_2xx_response_schemas(
     if isinstance(b_props, dict) and isinstance(r_props, dict):
         for prop_name, b_sub in b_props.items():
             if prop_name in r_props:
-                _audit_2xx_response_schemas(b_sub, r_props[prop_name], f"{schema_path}.properties.{prop_name}", issues)
+                _audit_2xx_response_schemas(
+                    b_sub,
+                    r_props[prop_name],
+                    base_doc,
+                    rev_doc,
+                    f"{schema_path}.properties.{prop_name}",
+                    issues,
+                    _depth + 1,
+                )
 
     if isinstance(base_schema.get("items"), dict) and isinstance(rev_schema.get("items"), dict):
-        _audit_2xx_response_schemas(base_schema["items"], rev_schema["items"], f"{schema_path}.items", issues)
+        _audit_2xx_response_schemas(
+            base_schema["items"],
+            rev_schema["items"],
+            base_doc,
+            rev_doc,
+            f"{schema_path}.items",
+            issues,
+            _depth + 1,
+        )
 
 
 def _has_sunset_marker(op_obj: dict[str, Any], path_item: dict[str, Any]) -> bool:
@@ -514,8 +596,19 @@ def verify_openapi_contract_guard(
             except json.JSONDecodeError:
                 issues.append({"id": "unparsed_oasdiff_output", "text": out_str[:300]})
 
-        base_doc, b_err = _flatten_openapi_to_dict(norm_base, oasdiff_bin)
-        rev_doc, r_err = _flatten_openapi_to_dict(norm_rev, oasdiff_bin)
+        # Fail-fast when `oasdiff breaking` already flagged breaking changes
+        if proc.returncode != 0:
+            return {
+                "returncode": 1,
+                "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                "oasdiff_returncode": proc.returncode,
+                "bom_normalized": bool(enc_base["utf8_bom"] or enc_rev["utf8_bom"]),
+                "issue_ids": [str(i.get("id", "unknown")) for i in issues],
+                "issues": issues,
+            }
+
+        base_doc, b_err = _load_openapi_doc_for_structural_audit(norm_base, oasdiff_bin)
+        rev_doc, r_err = _load_openapi_doc_for_structural_audit(norm_rev, oasdiff_bin)
         if base_doc is None or rev_doc is None:
             return {
                 "returncode": 2,
@@ -575,10 +668,13 @@ def verify_openapi_contract_guard(
 
                 b_resps = b_op.get("responses") if isinstance(b_op.get("responses"), dict) else {}
                 r_resps = r_op.get("responses") if isinstance(r_op.get("responses"), dict) else {}
-                for status_code, b_resp in b_resps.items():
-                    if not str(status_code).startswith("2") or not isinstance(b_resp, dict):
+                for status_code, b_resp_raw in b_resps.items():
+                    if not str(status_code).startswith("2"):
                         continue
-                    r_resp = r_resps.get(status_code)
+                    b_resp = _resolve_local_ref(b_resp_raw, base_doc)
+                    if not isinstance(b_resp, dict):
+                        continue
+                    r_resp = _resolve_local_ref(r_resps.get(status_code), rev_doc)
                     if not isinstance(r_resp, dict):
                         structural_issues.append(
                             {"id": "response-2xx-status-removed", "path": path_key, "method": method_lower, "status": status_code}
@@ -603,6 +699,8 @@ def verify_openapi_contract_guard(
                         _audit_2xx_response_schemas(
                             b_media.get("schema"),
                             r_media.get("schema"),
+                            base_doc,
+                            rev_doc,
                             f"{method_lower.upper()} {path_key} [{status_code}]",
                             structural_issues,
                         )
@@ -1124,7 +1222,7 @@ def _has_attr_prefix(attrs: list[str], prefixes: tuple[str, ...]) -> bool:
 
 
 def _extract_attr_string_kv(attrs: list[str], target_macros: tuple[str, ...], key: str) -> str | None:
-    pat = re.compile(rf"""\b{re.escape(key)}\s*=\s*"([^"]+)"""")
+    pat = re.compile(rf'\b{re.escape(key)}\s*=\s*"([^"]+)"')
     for a in attrs:
         s = a.strip()
         if any(s == m or s.startswith(f"{m}(") for m in target_macros):
@@ -2228,32 +2326,13 @@ def verify_ffi_contract_guard(
             "stages": res.get("stages", {}),
         }
 
-    # Semantic PyO3 and/or NAPI-RS verification
+    # Semantic PyO3 and/or NAPI-RS verification (surface AST first, then real compilers/typecheckers)
     scratch = _new_scratch_dir("ffi")
     failures: list[str] = []
     stages: dict[str, Any] = {}
     try:
-        if run_rustc:
-            t_rs = time.perf_counter()
-            sanitized_rs = scratch / "rustc_check.rs"
-            sanitized_rs.write_text(_strip_proc_macro_attrs_for_rustc(rs_text), encoding="utf-8")
-            out_dir = scratch / "out"
-            out_dir.mkdir(parents=True, exist_ok=True)
-            proc_rs = subprocess.run(
-                ["rustc", "--crate-type", "lib", "--edition", "2021", str(sanitized_rs), "--out-dir", str(out_dir)],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                check=False,
-            )
-            stages["rustc"] = {
-                "returncode": proc_rs.returncode,
-                "elapsed_ms": round((time.perf_counter() - t_rs) * 1000.0, 2),
-                "stderr": proc_rs.stderr.strip()[:400],
-            }
-            if proc_rs.returncode != 0:
-                failures.append("rustc_compile_failed")
+        pyo3_drifts: list[str] = []
+        napi_drifts: list[str] = []
 
         if has_pyo3:
             pyi_path = project_root / "bindings" / f"{crate_name}.pyi"
@@ -2267,51 +2346,79 @@ def verify_ffi_contract_guard(
             stages["pyo3_contract"] = {"drift_count": len(pyo3_drifts), "drifts": pyo3_drifts}
             failures.extend(pyo3_drifts)
 
-            pyright_cfg = project_root / "pyrightconfig.json"
-            if run_typecheckers and pyright_cfg.is_file() and PYRIGHT_BIN.is_file():
-                t_py = time.perf_counter()
-                proc_py = subprocess.run(
-                    [str(PYRIGHT_BIN), "-p", str(pyright_cfg)],
-                    cwd=str(project_root),
-                    capture_output=True,
-                    text=True,
-                    encoding="utf-8",
-                    errors="replace",
-                    check=False,
-                )
-                stages["pyright"] = {
-                    "returncode": proc_py.returncode,
-                    "elapsed_ms": round((time.perf_counter() - t_py) * 1000.0, 2),
-                    "diagnostics": (proc_py.stdout + "\n" + proc_py.stderr).strip()[:400],
-                }
-                if proc_py.returncode != 0:
-                    failures.append("pyright_consumer_type_mismatch")
-
         if has_napi:
             dts_path = project_root / "bindings" / f"{crate_name}.d.ts"
             napi_drifts = verify_napi_surface(items, dts_path, strict_stub_hygiene=strict_stub_hygiene)
             stages["napi_contract"] = {"drift_count": len(napi_drifts), "drifts": napi_drifts}
             failures.extend(napi_drifts)
 
-            ts_cfg = project_root / "tsconfig.json"
-            if run_typecheckers and ts_cfg.is_file() and TSC_BIN.is_file():
-                t_ts = time.perf_counter()
-                proc_ts = subprocess.run(
-                    [str(TSC_BIN), "-p", str(ts_cfg), "--noEmit", "--pretty", "false"],
-                    cwd=str(project_root),
+        # Invoke real rustc / pyright / tsc in parallel whenever semantic surface contract passed
+        if not failures:
+            tasks: list[tuple[str, list[str], Path | None, str]] = []
+            if run_rustc:
+                sanitized_rs = scratch / "rustc_check.rs"
+                sanitized_rs.write_text(_strip_proc_macro_attrs_for_rustc(rs_text), encoding="utf-8")
+                out_dir = scratch / "out"
+                out_dir.mkdir(parents=True, exist_ok=True)
+                tasks.append(
+                    (
+                        "rustc",
+                        [
+                            "rustc",
+                            "--crate-type",
+                            "lib",
+                            "--edition",
+                            "2021",
+                            "--emit=metadata",
+                            str(sanitized_rs),
+                            "--out-dir",
+                            str(out_dir),
+                        ],
+                        None,
+                        "rustc_compile_failed",
+                    )
+                )
+            if has_pyo3 and run_typecheckers:
+                pyright_cfg = project_root / "pyrightconfig.json"
+                py_cmd = _build_pyright_cmd("-p", str(pyright_cfg)) if pyright_cfg.is_file() else None
+                if py_cmd:
+                    tasks.append(("pyright", py_cmd, project_root, "pyright_consumer_type_mismatch"))
+            if has_napi and run_typecheckers:
+                ts_cfg = project_root / "tsconfig.json"
+                ts_cmd = _build_tsc_cmd("-p", str(ts_cfg), "--noEmit", "--pretty", "false") if ts_cfg.is_file() else None
+                if ts_cmd:
+                    tasks.append(("tsc", ts_cmd, project_root, "tsc_consumer_type_mismatch"))
+
+            def _exec_stage(spec: tuple[str, list[str], Path | None, str]) -> tuple[str, dict[str, Any], str | None]:
+                name, cmd_args, cwd_dir, fail_code = spec
+                ts0 = time.perf_counter()
+                proc = subprocess.run(
+                    cmd_args,
+                    cwd=str(cwd_dir) if cwd_dir is not None else None,
                     capture_output=True,
                     text=True,
                     encoding="utf-8",
                     errors="replace",
                     check=False,
                 )
-                stages["tsc"] = {
-                    "returncode": proc_ts.returncode,
-                    "elapsed_ms": round((time.perf_counter() - t_ts) * 1000.0, 2),
-                    "diagnostics": (proc_ts.stdout + "\n" + proc_ts.stderr).strip()[:400],
+                diag = (proc.stderr if name == "rustc" else (proc.stdout + "\n" + proc.stderr)).strip()[:400]
+                info = {
+                    "returncode": proc.returncode,
+                    "elapsed_ms": round((time.perf_counter() - ts0) * 1000.0, 2),
+                    "stderr" if name == "rustc" else "diagnostics": diag,
                 }
-                if proc_ts.returncode != 0:
-                    failures.append("tsc_consumer_type_mismatch")
+                return name, info, (fail_code if proc.returncode != 0 else None)
+
+            if len(tasks) > 1:
+                with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+                    stage_results = list(pool.map(_exec_stage, tasks))
+            else:
+                stage_results = [_exec_stage(t) for t in tasks]
+
+            for name, info, fail_code in stage_results:
+                stages[name] = info
+                if fail_code:
+                    failures.append(fail_code)
 
         mode = "hybrid_pyo3_napi" if (has_pyo3 and has_napi) else ("pyo3" if has_pyo3 else "napi")
         return {

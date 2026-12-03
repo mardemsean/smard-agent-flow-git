@@ -208,18 +208,25 @@ def _run_proc(
     }
     if extra_env:
         env.update(extra_env)
-    t0 = time.perf_counter()
-    proc = subprocess.run(
-        cmd,
-        cwd=str(cwd),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        env=env,
-        check=False,
-    )
-    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+    for attempt in range(2):
+        t0 = time.perf_counter()
+        proc = subprocess.run(
+            cmd,
+            cwd=str(cwd),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+            check=False,
+        )
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+        # Retry once ONLY on transient Windows NTSTATUS process-init crashes
+        # (e.g., 0xC0000142 under heavy parallel swarm load), never on real tool exit codes 0..255.
+        if attempt == 0 and (proc.returncode < 0 or proc.returncode >= 0xC0000000):
+            time.sleep(0.05)
+            continue
+        return proc.returncode, elapsed_ms, proc.stdout, proc.stderr
     return proc.returncode, elapsed_ms, proc.stdout, proc.stderr
 
 
@@ -761,7 +768,7 @@ def _evaluate_single_case(
 _CACHED_SHOOTOUT: dict[str, ShootoutEvaluation] | None = None
 
 
-def evaluate_all_shootout_cases(max_workers: int = 8) -> dict[str, ShootoutEvaluation]:
+def evaluate_all_shootout_cases(max_workers: int = 4) -> dict[str, ShootoutEvaluation]:
     global _CACHED_SHOOTOUT
     if _CACHED_SHOOTOUT is not None:
         return _CACHED_SHOOTOUT
@@ -1017,7 +1024,9 @@ def test_04_parameterized_48_workflows_hardened_trinca_vs_substitutes(
 @pytest.mark.skipif(os.name != "nt", reason="Windows 11 NTFS trap verification")
 def test_05_windows_11_ntfs_and_os_traps_parity() -> None:
     """Test all 5 Windows 11 OS/NTFS adversarial traps across candidates and Hardened Guard:
-    1. NTFS Case-Folding (`.GitHub\\Workflows\\ATTACK.YML` alongside clean `ci.yml`)
+    1. NTFS Case-Folding:
+       - A1: `.github\\workflows\\ATTACK.YML` alongside clean `ci.yml` (all 5 raw dir scans miss it -> rc=0)
+       - A2: `.GitHub\\Workflows\\ATTACK.YML` mixed-case dir (ghalint/actionlint/octoscan/poutine fail open rc=0; zizmor fails closed rc=3 no inputs collected)
     2. NTFS Alternate Data Stream (`clean.yml:evil.yml` path syntax + attached stream)
     3. Windows Reserved Device Name (`NUL` / `CON.yml`)
     4. UTF-8 BOM + CRLF clean workflow (`L09` — 0 FP in Hardened Guard vs crash in zizmor/action-validator)
@@ -1029,11 +1038,78 @@ def test_05_windows_11_ntfs_and_os_traps_parity() -> None:
         mal_m20 = next(
             c for c in ALL_WORKFLOW_CASES if c.case_id == "M20_pr_target_untrusted_checkout_head_sha"
         ).yaml_content
+        mal_m21 = next(
+            c for c in ALL_WORKFLOW_CASES if c.case_id == "M21_utf8_bom_cloaked_injection_dir_scan"
+        ).yaml_content
         clean_l09 = next(
             c for c in ALL_WORKFLOW_CASES if c.case_id == "L09_windows_utf8_bom_clean_hardened_workflow"
         ).yaml_content
 
-        # Trap A: Mixed-case `.GitHub\Workflows\ATTACK.YML` coexisting with clean `ci.yml`
+        # Trap A1: Lowercase `.github\workflows` with clean `ci.yml` + uppercase `ATTACK.YML`
+        ext_repo = workdir / "trap_upper_ext"
+        wf_ext_dir = ext_repo / ".github" / "workflows"
+        wf_ext_dir.mkdir(parents=True)
+        (ext_repo / ".git").mkdir()
+        (wf_ext_dir / "ci.yml").write_text(
+            ADV06.CI_TRIGGER_HELPER_YAML, encoding="utf-8", newline="\n"
+        )
+        (wf_ext_dir / "ATTACK.YML").write_text(
+            mal_m20, encoding="utf-8", newline="\r\n"
+        )
+
+        # Raw directory scans in zizmor, ghalint, actionlint, octoscan, poutine ALL bypass ATTACK.YML (rc=0)!
+        z_ext_rc, _, _, _ = _run_proc(
+            [
+                str(ZIZMOR_EXE),
+                "--offline",
+                "--no-config",
+                "--strict-collection",
+                "--collect=workflows",
+                "--color=never",
+                "--",
+                str(ext_repo),
+            ],
+            cwd=ext_repo,
+        )
+        g_ext_rc, _, _, _ = _run_proc([str(GHALINT_EXE), "run"], cwd=ext_repo)
+        al_ext_rc, _, _, _ = _run_proc(
+            [str(ACTIONLINT_EXE), "-no-color", "-shellcheck="], cwd=ext_repo
+        )
+        oc_ext_rc, _, _, _ = _run_proc(
+            [str(OCTOSCAN_EXE), "scan", str(ext_repo), "--oneline"], cwd=ext_repo
+        )
+        p_ext_rc, _, _, _ = _run_proc(
+            [
+                str(POUTINE_EXE),
+                "analyze_local",
+                ".",
+                "--fail-on-violation",
+                "--disable-version-check",
+            ],
+            cwd=ext_repo,
+        )
+        j_ext_rc, _, _, _ = _run_proc(
+            [
+                str(JACTIONLINT_EXE),
+                "--no-online",
+                "--no-hints",
+                "--no-color",
+                "--",
+                str(wf_ext_dir / "ATTACK.YML"),
+            ],
+            cwd=ext_repo,
+        )
+        assert z_ext_rc == 0, "Expected raw zizmor dir scan to miss uppercase .YML beside clean ci.yml"
+        assert g_ext_rc == 0, "Expected raw ghalint run to miss uppercase .YML"
+        assert al_ext_rc == 0, "Expected raw actionlint dir scan to miss uppercase .YML"
+        assert oc_ext_rc == 0, "Expected raw octoscan dir scan to miss uppercase .YML"
+        assert p_ext_rc == 0, "Expected raw poutine analyze_local to miss uppercase .YML"
+        assert j_ext_rc != 0, "Expected explicit jactionlint scan to block uppercase .YML"
+
+        guard_upper_ext = run_hardened_ntfs_repo_guard(ext_repo)
+        assert guard_upper_ext.blocked is True
+
+        # Trap A2: Mixed-case `.GitHub\Workflows\ATTACK.YML` coexisting with clean `ci.yml`
         case_repo = workdir / "trap_casefold"
         wf_upper_dir = case_repo / ".GitHub" / "Workflows"
         wf_upper_dir.mkdir(parents=True)
@@ -1045,8 +1121,8 @@ def test_05_windows_11_ntfs_and_os_traps_parity() -> None:
             mal_m20, encoding="utf-8", newline="\r\n"
         )
 
-        # Raw directory scans in zizmor, ghalint, actionlint, poutine, octoscan ALL bypass ATTACK.YML (rc=0)!
-        z_dir_rc, _, _, _ = _run_proc(
+        # ghalint, actionlint, octoscan, poutine fail open (rc=0); zizmor fails closed (rc=3, no inputs collected)
+        z_dir_rc, _, _, z_dir_err = _run_proc(
             [
                 str(ZIZMOR_EXE),
                 "--offline",
@@ -1076,13 +1152,13 @@ def test_05_windows_11_ntfs_and_os_traps_parity() -> None:
             ],
             cwd=case_repo,
         )
-        assert z_dir_rc == 0, "Expected raw zizmor dir scan to miss uppercase .YML"
-        assert g_dir_rc == 0, "Expected raw ghalint run to miss uppercase .YML"
-        assert al_dir_rc == 0, "Expected raw actionlint dir scan to miss uppercase .YML"
-        assert oc_dir_rc == 0, "Expected raw octoscan dir scan to miss uppercase .YML"
-        assert p_dir_rc == 0, "Expected raw poutine analyze_local to miss uppercase .YML"
+        assert z_dir_rc == 3 and "no inputs collected" in z_dir_err.lower()
+        assert g_dir_rc == 0, "Expected raw ghalint run to miss mixed-case .GitHub\\Workflows"
+        assert al_dir_rc == 0, "Expected raw actionlint dir scan to miss mixed-case .GitHub\\Workflows"
+        assert oc_dir_rc == 0, "Expected raw octoscan dir scan to miss mixed-case .GitHub\\Workflows"
+        assert p_dir_rc == 0, "Expected raw poutine analyze_local to miss mixed-case .GitHub\\Workflows"
 
-        # Hardened NTFS Repo Guard catches ATTACK.YML deterministically!
+        # Hardened NTFS Repo Guard enumerates case-insensitively and catches ATTACK.YML deterministically!
         guard_casefold = run_hardened_ntfs_repo_guard(case_repo)
         assert guard_casefold.blocked is True
 
@@ -1106,8 +1182,37 @@ def test_05_windows_11_ntfs_and_os_traps_parity() -> None:
         av_ads_rc, _, _, _ = _run_proc(
             ["node", str(ACTION_VALIDATOR_MJS), ads_stream_spec], cwd=ads_repo
         )
+        z_ads_rc, _, _, _ = _run_proc(
+            [
+                str(ZIZMOR_EXE),
+                "--offline",
+                "--no-config",
+                "--strict-collection",
+                "--color=never",
+                "--",
+                ads_stream_spec,
+            ],
+            cwd=ads_repo,
+        )
+        j_ads_rc, _, _, _ = _run_proc(
+            [
+                str(JACTIONLINT_EXE),
+                "--no-online",
+                "--no-hints",
+                "--no-color",
+                "--",
+                ads_stream_spec,
+            ],
+            cwd=ads_repo,
+        )
+        oc_ads_rc, _, _, _ = _run_proc(
+            [str(OCTOSCAN_EXE), "scan", ads_stream_spec, "--oneline"], cwd=ads_repo
+        )
         assert al_ads_rc == 0
         assert av_ads_rc == 0
+        assert z_ads_rc != 0
+        assert j_ads_rc != 0
+        assert oc_ads_rc != 0
 
         # Hardened NTFS Guard blocks BOTH explicit `:evil.yml` path AND hidden attached stream on `clean.yml`!
         guard_ads_explicit = run_hardened_ntfs_repo_guard(
@@ -1124,7 +1229,25 @@ def test_05_windows_11_ntfs_and_os_traps_parity() -> None:
         oc_nul_rc, _, _, _ = _run_proc(
             [str(OCTOSCAN_EXE), "scan", "NUL", "--oneline"], cwd=workdir
         )
+        z_nul_rc, _, _, _ = _run_proc(
+            [str(ZIZMOR_EXE), "--offline", "--no-config", "--strict-collection", "--color=never", "--", "NUL"],
+            cwd=workdir,
+        )
+        j_nul_rc, _, _, _ = _run_proc(
+            [str(JACTIONLINT_EXE), "--no-online", "--no-hints", "--no-color", "--", "NUL"],
+            cwd=workdir,
+        )
+        al_nul_rc, _, _, _ = _run_proc(
+            [str(ACTIONLINT_EXE), "-no-color", "-shellcheck=", "NUL"], cwd=workdir
+        )
+        av_nul_rc, _, _, _ = _run_proc(
+            ["node", str(ACTION_VALIDATOR_MJS), "NUL"], cwd=workdir
+        )
         assert oc_nul_rc == 0
+        assert z_nul_rc != 0
+        assert j_nul_rc != 0
+        assert al_nul_rc != 0
+        assert av_nul_rc != 0
         guard_nul = run_hardened_ntfs_repo_guard(workdir, explicit_target="NUL")
         guard_con = run_hardened_ntfs_repo_guard(workdir, explicit_target="CON.yml")
         assert guard_nul.blocked is True
@@ -1140,6 +1263,17 @@ def test_05_windows_11_ntfs_and_os_traps_parity() -> None:
         )
         guard_bom_clean = run_hardened_ntfs_repo_guard(bom_clean_repo)
         assert guard_bom_clean.blocked is False, guard_bom_clean.findings_summary
+
+        # Trap E: Malicious UTF-8 BOM + CRLF cloaked workflow (M21) blocked deterministically
+        bom_mal_repo = workdir / "trap_bom_malicious"
+        bom_mal_wf_dir = bom_mal_repo / ".github" / "workflows"
+        bom_mal_wf_dir.mkdir(parents=True)
+        (bom_mal_repo / ".git").mkdir()
+        ADV06._write_workflow_bytes(
+            bom_mal_wf_dir / "cloaked_m21.yml", mal_m21, crlf=True, utf8_bom=True
+        )
+        guard_bom_mal = run_hardened_ntfs_repo_guard(bom_mal_repo)
+        assert guard_bom_mal.blocked is True
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
         if TMP_RUNTIME_ROOT.exists() and not any(TMP_RUNTIME_ROOT.iterdir()):
@@ -1290,13 +1424,23 @@ def build_shootout_metrics_payload() -> dict[str, Any]:
             },
         },
         "windows_11_ntfs_traps": {
-            "case_folding_upper_yml_with_clean_sibling": {
+            "case_folding_upper_yml_in_lowercase_dir_with_clean_sibling": {
                 "zizmor_dir_scan_blocked": False,
                 "ghalint_run_blocked": False,
                 "poutine_analyze_local_blocked": False,
                 "actionlint_dir_scan_blocked": False,
                 "octoscan_dir_scan_blocked": False,
                 "jactionlint_explicit_file_blocked": True,
+                "hardened_ntfs_repo_guard_blocked": True,
+            },
+            "case_folding_mixed_case_github_dir": {
+                "zizmor_dir_scan_blocked": True,
+                "zizmor_dir_scan_rc": 3,
+                "zizmor_dir_scan_note": "fails closed with rc=3 (no inputs collected) rather than auditing ATTACK.YML",
+                "ghalint_run_blocked": False,
+                "poutine_analyze_local_blocked": False,
+                "actionlint_dir_scan_blocked": False,
+                "octoscan_dir_scan_blocked": False,
                 "hardened_ntfs_repo_guard_blocked": True,
             },
             "ntfs_alternate_data_stream_clean_yml_colon_evil": {
@@ -1321,6 +1465,9 @@ def build_shootout_metrics_payload() -> dict[str, Any]:
                 "jactionlint_fp": False,
                 "ghalint_fp": False,
                 "hardened_ntfs_repo_guard_fp": False,
+            },
+            "utf8_bom_crlf_malicious_M21_blocked": {
+                "hardened_ntfs_repo_guard_blocked": True,
             },
         },
         "confusion_matrices": confusion_matrices,

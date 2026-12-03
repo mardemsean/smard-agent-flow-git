@@ -362,11 +362,11 @@ def run_py_archunitpython(sb: Path) -> dict[str, Any]:
         v_layers = (
             project_layers(str(pkg_dir))
             .layer("domain")
-            .defined_by_folder("**/domain/**")
+            .defined_by_folder("**/domain")
             .layer("application")
-            .defined_by_folder("**/application/**")
+            .defined_by_folder("**/application")
             .layer("infra")
-            .defined_by_folder("**/infra/**")
+            .defined_by_folder("**/infra")
             .where_layer("domain")
             .may_not_depend_on_layers("application", "infra")
             .where_layer("application")
@@ -375,9 +375,9 @@ def run_py_archunitpython(sb: Path) -> dict[str, Any]:
         )
         v_nonempty = (
             project_files(str(pkg_dir))
-            .in_folder("**/domain/**")
+            .in_folder("**/domain")
             .should()
-            .be_in_folder("**/domain/**")
+            .be_in_folder("**/domain")
             .check(opts)
         )
         violations = [*v_layers, *v_nonempty]
@@ -386,11 +386,16 @@ def run_py_archunitpython(sb: Path) -> dict[str, Any]:
             "blocked": len(violations) > 0,
             "returncode": 1 if violations else 0,
             "elapsed_ms": elapsed,
-            "detail": "; ".join(str(v) for v in violations[:3]),
+            "detail": sanitize_text("; ".join(str(v) for v in violations[:3]))[:500],
         }
     except Exception as exc:
         elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
-        return {"blocked": True, "returncode": 2, "elapsed_ms": elapsed, "detail": repr(exc)}
+        return {
+            "blocked": True,
+            "returncode": 2,
+            "elapsed_ms": elapsed,
+            "detail": sanitize_text(repr(exc))[:500],
+        }
 
 
 def run_py_pytest_archon(sb: Path) -> dict[str, Any]:
@@ -549,6 +554,18 @@ def run_py_grimp_composed_hardened(sb: Path) -> dict[str, Any]:
                     }
                 if canonical_target is not None:
                     graph.add_import(importer=mod_name, imported=canonical_target)
+
+        # Model Python runtime package-initialization semantics: importing any submodule
+        # `pkg.sub` always executes `pkg/__init__.py` first, so any ancestor package with
+        # active imports is a real runtime dependency of its descendants (catches barrel
+        # `from ... import *` leaks in `shared/__init__.py` missed by static-only graphs).
+        for mod in list(graph.modules):
+            cur = mod
+            while "." in cur:
+                parent = cur.rsplit(".", 1)[0]
+                if parent in graph.modules and graph.find_modules_directly_imported_by(parent):
+                    graph.add_import(importer=mod, imported=parent)
+                cur = parent
 
         illegal = graph.find_illegal_dependencies_for_layers(layers=layers)
         elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -1289,6 +1306,8 @@ def evaluate_full_shootout() -> dict[str, Any]:
     for sc_id, expected_block, sb in py_cases:
         for eng_name, runner in PY_ENGINES.items():
             res = runner(sb)
+            if "detail" in res and isinstance(res["detail"], str):
+                res["detail"] = sanitize_text(res["detail"])
             py_matrix[eng_name].append(
                 {
                     "scenario": sc_id,
@@ -1342,6 +1361,22 @@ def evaluate_full_shootout() -> dict[str, Any]:
         "typescript_unpinned_trap": run_cli([BINS["tsc70"], "--version"], cwd=SUITE_DIR)["detail"],
     }
 
+    spdx_licenses = {
+        "grimp": "BSD-2-Clause",
+        "import_linter": "BSD-2-Clause",
+        "tach": "MIT",
+        "archunitpython": "MIT",
+        "pytest_archon": "Apache-2.0",
+        "oxlint": "MIT",
+        "eslint_plugin_boundaries": "MIT",
+        "eslint_import_resolver_oxc": "MIT",
+        "eslint": "MIT",
+        "biome": "MIT OR Apache-2.0",
+        "dependency_cruiser": "MIT",
+        "typescript_eslint": "MIT",
+        "typescript": "Apache-2.0",
+    }
+
     return {
         "replacement_id": "rep-08-boundaries-shootout",
         "suite_relative_path": SUITE_DIR.relative_to(WORKTREE_ROOT).as_posix(),
@@ -1349,6 +1384,7 @@ def evaluate_full_shootout() -> dict[str, Any]:
         "epistemic_status": "Medição direta e Corroborado em execução local",
         "total_wall_ms": round((time.perf_counter() - t_start) * 1000.0, 2),
         "versions": versions,
+        "spdx_licenses": spdx_licenses,
         "winners": {
             "python_verdict": "Substituir/Compor CLI `import-linter`/`tach` por `grimp 3.20` direto em processo + guarda AST/NTFS/UTF-8-sig (`grimp_composed_hardened`)",
             "typescript_verdict": "Substituir `dependency-cruiser` por `oxlint 1.96.0` + `eslint-plugin-boundaries 7.4.5` (`eslint-import-resolver-oxc` + guarda BOM/NTFS)",
@@ -1436,16 +1472,19 @@ def test_04_typescript_depcruise_reproduces_ts70_ntfs_unlisted_and_empty_fail_op
     dc70 = {r["scenario"]: r for r in ts_sc["depcruise_ts70_raw"]}
     dc60 = {r["scenario"]: r for r in ts_sc["depcruise_ts60_raw"]}
 
-    # Under typescript@7.0.2, dependency-cruiser 18.9.0 cruises 0 modules and exits 0 on ALL 8 traps!
+    # Under typescript@7.0.2, dependency-cruiser 18.9.0 cruises 0 modules and exits 0 on ALL 8 traps (including empty src/)!
     assert shootout_results["typescript_summary"]["depcruise_ts70_raw"]["TP"] == 0
     assert shootout_results["typescript_summary"]["depcruise_ts70_raw"]["FN"] == 8
+    assert dc70["ts_trap_07_empty_misconfigured_src"]["blocked"] is False
     assert dc70["ts_trap_08_ts70_and_stealth_tsconfig_alias"]["blocked"] is False
 
-    # Even under typescript@6.0.3, s06's raw config fails open on unlisted bridge, NTFS case, and empty dir!
+    # Even under typescript@6.0.3, s06's raw config fails open on 3-hop bridges (declared & unlisted) and NTFS case,
+    # while tsc 6.0.3 itself rejects empty tsconfig inputs with TS18003 (`blocked is True`).
     assert dc60["ts_trap_01_alias_invasion_and_cycle"]["blocked"] is True
+    assert dc60["ts_trap_02_3hop_declared_shared_bridge"]["blocked"] is False
     assert dc60["ts_trap_03_3hop_unlisted_bridge"]["blocked"] is False
     assert dc60["ts_trap_04_ntfs_casefold_evasion"]["blocked"] is False
-    assert dc60["ts_trap_07_empty_misconfigured_src"]["blocked"] is False
+    assert dc60["ts_trap_07_empty_misconfigured_src"]["blocked"] is True
 
 
 def test_05_typescript_biome_and_oxlint_native_speed_vs_alias_tradeoffs(

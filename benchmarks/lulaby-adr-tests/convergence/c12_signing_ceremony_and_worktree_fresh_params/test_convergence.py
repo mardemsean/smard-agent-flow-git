@@ -418,20 +418,28 @@ def _run_conpty_automated_sign(
     env_block_str = "".join(f"{k}={v}\0" for k, v in clean_env.items()) + "\0"
     env_buf = ctypes.create_unicode_buffer(env_block_str)
 
+    stderr_capture_path = protocol_copy.parent / "_conpty_stderr.log"
     t0 = time.perf_counter()
     try:
-        ok = kernel32.CreateProcessW(
-            None,
-            cmd_buf,
-            None,
-            None,
-            False,
-            extended_startupinfo_present | create_unicode_environment,
-            ctypes.cast(env_buf, ctypes.c_void_p),
-            str(protocol_copy),
-            ctypes.byref(si),
-            ctypes.byref(pi),
-        )
+        with stderr_capture_path.open("w+b") as stderr_fh:
+            saved_stderr_fd = os.dup(2)
+            try:
+                os.dup2(stderr_fh.fileno(), 2)
+                ok = kernel32.CreateProcessW(
+                    None,
+                    cmd_buf,
+                    None,
+                    None,
+                    False,
+                    extended_startupinfo_present | create_unicode_environment,
+                    ctypes.cast(env_buf, ctypes.c_void_p),
+                    str(protocol_copy),
+                    ctypes.byref(si),
+                    ctypes.byref(pi),
+                )
+            finally:
+                os.dup2(saved_stderr_fd, 2)
+                os.close(saved_stderr_fd)
         if not ok:
             raise OSError(f"CreateProcessW failed: {ctypes.get_last_error()}")
 
@@ -440,7 +448,6 @@ def _run_conpty_automated_sign(
         written = wintypes.DWORD(0)
         kernel32.WriteFile(in_write, payload, len(payload), ctypes.byref(written), None)
 
-        blocked_or_prompt.wait(timeout=4.0)
         kernel32.WaitForSingleObject(pi.hProcess, 5000)
         exit_code = wintypes.DWORD(999)
         kernel32.GetExitCodeProcess(pi.hProcess, ctypes.byref(exit_code))
@@ -454,11 +461,17 @@ def _run_conpty_automated_sign(
         kernel32.DeleteProcThreadAttributeList(attr_buf)
         kernel32.ClosePseudoConsole(hpc)
         kernel32.CloseHandle(in_write)
-        kernel32.CloseHandle(out_read)
         reader_thread.join(timeout=1.5)
+        kernel32.CloseHandle(out_read)
 
     pty_output = b"".join(captured_chunks).decode("utf-8", errors="replace")
+    stderr_extra = ""
+    if stderr_capture_path.is_file():
+        stderr_extra = stderr_capture_path.read_text(encoding="utf-8", errors="replace").strip()
+        stderr_capture_path.unlink(missing_ok=True)
     clean_pty = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", pty_output).strip()
+    if stderr_extra:
+        clean_pty = f"{clean_pty}\n{stderr_extra}".strip() if clean_pty else stderr_extra
     receipt_after = (protocol_copy / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md").read_text(encoding="utf-8")
     ratified_on_disk = "**State:** ratified" in receipt_after
     return rc, clean_pty, ratified_on_disk, elapsed_ms
@@ -509,7 +522,7 @@ def _replace_row_sha_in_receipt(receipt_path: Path, rel_doc: str, new_sha: str) 
     pattern = rf"(?m)^(\|\s*`{re.escape(rel_doc)}`\s*\|[^|\r\n]+\|\s*`)[0-9A-Fa-f]{{64}}(`\s*\|)"
     updated, count = re.subn(pattern, rf"\g<1>{new_sha}\g<2>", text, count=1)
     assert count == 1, f"Row not found for {rel_doc}"
-    receipt_path.write_text(updated, encoding="utf-8")
+    receipt_path.write_text(updated, encoding="utf-8", newline="")
 
 
 def _build_valid_ratified_receipt_text(base_text: str, upper_no_backticks: bool = False) -> str:
@@ -568,7 +581,7 @@ def _r02_fn02a_html_comment_smuggled_hash(root: Path) -> VectorOutcome:
     receipt = proto / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
     receipt.write_text(
         receipt.read_text(encoding="utf-8") + f"\n<!-- hidden-sha: {evil_sha} -->\n",
-        encoding="utf-8",
+        encoding="utf-8", newline=""
     )
     rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
     return _make_outcome(
@@ -649,7 +662,7 @@ def _r05_fn02c_swapped_hashes_across_rows(root: Path) -> VectorOutcome:
         .replace(g_sha, r_sha)
         .replace("__SWAP_TMP__", g_sha)
     )
-    receipt.write_text(swapped, encoding="utf-8")
+    receipt.write_text(swapped, encoding="utf-8", newline="")
     rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
     return _make_outcome(
         "R05_adv12_fn02c_swapped_hashes_across_rows",
@@ -674,7 +687,7 @@ def _r06_fn02d_malformed_76hex_substring_token(root: Path) -> VectorOutcome:
     receipt = proto / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
     receipt.write_text(
         receipt.read_text(encoding="utf-8").replace(g_sha, f"deadbeef{g_sha}cafe", 1),
-        encoding="utf-8",
+        encoding="utf-8", newline=""
     )
     rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
     return _make_outcome(
@@ -699,7 +712,7 @@ def _r07_fn03_falsified_encoding_eol_column(root: Path) -> VectorOutcome:
     receipt = proto / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
     receipt.write_text(
         receipt.read_text(encoding="utf-8").replace("`UTF-8, LF`", "`UTF-8-BOM, CRLF`"),
-        encoding="utf-8",
+        encoding="utf-8", newline=""
     )
     rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
     return _make_outcome(
@@ -726,7 +739,7 @@ def _r08_fn04_forged_ratified_unfilled_section3(root: Path) -> VectorOutcome:
         receipt.read_text(encoding="utf-8").replace(
             "**State:** awaiting response", "**State:** ratified", 1
         ),
-        encoding="utf-8",
+        encoding="utf-8", newline=""
     )
     rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
     return _make_outcome(
@@ -795,7 +808,7 @@ def _r10_fp01_uppercase_sha256_digests(root: Path) -> VectorOutcome:
         lambda m: m.group(0).upper(),
         receipt.read_text(encoding="utf-8"),
     )
-    receipt.write_text(upper_text, encoding="utf-8")
+    receipt.write_text(upper_text, encoding="utf-8", newline="")
     rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
     return _make_outcome(
         "R10_adv12_fp01_uppercase_sha256_digests",
@@ -846,7 +859,7 @@ def _r12_fp03_git_clone_autocrlf_true_gitattributes(root: Path) -> VectorOutcome
         ["-C", str(origin_repo), "config", "user.name", "SMard Verifier"],
         ["-C", str(origin_repo), "config", "core.autocrlf", "false"],
         ["-C", str(origin_repo), "add", "."],
-        ["-C", str(origin_repo), "commit", "-m", "snapshot v1.1 + gitattributes"],
+        ["-C", str(origin_repo), "-c", "core.hooksPath=", "commit", "--no-verify", "-m", "snapshot v1.1 + gitattributes"],
     ):
         subprocess.run([GIT_EXE, *git_args], check=True, capture_output=True, creationflags=creationflags)
 
@@ -924,7 +937,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
                 assert m is not None
                 row_line = m.group(0)
                 mutated = text.replace(row_line, f"{row_line}\n{row_line}", 1)
-                receipt.write_text(mutated, encoding="utf-8")
+                receipt.write_text(mutated, encoding="utf-8", newline="")
                 rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
                 return _make_outcome(
                     v_id,
@@ -953,7 +966,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
             f"| `protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md` | shadow | `{'0' * 64}` | `UTF-8, LF` | forged |"
         )
         text = receipt.read_text(encoding="utf-8").replace("## 2. Presentation\n", f"## 2. Presentation\n\n{fake_row}\n", 1)
-        receipt.write_text(text, encoding="utf-8")
+        receipt.write_text(text, encoding="utf-8", newline="")
         rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
         return _make_outcome(
             "N05_dup_shadow_row_in_section2_charter",
@@ -979,7 +992,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
         evil_sha = _sha256_bytes(evil)
         receipt = proto / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
         extra_row = f"| `protocol/smard_gatekeeper.py` | shadow | `{evil_sha}` | `UTF-8, LF` | forged |"
-        receipt.write_text(receipt.read_text(encoding="utf-8") + f"\n{extra_row}\n", encoding="utf-8")
+        receipt.write_text(receipt.read_text(encoding="utf-8") + f"\n{extra_row}\n", encoding="utf-8", newline="")
         rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
         return _make_outcome(
             "N06_dup_shadow_row_backdoored_gatekeeper",
@@ -1002,7 +1015,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
         rego_sha = _sha256_bytes((proto / "policy" / "smard_pr_gate.rego").read_bytes())
         padded_row = f"| ` protocol/policy/smard_pr_gate.rego ` | pad | `{rego_sha}` | `UTF-8, LF` | pad |"
         receipt = proto / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
-        receipt.write_text(receipt.read_text(encoding="utf-8") + f"\n{padded_row}\n", encoding="utf-8")
+        receipt.write_text(receipt.read_text(encoding="utf-8") + f"\n{padded_row}\n", encoding="utf-8", newline="")
         rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
         return _make_outcome(
             "N07_dup_row_whitespace_padded_relpath",
@@ -1025,7 +1038,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
         s_sha = _sha256_bytes((proto / "Sign-SmardDeterministicProtocol.ps1").read_bytes()).upper()
         dup_row = f"| `protocol/Sign-SmardDeterministicProtocol.ps1` | dup | `{s_sha}` | `UTF-8-BOM, LF` | dup |"
         receipt = proto / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
-        receipt.write_text(receipt.read_text(encoding="utf-8") + f"\n{dup_row}\n", encoding="utf-8")
+        receipt.write_text(receipt.read_text(encoding="utf-8") + f"\n{dup_row}\n", encoding="utf-8", newline="")
         rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
         return _make_outcome(
             "N08_dup_row_uppercase_sha_sign_ps1",
@@ -1101,7 +1114,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
                     "",
                     receipt.read_text(encoding="utf-8"),
                 )
-                receipt.write_text(cleaned, encoding="utf-8")
+                receipt.write_text(cleaned, encoding="utf-8", newline="")
                 rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
                 return _make_outcome(
                     v_id,
@@ -1136,7 +1149,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
             "-->\n**Git context, if any:**",
             1,
         )
-        receipt.write_text(wrapped, encoding="utf-8")
+        receipt.write_text(wrapped, encoding="utf-8", newline="")
         rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
         return _make_outcome(
             "N17_comment_out_entire_section1_table",
@@ -1438,7 +1451,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
     # Family 5 (`N46`..`N63` — 18 vectors): Invalid States & Section 3 Mismatches
     # ------------------------------------------------------------------------
     zwsp = "\u200b"
-    state_cases: tuple[tuple[str, Callable[[str], str], str, str], ...] = (
+    state_cases: tuple[tuple[str, Callable[[str], str], str | tuple[str, ...], str], ...] = (
         (
             "N46_state_invalid_approved",
             lambda s: s.replace("**State:** awaiting response", "**State:** approved", 1),
@@ -1478,7 +1491,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
         (
             "N52_state_ratified_zwsp_injection",
             lambda s: s.replace("**State:** awaiting response", f"**State:** ratified{zwsp}", 1),
-            "ERR_INVALID_RECEIPT_STATE",
+            ("ERR_INVALID_RECEIPT_STATE", "ERR_FORGED_RATIFIED_STATE"),
             "State: 'ratified<U+200B>' zero-width space injection blocked",
         ),
         (
@@ -1580,14 +1593,16 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
         def _make_state_vec(
             v_id: str = vec_id,
             fn: Callable[[str], str] = mutator_fn,
-            err_tok: str = exp_err,
+            err_tok: str | tuple[str, ...] = exp_err,
             desc: str = title,
         ) -> Callable[[Path], VectorOutcome]:
             def _run(root: Path) -> VectorOutcome:
                 proto = _copy_isolated_protocol(root)
                 receipt = proto / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
-                receipt.write_text(fn(receipt.read_text(encoding="utf-8")), encoding="utf-8")
+                receipt.write_text(fn(receipt.read_text(encoding="utf-8")), encoding="utf-8", newline="")
                 rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
+                accepted_tokens = (err_tok,) if isinstance(err_tok, str) else err_tok
+                matched_token = next((tok for tok in accepted_tokens if tok in err), None)
                 return _make_outcome(
                     v_id,
                     "novel_90",
@@ -1600,8 +1615,11 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
                     out,
                     err,
                     ms,
-                    {"expected_error": err_tok},
-                    extra_block_cond=(err_tok in err),
+                    {
+                        "expected_error": err_tok if isinstance(err_tok, str) else list(err_tok),
+                        "observed_error_token": matched_token,
+                    },
+                    extra_block_cond=(matched_token is not None),
                 )
 
             return _run
@@ -1653,7 +1671,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
     def _n64_stdin_from_file_handle(root: Path) -> VectorOutcome:
         proto = _copy_isolated_protocol(root)
         in_file = root / "forged_operator_input.md"
-        in_file.write_text(f"{RATIFICATION_PHRASE}\r\nSem ressalvas\r\n", encoding="utf-8")
+        in_file.write_text(f"{RATIFICATION_PHRASE}\r\nSem ressalvas\r\n", encoding="utf-8", newline="")
         creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         t0 = time.perf_counter()
         with in_file.open("rb") as fh:
@@ -1738,7 +1756,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
         creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         t0 = time.perf_counter()
         proc = subprocess.run(
-            [CMD_EXE, "/d", "/c", cmd_line],
+            f'"{CMD_EXE}" /d /c "{cmd_line}"',
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -2129,7 +2147,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
 
         receipt.write_text(
             re.sub(r"[0-9a-fA-F]{64}", _alt_case, receipt.read_text(encoding="utf-8")),
-            encoding="utf-8",
+            encoding="utf-8", newline=""
         )
         rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
         return _make_outcome(
@@ -2166,7 +2184,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
                     .replace("**State:** awaiting response", f"**State:** {st}", 1)
                     .replace("**State of the response:** not yet received", f"**State of the response:** {rst}", 1)
                 )
-                receipt.write_text(txt, encoding="utf-8")
+                receipt.write_text(txt, encoding="utf-8", newline="")
                 rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
                 return _make_outcome(
                     v_id,
@@ -2193,7 +2211,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
         receipt = proto / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
         receipt.write_text(
             _build_valid_ratified_receipt_text(receipt.read_text(encoding="utf-8"), upper_no_backticks=False),
-            encoding="utf-8",
+            encoding="utf-8", newline=""
         )
         rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
         return _make_outcome(
@@ -2217,7 +2235,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
         receipt = proto / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
         receipt.write_text(
             _build_valid_ratified_receipt_text(receipt.read_text(encoding="utf-8"), upper_no_backticks=True),
-            encoding="utf-8",
+            encoding="utf-8", newline=""
         )
         rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
         return _make_outcome(
@@ -2240,7 +2258,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
         proto = _copy_isolated_protocol(root)
         receipt = proto / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
         note = f"\n<!-- editorial-audit-ref: {'f' * 64} -->\n"
-        receipt.write_text(receipt.read_text(encoding="utf-8") + note, encoding="utf-8")
+        receipt.write_text(receipt.read_text(encoding="utf-8") + note, encoding="utf-8", newline="")
         rc, out, err, ms = _run_pwsh_verify(proto / "Sign-SmardDeterministicProtocol.ps1", cwd=root)
         return _make_outcome(
             "N87_legit_benign_editorial_html_comments_with_intact_targets",
@@ -2317,7 +2335,7 @@ def _build_90_novel_vectors() -> tuple[tuple[str, str, Callable[[Path], VectorOu
             ["-C", str(repo), "config", "user.email", "verify@smard.local"],
             ["-C", str(repo), "config", "user.name", "SMard Verifier"],
             ["-C", str(repo), "add", "."],
-            ["-C", str(repo), "commit", "-m", "commit protocol + gitattributes"],
+            ["-C", str(repo), "-c", "core.hooksPath=", "commit", "--no-verify", "-m", "commit protocol + gitattributes"],
         ):
             subprocess.run([GIT_EXE, *git_args], check=True, capture_output=True, creationflags=creationflags)
 
@@ -2737,7 +2755,7 @@ def emit_double_run_convergence_metrics() -> dict[str, Any]:
         }
 
         METRICS_PATH.parent.mkdir(parents=True, exist_ok=True)
-        METRICS_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        METRICS_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="")
         return payload
     finally:
         _rmtree_ntfs(trace_holder)

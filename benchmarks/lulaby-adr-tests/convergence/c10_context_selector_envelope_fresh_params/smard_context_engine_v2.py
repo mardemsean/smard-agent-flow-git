@@ -536,6 +536,55 @@ def derive_deterministic_nonce(
     return digest
 
 
+# Proposed upstream remediation for `protocol/smard_gatekeeper.py:801` (`_EVIDENCE_TAG_DEFANG_RE`).
+# Current upstream regex `r"\[\s*/?\s*e\s*v\s*i\s*d\s*e\s*n\s*c\s*e"` (re.IGNORECASE) lacks an
+# identifier-continuation boundary, causing a real False Positive on valid Python comprehensions
+# such as `return [evidence_row for evidence_row in evidence_rows]` (corrupted into
+# `[ESCAPED_EVIDENCE_TAG_row ...`).
+# Keeping `protocol/smard_gatekeeper.py` read-only during Wave 3B convergence, this module
+# documents the exact drop-in regex patch for coordinator promotion and applies it when
+# `gk._EVIDENCE_TAG_DEFANG_RE` triggers on a benign lowercase ASCII identifier continuation.
+PROPOSED_GATEKEEPER_EVIDENCE_TAG_DEFANG_RE = re.compile(
+    r"\[\s*(?:"
+    r"/\s*e\s*v\s*i\s*d\s*e\s*n\s*c\s*e"
+    r"|(?-i:E\s*V\s*I\s*D\s*E\s*N\s*C\s*E)"
+    r"|e\s*v\s*i\s*d\s*e\s*n\s*c\s*e(?![A-Za-z0-9_])"
+    r")",
+    re.IGNORECASE,
+)
+
+PROPOSED_GATEKEEPER_PATCH_UNIFIED_DIFF = """\
+--- a/protocol/smard_gatekeeper.py
++++ b/protocol/smard_gatekeeper.py
+@@ -798,7 +798,13 @@ def _compute_envelope_mac(payload: dict[str, Any]) -> str:
+     return hmac.new(_ENVELOPE_HMAC_KEY, canonical, hashlib.sha256).hexdigest()
+ 
+ 
+-_EVIDENCE_TAG_DEFANG_RE = re.compile(r"\\[\\s*/?\\s*e\\s*v\\s*i\\s*d\\s*e\\s*n\\s*c\\s*e", re.IGNORECASE)
++_EVIDENCE_TAG_DEFANG_RE = re.compile(
++    r"\\[\\s*(?:"
++    r"/\\s*e\\s*v\\s*i\\s*d\\s*e\\s*n\\s*c\\s*e"
++    r"|(?-i:E\\s*V\\s*I\\s*D\\s*E\\s*N\\s*C\\s*E)"
++    r"|e\\s*v\\s*i\\s*d\\s*e\\s*n\\s*c\\s*e(?![A-Za-z0-9_])"
++    r")",
++    re.IGNORECASE,
++)
+"""
+
+
+def _gk_defang_had_benign_ident_fp(pre_defanged: str) -> bool:
+    """Return True iff upstream `gk._EVIDENCE_TAG_DEFANG_RE` matches a benign `[evidence<ident>` span."""
+    gk_re = getattr(gk, "_EVIDENCE_TAG_DEFANG_RE", None)
+    if gk_re is None:
+        return False
+    for m in gk_re.finditer(pre_defanged):
+        # If the proposed hardened regex does NOT match at this exact span, it is an upstream FP
+        # (specifically, lowercase `[evidence` immediately followed by an identifier char `[A-Za-z0-9_]`).
+        if PROPOSED_GATEKEEPER_EVIDENCE_TAG_DEFANG_RE.match(pre_defanged, m.start()) is None:
+            return True
+    return False
+
+
 def build_provenance_envelope(
     raw_content: str,
     repository: str,
@@ -559,7 +608,9 @@ def build_provenance_envelope(
     1. Strict `commit_sha` (`^[0-9a-f]{40}$`) and fail-closed NUL/CRLF/BiDi header checks;
     2. Pre-sealing Unicode NFKC + homoglyph `[EVIDENCE]`/`[/EVIDENCE]` boundary defanging;
     3. `TRUST:` escalation directive neutralization;
-    4. Full secret redaction & Trojan Source stripping with `0%` SHA-40/SHA-256/UUIDv4 false positives.
+    4. Full secret redaction & Trojan Source stripping with `0%` SHA-40/SHA-256/UUIDv4 false positives;
+    5. Candidate remediation for upstream `protocol/smard_gatekeeper.py:801` (`_EVIDENCE_TAG_DEFANG_RE`)
+       FP on benign lowercase identifier comprehensions (`[evidence_row for ...]`).
     """
     if not isinstance(raw_content, str):
         raise ValueError("ERR_INVALID_CONTENT: raw_content must be str")
@@ -621,6 +672,24 @@ def build_provenance_envelope(
 
     rendered_block = str(gk_env["rendered_block"])
     block_lines = rendered_block.split("\n")
+
+    # Apply the exact candidate patch when upstream `gk._EVIDENCE_TAG_DEFANG_RE` (line 801)
+    # falsely rewrites a benign lowercase identifier such as `[evidence_row for ...]`.
+    if _gk_defang_had_benign_ident_fp(pre_defanged):
+        re_sanitized, _ = gk.strip_all_stealth_unicode(pre_defanged)
+        re_sanitized = PROPOSED_GATEKEEPER_EVIDENCE_TAG_DEFANG_RE.sub(
+            "[ESCAPED_EVIDENCE_TAG", re_sanitized
+        )
+        for kind, pat in gk.SECRET_PATTERNS:
+            re_sanitized = pat.sub(f"<REDACTED_{kind}>", re_sanitized)
+        if has_active_delimiter_or_trust_bypass(re_sanitized):
+            raise ValueError("ERR_DELIM_BYPASS_FAIL_CLOSED: Active delimiter survived candidate remediation")
+        rendered_block = f"{block_lines[0]}\n{re_sanitized}\n{block_lines[-1]}"
+        gk_env = dict(gk_env)
+        gk_env["rendered_block"] = rendered_block
+        gk_env["envelope_mac"] = gk._compute_envelope_mac(gk_env)
+        block_lines = rendered_block.split("\n")
+
     sanitized_body = "\n".join(block_lines[1:-1])
     body_sha256 = hashlib.sha256(sanitized_body.encode("utf-8")).hexdigest()
     score_r12 = round(float(ppr_score), 12)

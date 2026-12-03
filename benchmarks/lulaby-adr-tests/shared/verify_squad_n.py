@@ -707,7 +707,7 @@ def extract_convergence_metrics(
                         tn_fields[sub] = v
                     if LATENCY_KEY_RE.search(k) and v > 0:
                         latency_fields[sub] = v
-                    if cnt_key_re.search(k_norm):
+                    elif cnt_key_re.search(k_norm) and not LATENCY_KEY_RE.search(k):
                         count_fields[sub] = v
                 elif isinstance(v, (dict, list)):
                     _walk(v, sub)
@@ -731,6 +731,8 @@ def extract_convergence_metrics(
         "jactionlint_only",
         "pedantic",
         "adv_unpatched",
+        "v2_committed",
+        "gatekeeper_v2",
     )
     converged_tokens = (
         "converg",
@@ -738,6 +740,8 @@ def extract_convergence_metrics(
         "hardened",
         "patched",
         "v2",
+        "v3",
+        "candidate",
         "fixed",
         "after",
         "fresh",
