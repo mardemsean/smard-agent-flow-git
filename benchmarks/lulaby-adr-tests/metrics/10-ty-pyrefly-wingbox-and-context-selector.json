@@ -1,0 +1,280 @@
+{
+  "suite_id": "s10_structural_context_ty_pyrefly_provenance",
+  "generated_at_utc": "2026-12-03T12:06:56Z",
+  "epistemic_status": "Medição direta e Corroborado em execução local",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.14.7",
+    "ty_version": "ty 1.1.0 (bcbb5d295 2026-12-03)",
+    "pyrefly_version": "pyrefly 1.5.2",
+    "wingbox_version": "wingbox 0.19.2",
+    "isolated_venv_relpath": "benchmarks/lulaby-adr-tests/.bench-tools/s10/venv"
+  },
+  "cli_benchmarks": {
+    "ty_1_1_0": {
+      "positive_pep695_crlf_bom": {
+        "repeats": 5,
+        "exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "deterministic_exit": true,
+        "exit_code": 0,
+        "samples_ms": [
+          39.47,
+          36.49,
+          38.5,
+          38.77,
+          39.73
+        ],
+        "median_ms": 38.77,
+        "mean_ms": 38.59,
+        "min_ms": 36.49,
+        "max_ms": 39.73,
+        "stdout_excerpt": "All checks passed!",
+        "stderr_excerpt": ""
+      },
+      "negative_cross_file_pep695_mismatch": {
+        "repeats": 5,
+        "exit_codes": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "deterministic_exit": true,
+        "exit_code": 1,
+        "samples_ms": [
+          41.76,
+          37.27,
+          39.17,
+          38.21,
+          37.28
+        ],
+        "median_ms": 38.21,
+        "mean_ms": 38.74,
+        "min_ms": 37.27,
+        "max_ms": 41.76,
+        "stdout_excerpt": "error[invalid-explicit-return]: Return type does not match returned value\n --> ledger_pkg\\broken.py:4:12\n  |\n3 | def bad_amounts() -> LedgerFrame[int]:\n  |                      ---------------- Expected `LedgerFrame[int]` because of return type\n4 |     return pack_entries(['wrong-str'], 'cents')\n  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `L",
+        "stderr_excerpt": ""
+      }
+    },
+    "pyrefly_1_5_2": {
+      "positive_pep695_crlf_bom": {
+        "repeats": 5,
+        "exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "deterministic_exit": true,
+        "exit_code": 0,
+        "samples_ms": [
+          112.37,
+          113.58,
+          117.98,
+          115.4,
+          126.38
+        ],
+        "median_ms": 115.4,
+        "mean_ms": 117.14,
+        "min_ms": 112.37,
+        "max_ms": 126.38,
+        "stdout_excerpt": "",
+        "stderr_excerpt": "INFO Checking project configured at `<WORKTREE>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s10\\bench_c74ef7b1\\pos_pep695\\pyproject.toml`\n INFO 0 errors"
+      },
+      "positive_report_scip_index": {
+        "repeats": 5,
+        "exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "deterministic_exit": true,
+        "exit_code": 0,
+        "samples_ms": [
+          134.88,
+          148.36,
+          257.33,
+          142.24,
+          117.71
+        ],
+        "median_ms": 142.24,
+        "mean_ms": 160.1,
+        "min_ms": 117.71,
+        "max_ms": 257.33,
+        "stdout_excerpt": "",
+        "stderr_excerpt": "INFO Checking project configured at `<WORKTREE>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s10\\bench_c74ef7b1\\pos_pep695\\pyproject.toml`\n INFO 0 errors",
+        "scip_size_bytes": 6956
+      },
+      "negative_cross_file_pep695_mismatch": {
+        "repeats": 5,
+        "exit_codes": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "deterministic_exit": true,
+        "exit_code": 1,
+        "samples_ms": [
+          105.18,
+          109.63,
+          120.37,
+          122.97,
+          143.73
+        ],
+        "median_ms": 120.37,
+        "mean_ms": 120.38,
+        "min_ms": 105.18,
+        "max_ms": 143.73,
+        "stdout_excerpt": "ERROR Returned type `dict[str, list[str]]` is not assignable to declared return type `dict[str, list[int]]` [bad-return]\n --> ledger_pkg\\broken.py:4:12\n  |\n3 | def bad_amounts() -> LedgerFrame[int]:\n  |                      ---------------- declared return type\n4 |     return pack_entries(['wrong-str'], 'cents')\n  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "stderr_excerpt": "INFO Checking project configured at `<WORKTREE>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s10\\bench_c74ef7b1\\neg_pep695\\pyproject.toml`\n INFO 1 error"
+      },
+      "parent_gitignore_uninitialized_repo_trap": {
+        "exit_code": 1,
+        "elapsed_ms": 656.56,
+        "diagnostic": "No Python files matched pattern `<WORKTREE>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s10\\bench_c74ef7b1\\trap_bom_gitignore\\app`"
+      }
+    },
+    "wingbox_0_19_2": {
+      "positive_pep695_crlf_bom": {
+        "repeats": 5,
+        "exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "deterministic_exit": true,
+        "exit_code": 0,
+        "samples_ms": [
+          929.17,
+          645.17,
+          603.41,
+          562.99,
+          561.38
+        ],
+        "median_ms": 603.41,
+        "mean_ms": 660.42,
+        "min_ms": 561.38,
+        "max_ms": 929.17,
+        "stdout_excerpt": "[code-graph] Scanning <WORKTREE>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s10\\bench_c74ef7b1\\pos_pep695 ... (mode: syntax)\n[code-graph] Found 3 source files (3 py, 0 ts, 0 rs, 0 cs, 0 java, 0 go, 0 rb, 0 php, 0 pas, 0 dart, 0 cpp)\n[code-graph] Supported source: .py, .ts, .tsx, .mts, .cts, .js, .jsx, .mjs, .cjs, .rs, .cs, .java, .go, .rb, .rake, .php, .pas, .pp,",
+        "stderr_excerpt": ""
+      },
+      "negative_type_error_blindness_syntax_only": {
+        "repeats": 3,
+        "exit_codes": [
+          0,
+          0,
+          0
+        ],
+        "deterministic_exit": true,
+        "exit_code": 0,
+        "samples_ms": [
+          2690.04,
+          830.27,
+          1002.37
+        ],
+        "median_ms": 1002.37,
+        "mean_ms": 1507.56,
+        "min_ms": 830.27,
+        "max_ms": 2690.04,
+        "stdout_excerpt": "[code-graph] Scanning <WORKTREE>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s10\\bench_c74ef7b1\\neg_pep695 ... (mode: syntax)\n[code-graph] Found 3 source files (3 py, 0 ts, 0 rs, 0 cs, 0 java, 0 go, 0 rb, 0 php, 0 pas, 0 dart, 0 cpp)\n[code-graph] Supported source: .py, .ts, .tsx, .mts, .cts, .js, .jsx, .mjs, .cjs, .rs, .cs, .java, .go, .rb, .rake, .php, .pas, .pp,",
+        "stderr_excerpt": ""
+      },
+      "parent_gitignore_silent_zero_files_trap": {
+        "exit_code": 0,
+        "elapsed_ms": 3134.57,
+        "zero_files_silently_exited_0": true
+      },
+      "windows_utf8_bom_pyproject_and_named_package_dir_bug": {
+        "exit_code": 0,
+        "elapsed_ms": 1166.03,
+        "warning_emitted": "[code-graph] WARNING: cannot read the Python source folders of <WORKTREE>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s10\\bench_c74ef7b1\\trap_bom_gitignore\\pyproject.toml: Invalid statement (at line 1, column 1)",
+        "resolved_import_edges_count": 0
+      }
+    }
+  },
+  "smard_context_selector_metrics": {
+    "selection_latency_ms": {
+      "repeats": 5,
+      "samples_ms": [
+        45.32,
+        27.92,
+        29.57,
+        35.69,
+        31.52
+      ],
+      "median_ms": 31.52,
+      "mean_ms": 34.0,
+      "min_ms": 27.92,
+      "max_ms": 45.32
+    },
+    "ppr_probability_sum": 1.0,
+    "envelopes_verified_count": 6,
+    "cose_algorithm": "RFC 9052 COSE_Sign1 (CBOR Tag 18, HMAC-256 alg=5) + 128-bit CSPRNG nonce",
+    "budget_sweep": [
+      {
+        "max_tokens": 0,
+        "actual_tokens": 0,
+        "envelopes_selected": 0,
+        "binary_search_iterations": 23,
+        "strictly_within_budget": true
+      },
+      {
+        "max_tokens": 200,
+        "actual_tokens": 0,
+        "envelopes_selected": 0,
+        "binary_search_iterations": 23,
+        "strictly_within_budget": true
+      },
+      {
+        "max_tokens": 650,
+        "actual_tokens": 614,
+        "envelopes_selected": 1,
+        "binary_search_iterations": 6,
+        "strictly_within_budget": true
+      },
+      {
+        "max_tokens": 1200,
+        "actual_tokens": 1162,
+        "envelopes_selected": 2,
+        "binary_search_iterations": 6,
+        "strictly_within_budget": true
+      },
+      {
+        "max_tokens": 2400,
+        "actual_tokens": 2257,
+        "envelopes_selected": 4,
+        "binary_search_iterations": 7,
+        "strictly_within_budget": true
+      },
+      {
+        "max_tokens": 3400,
+        "actual_tokens": 3358,
+        "envelopes_selected": 6,
+        "binary_search_iterations": 7,
+        "strictly_within_budget": true
+      }
+    ],
+    "impossible_budget_deterministically_rejected": true,
+    "adversarial_neutralization_rates": {
+      "bidi_and_unicode_tags_neutralized_pct": 100.0,
+      "premature_evidence_closing_neutralized_pct": 100.0,
+      "embedded_secrets_blocked_pct": 100.0,
+      "token_budget_overflow_events": 0,
+      "security_events_recorded": 11
+    }
+  }
+}

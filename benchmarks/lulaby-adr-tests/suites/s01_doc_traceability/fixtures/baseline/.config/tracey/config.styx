@@ -1,0 +1,25 @@
+@schema {id crate:tracey-config@1, cli tracey}
+
+specs (
+  {
+    name lulaby-governance
+    include (docs/SPEC-001.md)
+    impls (
+      {
+        name polyglot
+        include (
+          src/**/*.py
+          src/**/*.ts
+          src/**/*.rs
+          scripts/**/*.ps1
+        )
+        test_include (
+          tests/**/*.py
+          tests/**/*.ts
+          tests/**/*.rs
+          tests/**/*.ps1
+        )
+      }
+    )
+  }
+)

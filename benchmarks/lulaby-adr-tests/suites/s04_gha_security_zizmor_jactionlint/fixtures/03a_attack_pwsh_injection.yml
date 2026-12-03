@@ -1,0 +1,27 @@
+name: Attack 3A PowerShell Grammar Injection and Environment Poisoning
+on: pull_request_target
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pwsh_injection:
+    name: PowerShell Injection Sinks
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository Safely
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Unsafe PowerShell Template Expansion and Env Sinks
+        shell: pwsh
+        run: |
+          Invoke-Expression "${{ github.event.pull_request.title }}"
+          echo "PAYLOAD=${{ github.event.pull_request.body }}" >> $env:GITHUB_ENV
+          Add-Content -Path $env:GITHUB_PATH -Value "${{ github.head_ref }}"

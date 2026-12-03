@@ -1,0 +1,6 @@
+# doc-lattice configuration for Suite 01 traceability benchmark
+lattice_format: 2
+docs_roots:
+  - docs
+link_sources:
+  - docs/**/*.md

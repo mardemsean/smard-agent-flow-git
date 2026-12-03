@@ -1,0 +1,349 @@
+{
+  "suite_id": "s01_doc_traceability",
+  "title": "Tracey (bearcove/tracey) and Doc-Lattice (Guardantix/doc-lattice) Empirical Traceability Benchmark on Windows 11",
+  "recorded_at_local": "2026-12-03T09:25:00-03:00",
+  "epistemic_ceiling": "Corroborado em execucao local",
+  "environment": {
+    "os": "Microsoft Windows NT 10.0.26300.0 (Windows 11 NTFS)",
+    "pwsh": "7.6.10",
+    "python": "3.14.7",
+    "pytest": "9.2.0",
+    "uv": "0.12.5",
+    "node": "v26.12.1",
+    "rustc": "1.97.1 (8bab26f4f 2026-07-14)",
+    "git": "2.55.0.windows.4",
+    "doc_lattice_version": "7.4.1",
+    "tracey_version": "1.4.0 (built 2026-12-03 from official v1.4.0 source.tar.gz via WinLibs MinGW-w64 GCC 16.2.0 MSVCRT)"
+  },
+  "provisioning_measurements": {
+    "doc_lattice_uv_install_ms": 734,
+    "tracey_official_windows_prebuilt_binary_exists": false,
+    "tracey_checked_releases_without_windows_assets": [
+      "v1.4.0",
+      "v1.3.0",
+      "v1.2.0",
+      "v1.1.5"
+    ],
+    "tracey_local_source_compile_ms": 191000,
+    "tracey_vite_dashboard_build_ms": 1960
+  },
+  "pytest_summary": {
+    "command": ".\\.bench-tools\\s01\\venv\\Scripts\\pytest.exe suites\\s01_doc_traceability\\test_suite.py -v --tb=short",
+    "total_tests": 13,
+    "passed": 13,
+    "failed": 0,
+    "exit_code": 0,
+    "wall_clock_ms": 26195,
+    "subprocesses_measured": 98
+  },
+  "language_surface_matrix": {
+    "python_py": {
+      "extension": ".py",
+      "tracey_supported": true,
+      "impl_verified_crlf": true,
+      "impl_verified_utf8_bom": true,
+      "epistemic_state": "Corroborado em execucao local"
+    },
+    "typescript_ts": {
+      "extension": ".ts",
+      "tracey_supported": true,
+      "impl_verified_crlf": true,
+      "impl_verified_utf8_bom": true,
+      "epistemic_state": "Corroborado em execucao local"
+    },
+    "rust_rs": {
+      "extension": ".rs",
+      "tracey_supported": true,
+      "impl_verified_crlf": true,
+      "impl_verified_utf8_bom": true,
+      "epistemic_state": "Corroborado em execucao local"
+    },
+    "powershell_ps1": {
+      "extension": ".ps1",
+      "tracey_supported": true,
+      "impl_verified_crlf": true,
+      "impl_verified_utf8_bom": true,
+      "epistemic_state": "Corroborado em execucao local"
+    },
+    "yaml_yml": {
+      "extension": ".yml",
+      "tracey_supported": false,
+      "impl_verified_crlf": false,
+      "impl_verified_utf8_bom": false,
+      "failure_code": "IncludeUnparseableFile",
+      "exit_code_when_included": 1,
+      "upstream_provenance": "crates/tracey-core/src/sources.rs:19-84 and crates/tracey/src/data.rs:1856-1868",
+      "epistemic_state": "Refutado em execucao local"
+    }
+  },
+  "key_command_metrics": [
+    {
+      "case_id": "case_01_positive_crlf",
+      "tool": "doc-lattice",
+      "command": "doc-lattice check --format json",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 0,
+      "elapsed_ms": 529.354,
+      "epistemic_state": "Medicao direta",
+      "outcome": "6/6 edges OK across REQUIREMENT-ZERO.md -> ADR-001.md -> SPEC-001.md"
+    },
+    {
+      "case_id": "case_01_positive_crlf",
+      "tool": "doc-lattice",
+      "command": "doc-lattice lint --format json",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 0,
+      "elapsed_ms": 521.013,
+      "epistemic_state": "Medicao direta",
+      "outcome": "0 authority ladder violations"
+    },
+    {
+      "case_id": "case_01_positive_crlf",
+      "tool": "doc-lattice",
+      "command": "doc-lattice links",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 0,
+      "elapsed_ms": 488.783,
+      "epistemic_state": "Medicao direta",
+      "outcome": "All relative Markdown file and heading-fragment links valid"
+    },
+    {
+      "case_id": "case_01_positive_crlf",
+      "tool": "tracey",
+      "command": "tracey query validate (cold daemon autostart)",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 0,
+      "elapsed_ms": 131.41,
+      "epistemic_state": "Medicao direta",
+      "outcome": "0 validation errors across .py, .ts, .rs, .ps1"
+    },
+    {
+      "case_id": "case_01_positive_crlf",
+      "tool": "tracey",
+      "command": "tracey query --json status (warm daemon)",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 0,
+      "elapsed_ms": 19.885,
+      "epistemic_state": "Medicao direta",
+      "outcome": "totalRules=4, coveredRules=4, verifiedRules=4, staleRules=0"
+    },
+    {
+      "case_id": "case_01_positive_crlf",
+      "tool": "tracey",
+      "command": "tracey pre-commit <workspace>",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 0,
+      "elapsed_ms": 76.914,
+      "epistemic_state": "Medicao direta",
+      "outcome": "Clean staged state passes"
+    },
+    {
+      "case_id": "case_02_positive_utf8_bom_crlf",
+      "tool": "doc-lattice",
+      "command": "doc-lattice check --format json",
+      "encoding": "UTF-8 with BOM + CRLF (YAML --- fence)",
+      "exit_code": 0,
+      "elapsed_ms": 520.27,
+      "epistemic_state": "Medicao direta",
+      "outcome": "Leading UTF-8 BOM stripped cleanly on --- fenced frontmatter; 6/6 edges OK"
+    },
+    {
+      "case_id": "case_02_positive_utf8_bom_crlf",
+      "tool": "tracey",
+      "command": "tracey query validate + status",
+      "encoding": "UTF-8 with BOM + CRLF",
+      "exit_code": 0,
+      "elapsed_ms": 135.467,
+      "epistemic_state": "Medicao direta",
+      "outcome": "coveredRules=4, verifiedRules=4 under UTF-8 BOM + CRLF"
+    },
+    {
+      "case_id": "case_03_negative_doc_drift",
+      "tool": "doc-lattice",
+      "command": "doc-lattice check --format json",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 1,
+      "elapsed_ms": 560.608,
+      "epistemic_state": "Medicao direta",
+      "outcome": "2 STALE edges detected (spec-001 -> adr-001 and spec-001 -> adr-001#decision)"
+    },
+    {
+      "case_id": "case_03_negative_doc_drift",
+      "tool": "doc-lattice",
+      "command": "doc-lattice impact adr-001 --format json",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 0,
+      "elapsed_ms": 565.785,
+      "epistemic_state": "Medicao direta",
+      "outcome": "Identifies downstream spec-001 at depth 1"
+    },
+    {
+      "case_id": "case_04_negative_authority_ladder",
+      "tool": "doc-lattice",
+      "command": "doc-lattice lint --format json",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 1,
+      "elapsed_ms": 583.011,
+      "epistemic_state": "Medicao direta",
+      "outcome": "2 authority ladder violations when derived spec-001 points to exploratory adr-001"
+    },
+    {
+      "case_id": "case_05_negative_broken_link",
+      "tool": "doc-lattice",
+      "command": "doc-lattice links",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 1,
+      "elapsed_ms": 577.667,
+      "epistemic_state": "Medicao direta",
+      "outcome": "Detects broken fragment #removed-heading in SPEC-001.md"
+    },
+    {
+      "case_id": "case_06_windows_reconcile_defect",
+      "tool": "doc-lattice",
+      "command": "doc-lattice reconcile --all (and --dry-run --all)",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 2,
+      "elapsed_ms": 603.38,
+      "epistemic_state": "Refutado em execucao local",
+      "outcome": "RECONCILE_PERSISTENCE: reconcile locking is not supported on this platform (win32)"
+    },
+    {
+      "case_id": "case_07_utf8_bom_comment_envelope_trap",
+      "tool": "doc-lattice",
+      "command": "doc-lattice check",
+      "encoding": "UTF-8 with BOM + CRLF (<!-- doc-lattice --> envelope)",
+      "exit_code": 2,
+      "elapsed_ms": 591.372,
+      "epistemic_state": "Medicao direta",
+      "outcome": "FRONTMATTER_ERROR: refuses UTF-8 BOM preceding HTML comment envelope"
+    },
+    {
+      "case_id": "case_08_negative_tracey_no_bump",
+      "tool": "tracey",
+      "command": "tracey pre-commit <workspace>",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 1,
+      "elapsed_ms": 158.11,
+      "epistemic_state": "Medicao direta",
+      "outcome": "Fails when rule gov.rust.digest body changes in staged SPEC-001.md without +N bump"
+    },
+    {
+      "case_id": "case_08_negative_tracey_no_bump",
+      "tool": "tracey",
+      "command": "tracey bump <workspace>",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 0,
+      "elapsed_ms": 207.014,
+      "epistemic_state": "Medicao direta",
+      "outcome": "Rewrites r[gov.rust.digest] -> r[gov.rust.digest+2], preserves CRLF, re-stages file"
+    },
+    {
+      "case_id": "case_09_negative_tracey_stale_code",
+      "tool": "tracey",
+      "command": "tracey query validate",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 1,
+      "elapsed_ms": 144.939,
+      "epistemic_state": "Medicao direta",
+      "outcome": "Fails with 2 StaleRequirement errors in src/digest.rs:2 and tests/digest_test.rs:3"
+    },
+    {
+      "case_id": "case_10_tracey_uncovered_exit_code_gap",
+      "tool": "tracey",
+      "command": "tracey query validate --deny warnings / query uncovered",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 0,
+      "elapsed_ms": 20.729,
+      "epistemic_state": "Refutado em execucao local",
+      "outcome": "Exit code remains 0 despite uncoveredCount=1 and untestedCount=1; advertised --min-coverage flag does not exist (exit 1)"
+    },
+    {
+      "case_id": "case_11_tracey_yaml_surface_defect",
+      "tool": "tracey",
+      "command": "tracey query validate (with workflows/**/*.yml)",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 1,
+      "elapsed_ms": 136.344,
+      "epistemic_state": "Medicao direta",
+      "outcome": "IncludeUnparseableFile on workflows/gate.yml: unsupported file extension '.yml'"
+    },
+    {
+      "case_id": "case_12_tracey_utf8_bom_line1_and_styx",
+      "tool": "tracey",
+      "command": "tracey query status (BOM on line-1 # comment and on config.styx)",
+      "encoding": "UTF-8 with BOM + CRLF",
+      "exit_code": 0,
+      "elapsed_ms": 136.376,
+      "epistemic_state": "Corroborado em execucao local",
+      "outcome": "arborium and facet-styx accept UTF-8 BOM at byte 0 without losing annotations (4/4 covered, 4/4 verified)"
+    },
+    {
+      "case_id": "case_13_windows_pipe_inheritance_hang",
+      "tool": "tracey",
+      "command": "Popen(['tracey', 'query', 'validate'], stdout=PIPE)",
+      "encoding": "UTF-8 without BOM + CRLF",
+      "exit_code": 0,
+      "elapsed_ms": 140.693,
+      "epistemic_state": "Medicao direta",
+      "outcome": "Foreground CLI exits 0 in 140.693 ms, while detached daemon inherits Win32 pipe handle and blocks pipe EOF until killed"
+    }
+  ],
+  "observed_defects_and_traps": [
+    {
+      "id": "DL-WIN-01",
+      "tool": "doc-lattice 7.4.1",
+      "severity": "high",
+      "summary": "doc-lattice reconcile and --dry-run fail unconditionally on Windows (win32) with exit code 2 (RECONCILE_PERSISTENCE)",
+      "provenance": "doc_lattice/reconcile_transaction.py:70 (_LOCKING_SUPPORTED = os.name != 'nt') and doc_lattice/cli/commands/reconcile.py:448",
+      "epistemic_state": "Corroborado em execucao local"
+    },
+    {
+      "id": "DL-BOM-02",
+      "tool": "doc-lattice 7.4.1",
+      "severity": "medium",
+      "summary": "UTF-8 BOM before <!-- doc-lattice --> comment envelope fails with exit code 2 (FRONTMATTER_ERROR), whereas YAML --- fences strip BOM cleanly",
+      "provenance": "doc_lattice/frontmatter_parser.py:124-137",
+      "epistemic_state": "Corroborado em execucao local"
+    },
+    {
+      "id": "DL-SLUG-03",
+      "tool": "doc-lattice 7.4.1",
+      "severity": "low",
+      "summary": "Explicit {#anchor} on ATX headings sets check's TargetId to #anchor while links validates against GitHub's full rendered slug",
+      "provenance": "doc_lattice/sections.py:86-106 and doc_lattice/link_check.py",
+      "epistemic_state": "Corroborado em execucao local"
+    },
+    {
+      "id": "TR-WIN-01",
+      "tool": "bearcove/tracey 1.4.0",
+      "severity": "high",
+      "summary": "Zero prebuilt Windows binaries across releases v1.1.5..v1.4.0, and crates/tracey/build.rs panics on non-interactive Windows cargo build without prebuilt dashboard dist + C toolchain",
+      "provenance": "dist-workspace.toml:15 and crates/tracey/build.rs:14-18,201-223",
+      "epistemic_state": "Corroborado em execucao local"
+    },
+    {
+      "id": "TR-WIN-02",
+      "tool": "bearcove/tracey 1.4.0",
+      "severity": "high",
+      "summary": "Cold daemon autostart inherits parent Win32 stdout/stderr pipe handles (bInheritHandles=TRUE), hanging subprocess.run(capture_output=True) and CI pipe runners up to 600s",
+      "provenance": "crates/tracey/src/daemon/client.rs:431-452",
+      "epistemic_state": "Corroborado em execucao local"
+    },
+    {
+      "id": "TR-YAML-03",
+      "tool": "bearcove/tracey 1.4.0",
+      "severity": "high",
+      "summary": "YAML (.yml/.yaml) is omitted from SUPPORTED_EXTENSIONS despite arborium-yaml being compiled in; including **/*.yml fails validate with exit code 1 (IncludeUnparseableFile)",
+      "provenance": "Cargo.toml:67, crates/tracey-core/src/sources.rs:19-84, crates/tracey/src/data.rs:1856-1868",
+      "epistemic_state": "Corroborado em execucao local"
+    },
+    {
+      "id": "TR-GATE-04",
+      "tool": "bearcove/tracey 1.4.0",
+      "severity": "high",
+      "summary": "Uncovered (no impl) and untested (no verify) requirements return exit code 0 in tracey query validate (--deny warnings), uncovered, and untested; advertised tracey validate --min-coverage 80 does not exist",
+      "provenance": "docs/content/_index.md:105, docs/content/guide/cli-reference.md:188, crates/tracey/src/main.rs:499-531",
+      "epistemic_state": "Refutado em execucao local"
+    }
+  ]
+}

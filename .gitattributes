@@ -1,0 +1,7 @@
+# Enforce LF line endings on deterministic protocol & benchmark sources on Windows/Linux clones
+protocol/** text eol=lf
+benchmarks/** text eol=lf
+tests/** text eol=lf
+
+# Preserve exact byte sequences (including intentional CRLF/BOM test cases) in empirical fixture trees
+benchmarks/lulaby-adr-tests/suites/*/fixtures/** -text

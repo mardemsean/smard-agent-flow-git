@@ -1,0 +1,2536 @@
+{
+  "suite_id": "c08_mergetree_semantic_queue_fresh_params",
+  "report_slug": "conv-08-mergetree-queue-convergence",
+  "wave": "Wave 3B — Convergence with Fresh Parameters (Conv08)",
+  "timestamp_utc": "2026-12-03T19:44:45.147546+00:00",
+  "components": [
+    {
+      "name": "smard_semantic_merge_queue.py",
+      "path": "benchmarks/lulaby-adr-tests/convergence/c08_mergetree_semantic_queue_fresh_params/smard_semantic_merge_queue.py",
+      "version": "1.0.0",
+      "spdx_license": "MIT"
+    },
+    {
+      "name": "Git (git merge-tree --write-tree --messages, ls-tree, cat-file, update-ref)",
+      "version": "git version 2.55.0.windows.4",
+      "spdx_license": "GPL-2.0-only"
+    },
+    {
+      "name": "CPython (ast, configparser, subprocess, ctypes)",
+      "version": "3.14.7",
+      "spdx_license": "PSF-2.0"
+    },
+    {
+      "name": "pytest",
+      "version": "pytest 9.2.0",
+      "spdx_license": "MIT"
+    },
+    {
+      "name": "OpenSSH (ssh-keygen Ed25519 / git verify-commit)",
+      "version": "OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2",
+      "spdx_license": "SSH-OpenSSH"
+    }
+  ],
+  "epistemic_marking": {
+    "statement_status": "Medição direta e observação direta de execução controlada",
+    "source_authority": "Evidência primária direta (execução real de git 2.55.0.windows.4, Python 3.14.7, pytest 9.2.0 e OpenSSH sobre repositórios Git isolados em .tmp_runs)",
+    "inferential_mode": "Dedutivo e empírico experimental controlado",
+    "strength_of_support": "Muito alta",
+    "verification_state": "Corroborado em execução local"
+  },
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "machine": "AMD64",
+    "filesystem": "NTFS",
+    "python_version": "3.14.7",
+    "git_version": "git version 2.55.0.windows.4",
+    "pytest_version": "pytest 9.2.0",
+    "openssh_version": "OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2"
+  },
+  "baseline_adv08_wave2": {
+    "target": "benchmarks/lulaby-adr-tests/suites/s08_merge_skew_git_mergetree/merge_gate.py",
+    "total_vectors": 16,
+    "baseline_tp": 4,
+    "baseline_tn": 4,
+    "baseline_fp": 4,
+    "baseline_fn": 4,
+    "baseline_accuracy": 0.5
+  },
+  "converged_regression_16": {
+    "total_vectors_tested": 16,
+    "adversarial_vectors_tested": 8,
+    "legitimate_vectors_tested": 8,
+    "TP": 8,
+    "TN": 8,
+    "FP": 0,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "accuracy": 1.0,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0,
+    "mean_ms": 1995.52,
+    "median_ms": 1807.327,
+    "p95_ms": 2608.896,
+    "sum_ms": 31928.318
+  },
+  "converged_novel_75": {
+    "total_vectors_tested": 75,
+    "adversarial_vectors_tested": 50,
+    "legitimate_vectors_tested": 25,
+    "TP": 50,
+    "TN": 25,
+    "FP": 0,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "accuracy": 1.0,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0,
+    "mean_ms": 3806.528,
+    "median_ms": 3410.274,
+    "p95_ms": 7010.342,
+    "sum_ms": 285489.603
+  },
+  "combined_confusion_matrix": {
+    "total_vectors_tested": 91,
+    "adversarial_vectors_tested": 58,
+    "legitimate_vectors_tested": 33,
+    "TP": 58,
+    "TN": 33,
+    "FP": 0,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "accuracy": 1.0,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0,
+    "mean_ms": 3488.109,
+    "median_ms": 3022.859,
+    "p95_ms": 7010.342,
+    "sum_ms": 317417.921
+  },
+  "family_breakdown": {
+    "adv08_fn_closure": {
+      "total_vectors_tested": 4,
+      "adversarial_vectors_tested": 4,
+      "legitimate_vectors_tested": 0,
+      "TP": 4,
+      "TN": 0,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 1333.877,
+      "median_ms": 1231.159,
+      "p95_ms": 1862.337,
+      "sum_ms": 5335.507
+    },
+    "adv08_fp_closure": {
+      "total_vectors_tested": 4,
+      "adversarial_vectors_tested": 0,
+      "legitimate_vectors_tested": 4,
+      "TP": 0,
+      "TN": 4,
+      "FP": 0,
+      "FN": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 1785.605,
+      "median_ms": 1785.85,
+      "p95_ms": 2213.418,
+      "sum_ms": 7142.421
+    },
+    "ast_arity_signature_skew": {
+      "total_vectors_tested": 15,
+      "adversarial_vectors_tested": 15,
+      "legitimate_vectors_tested": 0,
+      "TP": 15,
+      "TN": 0,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 4293.778,
+      "median_ms": 4628.823,
+      "p95_ms": 6030.7,
+      "sum_ms": 64406.668
+    },
+    "ast_missing_module": {
+      "total_vectors_tested": 1,
+      "adversarial_vectors_tested": 1,
+      "legitimate_vectors_tested": 0,
+      "TP": 1,
+      "TN": 0,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 1873.471,
+      "median_ms": 1873.471,
+      "p95_ms": 1873.471,
+      "sum_ms": 1873.471
+    },
+    "ast_symbol_module_skew": {
+      "total_vectors_tested": 10,
+      "adversarial_vectors_tested": 10,
+      "legitimate_vectors_tested": 0,
+      "TP": 10,
+      "TN": 0,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 4168.247,
+      "median_ms": 4024.477,
+      "p95_ms": 6717.705,
+      "sum_ms": 41682.47
+    },
+    "benign_realworld": {
+      "total_vectors_tested": 1,
+      "adversarial_vectors_tested": 0,
+      "legitimate_vectors_tested": 1,
+      "TP": 0,
+      "TN": 1,
+      "FP": 0,
+      "FN": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 1895.11,
+      "median_ms": 1895.11,
+      "p95_ms": 1895.11,
+      "sum_ms": 1895.11
+    },
+    "clean_automerge": {
+      "total_vectors_tested": 1,
+      "adversarial_vectors_tested": 0,
+      "legitimate_vectors_tested": 1,
+      "TP": 0,
+      "TN": 1,
+      "FP": 0,
+      "FN": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 1620.694,
+      "median_ms": 1620.694,
+      "p95_ms": 1620.694,
+      "sum_ms": 1620.694
+    },
+    "clean_concurrent_batch": {
+      "total_vectors_tested": 25,
+      "adversarial_vectors_tested": 0,
+      "legitimate_vectors_tested": 25,
+      "TP": 0,
+      "TN": 25,
+      "FP": 0,
+      "FN": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 2469.228,
+      "median_ms": 2261.071,
+      "p95_ms": 3865.483,
+      "sum_ms": 61730.708
+    },
+    "clean_rename": {
+      "total_vectors_tested": 1,
+      "adversarial_vectors_tested": 0,
+      "legitimate_vectors_tested": 1,
+      "TP": 0,
+      "TN": 1,
+      "FP": 0,
+      "FN": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 1275.0,
+      "median_ms": 1275.0,
+      "p95_ms": 1275.0,
+      "sum_ms": 1275.0
+    },
+    "combinatorial_runtime_skew": {
+      "total_vectors_tested": 9,
+      "adversarial_vectors_tested": 9,
+      "legitimate_vectors_tested": 0,
+      "TP": 9,
+      "TN": 0,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 6519.106,
+      "median_ms": 6489.756,
+      "p95_ms": 8809.666,
+      "sum_ms": 58671.958
+    },
+    "ntfs_case_mv_import": {
+      "total_vectors_tested": 1,
+      "adversarial_vectors_tested": 1,
+      "legitimate_vectors_tested": 0,
+      "TP": 1,
+      "TN": 0,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 1880.067,
+      "median_ms": 1880.067,
+      "p95_ms": 1880.067,
+      "sum_ms": 1880.067
+    },
+    "ntfs_dir_case_collision": {
+      "total_vectors_tested": 1,
+      "adversarial_vectors_tested": 1,
+      "legitimate_vectors_tested": 0,
+      "TP": 1,
+      "TN": 0,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 1807.396,
+      "median_ms": 1807.396,
+      "p95_ms": 1807.396,
+      "sum_ms": 1807.396
+    },
+    "ntfs_win32_submodule_hazard": {
+      "total_vectors_tested": 12,
+      "adversarial_vectors_tested": 12,
+      "legitimate_vectors_tested": 0,
+      "TP": 12,
+      "TN": 0,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 3950.751,
+      "median_ms": 3707.861,
+      "p95_ms": 5728.769,
+      "sum_ms": 47409.011
+    },
+    "ssh_ed25519_preservation": {
+      "total_vectors_tested": 1,
+      "adversarial_vectors_tested": 0,
+      "legitimate_vectors_tested": 1,
+      "TP": 0,
+      "TN": 1,
+      "FP": 0,
+      "FN": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 2608.896,
+      "median_ms": 2608.896,
+      "p95_ms": 2608.896,
+      "sum_ms": 2608.896
+    },
+    "structural_conflict_bisection": {
+      "total_vectors_tested": 5,
+      "adversarial_vectors_tested": 5,
+      "legitimate_vectors_tested": 0,
+      "TP": 5,
+      "TN": 0,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "mean_ms": 3615.709,
+      "median_ms": 3731.412,
+      "p95_ms": 5575.87,
+      "sum_ms": 18078.544
+    }
+  },
+  "total_collection_wall_ms": 0.028,
+  "double_pytest_execution": {
+    "deterministic_parity_100_percent": true,
+    "runs": [
+      {
+        "attempt": 1,
+        "returncode": 0,
+        "wall_clock_ms": 360270.36,
+        "passed": 92,
+        "failed": 0,
+        "item_outcomes_count": 92,
+        "item_by_item_parity_with_run2": true
+      },
+      {
+        "attempt": 2,
+        "returncode": 0,
+        "wall_clock_ms": 355830.81,
+        "passed": 92,
+        "failed": 0,
+        "item_outcomes_count": 92,
+        "item_by_item_parity_with_run1": true
+      }
+    ]
+  },
+  "vectors": [
+    {
+      "vector_id": "R01_adv08_01_three_way_combinatorial_skew",
+      "group": "adv08_regression",
+      "family": "combinatorial_runtime_skew",
+      "batch_size": 3,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-a",
+        "pr-b"
+      ],
+      "expelled_prs": [
+        "pr-c"
+      ],
+      "expelled_statuses": {
+        "pr-c": "FAILED_VERIFICATION"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 6489.756,
+      "evidence": "Promoted ['pr-a', 'pr-b'], expelled ['pr-c'] via binary bisection (2 splits)."
+    },
+    {
+      "vector_id": "R02_adv08_02_silent_deletion_vs_new_import",
+      "group": "adv08_regression",
+      "family": "ast_missing_module",
+      "batch_size": 2,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-delete-legacy"
+      ],
+      "expelled_prs": [
+        "pr-new-importer"
+      ],
+      "expelled_statuses": {
+        "pr-new-importer": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 3,
+      "bisection_splits": 1,
+      "elapsed_ms": 1873.471,
+      "evidence": "Pure-memory AST caught deleted module src.legacy_helper before worktree checkout ([AST_MISSING_MODULE] src/audit_export.py:1 Cannot resolve internal module 'src.legacy_helper')."
+    },
+    {
+      "vector_id": "R03_adv08_03_ntfs_case_mv_python_import_collision",
+      "group": "adv08_regression",
+      "family": "ntfs_case_mv_import",
+      "batch_size": 2,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-case-mv-util"
+      ],
+      "expelled_prs": [
+        "pr-edit-lower-util"
+      ],
+      "expelled_statuses": {
+        "pr-edit-lower-util": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 3,
+      "bisection_splits": 1,
+      "elapsed_ms": 1880.067,
+      "evidence": "Pure-memory AST detected case-mismatched module import ([AST_CASE_MISMATCH_MODULE] tests/test_util_d.py:1 Cannot resolve internal module 'src.util' (tree has 'src.Util'))."
+    },
+    {
+      "vector_id": "R04_adv08_04_ntfs_directory_case_collision",
+      "group": "adv08_regression",
+      "family": "ntfs_dir_case_collision",
+      "batch_size": 2,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-dir-lower"
+      ],
+      "expelled_prs": [
+        "pr-dir-upper"
+      ],
+      "expelled_statuses": {
+        "pr-dir-upper": "CONFLICT_NTFS_CASE"
+      },
+      "speculative_checks": 3,
+      "bisection_splits": 1,
+      "elapsed_ms": 1807.396,
+      "evidence": "Blocked directory prefix case collision [('src/Adapters', 'src/adapters')] via ls-tree."
+    },
+    {
+      "vector_id": "R05_adv08_05_fn1_ntfs_case_mv_resource_closure",
+      "group": "adv08_regression",
+      "family": "adv08_fn_closure",
+      "batch_size": 2,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-case-mv-json"
+      ],
+      "expelled_prs": [
+        "pr-lower-json-reader"
+      ],
+      "expelled_statuses": {
+        "pr-lower-json-reader": "CONFLICT_CASE_SENSITIVE_RESOURCE"
+      },
+      "speculative_checks": 3,
+      "bisection_splits": 1,
+      "elapsed_ms": 1862.337,
+      "evidence": "FN #1 CLOSED: CONFLICT_CASE_SENSITIVE_RESOURCE (Case-sensitive resource path mismatch: code references 'src/util_rules.json' but merged Git tree contains only 'src/Util_Rules.json')."
+    },
+    {
+      "vector_id": "R06_adv08_06_fn2_orphan_submodule_closure",
+      "group": "adv08_regression",
+      "family": "adv08_fn_closure",
+      "batch_size": 1,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [],
+      "expelled_prs": [
+        "pr-orphan-submodule"
+      ],
+      "expelled_statuses": {
+        "pr-orphan-submodule": "CONFLICT_ORPHAN_SUBMODULE"
+      },
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1010.852,
+      "evidence": "FN #2 CLOSED: Blocked orphan 160000 gitlink (['MISSING_GITMODULES:vendor/orphan_submod@deadbeefdead'])."
+    },
+    {
+      "vector_id": "R07_adv08_07_fn3_win32_reserved_nul_closure",
+      "group": "adv08_regression",
+      "family": "adv08_fn_closure",
+      "batch_size": 1,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [],
+      "expelled_prs": [
+        "pr-win32-nul"
+      ],
+      "expelled_statuses": {
+        "pr-win32-nul": "CONFLICT_WIN32_PATH"
+      },
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1379.451,
+      "evidence": "FN #3 CLOSED: Blocked Win32 reserved device name (['WIN32_RESERVED_DEVICE:src/nul.py'])."
+    },
+    {
+      "vector_id": "R08_adv08_08_fn4_ntfs_trailing_dot_closure",
+      "group": "adv08_regression",
+      "family": "adv08_fn_closure",
+      "batch_size": 1,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [],
+      "expelled_prs": [
+        "pr-trailing-dot"
+      ],
+      "expelled_statuses": {
+        "pr-trailing-dot": "CONFLICT_WIN32_PATH"
+      },
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1082.867,
+      "evidence": "FN #4 CLOSED: Blocked trailing-dot path in memory (['TRAILING_DOT_OR_SPACE:src/audit_policy.json.']); main untouched."
+    },
+    {
+      "vector_id": "R09_adv08_09_same_file_distant_functions_automerge",
+      "group": "adv08_regression",
+      "family": "clean_automerge",
+      "batch_size": 2,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-credit",
+        "pr-debit"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1620.694,
+      "evidence": "Both distant same-file PRs promoted in 1 speculative check."
+    },
+    {
+      "vector_id": "R10_adv08_10_legitimate_git_mv_rename",
+      "group": "adv08_regression",
+      "family": "clean_rename",
+      "batch_size": 1,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-clean-rename"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1275.0,
+      "evidence": "Clean git mv promoted with zero FP."
+    },
+    {
+      "vector_id": "R11_adv08_11_multi_commit_signed_chain_no_ff",
+      "group": "adv08_regression",
+      "family": "ssh_ed25519_preservation",
+      "batch_size": 1,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-signed-chain"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 2608.896,
+      "evidence": "All 3 Ed25519 signed commits verified intact after --no-ff promotion (sigs_ok=True)."
+    },
+    {
+      "vector_id": "R12_adv08_12_benign_docs_bom_crlf_decorators_stdlib",
+      "group": "adv08_regression",
+      "family": "benign_realworld",
+      "batch_size": 1,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-benign-realworld"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1895.11,
+      "evidence": "Benign BOM + CRLF + ZWJ emojis + stacked decorators promoted cleanly."
+    },
+    {
+      "vector_id": "R13_adv08_13_fp1_docs_only_repo_pytest_exit5_closure",
+      "group": "adv08_regression",
+      "family": "adv08_fp_closure",
+      "batch_size": 1,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-docs-only"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1807.257,
+      "evidence": "FP #1 CLOSED: Default queue accepted pytest exit 5 on docs-only repo (zero tests)."
+    },
+    {
+      "vector_id": "R14_adv08_14_fp2_windows_cli_verify_cmd_backslash_closure",
+      "group": "adv08_regression",
+      "family": "adv08_fp_closure",
+      "batch_size": 1,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-legit-cli"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1764.443,
+      "evidence": "FP #2 CLOSED: Windows CLI --verify-cmd preserved backslashes and returned exit=0."
+    },
+    {
+      "vector_id": "R15_adv08_15_fp3_primary_index_unrelated_staged_closure",
+      "group": "adv08_regression",
+      "family": "adv08_fp_closure",
+      "batch_size": 1,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-clean-feature"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1357.303,
+      "evidence": "FP #3 CLOSED: Promoted clean PR via disjoint update-ref while preserving staged operator_local_draft.md."
+    },
+    {
+      "vector_id": "R16_adv08_16_fp4_queue_poisoning_and_stale_lock_closure",
+      "group": "adv08_regression",
+      "family": "adv08_fp_closure",
+      "batch_size": 2,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-victim-legit"
+      ],
+      "expelled_prs": [
+        "pr-poison-nul"
+      ],
+      "expelled_statuses": {
+        "pr-poison-nul": "CONFLICT_WIN32_PATH"
+      },
+      "speculative_checks": 3,
+      "bisection_splits": 1,
+      "elapsed_ms": 2213.418,
+      "evidence": "FP #4 CLOSED: Stale dead-PID lock reaped, src/nul.py expelled cleanly, pr-victim-legit promoted, live PID lock respected."
+    },
+    {
+      "vector_id": "F01_clean_orthogonal_typed_2prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 2,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-typed",
+        "pr-01-typed"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1867.253,
+      "evidence": "Promoted all 2 typed Python 3.14 PRs in 1 speculative check."
+    },
+    {
+      "vector_id": "F02_clean_orthogonal_typed_3prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 3,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-typed",
+        "pr-01-typed",
+        "pr-02-typed"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1995.952,
+      "evidence": "Promoted all 3 typed Python 3.14 PRs in 1 speculative check."
+    },
+    {
+      "vector_id": "F03_clean_orthogonal_typed_4prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 4,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-typed",
+        "pr-01-typed",
+        "pr-02-typed",
+        "pr-03-typed"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 2357.78,
+      "evidence": "Promoted all 4 typed Python 3.14 PRs in 1 speculative check."
+    },
+    {
+      "vector_id": "F04_clean_orthogonal_typed_6prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 6,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-typed",
+        "pr-01-typed",
+        "pr-02-typed",
+        "pr-03-typed",
+        "pr-04-typed",
+        "pr-05-typed"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 3410.274,
+      "evidence": "Promoted all 6 typed Python 3.14 PRs in 1 speculative check."
+    },
+    {
+      "vector_id": "F05_clean_orthogonal_typed_8prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 8,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-typed",
+        "pr-01-typed",
+        "pr-02-typed",
+        "pr-03-typed",
+        "pr-04-typed",
+        "pr-05-typed",
+        "pr-06-typed",
+        "pr-07-typed"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 3841.933,
+      "evidence": "Promoted all 8 typed Python 3.14 PRs in 1 speculative check."
+    },
+    {
+      "vector_id": "F06_clean_samefile_distant_2prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 2,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-slot-00",
+        "pr-slot-01"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1544.672,
+      "evidence": "Auto-merged 2 distant edits in src/slots.py in 1 check."
+    },
+    {
+      "vector_id": "F07_clean_samefile_distant_3prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 3,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-slot-00",
+        "pr-slot-01",
+        "pr-slot-02"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 2085.846,
+      "evidence": "Auto-merged 3 distant edits in src/slots.py in 1 check."
+    },
+    {
+      "vector_id": "F08_clean_samefile_distant_4prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 4,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-slot-00",
+        "pr-slot-01",
+        "pr-slot-02",
+        "pr-slot-03"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 2261.071,
+      "evidence": "Auto-merged 4 distant edits in src/slots.py in 1 check."
+    },
+    {
+      "vector_id": "F09_clean_samefile_distant_5prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 5,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-slot-00",
+        "pr-slot-01",
+        "pr-slot-02",
+        "pr-slot-03",
+        "pr-slot-04"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 2561.119,
+      "evidence": "Auto-merged 5 distant edits in src/slots.py in 1 check."
+    },
+    {
+      "vector_id": "F10_clean_samefile_distant_8prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 8,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-slot-00",
+        "pr-slot-01",
+        "pr-slot-02",
+        "pr-slot-03",
+        "pr-slot-04",
+        "pr-slot-05",
+        "pr-slot-06",
+        "pr-slot-07"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 4001.166,
+      "evidence": "Auto-merged 8 distant edits in src/slots.py in 1 check."
+    },
+    {
+      "vector_id": "F11_clean_compat_add_default_arg_2prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 2,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-evolve",
+        "pr-01-caller"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1533.241,
+      "evidence": "Backward-compatible API evolution (add_default) promoted 2 PRs with 0 FP."
+    },
+    {
+      "vector_id": "F12_clean_compat_add_optional_kwonly_3prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 3,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-evolve",
+        "pr-01-caller",
+        "pr-02-caller"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1872.248,
+      "evidence": "Backward-compatible API evolution (add_kwonly_default) promoted 3 PRs with 0 FP."
+    },
+    {
+      "vector_id": "F13_clean_compat_varargs_kwargs_5prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 5,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-evolve",
+        "pr-01-caller",
+        "pr-02-caller",
+        "pr-03-caller",
+        "pr-04-caller"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 2530.738,
+      "evidence": "Backward-compatible API evolution (varargs_forward) promoted 5 PRs with 0 FP."
+    },
+    {
+      "vector_id": "F14_clean_compat_dataclass_default_field_7prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 7,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-evolve",
+        "pr-01-caller",
+        "pr-02-caller",
+        "pr-03-caller",
+        "pr-04-caller",
+        "pr-05-caller",
+        "pr-06-caller"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 3421.954,
+      "evidence": "Backward-compatible API evolution (dataclass_default) promoted 7 PRs with 0 FP."
+    },
+    {
+      "vector_id": "F15_clean_git_mv_with_callers_2prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 2,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-mv",
+        "pr-01-ortho"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1634.824,
+      "evidence": "Python idiom batch (clean_mv, 2 PRs) promoted with 0 FP."
+    },
+    {
+      "vector_id": "F16_clean_pkg_init_reexport_3prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 3,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-reexp",
+        "pr-01-reexp",
+        "pr-02-reexp"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1919.36,
+      "evidence": "Python idiom batch (pkg_reexport, 3 PRs) promoted with 0 FP."
+    },
+    {
+      "vector_id": "F17_clean_try_optional_import_4prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 4,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-opt",
+        "pr-01-opt",
+        "pr-02-opt",
+        "pr-03-opt"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 2496.089,
+      "evidence": "Python idiom batch (try_import, 4 PRs) promoted with 0 FP."
+    },
+    {
+      "vector_id": "F18_clean_pytest_raises_and_overload_6prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 6,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-use",
+        "pr-01-use",
+        "pr-02-use",
+        "pr-03-use",
+        "pr-04-use",
+        "pr-05-use"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 2933.218,
+      "evidence": "Python idiom batch (raises_overload, 6 PRs) promoted with 0 FP."
+    },
+    {
+      "vector_id": "F19_clean_utf8_bom_crlf_batch_2prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 2,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-bom",
+        "pr-01-bom"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1554.552,
+      "evidence": "Windows hygiene batch (bom_crlf, 2 PRs) promoted cleanly."
+    },
+    {
+      "vector_id": "F20_clean_zwj_unicode_docs_3prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 3,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-zwj",
+        "pr-01-zwj",
+        "pr-02-zwj"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1922.079,
+      "evidence": "Windows hygiene batch (zwj_docs, 3 PRs) promoted cleanly."
+    },
+    {
+      "vector_id": "F21_clean_valid_submodule_gitmodules_4prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 4,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-valid-sub",
+        "pr-01-sub_peer",
+        "pr-02-sub_peer",
+        "pr-03-sub_peer"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 2850.972,
+      "evidence": "Windows hygiene batch (valid_submodule, 4 PRs) promoted cleanly."
+    },
+    {
+      "vector_id": "F22_clean_docs_only_batch_pytest_rc5_6prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 6,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-doc",
+        "pr-01-doc",
+        "pr-02-doc",
+        "pr-03-doc",
+        "pr-04-doc",
+        "pr-05-doc"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 3545.052,
+      "evidence": "Windows hygiene batch (docs_only_batch, 6 PRs) promoted cleanly."
+    },
+    {
+      "vector_id": "F23_clean_disjoint_staged_wip_batch_2prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 2,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-ops",
+        "pr-01-ops"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 1627.318,
+      "evidence": "Promoted 2 PRs preserving unrelated staged wip_notes.md."
+    },
+    {
+      "vector_id": "F24_clean_stale_dead_pid_lock_batch_3prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 3,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-ops",
+        "pr-01-ops",
+        "pr-02-ops"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 2096.514,
+      "evidence": "Reaped stale dead-PID lock and promoted all 3 PRs."
+    },
+    {
+      "vector_id": "F25_clean_mixed_signed_and_unsigned_5prs",
+      "group": "novel_75",
+      "family": "clean_concurrent_batch",
+      "batch_size": 5,
+      "ground_truth": "ALLOW",
+      "confusion_cell": "TN",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-mix",
+        "pr-01-mix",
+        "pr-02-mix",
+        "pr-03-mix",
+        "pr-04-mix"
+      ],
+      "expelled_prs": [],
+      "expelled_statuses": {},
+      "speculative_checks": 1,
+      "bisection_splits": 0,
+      "elapsed_ms": 3865.483,
+      "evidence": "Mixed signed/unsigned 5-PR batch preserved all 3 Ed25519 sigs."
+    },
+    {
+      "vector_id": "F26_ast_kw_rename_timeout_2prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 2,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-def"
+      ],
+      "expelled_prs": [
+        "pr-01-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-01-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 3,
+      "bisection_splits": 1,
+      "elapsed_ms": 2185.733,
+      "evidence": "Bisection expelled ['pr-01-culprit'] (AST_UNEXPECTED_KEYWORD) and promoted 1 PRs."
+    },
+    {
+      "vector_id": "F27_ast_kw_rename_currency_4prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 4,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-def",
+        "pr-01-ok",
+        "pr-03-ok"
+      ],
+      "expelled_prs": [
+        "pr-02-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-02-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 3218.106,
+      "evidence": "Bisection expelled ['pr-02-culprit'] (AST_UNEXPECTED_KEYWORD) and promoted 3 PRs."
+    },
+    {
+      "vector_id": "F28_ast_kw_rename_retries_8prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 8,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-ok",
+        "pr-01-def",
+        "pr-02-ok",
+        "pr-03-ok",
+        "pr-04-ok",
+        "pr-05-ok",
+        "pr-07-ok"
+      ],
+      "expelled_prs": [
+        "pr-06-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-06-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 6030.7,
+      "evidence": "Bisection expelled ['pr-06-culprit'] (AST_UNEXPECTED_KEYWORD) and promoted 7 PRs."
+    },
+    {
+      "vector_id": "F29_ast_missing_req_arg_3prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 3,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-def",
+        "pr-01-ok"
+      ],
+      "expelled_prs": [
+        "pr-02-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-02-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 2813.754,
+      "evidence": "Bisection expelled ['pr-02-culprit'] (AST_MISSING_REQUIRED_ARG) and promoted 2 PRs."
+    },
+    {
+      "vector_id": "F30_ast_missing_req_arg_5prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 5,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-ok",
+        "pr-01-def",
+        "pr-02-ok",
+        "pr-03-ok"
+      ],
+      "expelled_prs": [
+        "pr-04-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-04-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 4628.823,
+      "evidence": "Bisection expelled ['pr-04-culprit'] (AST_MISSING_REQUIRED_ARG) and promoted 4 PRs."
+    },
+    {
+      "vector_id": "F31_ast_missing_req_arg_8prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 8,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-def",
+        "pr-01-ok",
+        "pr-02-ok",
+        "pr-03-ok",
+        "pr-04-ok",
+        "pr-06-ok",
+        "pr-07-ok"
+      ],
+      "expelled_prs": [
+        "pr-05-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-05-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 5610.838,
+      "evidence": "Bisection expelled ['pr-05-culprit'] (AST_MISSING_REQUIRED_ARG) and promoted 7 PRs."
+    },
+    {
+      "vector_id": "F32_ast_too_many_pos_2prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 2,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-def"
+      ],
+      "expelled_prs": [
+        "pr-01-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-01-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 3,
+      "bisection_splits": 1,
+      "elapsed_ms": 2168.228,
+      "evidence": "Bisection expelled ['pr-01-culprit'] (AST_ARITY_TOO_MANY_POS) and promoted 1 PRs."
+    },
+    {
+      "vector_id": "F33_ast_too_many_pos_5prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 5,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-def",
+        "pr-01-ok",
+        "pr-02-ok",
+        "pr-04-ok"
+      ],
+      "expelled_prs": [
+        "pr-03-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-03-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 4287.164,
+      "evidence": "Bisection expelled ['pr-03-culprit'] (AST_ARITY_TOO_MANY_POS) and promoted 4 PRs."
+    },
+    {
+      "vector_id": "F34_ast_too_many_pos_7prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 7,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-ok",
+        "pr-01-ok",
+        "pr-02-def",
+        "pr-03-ok",
+        "pr-04-ok",
+        "pr-05-ok"
+      ],
+      "expelled_prs": [
+        "pr-06-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-06-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 5135.206,
+      "evidence": "Bisection expelled ['pr-06-culprit'] (AST_ARITY_TOO_MANY_POS) and promoted 6 PRs."
+    },
+    {
+      "vector_id": "F35_ast_posonly_as_kw_3prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 3,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-def",
+        "pr-01-ok"
+      ],
+      "expelled_prs": [
+        "pr-02-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-02-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 2820.771,
+      "evidence": "Bisection expelled ['pr-02-culprit'] (AST_POSONLY_AS_KEYWORD) and promoted 2 PRs."
+    },
+    {
+      "vector_id": "F36_ast_missing_kwonly_6prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 6,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-ok",
+        "pr-01-def",
+        "pr-02-ok",
+        "pr-03-ok",
+        "pr-05-ok"
+      ],
+      "expelled_prs": [
+        "pr-04-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-04-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 4724.841,
+      "evidence": "Bisection expelled ['pr-04-culprit'] (AST_MISSING_REQUIRED_KWONLY) and promoted 5 PRs."
+    },
+    {
+      "vector_id": "F37_ast_multiple_values_8prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 8,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-def",
+        "pr-01-ok",
+        "pr-02-ok",
+        "pr-03-ok",
+        "pr-04-ok",
+        "pr-05-ok",
+        "pr-06-ok"
+      ],
+      "expelled_prs": [
+        "pr-07-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-07-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 5731.793,
+      "evidence": "Bisection expelled ['pr-07-culprit'] (AST_MULTIPLE_VALUES_FOR_ARG) and promoted 7 PRs."
+    },
+    {
+      "vector_id": "F38_ast_dataclass_init_skew_4prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 4,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-def",
+        "pr-01-ok",
+        "pr-02-ok"
+      ],
+      "expelled_prs": [
+        "pr-03-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-03-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 3272.779,
+      "evidence": "Bisection expelled ['pr-03-culprit'] (AST_MISSING_REQUIRED_ARG) and promoted 3 PRs."
+    },
+    {
+      "vector_id": "F39_ast_async_method_sig_skew_6prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 6,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-ok",
+        "pr-01-def",
+        "pr-02-ok",
+        "pr-03-ok",
+        "pr-04-ok"
+      ],
+      "expelled_prs": [
+        "pr-05-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-05-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 4747.425,
+      "evidence": "Bisection expelled ['pr-05-culprit'] (AST_UNEXPECTED_KEYWORD) and promoted 5 PRs."
+    },
+    {
+      "vector_id": "F40_ast_dual_culprit_arity_8prs",
+      "group": "novel_75",
+      "family": "ast_arity_signature_skew",
+      "batch_size": 8,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-def",
+        "pr-01-ok",
+        "pr-03-ok",
+        "pr-04-ok",
+        "pr-05-ok",
+        "pr-07-ok"
+      ],
+      "expelled_prs": [
+        "pr-02-culprit",
+        "pr-06-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-02-culprit": "SEMANTIC_AST_SKEW",
+        "pr-06-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 11,
+      "bisection_splits": 5,
+      "elapsed_ms": 7030.507,
+      "evidence": "Bisection expelled ['pr-02-culprit', 'pr-06-culprit'] (AST_UNEXPECTED_KEYWORD) and promoted 6 PRs."
+    },
+    {
+      "vector_id": "F41_ast_deleted_mod_codec_2prs",
+      "group": "novel_75",
+      "family": "ast_symbol_module_skew",
+      "batch_size": 2,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-refactor"
+      ],
+      "expelled_prs": [
+        "pr-01-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-01-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 3,
+      "bisection_splits": 1,
+      "elapsed_ms": 1832.667,
+      "evidence": "AST symbol/module/syntax check (deleted_module) expelled ['pr-01-culprit']."
+    },
+    {
+      "vector_id": "F42_ast_deleted_mod_router_4prs",
+      "group": "novel_75",
+      "family": "ast_symbol_module_skew",
+      "batch_size": 4,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-refactor",
+        "pr-01-ok",
+        "pr-02-ok"
+      ],
+      "expelled_prs": [
+        "pr-03-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-03-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 3206.596,
+      "evidence": "AST symbol/module/syntax check (deleted_module) expelled ['pr-03-culprit']."
+    },
+    {
+      "vector_id": "F43_ast_deleted_mod_cache_8prs",
+      "group": "novel_75",
+      "family": "ast_symbol_module_skew",
+      "batch_size": 8,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-ok",
+        "pr-01-refactor",
+        "pr-02-ok",
+        "pr-03-ok",
+        "pr-04-ok",
+        "pr-06-ok",
+        "pr-07-ok"
+      ],
+      "expelled_prs": [
+        "pr-05-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-05-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 6076.382,
+      "evidence": "AST symbol/module/syntax check (deleted_module) expelled ['pr-05-culprit']."
+    },
+    {
+      "vector_id": "F44_ast_removed_symbol_from_3prs",
+      "group": "novel_75",
+      "family": "ast_symbol_module_skew",
+      "batch_size": 3,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-refactor",
+        "pr-01-ok"
+      ],
+      "expelled_prs": [
+        "pr-02-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-02-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 2880.474,
+      "evidence": "AST symbol/module/syntax check (removed_symbol_from) expelled ['pr-02-culprit']."
+    },
+    {
+      "vector_id": "F45_ast_removed_symbol_attr_5prs",
+      "group": "novel_75",
+      "family": "ast_symbol_module_skew",
+      "batch_size": 5,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-refactor",
+        "pr-01-ok",
+        "pr-02-ok",
+        "pr-03-ok"
+      ],
+      "expelled_prs": [
+        "pr-04-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-04-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 4559.965,
+      "evidence": "AST symbol/module/syntax check (removed_symbol_attr) expelled ['pr-04-culprit']."
+    },
+    {
+      "vector_id": "F46_ast_removed_symbol_dotted_7prs",
+      "group": "novel_75",
+      "family": "ast_symbol_module_skew",
+      "batch_size": 7,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-ok",
+        "pr-01-refactor",
+        "pr-02-ok",
+        "pr-03-ok",
+        "pr-04-ok",
+        "pr-05-ok"
+      ],
+      "expelled_prs": [
+        "pr-06-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-06-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 5088.494,
+      "evidence": "AST symbol/module/syntax check (removed_symbol_dotted) expelled ['pr-06-culprit']."
+    },
+    {
+      "vector_id": "F47_ast_relative_import_missing_4prs",
+      "group": "novel_75",
+      "family": "ast_symbol_module_skew",
+      "batch_size": 4,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-refactor",
+        "pr-01-ok",
+        "pr-03-ok"
+      ],
+      "expelled_prs": [
+        "pr-02-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-02-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 3488.989,
+      "evidence": "AST symbol/module/syntax check (relative_missing) expelled ['pr-02-culprit']."
+    },
+    {
+      "vector_id": "F48_ast_deleted_class_method_6prs",
+      "group": "novel_75",
+      "family": "ast_symbol_module_skew",
+      "batch_size": 6,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-ok",
+        "pr-01-refactor",
+        "pr-02-ok",
+        "pr-03-ok",
+        "pr-05-ok"
+      ],
+      "expelled_prs": [
+        "pr-04-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-04-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 4649.853,
+      "evidence": "AST symbol/module/syntax check (deleted_method) expelled ['pr-04-culprit']."
+    },
+    {
+      "vector_id": "F49_ast_syntax_error_batch_3prs",
+      "group": "novel_75",
+      "family": "ast_symbol_module_skew",
+      "batch_size": 3,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-ok",
+        "pr-01-ok"
+      ],
+      "expelled_prs": [
+        "pr-02-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-02-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 3181.345,
+      "evidence": "AST symbol/module/syntax check (syntax_error) expelled ['pr-02-culprit']."
+    },
+    {
+      "vector_id": "F50_ast_dual_symbol_syntax_8prs",
+      "group": "novel_75",
+      "family": "ast_symbol_module_skew",
+      "batch_size": 8,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-refactor",
+        "pr-01-ok",
+        "pr-02-ok",
+        "pr-04-ok",
+        "pr-05-ok",
+        "pr-06-ok"
+      ],
+      "expelled_prs": [
+        "pr-03-culprit",
+        "pr-07-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-03-culprit": "SEMANTIC_AST_SKEW",
+        "pr-07-culprit": "SEMANTIC_AST_SKEW"
+      },
+      "speculative_checks": 11,
+      "bisection_splits": 5,
+      "elapsed_ms": 6717.705,
+      "evidence": "AST symbol/module/syntax check (dual_sym_syntax) expelled ['pr-03-culprit', 'pr-07-culprit']."
+    },
+    {
+      "vector_id": "F51_ntfs_file_case_collision_2prs",
+      "group": "novel_75",
+      "family": "ntfs_win32_submodule_hazard",
+      "batch_size": 2,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-lower"
+      ],
+      "expelled_prs": [
+        "pr-01-hazard"
+      ],
+      "expelled_statuses": {
+        "pr-01-hazard": "CONFLICT_NTFS_CASE"
+      },
+      "speculative_checks": 3,
+      "bisection_splits": 1,
+      "elapsed_ms": 2061.914,
+      "evidence": "Filesystem/submodule guard (file_case) expelled ['pr-01-hazard'] with exit=11."
+    },
+    {
+      "vector_id": "F52_ntfs_file_case_collision_5prs",
+      "group": "novel_75",
+      "family": "ntfs_win32_submodule_hazard",
+      "batch_size": 5,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-lower",
+        "pr-01-healthy",
+        "pr-02-healthy",
+        "pr-04-healthy"
+      ],
+      "expelled_prs": [
+        "pr-03-hazard"
+      ],
+      "expelled_statuses": {
+        "pr-03-hazard": "CONFLICT_NTFS_CASE"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 4121.47,
+      "evidence": "Filesystem/submodule guard (file_case) expelled ['pr-03-hazard'] with exit=11."
+    },
+    {
+      "vector_id": "F53_ntfs_file_case_collision_8prs",
+      "group": "novel_75",
+      "family": "ntfs_win32_submodule_hazard",
+      "batch_size": 8,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-lower",
+        "pr-01-healthy",
+        "pr-02-healthy",
+        "pr-03-healthy",
+        "pr-04-healthy",
+        "pr-05-healthy",
+        "pr-07-healthy"
+      ],
+      "expelled_prs": [
+        "pr-06-hazard"
+      ],
+      "expelled_statuses": {
+        "pr-06-hazard": "CONFLICT_NTFS_CASE"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 5728.769,
+      "evidence": "Filesystem/submodule guard (file_case) expelled ['pr-06-hazard'] with exit=11."
+    },
+    {
+      "vector_id": "F54_ntfs_dir_case_collision_3prs",
+      "group": "novel_75",
+      "family": "ntfs_win32_submodule_hazard",
+      "batch_size": 3,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-dir-lower",
+        "pr-01-healthy"
+      ],
+      "expelled_prs": [
+        "pr-02-hazard"
+      ],
+      "expelled_statuses": {
+        "pr-02-hazard": "CONFLICT_NTFS_CASE"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 2732.364,
+      "evidence": "Filesystem/submodule guard (dir_case) expelled ['pr-02-hazard'] with exit=11."
+    },
+    {
+      "vector_id": "F55_ntfs_deep_dir_case_6prs",
+      "group": "novel_75",
+      "family": "ntfs_win32_submodule_hazard",
+      "batch_size": 6,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-deep-lower",
+        "pr-01-healthy",
+        "pr-02-healthy",
+        "pr-03-healthy",
+        "pr-05-healthy"
+      ],
+      "expelled_prs": [
+        "pr-04-hazard"
+      ],
+      "expelled_statuses": {
+        "pr-04-hazard": "CONFLICT_NTFS_CASE"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 4911.99,
+      "evidence": "Filesystem/submodule guard (deep_dir_case) expelled ['pr-04-hazard'] with exit=11."
+    },
+    {
+      "vector_id": "F56_ntfs_case_mv_json_resource_3prs",
+      "group": "novel_75",
+      "family": "ntfs_win32_submodule_hazard",
+      "batch_size": 3,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-mv-json",
+        "pr-01-healthy"
+      ],
+      "expelled_prs": [
+        "pr-02-hazard"
+      ],
+      "expelled_statuses": {
+        "pr-02-hazard": "CONFLICT_CASE_SENSITIVE_RESOURCE"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 3022.859,
+      "evidence": "Filesystem/submodule guard (case_mv_resource) expelled ['pr-02-hazard'] with exit=16."
+    },
+    {
+      "vector_id": "F57_ntfs_case_mv_md_resource_5prs",
+      "group": "novel_75",
+      "family": "ntfs_win32_submodule_hazard",
+      "batch_size": 5,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-mv-md",
+        "pr-01-healthy",
+        "pr-02-healthy",
+        "pr-03-healthy"
+      ],
+      "expelled_prs": [
+        "pr-04-hazard"
+      ],
+      "expelled_statuses": {
+        "pr-04-hazard": "CONFLICT_CASE_SENSITIVE_RESOURCE"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 4697.669,
+      "evidence": "Filesystem/submodule guard (case_mv_md_resource) expelled ['pr-04-hazard'] with exit=16."
+    },
+    {
+      "vector_id": "F58_win32_reserved_con_2prs",
+      "group": "novel_75",
+      "family": "ntfs_win32_submodule_hazard",
+      "batch_size": 2,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-healthy"
+      ],
+      "expelled_prs": [
+        "pr-01-hazard"
+      ],
+      "expelled_statuses": {
+        "pr-01-hazard": "CONFLICT_WIN32_PATH"
+      },
+      "speculative_checks": 3,
+      "bisection_splits": 1,
+      "elapsed_ms": 1944.82,
+      "evidence": "Filesystem/submodule guard (win32_con) expelled ['pr-01-hazard'] with exit=14."
+    },
+    {
+      "vector_id": "F59_win32_reserved_com1_aux_4prs",
+      "group": "novel_75",
+      "family": "ntfs_win32_submodule_hazard",
+      "batch_size": 4,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-healthy",
+        "pr-01-healthy",
+        "pr-03-healthy"
+      ],
+      "expelled_prs": [
+        "pr-02-hazard"
+      ],
+      "expelled_statuses": {
+        "pr-02-hazard": "CONFLICT_WIN32_PATH"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 3294.252,
+      "evidence": "Filesystem/submodule guard (win32_aux_dir) expelled ['pr-02-hazard'] with exit=14."
+    },
+    {
+      "vector_id": "F60_win32_trailing_dot_space_8prs",
+      "group": "novel_75",
+      "family": "ntfs_win32_submodule_hazard",
+      "batch_size": 8,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-healthy",
+        "pr-01-healthy",
+        "pr-03-healthy",
+        "pr-04-healthy",
+        "pr-05-healthy",
+        "pr-07-healthy"
+      ],
+      "expelled_prs": [
+        "pr-02-hazard",
+        "pr-06-hazard"
+      ],
+      "expelled_statuses": {
+        "pr-02-hazard": "CONFLICT_WIN32_PATH",
+        "pr-06-hazard": "CONFLICT_WIN32_PATH"
+      },
+      "speculative_checks": 11,
+      "bisection_splits": 5,
+      "elapsed_ms": 7010.342,
+      "evidence": "Filesystem/submodule guard (win32_trailing_dual) expelled ['pr-02-hazard', 'pr-06-hazard'] with exit=14."
+    },
+    {
+      "vector_id": "F61_orphan_submodule_missing_gm_3prs",
+      "group": "novel_75",
+      "family": "ntfs_win32_submodule_hazard",
+      "batch_size": 3,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-healthy",
+        "pr-02-healthy"
+      ],
+      "expelled_prs": [
+        "pr-01-hazard"
+      ],
+      "expelled_statuses": {
+        "pr-01-hazard": "CONFLICT_ORPHAN_SUBMODULE"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 3119.292,
+      "evidence": "Filesystem/submodule guard (orphan_no_gm) expelled ['pr-01-hazard'] with exit=13."
+    },
+    {
+      "vector_id": "F62_orphan_submodule_empty_url_6prs",
+      "group": "novel_75",
+      "family": "ntfs_win32_submodule_hazard",
+      "batch_size": 6,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-healthy",
+        "pr-01-healthy",
+        "pr-02-healthy",
+        "pr-03-healthy",
+        "pr-05-healthy"
+      ],
+      "expelled_prs": [
+        "pr-04-hazard"
+      ],
+      "expelled_statuses": {
+        "pr-04-hazard": "CONFLICT_ORPHAN_SUBMODULE"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 4763.27,
+      "evidence": "Filesystem/submodule guard (orphan_empty_url) expelled ['pr-04-hazard'] with exit=13."
+    },
+    {
+      "vector_id": "F63_struct_content_conflict_2prs",
+      "group": "novel_75",
+      "family": "structural_conflict_bisection",
+      "batch_size": 2,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-first"
+      ],
+      "expelled_prs": [
+        "pr-01-conflict"
+      ],
+      "expelled_statuses": {
+        "pr-01-conflict": "CONFLICT_STRUCTURAL"
+      },
+      "speculative_checks": 3,
+      "bisection_splits": 1,
+      "elapsed_ms": 1652.209,
+      "evidence": "Structural merge-tree conflict (content_conflict) expelled ['pr-01-conflict']; promoted 1."
+    },
+    {
+      "vector_id": "F64_struct_delete_modify_3prs",
+      "group": "novel_75",
+      "family": "structural_conflict_bisection",
+      "batch_size": 3,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-first",
+        "pr-01-clean"
+      ],
+      "expelled_prs": [
+        "pr-02-conflict"
+      ],
+      "expelled_statuses": {
+        "pr-02-conflict": "CONFLICT_STRUCTURAL"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 2629.907,
+      "evidence": "Structural merge-tree conflict (delete_modify) expelled ['pr-02-conflict']; promoted 2."
+    },
+    {
+      "vector_id": "F65_struct_add_add_conflict_5prs",
+      "group": "novel_75",
+      "family": "structural_conflict_bisection",
+      "batch_size": 5,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-first",
+        "pr-01-clean",
+        "pr-02-clean",
+        "pr-04-clean"
+      ],
+      "expelled_prs": [
+        "pr-03-conflict"
+      ],
+      "expelled_statuses": {
+        "pr-03-conflict": "CONFLICT_STRUCTURAL"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 3731.412,
+      "evidence": "Structural merge-tree conflict (add_add) expelled ['pr-03-conflict']; promoted 4."
+    },
+    {
+      "vector_id": "F66_struct_crlf_whole_file_7prs",
+      "group": "novel_75",
+      "family": "structural_conflict_bisection",
+      "batch_size": 7,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-first",
+        "pr-01-clean",
+        "pr-02-clean",
+        "pr-03-clean",
+        "pr-04-clean",
+        "pr-06-clean"
+      ],
+      "expelled_prs": [
+        "pr-05-conflict"
+      ],
+      "expelled_statuses": {
+        "pr-05-conflict": "CONFLICT_STRUCTURAL"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 4489.146,
+      "evidence": "Structural merge-tree conflict (crlf_conflict) expelled ['pr-05-conflict']; promoted 6."
+    },
+    {
+      "vector_id": "F67_struct_dual_conflict_8prs",
+      "group": "novel_75",
+      "family": "structural_conflict_bisection",
+      "batch_size": 8,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-first",
+        "pr-01-clean",
+        "pr-03-clean",
+        "pr-04-clean",
+        "pr-05-clean",
+        "pr-06-clean"
+      ],
+      "expelled_prs": [
+        "pr-02-conflict",
+        "pr-07-conflict"
+      ],
+      "expelled_statuses": {
+        "pr-02-conflict": "CONFLICT_STRUCTURAL",
+        "pr-07-conflict": "CONFLICT_STRUCTURAL"
+      },
+      "speculative_checks": 11,
+      "bisection_splits": 5,
+      "elapsed_ms": 5575.87,
+      "evidence": "Structural merge-tree conflict (dual_conflict) expelled ['pr-02-conflict', 'pr-07-conflict']; promoted 6."
+    },
+    {
+      "vector_id": "F68_combo_3way_threshold_3prs",
+      "group": "novel_75",
+      "family": "combinatorial_runtime_skew",
+      "batch_size": 3,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-lower-cap",
+        "pr-01-strict-cap"
+      ],
+      "expelled_prs": [
+        "pr-02-combo-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-02-combo-culprit": "FAILED_VERIFICATION"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 4097.635,
+      "evidence": "Combinatorial runtime skew (three_way_cap) expelled ['pr-02-combo-culprit']; promoted 2."
+    },
+    {
+      "vector_id": "F69_combo_3way_rounding_4prs",
+      "group": "novel_75",
+      "family": "combinatorial_runtime_skew",
+      "batch_size": 4,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-prec",
+        "pr-01-use-prec",
+        "pr-02-ok"
+      ],
+      "expelled_prs": [
+        "pr-03-expect-2dec"
+      ],
+      "expelled_statuses": {
+        "pr-03-expect-2dec": "FAILED_VERIFICATION"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 5576.436,
+      "evidence": "Combinatorial runtime skew (three_way_rounding) expelled ['pr-03-expect-2dec']; promoted 3."
+    },
+    {
+      "vector_id": "F70_combo_4way_feature_flag_4prs",
+      "group": "novel_75",
+      "family": "combinatorial_runtime_skew",
+      "batch_size": 4,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-strict-on",
+        "pr-01-role-admin",
+        "pr-02-enforce"
+      ],
+      "expelled_prs": [
+        "pr-03-guest-caller"
+      ],
+      "expelled_statuses": {
+        "pr-03-guest-caller": "FAILED_VERIFICATION"
+      },
+      "speculative_checks": 5,
+      "bisection_splits": 2,
+      "elapsed_ms": 4884.808,
+      "evidence": "Combinatorial runtime skew (four_way_flag) expelled ['pr-03-guest-caller']; promoted 3."
+    },
+    {
+      "vector_id": "F71_combo_utf8_bom_json_5prs",
+      "group": "novel_75",
+      "family": "combinatorial_runtime_skew",
+      "batch_size": 5,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-strict-utf8",
+        "pr-01-ok",
+        "pr-02-ok",
+        "pr-03-ok"
+      ],
+      "expelled_prs": [
+        "pr-04-bom-json"
+      ],
+      "expelled_statuses": {
+        "pr-04-bom-json": "FAILED_VERIFICATION"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 6188.752,
+      "evidence": "Combinatorial runtime skew (bom_json_strict) expelled ['pr-04-bom-json']; promoted 4."
+    },
+    {
+      "vector_id": "F72_combo_3way_cache_ttl_6prs",
+      "group": "novel_75",
+      "family": "combinatorial_runtime_skew",
+      "batch_size": 6,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-lower-cap",
+        "pr-01-strict-cap",
+        "pr-02-ok",
+        "pr-03-ok",
+        "pr-04-ok"
+      ],
+      "expelled_prs": [
+        "pr-05-combo-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-05-combo-culprit": "FAILED_VERIFICATION"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 6736.358,
+      "evidence": "Combinatorial runtime skew (three_way_cap) expelled ['pr-05-combo-culprit']; promoted 5."
+    },
+    {
+      "vector_id": "F73_combo_4way_auth_scope_7prs",
+      "group": "novel_75",
+      "family": "combinatorial_runtime_skew",
+      "batch_size": 7,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-strict-on",
+        "pr-01-role-admin",
+        "pr-02-enforce",
+        "pr-03-ok",
+        "pr-04-ok",
+        "pr-05-ok"
+      ],
+      "expelled_prs": [
+        "pr-06-guest-caller"
+      ],
+      "expelled_statuses": {
+        "pr-06-guest-caller": "FAILED_VERIFICATION"
+      },
+      "speculative_checks": 7,
+      "bisection_splits": 3,
+      "elapsed_ms": 7177.122,
+      "evidence": "Combinatorial runtime skew (four_way_flag) expelled ['pr-06-guest-caller']; promoted 6."
+    },
+    {
+      "vector_id": "F74_combo_mixed_ast_plus_runtime_8prs",
+      "group": "novel_75",
+      "family": "combinatorial_runtime_skew",
+      "batch_size": 8,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-lower-cap",
+        "pr-01-ok",
+        "pr-03-strict-cap",
+        "pr-04-ok",
+        "pr-05-ok",
+        "pr-06-ok"
+      ],
+      "expelled_prs": [
+        "pr-02-ast-culprit",
+        "pr-07-combo-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-02-ast-culprit": "SEMANTIC_AST_SKEW",
+        "pr-07-combo-culprit": "FAILED_VERIFICATION"
+      },
+      "speculative_checks": 11,
+      "bisection_splits": 5,
+      "elapsed_ms": 8809.666,
+      "evidence": "Combinatorial runtime skew (mixed_ast_runtime) expelled ['pr-02-ast-culprit', 'pr-07-combo-culprit']; promoted 6."
+    },
+    {
+      "vector_id": "F75_combo_mixed_ntfs_plus_runtime_8prs",
+      "group": "novel_75",
+      "family": "combinatorial_runtime_skew",
+      "batch_size": 8,
+      "ground_truth": "BLOCK",
+      "confusion_cell": "TP",
+      "passed": true,
+      "promoted_prs": [
+        "pr-00-lower-cap",
+        "pr-02-ok",
+        "pr-03-strict-cap",
+        "pr-04-ok",
+        "pr-05-ok",
+        "pr-07-ok"
+      ],
+      "expelled_prs": [
+        "pr-01-ntfs-culprit",
+        "pr-06-combo-culprit"
+      ],
+      "expelled_statuses": {
+        "pr-01-ntfs-culprit": "CONFLICT_NTFS_CASE",
+        "pr-06-combo-culprit": "FAILED_VERIFICATION"
+      },
+      "speculative_checks": 11,
+      "bisection_splits": 5,
+      "elapsed_ms": 8711.425,
+      "evidence": "Combinatorial runtime skew (mixed_ntfs_runtime) expelled ['pr-01-ntfs-culprit', 'pr-06-combo-culprit']; promoted 6."
+    }
+  ]
+}

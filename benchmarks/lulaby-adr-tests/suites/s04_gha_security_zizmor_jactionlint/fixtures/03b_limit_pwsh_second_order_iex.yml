@@ -1,0 +1,22 @@
+name: Attack 3B PowerShell Second-Order Invoke-Expression Boundary
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pwsh_second_order:
+    name: PowerShell Second-Order Env Indirection
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Execute Untrusted Env Variable via Invoke-Expression
+        shell: pwsh
+        env:
+          UNTRUSTED_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          Invoke-Expression $env:UNTRUSTED_TITLE

@@ -1,0 +1,326 @@
+{
+  "suite_id": "s07_pr_policy_opa_conftest_diffcover_osv",
+  "branch": "smard-agent-flow-lulaby-adr-tests",
+  "platform": "Windows 11 NTFS (win32 / amd64)",
+  "epistemic_status": "Medição direta e Corroborado em execução local",
+  "artifacts": {
+    "suite_dir": "benchmarks/lulaby-adr-tests/suites/s07_pr_policy_opa_conftest_diffcover_osv",
+    "test_suite": "benchmarks/lulaby-adr-tests/suites/s07_pr_policy_opa_conftest_diffcover_osv/test_suite.py",
+    "capabilities_lock": "benchmarks/lulaby-adr-tests/suites/s07_pr_policy_opa_conftest_diffcover_osv/capabilities_hermetic.json",
+    "rego_policy": "benchmarks/lulaby-adr-tests/suites/s07_pr_policy_opa_conftest_diffcover_osv/policies/pr_gate.rego",
+    "report_md": "benchmarks/lulaby-adr-tests/reports/07-opa-conftest-diffcover-osv.md",
+    "metrics_json": "benchmarks/lulaby-adr-tests/metrics/07-opa-conftest-diffcover-osv.json"
+  },
+  "toolchain_versions": {
+    "python": "Python 3.14.7",
+    "pytest": "pytest 9.2.0",
+    "pytest_cov": "7.1.0 (coverage 7.18.0)",
+    "diff_cover": "diff-cover 11.0.5",
+    "codeowners_python_port": "codeowners 0.9.0 (direct port of hmarr/codeowners match.go:33; hmarr/codeowners v1.2.1 publishes Darwin/Linux binaries only)",
+    "opa": {
+      "version": "1.23.0",
+      "commit": "7c0ba9de299900febb624e46c8255fdf97847b12",
+      "sha256": "ceac79fc9f9ee73a27429e8f291f8841d6638768db2e93be2bab277f5fdfaf1c"
+    },
+    "conftest": {
+      "version": "0.71.1",
+      "embedded_opa_version": "1.21.1",
+      "zip_sha256": "34d623334b5e7ed4465bf62a4cb3b092684859cd3d224bbd390925a0852b922a"
+    },
+    "osv_scanner": {
+      "version": "2.7.1",
+      "osv_scalibr_version": "0.5.3",
+      "commit": "02f96a40691c2d155fdda799af436e111231e365",
+      "sha256": "7121dcf420aefbbf89a7f0050c4d3094e079ff93afd334dfc96f16b02ec85800"
+    }
+  },
+  "pytest_summary": {
+    "returncode": 0,
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "elapsed_ms": 24876.24
+  },
+  "proof_1_opa_capabilities_lock": {
+    "default_opa_1_23_0_builtins_count": 207,
+    "hermetic_builtins_count": 203,
+    "removed_builtins": [
+      "http.send",
+      "net.lookup_ip_addr",
+      "opa.runtime",
+      "time.now_ns"
+    ],
+    "pure_pr_gate_check": {
+      "exit_code": 0,
+      "elapsed_ms": 47.94
+    },
+    "adversarial_http_send_check": {
+      "exit_code": 1,
+      "elapsed_ms": 46.08,
+      "error": "1 error occurred: benchmarks\\lulaby-adr-tests\\suites\\s07_pr_policy_opa_conftest_diffcover_osv\\policies\\adversarial_exfil_http.rego:8: rego_type_error: undefined function http.send"
+    },
+    "adversarial_time_now_ns_check": {
+      "exit_code": 1,
+      "elapsed_ms": 57.41,
+      "error": "1 error occurred: benchmarks\\lulaby-adr-tests\\suites\\s07_pr_policy_opa_conftest_diffcover_osv\\policies\\adversarial_nondet_time.rego:8: rego_type_error: undefined function time.now_ns"
+    },
+    "adversarial_dns_and_runtime_check": {
+      "exit_code": 1,
+      "elapsed_ms": 53.37,
+      "error": "2 errors occurred:\nbenchmarks\\lulaby-adr-tests\\suites\\s07_pr_policy_opa_conftest_diffcover_osv\\policies\\adversarial_dns_runtime.rego:8: rego_type_error: undefined function net.lookup_ip_addr\nbenchmarks\\lulaby-adr-tests\\suites\\s07_pr_policy_opa_conftest_diffcover_osv\\policies\\adversarial_dns_runtime.rego:9: rego_type_error: undefined function opa.runtime"
+    },
+    "conftest_with_opa_1_23_hermetic_caps_http_block": {
+      "exit_code": 1,
+      "elapsed_ms": 79.05
+    }
+  },
+  "proof_2_diff_cover_hunk_level": {
+    "negative_case_66_67_pct_diff_with_90_pct_global": {
+      "pytest_exit_code": 0,
+      "pytest_elapsed_ms": 703.3,
+      "global_statements_total": 30,
+      "global_statements_covered": 27,
+      "global_coverage_pct": 90.0,
+      "diff_hunk_lines_total": 3,
+      "diff_hunk_lines_covered": 2,
+      "diff_coverage_xml_pct": 66.67,
+      "diff_cover_xml_exit_code": 1,
+      "diff_cover_xml_elapsed_ms": 369.15,
+      "diff_coverage_lcov_pct": 66.67,
+      "diff_cover_lcov_exit_code": 1,
+      "diff_cover_lcov_elapsed_ms": 356.83
+    },
+    "mixed_xml_plus_lcov_single_call_defect": {
+      "exit_code": 1,
+      "elapsed_ms": 265.38,
+      "exception": "ValueError: Mixing LCov and XML reports is not supported yet (diff_cover_tool.py:302)"
+    },
+    "positive_case_100_pct_xml_and_lcov_with_crlf": {
+      "pytest_exit_code": 0,
+      "pytest_elapsed_ms": 620.21,
+      "diff_cover_xml_exit_code": 0,
+      "diff_cover_xml_elapsed_ms": 387.94,
+      "diff_cover_lcov_exit_code": 0,
+      "diff_cover_lcov_elapsed_ms": 349.65
+    }
+  },
+  "proof_3_rego_llm_non_authority_and_codeowners": {
+    "bundles": {
+      "positive_ratified": {
+        "conftest_exit": 0,
+        "conftest_ms": 61.37,
+        "opa_fail_defined_exit": 0,
+        "opa_ms": 43.51,
+        "output_excerpt": "14 tests, 14 passed, 0 warnings, 0 failures, 0 exceptions"
+      },
+      "negative_llm_only_unratified": {
+        "conftest_exit": 1,
+        "conftest_ms": 61.18,
+        "opa_fail_defined_exit": 1,
+        "opa_ms": 43.98,
+        "output_excerpt": "FAIL - <ephemeral_path> - pr_gate - HUMAN_RATIFICATION_REQUIRED: human_ratified is false (llm_review=\"LGTM\" cannot authorize merge)\n\n14 tests, 13 passed, 0 warnings,"
+      },
+      "negative_bot_self_ratified": {
+        "conftest_exit": 1,
+        "conftest_ms": 65.13,
+        "opa_fail_defined_exit": 1,
+        "opa_ms": 44.0,
+        "output_excerpt": "FAIL - <ephemeral_path> - pr_gate - LLM_OR_BOT_SELF_RATIFICATION_FORBIDDEN: \"antigravity-bot\" is a non-human identity\n\n14 tests, 13 passed, 0 warnings, 1 failure, 0 ex"
+      },
+      "negative_unowned_file": {
+        "conftest_exit": 1,
+        "conftest_ms": 65.06,
+        "opa_fail_defined_exit": 1,
+        "opa_ms": 47.4,
+        "output_excerpt": "FAIL - <ephemeral_path> - pr_gate - CODEOWNERS_UNOWNED_FILES: 1 file(s) lack ownership: [\"src/new.py\"]\n\n14 tests, 13 passed, 0 warnings, 1 failure, 0 exceptions"
+      },
+      "negative_policy_modified_without_root_key": {
+        "conftest_exit": 1,
+        "conftest_ms": 67.1,
+        "opa_fail_defined_exit": 1,
+        "opa_ms": 45.02,
+        "output_excerpt": "FAIL - <ephemeral_path> - pr_gate - ROOT_KEY_SIGNATURE_REQUIRED: policy_files_modified_without_root_key flagged true\nFAIL - <ephemeral_path>"
+      }
+    },
+    "conftest_codeowners_utf8_bom_parse": {
+      "exit_code": 1,
+      "elapsed_ms": 57.18,
+      "error": "Error: parse configurations: parser unmarshal: failed to parse CODEOWNERS: line 1: unexpected character '﻿' at position 1, path: <ephemeral_path>"
+    }
+  },
+  "proof_4_osv_scanner_differential_and_windows_bom_bug": {
+    "pypi_clean_lockfile": {
+      "exit_code": 0,
+      "elapsed_ms": 704.66,
+      "vulns_count": 0
+    },
+    "pypi_differential_regression": {
+      "gate_exit_code": 1,
+      "base_elapsed_ms": 1104.7,
+      "pr_elapsed_ms": 1759.42,
+      "new_vulns_count": 22,
+      "new_vulns": [
+        {
+          "package": "jinja2",
+          "version": "2.10",
+          "id": "GHSA-462w-v97r-4m45"
+        },
+        {
+          "package": "jinja2",
+          "version": "2.10",
+          "id": "GHSA-cpwx-vrp4-4pq7"
+        },
+        {
+          "package": "jinja2",
+          "version": "2.10",
+          "id": "GHSA-g3rq-g295-4j3m"
+        },
+        {
+          "package": "jinja2",
+          "version": "2.10",
+          "id": "GHSA-h5c8-rqwp-cp95"
+        },
+        {
+          "package": "jinja2",
+          "version": "2.10",
+          "id": "GHSA-h75v-3vvj-5mfj"
+        },
+        {
+          "package": "jinja2",
+          "version": "2.10",
+          "id": "GHSA-q2x7-8rv6-6q7h"
+        },
+        {
+          "package": "jinja2",
+          "version": "2.10",
+          "id": "PYSEC-2019-217"
+        },
+        {
+          "package": "jinja2",
+          "version": "2.10",
+          "id": "PYSEC-2021-66"
+        },
+        {
+          "package": "jinja2",
+          "version": "2.10",
+          "id": "PYSEC-2026-1471"
+        },
+        {
+          "package": "jinja2",
+          "version": "2.10",
+          "id": "PYSEC-2026-1473"
+        },
+        {
+          "package": "jinja2",
+          "version": "2.10",
+          "id": "PYSEC-2026-1474"
+        },
+        {
+          "package": "jinja2",
+          "version": "2.10",
+          "id": "PYSEC-2026-1475"
+        },
+        {
+          "package": "requests",
+          "version": "2.19.0",
+          "id": "GHSA-9hjg-9r4m-mvj7"
+        },
+        {
+          "package": "requests",
+          "version": "2.19.0",
+          "id": "GHSA-9wx4-h78v-vm56"
+        },
+        {
+          "package": "requests",
+          "version": "2.19.0",
+          "id": "GHSA-gc5v-m9x4-r6x2"
+        },
+        {
+          "package": "requests",
+          "version": "2.19.0",
+          "id": "GHSA-j8r2-6x86-q33q"
+        },
+        {
+          "package": "requests",
+          "version": "2.19.0",
+          "id": "GHSA-x84v-xcm2-53pg"
+        },
+        {
+          "package": "requests",
+          "version": "2.19.0",
+          "id": "PYSEC-2018-28"
+        },
+        {
+          "package": "requests",
+          "version": "2.19.0",
+          "id": "PYSEC-2023-74"
+        },
+        {
+          "package": "requests",
+          "version": "2.19.0",
+          "id": "PYSEC-2026-1872"
+        },
+        {
+          "package": "requests",
+          "version": "2.19.0",
+          "id": "PYSEC-2026-1873"
+        },
+        {
+          "package": "requests",
+          "version": "2.19.0",
+          "id": "PYSEC-2026-2275"
+        }
+      ]
+    },
+    "npm_package_lock_differential_regression": {
+      "gate_exit_code": 1,
+      "base_elapsed_ms": 756.62,
+      "pr_elapsed_ms": 1483.52,
+      "new_vulns_count": 5,
+      "new_vulns": [
+        {
+          "package": "lodash",
+          "version": "4.17.15",
+          "id": "GHSA-29mw-wpgm-hmr9"
+        },
+        {
+          "package": "lodash",
+          "version": "4.17.15",
+          "id": "GHSA-35jh-r3h4-6jhm"
+        },
+        {
+          "package": "lodash",
+          "version": "4.17.15",
+          "id": "GHSA-p6mc-m468-83gw"
+        },
+        {
+          "package": "lodash",
+          "version": "4.17.15",
+          "id": "GHSA-r5fr-rjxr-66jc"
+        },
+        {
+          "package": "lodash",
+          "version": "4.17.15",
+          "id": "GHSA-xxjr-mmjv-4gpg"
+        }
+      ]
+    },
+    "windows_utf8_bom_empirical_anomalies": {
+      "raw_osv_scanner_requirements_bom_fail_open": {
+        "exit_code": 0,
+        "elapsed_ms": 657.45,
+        "vulns_detected": 0,
+        "epistemic_status": "Medição direta — falha aberta reproduzida em execução local",
+        "detail": "osv-scanner v2.7.1 (osv-scalibr v0.5.3) descarta silenciosamente a Linha 1 (requests==2.19.0) quando precedida por UTF-8 BOM (EF BB BF) e encerra com código 0"
+      },
+      "hermetic_wrapper_requirements_bom_fail_closed": {
+        "exit_code": 2,
+        "bom_detected": true
+      },
+      "raw_osv_scanner_package_lock_bom_fail_closed": {
+        "exit_code": 127,
+        "elapsed_ms": 68.53
+      }
+    }
+  }
+}

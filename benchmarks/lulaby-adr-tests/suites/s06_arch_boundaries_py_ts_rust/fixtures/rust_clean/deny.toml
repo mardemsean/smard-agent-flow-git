@@ -1,0 +1,10 @@
+[graph]
+all-features = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+deny = [
+    { crate = "legacy-unsafe-eval", reason = "Banned unsafe legacy crate per ADR-006 architectural boundary" },
+    { crate = "openssl-sys", reason = "Native OpenSSL C bindings forbidden; use pure-Rust rustls" },
+]

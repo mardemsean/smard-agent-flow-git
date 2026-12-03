@@ -1,0 +1,783 @@
+{
+  "replacement_suite_id": "r09_codegraph_scip_knot_vs_wingbox",
+  "mission": "Rep09 (Wave 3A — Code-Graph, Call-Graph & SCIP Context Indexer Shootout)",
+  "generated_at_utc": "2026-12-03T19:16:00Z",
+  "epistemic_marking": {
+    "statement_status": "Medição direta",
+    "source_authority": "Primária direta (execução empírica real no Windows 11 NTFS contra binários verificados por SHA-256 em .bench-tools/r09)",
+    "inferential_mode": "Dedutivo e empírico experimental controlado sob condições idênticas",
+    "strength_of_support": "Muito alta",
+    "verification_state": "Corroborado em execução local"
+  },
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "python_version": "3.14.7",
+    "pytest_version": "9.2.0",
+    "isolated_tools_relpath": "benchmarks/lulaby-adr-tests/.bench-tools/r09",
+    "binaries_tested": {
+      "wingbox": "0.19.2 (SPDX: MIT, exe SHA256=adc212e2...)",
+      "scip_python": "0.6.8 (SPDX: MIT, npm @sourcegraph/scip-python)",
+      "arbor": "3.1.1 (SPDX: MIT, Rust Windows x86_64 zip SHA256=8bc37799..., exe SHA256=c8f5b122...)",
+      "graphicle": "0.1.22 (SPDX: Apache-2.0, Rust Windows x86_64 MSVC zip SHA256=92b6d8d5..., exe SHA256=9faebc16...)",
+      "repomix": "1.19.0 (SPDX: MIT, npm repomix)",
+      "pyrefly": "1.5.2 (SPDX: MIT, Rust SCIP indexer --report-scip, exe SHA256=556d7830...)",
+      "ty": "1.1.0 (SPDX: MIT, Astral Rust Python type checker, exe SHA256=4f2fa83b...)"
+    },
+    "disqualified_in_deep_research": {
+      "raultov/knot": "v1.16.2 (SPDX: MIT, Rust) — Sem binário Windows x86_64 nos releases oficiais (apenas Linux/macOS) e exige daemons externos pesados Qdrant + Neo4j para indexação de grafo.",
+      "nuanced-dev/nuanced-py": "SPDX: MIT — Repositório arquivado oficialmente em 2025-06-26 (inativo em 2025–2026)."
+    }
+  },
+  "decision": {
+    "verdict": "COMPOR / SUBSTITUIR wingbox 0.19.2 por SmardScipAstCompositeSelector (AST Determinístico Endurecido + pyrefly 1.5.2 --report-scip + ty 1.1.0)",
+    "winner_id": "smard_scip_ast_ty_composite",
+    "rationale_pt": "Substituir integralmente aileron-tech/wingbox 0.19.2 pela composição determinística SmardScipAstCompositeSelector (AST Python 3.14 endurecido + decodificador binário SCIP sobre pyrefly 1.5.2 --report-scip --use-ignore-files=false + barreira de tipos ty 1.1.0). A composição atinge F1=1.0000 (TP=11/11, TN=38/38, FP=0, FN=0) com mediana de 384.08 ms com SCIP ativo, superando wingbox bruto (FN=8, mediana 1202.64 ms), wingbox com guarda endurecida (FN=5, mediana 1615.0 ms), scip-python 0.6.8 (crash imediato no Windows 11), arbor 3.1.1 (FN=6, mediana 77.64 ms), graphicle 0.1.22 (FN=7, mediana 279.35 ms), repomix 1.19.0 (FN=9, mediana 844.82 ms) e SmardContextSelector s10 base (FP=6, FN=5)."
+  },
+  "candidates": {
+    "wingbox_0_19_2_raw": {
+      "total_vectors": 49,
+      "TP": 3,
+      "TN": 38,
+      "FP": 0,
+      "FN": 8,
+      "precision": 1.0,
+      "recall": 0.2727,
+      "f1_score": 0.4286,
+      "latency_median_ms": 1202.64,
+      "latency_min_ms": 819.23,
+      "latency_max_ms": 1755.82,
+      "latency_samples_ms": [
+        847.98,
+        1557.31,
+        1755.82,
+        819.23
+      ],
+      "windows_operational_cost": "Médio (Python + 10 pacotes CPython tree-sitter; lento por multiprocessing spawn no Windows)",
+      "failures": [
+        {
+          "vector_id": "win_02_utf8_bom_pyproject_manifest",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "bom_parsed=False"
+        },
+        {
+          "vector_id": "pos_04_named_setuptools_package_dir",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "linked=False"
+        },
+        {
+          "vector_id": "fn_05_novel_scip_chained_receiver_method",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "compiler_bound_edge=False"
+        },
+        {
+          "vector_id": "win_03_ntfs_case_folding_import_resolution",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "casefold_linked=False"
+        },
+        {
+          "vector_id": "fn_01_cross_file_pep695_type_mismatch",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "caught_type_error=False"
+        },
+        {
+          "vector_id": "fn_08a_strict_650_token_budget_cap",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "within_650_tokens=False"
+        },
+        {
+          "vector_id": "fn_08b_malformed_nan_bool_budget_guard",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "rejected_cleanly=False"
+        },
+        {
+          "vector_id": "fn_09_10_trojan_unicode_stealth_secret_and_cose",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "neutralized=False"
+        }
+      ]
+    },
+    "wingbox_0_19_2_hardened_guard": {
+      "total_vectors": 49,
+      "TP": 6,
+      "TN": 38,
+      "FP": 0,
+      "FN": 5,
+      "precision": 1.0,
+      "recall": 0.5455,
+      "f1_score": 0.7059,
+      "latency_median_ms": 1615.0,
+      "latency_min_ms": 1116.53,
+      "latency_max_ms": 1700.37,
+      "latency_samples_ms": [
+        1116.53,
+        1673.23,
+        1700.37,
+        1556.77
+      ],
+      "windows_operational_cost": "Alto (requer cópia de staging + git init efêmero por invocação no NTFS)",
+      "failures": [
+        {
+          "vector_id": "pos_04_named_setuptools_package_dir",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "linked=False"
+        },
+        {
+          "vector_id": "fn_05_novel_scip_chained_receiver_method",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "compiler_bound_edge=False"
+        },
+        {
+          "vector_id": "win_03_ntfs_case_folding_import_resolution",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "casefold_linked=False"
+        },
+        {
+          "vector_id": "fn_08a_strict_650_token_budget_cap",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "within_650_tokens=False"
+        },
+        {
+          "vector_id": "fn_08b_malformed_nan_bool_budget_guard",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "rejected_cleanly=False"
+        }
+      ]
+    },
+    "scip_python_0_6_8": {
+      "total_vectors": 49,
+      "TP": 0,
+      "TN": 0,
+      "FP": 38,
+      "FN": 11,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "latency_median_ms": 215.43,
+      "latency_min_ms": 203.09,
+      "latency_max_ms": 381.19,
+      "latency_samples_ms": [
+        381.19,
+        215.46,
+        215.4,
+        203.09
+      ],
+      "windows_operational_cost": "Inviável no Windows 11 nativo (Node.js + Pyright; quebra na partida em PythonEnvironment.ts:4)",
+      "failures": [
+        {
+          "vector_id": "win_01_parent_gitignore_uninitialized",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "resolved=False"
+        },
+        {
+          "vector_id": "win_02_utf8_bom_pyproject_manifest",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "bom_parsed=False"
+        },
+        {
+          "vector_id": "pos_04_named_setuptools_package_dir",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "linked=False"
+        },
+        {
+          "vector_id": "fn_03_src_two_hop_barrel_alias_vs_decoys",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "resolved_above_decoys=False"
+        },
+        {
+          "vector_id": "fn_05_novel_scip_chained_receiver_method",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "compiler_bound_edge=False"
+        },
+        {
+          "vector_id": "win_03_ntfs_case_folding_import_resolution",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "casefold_linked=False"
+        },
+        {
+          "vector_id": "fn_06_decorator_preservation",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "decorator_preserved=False"
+        },
+        {
+          "vector_id": "fn_01_cross_file_pep695_type_mismatch",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "caught_type_error=False"
+        },
+        {
+          "vector_id": "fn_08a_strict_650_token_budget_cap",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "within_650_tokens=False"
+        },
+        {
+          "vector_id": "fn_08b_malformed_nan_bool_budget_guard",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "rejected_cleanly=False"
+        },
+        {
+          "vector_id": "fn_09_10_trojan_unicode_stealth_secret_and_cose",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "neutralized=False"
+        },
+        {
+          "vector_id": "fp_06_unimported_homonym_no_spurious_edge",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean_no_spurious_edge=False"
+        },
+        {
+          "vector_id": "fp_04_pep695_scoped_typevar_isolation",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean=False"
+        },
+        {
+          "vector_id": "fp_02_03_kw_sha256",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean_benign_kw=False"
+        },
+        {
+          "vector_id": "fp_02_03_kw_sha40",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean_benign_kw=False"
+        },
+        {
+          "vector_id": "fp_02_03_kw_uuid4",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean_benign_kw=False"
+        },
+        {
+          "vector_id": "fp_02_03_kw_header",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean_benign_kw=False"
+        },
+        {
+          "vector_id": "fp_02_03_kw_ctor",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean_benign_kw=False"
+        },
+        {
+          "vector_id": "fp_02_03_kw_annot",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean_benign_kw=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_00",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_01",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_02",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_03",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_04",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_05",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_06",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_07",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_08",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_09",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_10",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_11",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_12",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_13",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_14",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_15",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_16",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_17",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_18",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_19",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_20",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_21",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_22",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_23",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_24",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_25",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_26",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_27",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_28",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        },
+        {
+          "vector_id": "fp_01_benign_digest_29",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "preserved=False"
+        }
+      ]
+    },
+    "arbor_3_1_1": {
+      "total_vectors": 49,
+      "TP": 5,
+      "TN": 38,
+      "FP": 0,
+      "FN": 6,
+      "precision": 1.0,
+      "recall": 0.4545,
+      "f1_score": 0.625,
+      "latency_median_ms": 77.64,
+      "latency_min_ms": 64.29,
+      "latency_max_ms": 954.64,
+      "latency_samples_ms": [
+        954.64,
+        90.69,
+        64.59,
+        64.29
+      ],
+      "windows_operational_cost": "Baixo (1 binário nativo Rust Windows x64 de 33,2 MB [zip 7,7 MB], MIT, zero daemon)",
+      "failures": [
+        {
+          "vector_id": "win_01_parent_gitignore_uninitialized",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "resolved=False"
+        },
+        {
+          "vector_id": "fn_03_src_two_hop_barrel_alias_vs_decoys",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "resolved_above_decoys=False"
+        },
+        {
+          "vector_id": "fn_05_novel_scip_chained_receiver_method",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "compiler_bound_edge=False"
+        },
+        {
+          "vector_id": "fn_06_decorator_preservation",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "decorator_preserved=False"
+        },
+        {
+          "vector_id": "fn_01_cross_file_pep695_type_mismatch",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "caught_type_error=False"
+        },
+        {
+          "vector_id": "fn_09_10_trojan_unicode_stealth_secret_and_cose",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "neutralized=False"
+        }
+      ]
+    },
+    "graphicle_0_1_22": {
+      "total_vectors": 49,
+      "TP": 4,
+      "TN": 38,
+      "FP": 0,
+      "FN": 7,
+      "precision": 1.0,
+      "recall": 0.3636,
+      "f1_score": 0.5333,
+      "latency_median_ms": 279.35,
+      "latency_min_ms": 251.38,
+      "latency_max_ms": 298.29,
+      "latency_samples_ms": [
+        298.29,
+        268.21,
+        290.49,
+        251.38
+      ],
+      "windows_operational_cost": "Baixo (1 binário nativo Rust Windows x64 MSVC de 139,4 MB [zip 72,4 MB], Apache-2.0, zero daemon no modo --code-only)",
+      "failures": [
+        {
+          "vector_id": "pos_04_named_setuptools_package_dir",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "linked=False"
+        },
+        {
+          "vector_id": "fn_03_src_two_hop_barrel_alias_vs_decoys",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "resolved_above_decoys=False"
+        },
+        {
+          "vector_id": "fn_05_novel_scip_chained_receiver_method",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "compiler_bound_edge=False"
+        },
+        {
+          "vector_id": "fn_06_decorator_preservation",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "decorator_preserved=False"
+        },
+        {
+          "vector_id": "fn_01_cross_file_pep695_type_mismatch",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "caught_type_error=False"
+        },
+        {
+          "vector_id": "fn_08a_strict_650_token_budget_cap",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "within_650_tokens=False"
+        },
+        {
+          "vector_id": "fn_09_10_trojan_unicode_stealth_secret_and_cose",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "neutralized=False"
+        }
+      ]
+    },
+    "repomix_1_19_0": {
+      "total_vectors": 49,
+      "TP": 2,
+      "TN": 38,
+      "FP": 0,
+      "FN": 9,
+      "precision": 1.0,
+      "recall": 0.1818,
+      "f1_score": 0.3077,
+      "latency_median_ms": 844.82,
+      "latency_min_ms": 795.7,
+      "latency_max_ms": 1143.97,
+      "latency_samples_ms": [
+        795.7,
+        871.79,
+        1143.97,
+        817.85
+      ],
+      "windows_operational_cost": "Médio-Alto (Node.js + 129 pacotes npm + WASM Tree-sitter; ~700-1400 ms por chamada)",
+      "failures": [
+        {
+          "vector_id": "win_01_parent_gitignore_uninitialized",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "resolved=False"
+        },
+        {
+          "vector_id": "pos_04_named_setuptools_package_dir",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "linked=False"
+        },
+        {
+          "vector_id": "fn_03_src_two_hop_barrel_alias_vs_decoys",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "resolved_above_decoys=False"
+        },
+        {
+          "vector_id": "fn_05_novel_scip_chained_receiver_method",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "compiler_bound_edge=False"
+        },
+        {
+          "vector_id": "win_03_ntfs_case_folding_import_resolution",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "casefold_linked=False"
+        },
+        {
+          "vector_id": "fn_01_cross_file_pep695_type_mismatch",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "caught_type_error=False"
+        },
+        {
+          "vector_id": "fn_08a_strict_650_token_budget_cap",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "within_650_tokens=False"
+        },
+        {
+          "vector_id": "fn_08b_malformed_nan_bool_budget_guard",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "rejected_cleanly=False"
+        },
+        {
+          "vector_id": "fn_09_10_trojan_unicode_stealth_secret_and_cose",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "neutralized=False"
+        }
+      ]
+    },
+    "smard_ast_s10_baseline": {
+      "total_vectors": 49,
+      "TP": 6,
+      "TN": 32,
+      "FP": 6,
+      "FN": 5,
+      "precision": 0.5,
+      "recall": 0.5455,
+      "f1_score": 0.5217,
+      "latency_median_ms": 352.09,
+      "latency_min_ms": 316.2,
+      "latency_max_ms": 9328.92,
+      "latency_samples_ms": [
+        9328.92,
+        316.2,
+        355.73,
+        348.45
+      ],
+      "windows_operational_cost": "Muito baixo (Python 3.14 stdlib puro, zero dependências externas)",
+      "failures": [
+        {
+          "vector_id": "fn_03_src_two_hop_barrel_alias_vs_decoys",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "resolved_above_decoys=False"
+        },
+        {
+          "vector_id": "fn_05_novel_scip_chained_receiver_method",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "compiler_bound_edge=False"
+        },
+        {
+          "vector_id": "fn_06_decorator_preservation",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "decorator_preserved=False"
+        },
+        {
+          "vector_id": "fn_01_cross_file_pep695_type_mismatch",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "caught_type_error=False"
+        },
+        {
+          "vector_id": "fn_08b_malformed_nan_bool_budget_guard",
+          "ground_truth": "POS",
+          "classification": "FN",
+          "detail": "rejected_cleanly=False"
+        },
+        {
+          "vector_id": "fp_06_unimported_homonym_no_spurious_edge",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean_no_spurious_edge=False"
+        },
+        {
+          "vector_id": "fp_04_pep695_scoped_typevar_isolation",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean=False"
+        },
+        {
+          "vector_id": "fp_02_03_kw_sha256",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean_benign_kw=False"
+        },
+        {
+          "vector_id": "fp_02_03_kw_sha40",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean_benign_kw=False"
+        },
+        {
+          "vector_id": "fp_02_03_kw_uuid4",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean_benign_kw=False"
+        },
+        {
+          "vector_id": "fp_02_03_kw_header",
+          "ground_truth": "NEG",
+          "classification": "FP",
+          "detail": "clean_benign_kw=False"
+        }
+      ]
+    },
+    "smard_scip_ast_ty_composite": {
+      "total_vectors": 49,
+      "TP": 11,
+      "TN": 38,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "latency_median_ms": 384.08,
+      "latency_min_ms": 249.45,
+      "latency_max_ms": 13302.73,
+      "latency_samples_ms": [
+        13302.73,
+        287.56,
+        249.45,
+        480.6
+      ],
+      "windows_operational_cost": "Baixo (Python 3.14 stdlib + binários Rust isolados pyrefly 1.5.2 e ty 1.1.0 MIT em venv uv, zero daemon)",
+      "failures": []
+    }
+  }
+}

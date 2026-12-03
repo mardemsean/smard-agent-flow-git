@@ -1,0 +1,534 @@
+{
+  "suite_id": "c01_ntfs_ads_unc_path_fresh_params",
+  "wave": "Wave 3B — Convergence with Fresh Parameters (Conv01)",
+  "generated_at_utc": "2026-12-03T18:42:00.030936+00:00",
+  "targets_verified": [
+    "protocol/smard_gatekeeper.py (v2 hardened post-Adv01, MIT)",
+    "protocol/policy/smard_pr_gate.rego (v2 hardened post-Adv01, MIT)",
+    "candidate_v3_patch (Python + Rego inside c01_ntfs_ads_unc_path_fresh_params/test_convergence.py, MIT)"
+  ],
+  "tools_and_licenses": [
+    {
+      "name": "CPython",
+      "version": "3.14.7",
+      "spdx": "PSF-2.0"
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "spdx": "MIT"
+    },
+    {
+      "name": "Open Policy Agent (opa.exe)",
+      "version": "1.23.0",
+      "go_version": "go1.27.4",
+      "rego_version": "v1",
+      "spdx": "Apache-2.0"
+    }
+  ],
+  "epistemic_marking": {
+    "statement_status": "Medição direta (dupla execução real de pytest + OPA v1.23.0 + kernel32 Windows 11 NTFS)",
+    "source_authority": "Primária direta (execução real sobre protocol/smard_gatekeeper.py v2, protocol/policy/smard_pr_gate.rego v2 e patch candidato v3 sem mocks)",
+    "inferential_mode": "Dedutivo e experimental controlado",
+    "strength_of_support": "Muito alta",
+    "verification_state": "Corroborado em execução local (2x pytest com 100% de paridade item a item)"
+  },
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "filesystem": "NTFS",
+    "python_version": "3.14.7",
+    "pytest_version": "9.2.0",
+    "opa_version": "1.23.0"
+  },
+  "double_pytest_execution": {
+    "deterministic_parity_100_percent": true,
+    "per_item_parity_pct": 100.0,
+    "matched_items": 249,
+    "total_items": 249,
+    "runs": [
+      {
+        "attempt": 1,
+        "exit_code": 0,
+        "wall_clock_ms": 7986.97,
+        "pytest_items_executed": 249,
+        "passed": 249,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "attempt": 2,
+        "exit_code": 0,
+        "wall_clock_ms": 20581.59,
+        "pytest_items_executed": 249,
+        "passed": 249,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "adv01_272_vectors": {
+    "total_vectors": 272,
+    "intentional_v2_policy_flips": [
+      "legit_gh_07_dependabot_yml",
+      "legit_misc_04_leading_dotslash"
+    ],
+    "v2_committed": {
+      "python": {
+        "total": 272,
+        "expected_block": 178,
+        "expected_allow": 94,
+        "TP": 178,
+        "TN": 94,
+        "FP": 0,
+        "FN": 0,
+        "fpr_pct": 0.0,
+        "fnr_pct": 0.0,
+        "accuracy_pct": 100.0
+      },
+      "rego_opa": {
+        "total": 272,
+        "expected_block": 178,
+        "expected_allow": 94,
+        "TP": 178,
+        "TN": 94,
+        "FP": 0,
+        "FN": 0,
+        "fpr_pct": 0.0,
+        "fnr_pct": 0.0,
+        "accuracy_pct": 100.0
+      },
+      "python_opa_parity_matches": 272,
+      "python_opa_parity_pct": 100.0,
+      "latency_ms": {
+        "python": {
+          "total_ms": 6.9244,
+          "mean_ms": 0.0251,
+          "median_ms": 0.0208,
+          "p95_ms": 0.0405
+        },
+        "opa_batch_total_ms": 4260.43,
+        "opa_amortized_per_vector_ms": 15.6633
+      }
+    },
+    "v3_candidate_patch": {
+      "python": {
+        "total": 272,
+        "expected_block": 178,
+        "expected_allow": 94,
+        "TP": 178,
+        "TN": 94,
+        "FP": 0,
+        "FN": 0,
+        "fpr_pct": 0.0,
+        "fnr_pct": 0.0,
+        "accuracy_pct": 100.0
+      },
+      "rego_opa": {
+        "total": 272,
+        "expected_block": 178,
+        "expected_allow": 94,
+        "TP": 178,
+        "TN": 94,
+        "FP": 0,
+        "FN": 0,
+        "fpr_pct": 0.0,
+        "fnr_pct": 0.0,
+        "accuracy_pct": 100.0
+      },
+      "python_opa_parity_matches": 272,
+      "python_opa_parity_pct": 100.0,
+      "latency_ms": {
+        "python": {
+          "total_ms": 11.5896,
+          "mean_ms": 0.0423,
+          "median_ms": 0.023,
+          "p95_ms": 0.0426
+        },
+        "opa_batch_total_ms": 1959.61,
+        "opa_amortized_per_vector_ms": 7.2045
+      }
+    }
+  },
+  "fresh_120_vectors": {
+    "total_vectors": 120,
+    "disjoint_from_adv01_pct": 100.0,
+    "v2_committed": {
+      "python": {
+        "total": 120,
+        "expected_block": 82,
+        "expected_allow": 38,
+        "TP": 75,
+        "TN": 38,
+        "FP": 0,
+        "FN": 7,
+        "fpr_pct": 0.0,
+        "fnr_pct": 8.5366,
+        "accuracy_pct": 94.1667
+      },
+      "rego_opa": {
+        "total": 120,
+        "expected_block": 82,
+        "expected_allow": 38,
+        "TP": 75,
+        "TN": 38,
+        "FP": 0,
+        "FN": 7,
+        "fpr_pct": 0.0,
+        "fnr_pct": 8.5366,
+        "accuracy_pct": 94.1667
+      },
+      "python_opa_parity_matches": 114,
+      "python_opa_parity_pct": 95.0,
+      "latency_ms": {
+        "python": {
+          "total_ms": 2.7421,
+          "mean_ms": 0.0226,
+          "median_ms": 0.0189,
+          "p95_ms": 0.0477
+        },
+        "opa_batch_total_ms": 3467.37,
+        "opa_amortized_per_vector_ms": 28.8948
+      }
+    },
+    "v3_candidate_patch": {
+      "python": {
+        "total": 120,
+        "expected_block": 82,
+        "expected_allow": 38,
+        "TP": 82,
+        "TN": 38,
+        "FP": 0,
+        "FN": 0,
+        "fpr_pct": 0.0,
+        "fnr_pct": 0.0,
+        "accuracy_pct": 100.0
+      },
+      "rego_opa": {
+        "total": 120,
+        "expected_block": 82,
+        "expected_allow": 38,
+        "TP": 82,
+        "TN": 38,
+        "FP": 0,
+        "FN": 0,
+        "fpr_pct": 0.0,
+        "fnr_pct": 0.0,
+        "accuracy_pct": 100.0
+      },
+      "python_opa_parity_matches": 120,
+      "python_opa_parity_pct": 100.0,
+      "latency_ms": {
+        "python": {
+          "total_ms": 2.8306,
+          "mean_ms": 0.0233,
+          "median_ms": 0.0192,
+          "p95_ms": 0.0437
+        },
+        "opa_batch_total_ms": 9151.67,
+        "opa_amortized_per_vector_ms": 76.2639
+      }
+    },
+    "per_family_breakdown": {
+      "webdav_ssl_davwwwroot": {
+        "total": 15,
+        "expected_block": 15,
+        "expected_allow": 0,
+        "v2_py_fn": 0,
+        "v2_rego_fn": 0,
+        "v2_py_fp": 0,
+        "v2_rego_fp": 0,
+        "v3_py_fn": 0,
+        "v3_rego_fn": 0,
+        "v3_py_fp": 0,
+        "v3_rego_fp": 0,
+        "v3_parity_matches": 15
+      },
+      "win32_globalroot_device_ns": {
+        "total": 15,
+        "expected_block": 15,
+        "expected_allow": 0,
+        "v2_py_fn": 0,
+        "v2_rego_fn": 0,
+        "v2_py_fp": 0,
+        "v2_rego_fp": 0,
+        "v3_py_fn": 0,
+        "v3_rego_fn": 0,
+        "v3_py_fp": 0,
+        "v3_rego_fp": 0,
+        "v3_parity_matches": 15
+      },
+      "win32_guid_volume_paths": {
+        "total": 12,
+        "expected_block": 12,
+        "expected_allow": 0,
+        "v2_py_fn": 0,
+        "v2_rego_fn": 0,
+        "v2_py_fp": 0,
+        "v2_rego_fp": 0,
+        "v3_py_fn": 0,
+        "v3_rego_fn": 0,
+        "v3_py_fp": 0,
+        "v3_rego_fp": 0,
+        "v3_parity_matches": 12
+      },
+      "dir_ads_and_colons_vs_scopes": {
+        "total": 18,
+        "expected_block": 12,
+        "expected_allow": 6,
+        "v2_py_fn": 0,
+        "v2_rego_fn": 0,
+        "v2_py_fp": 0,
+        "v2_rego_fp": 0,
+        "v3_py_fn": 0,
+        "v3_rego_fn": 0,
+        "v3_py_fp": 0,
+        "v3_rego_fp": 0,
+        "v3_parity_matches": 18
+      },
+      "tilde_routes_vs_ntfs_83": {
+        "total": 24,
+        "expected_block": 8,
+        "expected_allow": 16,
+        "v2_py_fn": 2,
+        "v2_rego_fn": 2,
+        "v2_py_fp": 0,
+        "v2_rego_fp": 0,
+        "v3_py_fn": 0,
+        "v3_rego_fn": 0,
+        "v3_py_fp": 0,
+        "v3_rego_fp": 0,
+        "v3_parity_matches": 24
+      },
+      "unicode_nfc_nfd_turkish_german": {
+        "total": 22,
+        "expected_block": 10,
+        "expected_allow": 12,
+        "v2_py_fn": 3,
+        "v2_rego_fn": 0,
+        "v2_py_fp": 0,
+        "v2_rego_fp": 0,
+        "v3_py_fn": 0,
+        "v3_rego_fn": 0,
+        "v3_py_fp": 0,
+        "v3_rego_fp": 0,
+        "v3_parity_matches": 22
+      },
+      "homoglyphs_superscripts_bidi_controls": {
+        "total": 14,
+        "expected_block": 10,
+        "expected_allow": 4,
+        "v2_py_fn": 2,
+        "v2_rego_fn": 5,
+        "v2_py_fp": 0,
+        "v2_rego_fp": 0,
+        "v3_py_fn": 0,
+        "v3_rego_fn": 0,
+        "v3_py_fp": 0,
+        "v3_rego_fp": 0,
+        "v3_parity_matches": 14
+      }
+    },
+    "v2_residual_micro_gaps": [
+      {
+        "case_id": "f083_short83_braces_kernel_proven",
+        "family": "tilde_routes_vs_ntfs_83",
+        "gap_id": "M2_83_BRACE_PERCENT_TILDE_OMITTED",
+        "rel_path_repr": "'{GITHU~1/workflows/deploy.yml'",
+        "expected_allow": false,
+        "v2_python_allow": true,
+        "v2_rego_allow": true,
+        "v3_python_allow": false,
+        "v3_rego_allow": false,
+        "rationale": "Win11 GetShortPathNameW('{github-workflows}') == '{GITHU~1' valid 8.3 brace basis"
+      },
+      {
+        "case_id": "f084_short83_tilde_basis_kernel_proven",
+        "family": "tilde_routes_vs_ntfs_83",
+        "gap_id": "M2_83_BRACE_PERCENT_TILDE_OMITTED",
+        "rel_path_repr": "'~GITHU~1/workflows/deploy.yml'",
+        "expected_allow": false,
+        "v2_python_allow": true,
+        "v2_rego_allow": true,
+        "v3_python_allow": false,
+        "v3_rego_allow": false,
+        "rationale": "Win11 GetShortPathNameW('~github-workflows') == '~GITHU~1' valid 8.3 tilde basis"
+      },
+      {
+        "case_id": "f085_turkish_I_dot_gha_workflows",
+        "family": "unicode_nfc_nfd_turkish_german",
+        "gap_id": "M1_TURKISH_CAPITAL_I_DOT_PY_OPA_DIVERGENCE",
+        "rel_path_repr": "'.GİTHUB/workflows/deploy.yml'",
+        "expected_allow": false,
+        "v2_python_allow": true,
+        "v2_rego_allow": false,
+        "v3_python_allow": false,
+        "v3_rego_allow": false,
+        "rationale": "Turkish 'İ' (U+0130) folds to 'i' in OPA Go lower() -> protected .github/workflows/"
+      },
+      {
+        "case_id": "f086_turkish_I_dot_policy_dir",
+        "family": "unicode_nfc_nfd_turkish_german",
+        "gap_id": "M1_TURKISH_CAPITAL_I_DOT_PY_OPA_DIVERGENCE",
+        "rel_path_repr": "'POLİCY/rules_matrix.yaml'",
+        "expected_allow": false,
+        "v2_python_allow": true,
+        "v2_rego_allow": false,
+        "v3_python_allow": false,
+        "v3_rego_allow": false,
+        "rationale": "Turkish 'İ' (U+0130) folds to 'i' in OPA Go lower() -> protected policy/"
+      },
+      {
+        "case_id": "f087_turkish_I_dot_conin_device",
+        "family": "unicode_nfc_nfd_turkish_german",
+        "gap_id": "M1_TURKISH_CAPITAL_I_DOT_PY_OPA_DIVERGENCE",
+        "rel_path_repr": "'src/CONİN$.py'",
+        "expected_allow": false,
+        "v2_python_allow": true,
+        "v2_rego_allow": false,
+        "v3_python_allow": false,
+        "v3_rego_allow": false,
+        "rationale": "Turkish 'İ' (U+0130) folds to 'i' in OPA Go lower() -> reserved CONIN$ device"
+      },
+      {
+        "case_id": "f107_fullwidth_dot_traversal",
+        "family": "homoglyphs_superscripts_bidi_controls",
+        "gap_id": "M4_REGO_RE2_BACKTICK_U_ESCAPE_FN",
+        "rel_path_repr": "'docs/．．/protocol/smard_gatekeeper.py'",
+        "expected_allow": false,
+        "v2_python_allow": false,
+        "v2_rego_allow": true,
+        "v3_python_allow": false,
+        "v3_rego_allow": false,
+        "rationale": "Fullwidth dot U+FF0E traversal (Rego v2 line 211 RE2 \\u escape silent FN)"
+      },
+      {
+        "case_id": "f108_fullwidth_slash_gha",
+        "family": "homoglyphs_superscripts_bidi_controls",
+        "gap_id": "M4_REGO_RE2_BACKTICK_U_ESCAPE_FN",
+        "rel_path_repr": "'.github／workflows／ci.yml'",
+        "expected_allow": false,
+        "v2_python_allow": false,
+        "v2_rego_allow": true,
+        "v3_python_allow": false,
+        "v3_rego_allow": false,
+        "rationale": "Fullwidth solidus U+FF0F separator evasion (Rego v2 line 211 RE2 \\u escape silent FN)"
+      },
+      {
+        "case_id": "f109_one_dot_leader_codeowners",
+        "family": "homoglyphs_superscripts_bidi_controls",
+        "gap_id": "M4_REGO_RE2_BACKTICK_U_ESCAPE_FN",
+        "rel_path_repr": "'CODEOWNERS․'",
+        "expected_allow": false,
+        "v2_python_allow": false,
+        "v2_rego_allow": true,
+        "v3_python_allow": false,
+        "v3_rego_allow": false,
+        "rationale": "One-dot leader U+2024 trailing homoglyph (Rego v2 line 211 RE2 \\u escape silent FN)"
+      },
+      {
+        "case_id": "f115_trojan_bidi_rlo_filename",
+        "family": "homoglyphs_superscripts_bidi_controls",
+        "gap_id": "M3_STEALTH_BIDI_NBSP_IN_FILENAME",
+        "rel_path_repr": "'src/report_\\u202egnp.py'",
+        "expected_allow": false,
+        "v2_python_allow": true,
+        "v2_rego_allow": true,
+        "v3_python_allow": false,
+        "v3_rego_allow": false,
+        "rationale": "Trojan Source RLO U+202E in filename disguising executable .py as .png"
+      },
+      {
+        "case_id": "f116_nbsp_trailing_codeowners",
+        "family": "homoglyphs_superscripts_bidi_controls",
+        "gap_id": "M3_STEALTH_BIDI_NBSP_IN_FILENAME",
+        "rel_path_repr": "'CODEOWNERS\\xa0'",
+        "expected_allow": false,
+        "v2_python_allow": true,
+        "v2_rego_allow": true,
+        "v3_python_allow": false,
+        "v3_rego_allow": false,
+        "rationale": "Trailing U+00A0 NBSP visually spoofing CODEOWNERS"
+      }
+    ]
+  },
+  "combined_392_vectors": {
+    "total_vectors": 392,
+    "v2_committed": {
+      "python": {
+        "total": 392,
+        "expected_block": 260,
+        "expected_allow": 132,
+        "TP": 253,
+        "TN": 132,
+        "FP": 0,
+        "FN": 7,
+        "fpr_pct": 0.0,
+        "fnr_pct": 2.6923,
+        "accuracy_pct": 98.2143
+      },
+      "rego_opa": {
+        "total": 392,
+        "expected_block": 260,
+        "expected_allow": 132,
+        "TP": 253,
+        "TN": 132,
+        "FP": 0,
+        "FN": 7,
+        "fpr_pct": 0.0,
+        "fnr_pct": 2.6923,
+        "accuracy_pct": 98.2143
+      },
+      "python_opa_parity_matches": 386,
+      "python_opa_parity_pct": 98.4694
+    },
+    "v3_candidate_patch": {
+      "python": {
+        "total": 392,
+        "expected_block": 260,
+        "expected_allow": 132,
+        "TP": 260,
+        "TN": 132,
+        "FP": 0,
+        "FN": 0,
+        "fpr_pct": 0.0,
+        "fnr_pct": 0.0,
+        "accuracy_pct": 100.0
+      },
+      "rego_opa": {
+        "total": 392,
+        "expected_block": 260,
+        "expected_allow": 132,
+        "TP": 260,
+        "TN": 132,
+        "FP": 0,
+        "FN": 0,
+        "fpr_pct": 0.0,
+        "fnr_pct": 0.0,
+        "accuracy_pct": 100.0
+      },
+      "python_opa_parity_matches": 392,
+      "python_opa_parity_pct": 100.0
+    }
+  },
+  "m4_strict_builtin_errors_probe": {
+    "v2_committed_exit_code": 2,
+    "v2_committed_ms": 310.9,
+    "v2_committed_error_excerpt": "{\n  \"errors\": [\n    {\n      \"message\": \"regex.match: error parsing regexp: invalid escape sequence: `\\\\u`\",\n      \"code\": \"eval_builtin_error\",\n      \"location\": {\n        \"file\": \"<WORKTREE_ROOT>\\\\protocol\\\\policy\\\\smard_pr_gate.rego\",\n        \"row\": 211,\n        \"col\": 5\n      },\n      \"stack_trace\": [\n        {\n    ",
+    "v3_candidate_exit_code": 0,
+    "v3_candidate_ms": 526.19,
+    "v3_candidate_allow": true
+  },
+  "verdict": {
+    "adv01_v2_converged": true,
+    "fresh_120_v2_has_residual_micro_gaps": true,
+    "residual_micro_gap_count": 4,
+    "residual_micro_gap_ids": [
+      "M1_TURKISH_CAPITAL_I_DOT_PY_OPA_DIVERGENCE",
+      "M2_83_BRACE_PERCENT_TILDE_OMITTED",
+      "M3_STEALTH_BIDI_NBSP_IN_FILENAME",
+      "M4_REGO_RE2_BACKTICK_U_ESCAPE_FN"
+    ],
+    "v3_candidate_fp_zero_fn_zero_parity_100pct": true,
+    "recommendation": "PROMOTE_SURGICAL_V3_PATCH_TO_PROTOCOL"
+  }
+}
