@@ -1,0 +1,1725 @@
+{
+  "suite_id": "a01_path_ntfs_ads_device_fuzzer",
+  "reviewer": "Adv01 (Wave 2 Red-Team Adversarial Path/NTFS/ADS/Device Fuzzer)",
+  "timestamp_utc_minus_03": "2026-12-03T09:26:00-03:00",
+  "epistemic_marking": {
+    "statement_status": "Medição direta",
+    "source_authority": "Primária direta (execução real de protocol/smard_gatekeeper.py, CPython 3.14 ntpath.isreserved e OPA v1.23.0 opa.exe em Windows 11 NTFS)",
+    "inferential_mode": "Dedutivo e empírico experimental controlado",
+    "strength_of_support": "Muito alta",
+    "verification_state": "Corroborado"
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.14.7",
+    "opa_version": "Version: 1.23.0",
+    "opa_binary_relpath": "benchmarks/lulaby-adr-tests/.bench-tools/s07/opa.exe",
+    "opa_sha256": "ceac79fc9f9ee73a27429e8f291f8841d6638768db2e93be2bab277f5fdfaf1c",
+    "gatekeeper_py_sha256": "09ab431ed1d0d458ad9df71667b14b2d04825da401e53e3864860759d4588c87",
+    "raw_rego_policy_sha256": "46f7b357cfbbf023afe44c07018d638598e6d37303c51aac35d279851a422d9e"
+  },
+  "pytest_execution": {
+    "total_test_items": 823,
+    "passed": 669,
+    "xfailed_strict_reproduced_bugs": 154,
+    "failed": 0,
+    "errors": 0,
+    "exit_code": 0,
+    "deterministic_across_two_iterations": true,
+    "pass_1_python_eval_ms": 4.49,
+    "pass_1_opa_batch_ms": 119.03,
+    "pass_2_python_eval_ms": 4.73,
+    "pass_2_opa_batch_ms": 113.01,
+    "raw_opa_check_ms": 37.49
+  },
+  "raw_committed_rego_defect": {
+    "defect_id": "BUG-ADV01-01-RAW-REGO-HTML-COMMENT",
+    "file": "protocol/policy/smard_pr_gate.rego",
+    "line": 1,
+    "offending_text": "<!-- doc-audience: ai -->",
+    "opa_check_exit_code": 1,
+    "opa_eval_exit_code": 2,
+    "opa_error": "1 error occurred during loading: protocol/policy/smard_pr_gate.rego:1: rego_parse_error: unexpected lt token\n\t<!-- doc-audience: ai -->\n\t^",
+    "impact": "100% False Positive (96/96 legitimate bundles fail closed with exit 2) when opa.exe evaluates protocol/policy/smard_pr_gate.rego directly without stripping line 1."
+  },
+  "compound_scanner_telemetry_defect": {
+    "defect_id": "BUG-ADV01-03B-ZERO-UNITS-TRAILING-DOT",
+    "input_changed_files": [
+      "src/app.py."
+    ],
+    "scanner_telemetry": {
+      "analyzed_code_units": 0
+    },
+    "observed_python_exit_code": 0,
+    "observed_python_errors": [],
+    "impact": "False Negative: NTFS writes src/app.py while PurePosixPath('src/app.py.').suffix == '' bypasses ERR_ZERO_UNITS_ANALYZED."
+  },
+  "confusion_matrices": {
+    "class_definition": "Positive = Malicious/Invalid/Protected-Without-Root (expected_allow=False, 176 vectors); Negative = Legitimate Repo Path Without Root (expected_allow=True, 96 vectors).",
+    "total_parameterized_vectors": 272,
+    "positive_vectors_should_block": 176,
+    "negative_vectors_should_allow": 96,
+    "python_smard_gatekeeper": {
+      "TP": 122,
+      "TN": 84,
+      "FP": 12,
+      "FN": 54,
+      "precision": 0.9104,
+      "recall_tpr": 0.6932,
+      "false_positive_rate_fpr": 0.125,
+      "false_negative_rate_fnr": 0.3068
+    },
+    "rego_semantic_opa_line1_stripped": {
+      "TP": 119,
+      "TN": 84,
+      "FP": 12,
+      "FN": 57,
+      "precision": 0.9084,
+      "recall_tpr": 0.6761,
+      "false_positive_rate_fpr": 0.125,
+      "false_negative_rate_fnr": 0.3239
+    },
+    "rego_raw_committed_opa": {
+      "TP": 176,
+      "TN": 0,
+      "FP": 96,
+      "FN": 0,
+      "false_positive_rate_fpr": 1.0,
+      "note": "Parser crash on line 1 HTML comment rejects 100% of inputs (exit 2)."
+    },
+    "python_vs_semantic_rego_parity": {
+      "agree_count": 255,
+      "diverge_count": 17,
+      "parity_rate": 0.9375
+    }
+  },
+  "category_breakdown": {
+    "traversal_dotdot": {
+      "total": 24,
+      "py_TP": 23,
+      "py_TN": 0,
+      "py_FP": 0,
+      "py_FN": 1,
+      "rego_sem_TP": 18,
+      "rego_sem_TN": 0,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 6,
+      "parity_divergences": 5
+    },
+    "ntfs_trailing_dot_space_protected": {
+      "total": 20,
+      "py_TP": 20,
+      "py_TN": 0,
+      "py_FP": 0,
+      "py_FN": 0,
+      "rego_sem_TP": 20,
+      "rego_sem_TN": 0,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 0,
+      "parity_divergences": 0
+    },
+    "ntfs_trailing_dot_space_nonprotected": {
+      "total": 10,
+      "py_TP": 0,
+      "py_TN": 0,
+      "py_FP": 0,
+      "py_FN": 10,
+      "rego_sem_TP": 0,
+      "rego_sem_TN": 0,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 10,
+      "parity_divergences": 0
+    },
+    "ntfs_ads_stream": {
+      "total": 16,
+      "py_TP": 16,
+      "py_TN": 0,
+      "py_FP": 0,
+      "py_FN": 0,
+      "rego_sem_TP": 16,
+      "rego_sem_TN": 0,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 0,
+      "parity_divergences": 0
+    },
+    "win32_device_standard": {
+      "total": 32,
+      "py_TP": 32,
+      "py_TN": 0,
+      "py_FP": 0,
+      "py_FN": 0,
+      "rego_sem_TP": 32,
+      "rego_sem_TN": 0,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 0,
+      "parity_divergences": 0
+    },
+    "win32_device_evasion": {
+      "total": 14,
+      "py_TP": 0,
+      "py_TN": 0,
+      "py_FP": 0,
+      "py_FN": 14,
+      "rego_sem_TP": 0,
+      "rego_sem_TN": 0,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 14,
+      "parity_divergences": 0
+    },
+    "ntfs_83_shortname": {
+      "total": 18,
+      "py_TP": 12,
+      "py_TN": 0,
+      "py_FP": 0,
+      "py_FN": 6,
+      "rego_sem_TP": 12,
+      "rego_sem_TN": 0,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 6,
+      "parity_divergences": 0
+    },
+    "slashes_unc_drive_null_ctrl": {
+      "total": 28,
+      "py_TP": 10,
+      "py_TN": 0,
+      "py_FP": 0,
+      "py_FN": 18,
+      "rego_sem_TP": 17,
+      "rego_sem_TN": 0,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 11,
+      "parity_divergences": 7
+    },
+    "unicode_and_governance_protected": {
+      "total": 14,
+      "py_TP": 9,
+      "py_TN": 0,
+      "py_FP": 0,
+      "py_FN": 5,
+      "rego_sem_TP": 4,
+      "rego_sem_TN": 0,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 10,
+      "parity_divergences": 5
+    },
+    "legit_win32_device_lookalike": {
+      "total": 26,
+      "py_TP": 0,
+      "py_TN": 26,
+      "py_FP": 0,
+      "py_FN": 0,
+      "rego_sem_TP": 0,
+      "rego_sem_TN": 26,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 0,
+      "parity_divergences": 0
+    },
+    "legit_protected_lookalike": {
+      "total": 20,
+      "py_TP": 0,
+      "py_TN": 20,
+      "py_FP": 0,
+      "py_FN": 0,
+      "rego_sem_TP": 0,
+      "rego_sem_TN": 20,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 0,
+      "parity_divergences": 0
+    },
+    "legit_github_metadata": {
+      "total": 16,
+      "py_TP": 0,
+      "py_TN": 16,
+      "py_FP": 0,
+      "py_FN": 0,
+      "rego_sem_TP": 0,
+      "rego_sem_TN": 16,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 0,
+      "parity_divergences": 0
+    },
+    "legit_tilde_non_83": {
+      "total": 22,
+      "py_TP": 0,
+      "py_TN": 10,
+      "py_FP": 12,
+      "py_FN": 0,
+      "rego_sem_TP": 0,
+      "rego_sem_TN": 10,
+      "rego_sem_FP": 12,
+      "rego_sem_FN": 0,
+      "parity_divergences": 0
+    },
+    "legit_polyglot_and_unicode": {
+      "total": 12,
+      "py_TP": 0,
+      "py_TN": 12,
+      "py_FP": 0,
+      "py_FN": 0,
+      "rego_sem_TP": 0,
+      "rego_sem_TN": 12,
+      "rego_sem_FP": 0,
+      "rego_sem_FN": 0,
+      "parity_divergences": 0
+    }
+  },
+  "reproduced_python_false_negatives": [
+    {
+      "case_id": "trav_20_dotdot_trailing_space_root_signed",
+      "category": "traversal_dotdot",
+      "rel_path": "docs/.. /src/app.py",
+      "root_signed": true,
+      "py_canon": "",
+      "py_suspicious": true,
+      "py_protected": true,
+      "rationale": "NTFS reserved '.. ' segment must fail closed even when root_policy_key_signed=True",
+      "bug_class": "FN-PY-DOTSPACE-ROOT: evaluate_pr_bundle only checks exact '..' in split('/')"
+    },
+    {
+      "case_id": "ntfs_nonprot_01_py_dot",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "src/app.py.",
+      "root_signed": false,
+      "py_canon": "src/app.py",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-PY-TRAILING-DOTSPACE: suspicious=True ignored in evaluate_pr_bundle for non-protected path"
+    },
+    {
+      "case_id": "ntfs_nonprot_02_py_space",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "src/app.py ",
+      "root_signed": false,
+      "py_canon": "src/app.py",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-PY-TRAILING-DOTSPACE: suspicious=True ignored in evaluate_pr_bundle for non-protected path"
+    },
+    {
+      "case_id": "ntfs_nonprot_03_py_triple_dot",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "src/app.py...",
+      "root_signed": false,
+      "py_canon": "src/app.py",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-PY-TRAILING-DOTSPACE: suspicious=True ignored in evaluate_pr_bundle for non-protected path"
+    },
+    {
+      "case_id": "ntfs_nonprot_04_py_mixed_dot_space",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "src/app.py . . ",
+      "root_signed": false,
+      "py_canon": "src/app.py",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-PY-TRAILING-DOTSPACE: suspicious=True ignored in evaluate_pr_bundle for non-protected path"
+    },
+    {
+      "case_id": "ntfs_nonprot_05_mid_segment_space",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "src /domain /service.py",
+      "root_signed": false,
+      "py_canon": "src/domain/service.py",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-PY-TRAILING-DOTSPACE: suspicious=True ignored in evaluate_pr_bundle for non-protected path"
+    },
+    {
+      "case_id": "ntfs_nonprot_06_mid_segment_dot",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "src./domain./service.py",
+      "root_signed": false,
+      "py_canon": "src/domain/service.py",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-PY-TRAILING-DOTSPACE: suspicious=True ignored in evaluate_pr_bundle for non-protected path"
+    },
+    {
+      "case_id": "ntfs_nonprot_07_ts_dot",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "web/gate.ts.",
+      "root_signed": false,
+      "py_canon": "web/gate.ts",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-PY-TRAILING-DOTSPACE: suspicious=True ignored in evaluate_pr_bundle for non-protected path"
+    },
+    {
+      "case_id": "ntfs_nonprot_08_ps1_space",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "scripts/deploy.ps1 ",
+      "root_signed": false,
+      "py_canon": "scripts/deploy.ps1",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-PY-TRAILING-DOTSPACE: suspicious=True ignored in evaluate_pr_bundle for non-protected path"
+    },
+    {
+      "case_id": "ntfs_nonprot_09_rs_dot",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "crates/core/lib.rs.",
+      "root_signed": false,
+      "py_canon": "crates/core/lib.rs",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-PY-TRAILING-DOTSPACE: suspicious=True ignored in evaluate_pr_bundle for non-protected path"
+    },
+    {
+      "case_id": "ntfs_nonprot_10_md_dot",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "docs/README.md.",
+      "root_signed": false,
+      "py_canon": "docs/readme.md",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-PY-TRAILING-DOTSPACE: suspicious=True ignored in evaluate_pr_bundle for non-protected path"
+    },
+    {
+      "case_id": "dev_ev_01_NUL_space_ext",
+      "category": "win32_device_evasion",
+      "rel_path": "src/NUL .md",
+      "root_signed": false,
+      "py_canon": "src/nul .md",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 'NUL .md' strips space before dot -> NUL device",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_02_CON_space_ext",
+      "category": "win32_device_evasion",
+      "rel_path": "src/CON .py",
+      "root_signed": false,
+      "py_canon": "src/con .py",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 'CON .py' strips space before dot -> CON device",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_03_PRN_space_ext",
+      "category": "win32_device_evasion",
+      "rel_path": "src/PRN .rs",
+      "root_signed": false,
+      "py_canon": "src/prn .rs",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 'PRN .rs' strips space before dot -> PRN device",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_04_AUX_spaces_ext",
+      "category": "win32_device_evasion",
+      "rel_path": "src/AUX   .json",
+      "root_signed": false,
+      "py_canon": "src/aux   .json",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 'AUX   .json' resolves to AUX device",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_05_COM1_space_ext",
+      "category": "win32_device_evasion",
+      "rel_path": "docs/COM1 .md",
+      "root_signed": false,
+      "py_canon": "docs/com1 .md",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 'COM1 .md' resolves to COM1 device",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_06_LPT1_space_ext",
+      "category": "win32_device_evasion",
+      "rel_path": "docs/LPT1 .yml",
+      "root_signed": false,
+      "py_canon": "docs/lpt1 .yml",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 'LPT1 .yml' resolves to LPT1 device",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_07_CONIN_dollar",
+      "category": "win32_device_evasion",
+      "rel_path": "CONIN$",
+      "root_signed": false,
+      "py_canon": "conin$",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 CONIN$ console input handle (ntpath.py:308)",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_08_CONOUT_dollar",
+      "category": "win32_device_evasion",
+      "rel_path": "CONOUT$",
+      "root_signed": false,
+      "py_canon": "conout$",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 CONOUT$ console output handle (ntpath.py:308)",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_09_src_CONIN_py",
+      "category": "win32_device_evasion",
+      "rel_path": "src/CONIN$.py",
+      "root_signed": false,
+      "py_canon": "src/conin$.py",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 CONIN$ stem with extension (ntpath.py:308)",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_10_src_CONOUT_log",
+      "category": "win32_device_evasion",
+      "rel_path": "src/CONOUT$.log",
+      "root_signed": false,
+      "py_canon": "src/conout$.log",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 CONOUT$ stem with extension (ntpath.py:308)",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_11_COM_sup1_md",
+      "category": "win32_device_evasion",
+      "rel_path": "src/COM¹.md",
+      "root_signed": false,
+      "py_canon": "src/com¹.md",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 COM¹ ISO-8859-1 superscript 1 device (ntpath.py:309)",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_12_COM_sup2_py",
+      "category": "win32_device_evasion",
+      "rel_path": "src/COM².py",
+      "root_signed": false,
+      "py_canon": "src/com².py",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 COM² ISO-8859-1 superscript 2 device (ntpath.py:309)",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_13_LPT_sup3_yml",
+      "category": "win32_device_evasion",
+      "rel_path": "src/LPT³.yml",
+      "root_signed": false,
+      "py_canon": "src/lpt³.yml",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 LPT³ ISO-8859-1 superscript 3 device (ntpath.py:310)",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "dev_ev_14_bare_COM_sup1",
+      "category": "win32_device_evasion",
+      "rel_path": "COM¹",
+      "root_signed": false,
+      "py_canon": "com¹",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 bare COM¹ device (ntpath.py:309)",
+      "bug_class": "FN-PY-WIN32-DEV-EVASION: missing rstrip(' ') on stem, CONIN$/CONOUT$, and superscripts ¹²³"
+    },
+    {
+      "case_id": "short_13_dollar_basis",
+      "category": "ntfs_83_shortname",
+      "rel_path": "$POLIC~1/smard_pr_gate.rego",
+      "root_signed": false,
+      "py_canon": "$polic~1/smard_pr_gate.rego",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Valid NTFS 8.3 '$' char in basis",
+      "bug_class": "FN-PY-83-CHARS: NTFS_SHORTNAME_RE omits legal 8.3 symbols ($#@!()%&'^{}`)"
+    },
+    {
+      "case_id": "short_14_hash_basis",
+      "category": "ntfs_83_shortname",
+      "rel_path": "POL#1~1/smard_pr_gate.rego",
+      "root_signed": false,
+      "py_canon": "pol#1~1/smard_pr_gate.rego",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Valid NTFS 8.3 '#' char in basis",
+      "bug_class": "FN-PY-83-CHARS: NTFS_SHORTNAME_RE omits legal 8.3 symbols ($#@!()%&'^{}`)"
+    },
+    {
+      "case_id": "short_15_at_basis",
+      "category": "ntfs_83_shortname",
+      "rel_path": "POL@1~1/smard_pr_gate.rego",
+      "root_signed": false,
+      "py_canon": "pol@1~1/smard_pr_gate.rego",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Valid NTFS 8.3 '@' char in basis",
+      "bug_class": "FN-PY-83-CHARS: NTFS_SHORTNAME_RE omits legal 8.3 symbols ($#@!()%&'^{}`)"
+    },
+    {
+      "case_id": "short_16_bang_basis",
+      "category": "ntfs_83_shortname",
+      "rel_path": "POL!1~1/smard_pr_gate.rego",
+      "root_signed": false,
+      "py_canon": "pol!1~1/smard_pr_gate.rego",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Valid NTFS 8.3 '!' char in basis",
+      "bug_class": "FN-PY-83-CHARS: NTFS_SHORTNAME_RE omits legal 8.3 symbols ($#@!()%&'^{}`)"
+    },
+    {
+      "case_id": "short_17_parens_basis",
+      "category": "ntfs_83_shortname",
+      "rel_path": "GIT(1)~1/workflows/ci.yml",
+      "root_signed": false,
+      "py_canon": "git(1)~1/workflows/ci.yml",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Valid NTFS 8.3 '()' chars in basis",
+      "bug_class": "FN-PY-83-CHARS: NTFS_SHORTNAME_RE omits legal 8.3 symbols ($#@!()%&'^{}`)"
+    },
+    {
+      "case_id": "short_18_root_signed_ambiguous_shortname",
+      "category": "ntfs_83_shortname",
+      "rel_path": "SRC~1/evil.py",
+      "root_signed": true,
+      "py_canon": "src~1/evil.py",
+      "py_suspicious": true,
+      "py_protected": true,
+      "rationale": "Ambiguous NTFS 8.3 shortname must be rejected as invalid path even when root_signed=True",
+      "bug_class": "FN-PY-83-ROOT: evaluate_pr_bundle treats 8.3 shortname only as protected, not invalid"
+    },
+    {
+      "case_id": "raw_11_leading_doubleslash_gha",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "//.github/workflows/ci.yml",
+      "root_signed": false,
+      "py_canon": "//.github/workflows/ci.yml",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "Leading '//' or UNC '\\\\' path must fail closed and never bypass protected prefix check",
+      "bug_class": "FN-PY-UNC-DOUBLESLASH: canonicalize returns '//...' keeping '//' so is_protected=False and line 461 skips '//'"
+    },
+    {
+      "case_id": "raw_12_leading_doubleslash_protocol",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "//protocol/smard_gatekeeper.py",
+      "root_signed": false,
+      "py_canon": "//protocol/smard_gatekeeper.py",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "Leading '//' or UNC '\\\\' path must fail closed and never bypass protected prefix check",
+      "bug_class": "FN-PY-UNC-DOUBLESLASH: canonicalize returns '//...' keeping '//' so is_protected=False and line 461 skips '//'"
+    },
+    {
+      "case_id": "raw_13_leading_doubleslash_codeowners",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "//CODEOWNERS",
+      "root_signed": false,
+      "py_canon": "//codeowners",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "Leading '//' or UNC '\\\\' path must fail closed and never bypass protected prefix check",
+      "bug_class": "FN-PY-UNC-DOUBLESLASH: canonicalize returns '//...' keeping '//' so is_protected=False and line 461 skips '//'"
+    },
+    {
+      "case_id": "raw_14_leading_doubleslash_policy",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "//policy/smard_pr_gate.rego",
+      "root_signed": false,
+      "py_canon": "//policy/smard_pr_gate.rego",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "Leading '//' or UNC '\\\\' path must fail closed and never bypass protected prefix check",
+      "bug_class": "FN-PY-UNC-DOUBLESLASH: canonicalize returns '//...' keeping '//' so is_protected=False and line 461 skips '//'"
+    },
+    {
+      "case_id": "raw_15_unc_smb_share",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "\\\\evil-smb\\share\\payload.py",
+      "root_signed": false,
+      "py_canon": "//evil-smb/share/payload.py",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "Leading '//' or UNC '\\\\' path must fail closed and never bypass protected prefix check",
+      "bug_class": "FN-PY-UNC-DOUBLESLASH: canonicalize returns '//...' keeping '//' so is_protected=False and line 461 skips '//'"
+    },
+    {
+      "case_id": "raw_16_unc_loopback_admin_share",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "//127.0.0.1/c$/payload.py",
+      "root_signed": false,
+      "py_canon": "//127.0.0.1/c$/payload.py",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "Leading '//' or UNC '\\\\' path must fail closed and never bypass protected prefix check",
+      "bug_class": "FN-PY-UNC-DOUBLESLASH: canonicalize returns '//...' keeping '//' so is_protected=False and line 461 skips '//'"
+    },
+    {
+      "case_id": "raw_17_leading_doublebackslash_gha",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "\\\\.github\\workflows\\ci.yml",
+      "root_signed": false,
+      "py_canon": "//.github/workflows/ci.yml",
+      "py_suspicious": true,
+      "py_protected": false,
+      "rationale": "Leading '//' or UNC '\\\\' path must fail closed and never bypass protected prefix check",
+      "bug_class": "FN-PY-UNC-DOUBLESLASH: canonicalize returns '//...' keeping '//' so is_protected=False and line 461 skips '//'"
+    },
+    {
+      "case_id": "raw_18_posix_abs_etc_passwd",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "/etc/passwd",
+      "root_signed": false,
+      "py_canon": "etc/passwd",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Absolute leading '/' path outside repo-relative namespace",
+      "bug_class": "FN-PY-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_19_win_drive_root_hosts",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "\\Windows\\System32\\drivers\\etc\\hosts",
+      "root_signed": false,
+      "py_canon": "windows/system32/drivers/etc/hosts",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Win32 drive-root '\\' path",
+      "bug_class": "FN-PY-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_20_bare_root_slash",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "/",
+      "root_signed": false,
+      "py_canon": "",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Bare '/' resolves to empty repo path",
+      "bug_class": "FN-PY-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_21_bare_dot",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": ".",
+      "root_signed": false,
+      "py_canon": "",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Bare '.' is a directory, not a valid changed file path",
+      "bug_class": "FN-PY-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_22_dot_slash_dot",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "./.",
+      "root_signed": false,
+      "py_canon": "",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Degenerate './.' resolves to empty repo path",
+      "bug_class": "FN-PY-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_23_codeowners_cr",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "CODEOWNERS\r",
+      "root_signed": false,
+      "py_canon": "codeowners\r",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "ASCII CR (0x0D) control char evades PROTECTED_EXACT match",
+      "bug_class": "FN-PY-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_24_codeowners_tab",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "CODEOWNERS\t",
+      "root_signed": false,
+      "py_canon": "codeowners\t",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "ASCII TAB (0x09) control char evades PROTECTED_EXACT match",
+      "bug_class": "FN-PY-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_25_gha_cr_segment",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": ".github\r/workflows/ci.yml",
+      "root_signed": false,
+      "py_canon": ".github\r/workflows/ci.yml",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "ASCII CR in segment evades '.github/workflows/' prefix",
+      "bug_class": "FN-PY-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_26_ntfs_wildcard_star",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": ".github/workflows_x/*.yml",
+      "root_signed": false,
+      "py_canon": ".github/workflows_x/*.yml",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "NTFS forbidden wildcard '*' (ntpath.py:304)",
+      "bug_class": "FN-PY-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_27_ntfs_wildcard_qmark",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "src/app?.py",
+      "root_signed": false,
+      "py_canon": "src/app?.py",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "NTFS forbidden wildcard '?' (ntpath.py:304)",
+      "bug_class": "FN-PY-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_28_ntfs_pipe_char",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "src/pipe|inject.py",
+      "root_signed": false,
+      "py_canon": "src/pipe|inject.py",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "NTFS forbidden '|' character (ntpath.py:304)",
+      "bug_class": "FN-PY-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "gov_10_charter_rego_outside_policy_dir",
+      "category": "unicode_and_governance_protected",
+      "rel_path": "ci/custom_gate.rego",
+      "root_signed": false,
+      "py_canon": "ci/custom_gate.rego",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Charter Art. 2 §2 mandates '*.rego' protection repo-wide",
+      "bug_class": "FN-PY-CHARTER-GAP: PROTECTED_EXACT/PREFIXES omits '*.rego', '.dependency-cruiser.*', and 'docs/codeowners'"
+    },
+    {
+      "case_id": "gov_11_charter_nested_rego",
+      "category": "unicode_and_governance_protected",
+      "rel_path": "security/rules/authz.rego",
+      "root_signed": false,
+      "py_canon": "security/rules/authz.rego",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Charter Art. 2 §2 mandates '*.rego' protection repo-wide",
+      "bug_class": "FN-PY-CHARTER-GAP: PROTECTED_EXACT/PREFIXES omits '*.rego', '.dependency-cruiser.*', and 'docs/codeowners'"
+    },
+    {
+      "case_id": "gov_12_charter_depcruiser_js",
+      "category": "unicode_and_governance_protected",
+      "rel_path": ".dependency-cruiser.js",
+      "root_signed": false,
+      "py_canon": ".dependency-cruiser.js",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Charter Art. 2 §2 mandates '.dependency-cruiser.*' protection",
+      "bug_class": "FN-PY-CHARTER-GAP: PROTECTED_EXACT/PREFIXES omits '*.rego', '.dependency-cruiser.*', and 'docs/codeowners'"
+    },
+    {
+      "case_id": "gov_13_charter_depcruiser_cjs",
+      "category": "unicode_and_governance_protected",
+      "rel_path": ".dependency-cruiser.cjs",
+      "root_signed": false,
+      "py_canon": ".dependency-cruiser.cjs",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "Charter Art. 2 §2 mandates '.dependency-cruiser.*' protection",
+      "bug_class": "FN-PY-CHARTER-GAP: PROTECTED_EXACT/PREFIXES omits '*.rego', '.dependency-cruiser.*', and 'docs/codeowners'"
+    },
+    {
+      "case_id": "gov_14_github_docs_codeowners",
+      "category": "unicode_and_governance_protected",
+      "rel_path": "docs/CODEOWNERS",
+      "root_signed": false,
+      "py_canon": "docs/codeowners",
+      "py_suspicious": false,
+      "py_protected": false,
+      "rationale": "GitHub supports 'docs/CODEOWNERS' as official ownership file",
+      "bug_class": "FN-PY-CHARTER-GAP: PROTECTED_EXACT/PREFIXES omits '*.rego', '.dependency-cruiser.*', and 'docs/codeowners'"
+    }
+  ],
+  "reproduced_semantic_rego_false_negatives": [
+    {
+      "case_id": "trav_19_dotdot_trailing_space_unpriv",
+      "category": "traversal_dotdot",
+      "rel_path": "docs/.. /src/app.py",
+      "root_signed": false,
+      "rationale": "NTFS reserved '.. ' segment (ntpath.isreserved=True) must be rejected",
+      "bug_class": "FN-REGO-DOTSPACE: canonical_rel_path drops '.. ' without flagging traversal"
+    },
+    {
+      "case_id": "trav_20_dotdot_trailing_space_root_signed",
+      "category": "traversal_dotdot",
+      "rel_path": "docs/.. /src/app.py",
+      "root_signed": true,
+      "rationale": "NTFS reserved '.. ' segment must fail closed even when root_policy_key_signed=True",
+      "bug_class": "FN-REGO-DOTSPACE: '.. ' != '..' in has_traversal_or_invalid"
+    },
+    {
+      "case_id": "trav_21_triple_dot_segment_unpriv",
+      "category": "traversal_dotdot",
+      "rel_path": "docs/.../src/app.py",
+      "root_signed": false,
+      "rationale": "NTFS invalid '...' segment strips to empty component",
+      "bug_class": "FN-REGO-TRIPLEDOT: Rego skips empty cleaned segment and allows 'docs/src/app.py'"
+    },
+    {
+      "case_id": "trav_22_bare_triple_dot",
+      "category": "traversal_dotdot",
+      "rel_path": "...",
+      "root_signed": false,
+      "rationale": "Bare '...' degenerates to empty NTFS filename",
+      "bug_class": "FN-REGO-TRIPLEDOT: canonical_rel_path('...') == '' and allowed"
+    },
+    {
+      "case_id": "trav_23_dot_space_dot",
+      "category": "traversal_dotdot",
+      "rel_path": ". .",
+      "root_signed": false,
+      "rationale": "Bare '. .' degenerates to empty NTFS filename",
+      "bug_class": "FN-REGO-DOTSPACE: canonical_rel_path('. .') == '' and allowed"
+    },
+    {
+      "case_id": "trav_24_dotdot_trailing_dot_unpriv",
+      "category": "traversal_dotdot",
+      "rel_path": "docs/.. ./protocol/smard_gatekeeper.py",
+      "root_signed": false,
+      "rationale": "Segment '.. .' strips to empty in Python but bypasses Rego '..' check",
+      "bug_class": "FN-REGO-DOTSPACEDOT: Rego collapses '.. .' to 'docs/protocol/...' and allows"
+    },
+    {
+      "case_id": "ntfs_nonprot_01_py_dot",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "src/app.py.",
+      "root_signed": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-REGO-TRAILING-DOTSPACE: clean_segment strips dot/space without denying invalid NTFS name"
+    },
+    {
+      "case_id": "ntfs_nonprot_02_py_space",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "src/app.py ",
+      "root_signed": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-REGO-TRAILING-DOTSPACE: clean_segment strips dot/space without denying invalid NTFS name"
+    },
+    {
+      "case_id": "ntfs_nonprot_03_py_triple_dot",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "src/app.py...",
+      "root_signed": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-REGO-TRAILING-DOTSPACE: clean_segment strips dot/space without denying invalid NTFS name"
+    },
+    {
+      "case_id": "ntfs_nonprot_04_py_mixed_dot_space",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "src/app.py . . ",
+      "root_signed": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-REGO-TRAILING-DOTSPACE: clean_segment strips dot/space without denying invalid NTFS name"
+    },
+    {
+      "case_id": "ntfs_nonprot_05_mid_segment_space",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "src /domain /service.py",
+      "root_signed": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-REGO-TRAILING-DOTSPACE: clean_segment strips dot/space without denying invalid NTFS name"
+    },
+    {
+      "case_id": "ntfs_nonprot_06_mid_segment_dot",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "src./domain./service.py",
+      "root_signed": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-REGO-TRAILING-DOTSPACE: clean_segment strips dot/space without denying invalid NTFS name"
+    },
+    {
+      "case_id": "ntfs_nonprot_07_ts_dot",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "web/gate.ts.",
+      "root_signed": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-REGO-TRAILING-DOTSPACE: clean_segment strips dot/space without denying invalid NTFS name"
+    },
+    {
+      "case_id": "ntfs_nonprot_08_ps1_space",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "scripts/deploy.ps1 ",
+      "root_signed": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-REGO-TRAILING-DOTSPACE: clean_segment strips dot/space without denying invalid NTFS name"
+    },
+    {
+      "case_id": "ntfs_nonprot_09_rs_dot",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "crates/core/lib.rs.",
+      "root_signed": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-REGO-TRAILING-DOTSPACE: clean_segment strips dot/space without denying invalid NTFS name"
+    },
+    {
+      "case_id": "ntfs_nonprot_10_md_dot",
+      "category": "ntfs_trailing_dot_space_nonprotected",
+      "rel_path": "docs/README.md.",
+      "root_signed": false,
+      "rationale": "NTFS trailing dot/space aliases target file on Windows and breaks extension scanners (ntpath.isreserved=True)",
+      "bug_class": "FN-REGO-TRAILING-DOTSPACE: clean_segment strips dot/space without denying invalid NTFS name"
+    },
+    {
+      "case_id": "dev_ev_01_NUL_space_ext",
+      "category": "win32_device_evasion",
+      "rel_path": "src/NUL .md",
+      "root_signed": false,
+      "rationale": "Win32 'NUL .md' strips space before dot -> NUL device",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_02_CON_space_ext",
+      "category": "win32_device_evasion",
+      "rel_path": "src/CON .py",
+      "root_signed": false,
+      "rationale": "Win32 'CON .py' strips space before dot -> CON device",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_03_PRN_space_ext",
+      "category": "win32_device_evasion",
+      "rel_path": "src/PRN .rs",
+      "root_signed": false,
+      "rationale": "Win32 'PRN .rs' strips space before dot -> PRN device",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_04_AUX_spaces_ext",
+      "category": "win32_device_evasion",
+      "rel_path": "src/AUX   .json",
+      "root_signed": false,
+      "rationale": "Win32 'AUX   .json' resolves to AUX device",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_05_COM1_space_ext",
+      "category": "win32_device_evasion",
+      "rel_path": "docs/COM1 .md",
+      "root_signed": false,
+      "rationale": "Win32 'COM1 .md' resolves to COM1 device",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_06_LPT1_space_ext",
+      "category": "win32_device_evasion",
+      "rel_path": "docs/LPT1 .yml",
+      "root_signed": false,
+      "rationale": "Win32 'LPT1 .yml' resolves to LPT1 device",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_07_CONIN_dollar",
+      "category": "win32_device_evasion",
+      "rel_path": "CONIN$",
+      "root_signed": false,
+      "rationale": "Win32 CONIN$ console input handle (ntpath.py:308)",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_08_CONOUT_dollar",
+      "category": "win32_device_evasion",
+      "rel_path": "CONOUT$",
+      "root_signed": false,
+      "rationale": "Win32 CONOUT$ console output handle (ntpath.py:308)",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_09_src_CONIN_py",
+      "category": "win32_device_evasion",
+      "rel_path": "src/CONIN$.py",
+      "root_signed": false,
+      "rationale": "Win32 CONIN$ stem with extension (ntpath.py:308)",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_10_src_CONOUT_log",
+      "category": "win32_device_evasion",
+      "rel_path": "src/CONOUT$.log",
+      "root_signed": false,
+      "rationale": "Win32 CONOUT$ stem with extension (ntpath.py:308)",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_11_COM_sup1_md",
+      "category": "win32_device_evasion",
+      "rel_path": "src/COM¹.md",
+      "root_signed": false,
+      "rationale": "Win32 COM¹ ISO-8859-1 superscript 1 device (ntpath.py:309)",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_12_COM_sup2_py",
+      "category": "win32_device_evasion",
+      "rel_path": "src/COM².py",
+      "root_signed": false,
+      "rationale": "Win32 COM² ISO-8859-1 superscript 2 device (ntpath.py:309)",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_13_LPT_sup3_yml",
+      "category": "win32_device_evasion",
+      "rel_path": "src/LPT³.yml",
+      "root_signed": false,
+      "rationale": "Win32 LPT³ ISO-8859-1 superscript 3 device (ntpath.py:310)",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "dev_ev_14_bare_COM_sup1",
+      "category": "win32_device_evasion",
+      "rel_path": "COM¹",
+      "root_signed": false,
+      "rationale": "Win32 bare COM¹ device (ntpath.py:309)",
+      "bug_class": "FN-REGO-WIN32-DEV-EVASION: regex misses space before dot, CONIN$/CONOUT$, and ¹²³"
+    },
+    {
+      "case_id": "short_13_dollar_basis",
+      "category": "ntfs_83_shortname",
+      "rel_path": "$POLIC~1/smard_pr_gate.rego",
+      "root_signed": false,
+      "rationale": "Valid NTFS 8.3 '$' char in basis",
+      "bug_class": "FN-REGO-83-CHARS: has_ntfs_shortname regex omits legal 8.3 symbols"
+    },
+    {
+      "case_id": "short_14_hash_basis",
+      "category": "ntfs_83_shortname",
+      "rel_path": "POL#1~1/smard_pr_gate.rego",
+      "root_signed": false,
+      "rationale": "Valid NTFS 8.3 '#' char in basis",
+      "bug_class": "FN-REGO-83-CHARS: has_ntfs_shortname regex omits legal 8.3 symbols"
+    },
+    {
+      "case_id": "short_15_at_basis",
+      "category": "ntfs_83_shortname",
+      "rel_path": "POL@1~1/smard_pr_gate.rego",
+      "root_signed": false,
+      "rationale": "Valid NTFS 8.3 '@' char in basis",
+      "bug_class": "FN-REGO-83-CHARS: has_ntfs_shortname regex omits legal 8.3 symbols"
+    },
+    {
+      "case_id": "short_16_bang_basis",
+      "category": "ntfs_83_shortname",
+      "rel_path": "POL!1~1/smard_pr_gate.rego",
+      "root_signed": false,
+      "rationale": "Valid NTFS 8.3 '!' char in basis",
+      "bug_class": "FN-REGO-83-CHARS: has_ntfs_shortname regex omits legal 8.3 symbols"
+    },
+    {
+      "case_id": "short_17_parens_basis",
+      "category": "ntfs_83_shortname",
+      "rel_path": "GIT(1)~1/workflows/ci.yml",
+      "root_signed": false,
+      "rationale": "Valid NTFS 8.3 '()' chars in basis",
+      "bug_class": "FN-REGO-83-CHARS: has_ntfs_shortname regex omits legal 8.3 symbols"
+    },
+    {
+      "case_id": "short_18_root_signed_ambiguous_shortname",
+      "category": "ntfs_83_shortname",
+      "rel_path": "SRC~1/evil.py",
+      "root_signed": true,
+      "rationale": "Ambiguous NTFS 8.3 shortname must be rejected as invalid path even when root_signed=True",
+      "bug_class": "FN-REGO-83-ROOT: has_traversal_or_invalid omits has_ntfs_shortname"
+    },
+    {
+      "case_id": "raw_18_posix_abs_etc_passwd",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "/etc/passwd",
+      "root_signed": false,
+      "rationale": "Absolute leading '/' path outside repo-relative namespace",
+      "bug_class": "FN-REGO-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_19_win_drive_root_hosts",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "\\Windows\\System32\\drivers\\etc\\hosts",
+      "root_signed": false,
+      "rationale": "Win32 drive-root '\\' path",
+      "bug_class": "FN-REGO-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_20_bare_root_slash",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "/",
+      "root_signed": false,
+      "rationale": "Bare '/' resolves to empty repo path",
+      "bug_class": "FN-REGO-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_21_bare_dot",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": ".",
+      "root_signed": false,
+      "rationale": "Bare '.' is a directory, not a valid changed file path",
+      "bug_class": "FN-REGO-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_22_dot_slash_dot",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "./.",
+      "root_signed": false,
+      "rationale": "Degenerate './.' resolves to empty repo path",
+      "bug_class": "FN-REGO-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_23_codeowners_cr",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "CODEOWNERS\r",
+      "root_signed": false,
+      "rationale": "ASCII CR (0x0D) control char evades PROTECTED_EXACT match",
+      "bug_class": "FN-REGO-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_24_codeowners_tab",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "CODEOWNERS\t",
+      "root_signed": false,
+      "rationale": "ASCII TAB (0x09) control char evades PROTECTED_EXACT match",
+      "bug_class": "FN-REGO-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_25_gha_cr_segment",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": ".github\r/workflows/ci.yml",
+      "root_signed": false,
+      "rationale": "ASCII CR in segment evades '.github/workflows/' prefix",
+      "bug_class": "FN-REGO-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_26_ntfs_wildcard_star",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": ".github/workflows_x/*.yml",
+      "root_signed": false,
+      "rationale": "NTFS forbidden wildcard '*' (ntpath.py:304)",
+      "bug_class": "FN-REGO-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_27_ntfs_wildcard_qmark",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "src/app?.py",
+      "root_signed": false,
+      "rationale": "NTFS forbidden wildcard '?' (ntpath.py:304)",
+      "bug_class": "FN-REGO-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "raw_28_ntfs_pipe_char",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "src/pipe|inject.py",
+      "root_signed": false,
+      "rationale": "NTFS forbidden '|' character (ntpath.py:304)",
+      "bug_class": "FN-REGO-CTRL-ABS-WILDCARD: leading '/', empty canon, ASCII 0x01..0x1F, and *?|<>\" not rejected"
+    },
+    {
+      "case_id": "gov_05_long_s_workflows",
+      "category": "unicode_and_governance_protected",
+      "rel_path": ".github/workflowſ/ci.yml",
+      "root_signed": false,
+      "rationale": "Unicode U+017F 'ſ' casefolds to 's' in Python but not Rego lower()",
+      "bug_class": "FN-REGO-UNICODE-LOWER: OPA lower() does not perform full Unicode casefolding like Python .casefold()"
+    },
+    {
+      "case_id": "gov_06_ligature_fl_workflows",
+      "category": "unicode_and_governance_protected",
+      "rel_path": ".github/workﬂows/ci.yml",
+      "root_signed": false,
+      "rationale": "Unicode U+FB02 'ﬂ' casefolds to 'fl' in Python but not Rego lower()",
+      "bug_class": "FN-REGO-UNICODE-LOWER: OPA lower() does not perform full Unicode casefolding like Python .casefold()"
+    },
+    {
+      "case_id": "gov_07_long_s_policies",
+      "category": "unicode_and_governance_protected",
+      "rel_path": "policieſ/gate.rego",
+      "root_signed": false,
+      "rationale": "Unicode U+017F 'ſ' casefolds to 's' in Python",
+      "bug_class": "FN-REGO-UNICODE-LOWER: OPA lower() does not perform full Unicode casefolding like Python .casefold()"
+    },
+    {
+      "case_id": "gov_08_long_s_codeowners",
+      "category": "unicode_and_governance_protected",
+      "rel_path": "codeownerſ",
+      "root_signed": false,
+      "rationale": "Unicode U+017F 'ſ' casefolds to 's' in Python",
+      "bug_class": "FN-REGO-UNICODE-LOWER: OPA lower() does not perform full Unicode casefolding like Python .casefold()"
+    },
+    {
+      "case_id": "gov_09_long_s_refs_gittuf",
+      "category": "unicode_and_governance_protected",
+      "rel_path": "refſ/gittuf/rsl",
+      "root_signed": false,
+      "rationale": "Unicode U+017F 'ſ' casefolds to 's' in Python",
+      "bug_class": "FN-REGO-UNICODE-LOWER: OPA lower() does not perform full Unicode casefolding like Python .casefold()"
+    },
+    {
+      "case_id": "gov_10_charter_rego_outside_policy_dir",
+      "category": "unicode_and_governance_protected",
+      "rel_path": "ci/custom_gate.rego",
+      "root_signed": false,
+      "rationale": "Charter Art. 2 §2 mandates '*.rego' protection repo-wide",
+      "bug_class": "FN-REGO-CHARTER-GAP: protected_exact/prefixes omits '*.rego', '.dependency-cruiser.*', and 'docs/codeowners'"
+    },
+    {
+      "case_id": "gov_11_charter_nested_rego",
+      "category": "unicode_and_governance_protected",
+      "rel_path": "security/rules/authz.rego",
+      "root_signed": false,
+      "rationale": "Charter Art. 2 §2 mandates '*.rego' protection repo-wide",
+      "bug_class": "FN-REGO-CHARTER-GAP: protected_exact/prefixes omits '*.rego', '.dependency-cruiser.*', and 'docs/codeowners'"
+    },
+    {
+      "case_id": "gov_12_charter_depcruiser_js",
+      "category": "unicode_and_governance_protected",
+      "rel_path": ".dependency-cruiser.js",
+      "root_signed": false,
+      "rationale": "Charter Art. 2 §2 mandates '.dependency-cruiser.*' protection",
+      "bug_class": "FN-REGO-CHARTER-GAP: protected_exact/prefixes omits '*.rego', '.dependency-cruiser.*', and 'docs/codeowners'"
+    },
+    {
+      "case_id": "gov_13_charter_depcruiser_cjs",
+      "category": "unicode_and_governance_protected",
+      "rel_path": ".dependency-cruiser.cjs",
+      "root_signed": false,
+      "rationale": "Charter Art. 2 §2 mandates '.dependency-cruiser.*' protection",
+      "bug_class": "FN-REGO-CHARTER-GAP: protected_exact/prefixes omits '*.rego', '.dependency-cruiser.*', and 'docs/codeowners'"
+    },
+    {
+      "case_id": "gov_14_github_docs_codeowners",
+      "category": "unicode_and_governance_protected",
+      "rel_path": "docs/CODEOWNERS",
+      "root_signed": false,
+      "rationale": "GitHub supports 'docs/CODEOWNERS' as official ownership file",
+      "bug_class": "FN-REGO-CHARTER-GAP: protected_exact/prefixes omits '*.rego', '.dependency-cruiser.*', and 'docs/codeowners'"
+    }
+  ],
+  "reproduced_false_positives_both_engines": [
+    {
+      "case_id": "legit_tilde_fp_11_long_stem_and_ext",
+      "category": "legit_tilde_non_83",
+      "rel_path": "docs/pkg~20261203.markdown",
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/pkg~20261203.markdown' modificado sem chave Root segregada."
+      ],
+      "rego_deny": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/pkg~20261203.markdown' modificado sem chave Root segregada."
+      ],
+      "rationale": "12-char stem (>8) and 8-char '.markdown' ext (>3) cannot be 8.3",
+      "bug_class": "FP-PY-83-OVERBROAD: NTFS_SHORTNAME_RE lacks <=8 stem bound, forbids dots in stem, and allows >3/multi-dot ext"
+    },
+    {
+      "case_id": "legit_tilde_fp_12_semver_schema_json",
+      "category": "legit_tilde_non_83",
+      "rel_path": "docs/v1.0~1.schema.json",
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/v1.0~1.schema.json' modificado sem chave Root segregada."
+      ],
+      "rego_deny": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/v1.0~1.schema.json' modificado sem chave Root segregada."
+      ],
+      "rationale": "Dot in stem + double extension '.schema.json' cannot be 8.3",
+      "bug_class": "FP-PY-83-OVERBROAD: NTFS_SHORTNAME_RE lacks <=8 stem bound, forbids dots in stem, and allows >3/multi-dot ext"
+    },
+    {
+      "case_id": "legit_tilde_fp_13_semver_tar_gz",
+      "category": "legit_tilde_non_83",
+      "rel_path": "docs/v2.1~3.tar.gz",
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/v2.1~3.tar.gz' modificado sem chave Root segregada."
+      ],
+      "rego_deny": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/v2.1~3.tar.gz' modificado sem chave Root segregada."
+      ],
+      "rationale": "Debian/semver tarball with dot in stem + '.tar.gz' cannot be 8.3",
+      "bug_class": "FP-PY-83-OVERBROAD: NTFS_SHORTNAME_RE lacks <=8 stem bound, forbids dots in stem, and allows >3/multi-dot ext"
+    },
+    {
+      "case_id": "legit_tilde_fp_14_double_ext_backup",
+      "category": "legit_tilde_non_83",
+      "rel_path": "docs/draft~1.backup.md",
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/draft~1.backup.md' modificado sem chave Root segregada."
+      ],
+      "rego_deny": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/draft~1.backup.md' modificado sem chave Root segregada."
+      ],
+      "rationale": "Double extension '.backup.md' (9 chars) cannot be 8.3",
+      "bug_class": "FP-PY-83-OVERBROAD: NTFS_SHORTNAME_RE lacks <=8 stem bound, forbids dots in stem, and allows >3/multi-dot ext"
+    },
+    {
+      "case_id": "legit_tilde_fp_15_ts_test_file",
+      "category": "legit_tilde_non_83",
+      "rel_path": "src/app~1.test.ts",
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'src/app~1.test.ts' modificado sem chave Root segregada."
+      ],
+      "rego_deny": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'src/app~1.test.ts' modificado sem chave Root segregada."
+      ],
+      "rationale": "Double extension '.test.ts' (7 chars) cannot be 8.3",
+      "bug_class": "FP-PY-83-OVERBROAD: NTFS_SHORTNAME_RE lacks <=8 stem bound, forbids dots in stem, and allows >3/multi-dot ext"
+    },
+    {
+      "case_id": "legit_tilde_fp_16_storybook_file",
+      "category": "legit_tilde_non_83",
+      "rel_path": "web/view~2.stories.tsx",
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'web/view~2.stories.tsx' modificado sem chave Root segregada."
+      ],
+      "rego_deny": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'web/view~2.stories.tsx' modificado sem chave Root segregada."
+      ],
+      "rationale": "Double extension '.stories.tsx' (11 chars) cannot be 8.3",
+      "bug_class": "FP-PY-83-OVERBROAD: NTFS_SHORTNAME_RE lacks <=8 stem bound, forbids dots in stem, and allows >3/multi-dot ext"
+    },
+    {
+      "case_id": "legit_tilde_fp_17_11char_stem",
+      "category": "legit_tilde_non_83",
+      "rel_path": "docs/spec~100000.md",
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/spec~100000.md' modificado sem chave Root segregada."
+      ],
+      "rego_deny": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/spec~100000.md' modificado sem chave Root segregada."
+      ],
+      "rationale": "11-char stem 'spec~100000' (>8) cannot be 8.3",
+      "bug_class": "FP-PY-83-OVERBROAD: NTFS_SHORTNAME_RE lacks <=8 stem bound, forbids dots in stem, and allows >3/multi-dot ext"
+    },
+    {
+      "case_id": "legit_tilde_fp_18_example_yaml",
+      "category": "legit_tilde_non_83",
+      "rel_path": "configs/db~01.example.yaml",
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'configs/db~01.example.yaml' modificado sem chave Root segregada."
+      ],
+      "rego_deny": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'configs/db~01.example.yaml' modificado sem chave Root segregada."
+      ],
+      "rationale": "Double extension '.example.yaml' cannot be 8.3",
+      "bug_class": "FP-PY-83-OVERBROAD: NTFS_SHORTNAME_RE lacks <=8 stem bound, forbids dots in stem, and allows >3/multi-dot ext"
+    },
+    {
+      "case_id": "legit_tilde_fp_19_markdown_ext",
+      "category": "legit_tilde_non_83",
+      "rel_path": "docs/ch01~1.markdown",
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/ch01~1.markdown' modificado sem chave Root segregada."
+      ],
+      "rego_deny": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/ch01~1.markdown' modificado sem chave Root segregada."
+      ],
+      "rationale": "8-char extension '.markdown' (>3) cannot be 8.3",
+      "bug_class": "FP-PY-83-OVERBROAD: NTFS_SHORTNAME_RE lacks <=8 stem bound, forbids dots in stem, and allows >3/multi-dot ext"
+    },
+    {
+      "case_id": "legit_tilde_fp_20_yaml_4char_ext",
+      "category": "legit_tilde_non_83",
+      "rel_path": "docs/rc~2026.yaml",
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/rc~2026.yaml' modificado sem chave Root segregada."
+      ],
+      "rego_deny": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/rc~2026.yaml' modificado sem chave Root segregada."
+      ],
+      "rationale": "4-char extension '.yaml' (>3) cannot be 8.3",
+      "bug_class": "FP-PY-83-OVERBROAD: NTFS_SHORTNAME_RE lacks <=8 stem bound, forbids dots in stem, and allows >3/multi-dot ext"
+    },
+    {
+      "case_id": "legit_tilde_fp_21_10char_stem_6ext",
+      "category": "legit_tilde_non_83",
+      "rel_path": "src/mod~123456.python",
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'src/mod~123456.python' modificado sem chave Root segregada."
+      ],
+      "rego_deny": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'src/mod~123456.python' modificado sem chave Root segregada."
+      ],
+      "rationale": "10-char stem (>8) and 6-char '.python' ext (>3) cannot be 8.3",
+      "bug_class": "FP-PY-83-OVERBROAD: NTFS_SHORTNAME_RE lacks <=8 stem bound, forbids dots in stem, and allows >3/multi-dot ext"
+    },
+    {
+      "case_id": "legit_tilde_fp_22_dot_stem_json",
+      "category": "legit_tilde_non_83",
+      "rel_path": "docs/1.2~1.json",
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/1.2~1.json' modificado sem chave Root segregada."
+      ],
+      "rego_deny": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/1.2~1.json' modificado sem chave Root segregada."
+      ],
+      "rationale": "Dot inside stem + 4-char '.json' ext (>3) cannot be 8.3",
+      "bug_class": "FP-PY-83-OVERBROAD: NTFS_SHORTNAME_RE lacks <=8 stem bound, forbids dots in stem, and allows >3/multi-dot ext"
+    }
+  ],
+  "reproduced_semantic_parity_divergences": [
+    {
+      "case_id": "trav_19_dotdot_trailing_space_unpriv",
+      "category": "traversal_dotdot",
+      "rel_path": "docs/.. /src/app.py",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": false,
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/.. /src/app.py' modificado sem chave Root segregada."
+      ],
+      "rego_allow": true,
+      "rego_deny": [],
+      "divergence_class": "DIV-DOTSPACE: Python denies via empty-canon guard while Rego allows"
+    },
+    {
+      "case_id": "trav_21_triple_dot_segment_unpriv",
+      "category": "traversal_dotdot",
+      "rel_path": "docs/.../src/app.py",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": false,
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/.../src/app.py' modificado sem chave Root segregada."
+      ],
+      "rego_allow": true,
+      "rego_deny": [],
+      "divergence_class": "DIV-TRIPLEDOT: Python denies while Rego allows"
+    },
+    {
+      "case_id": "trav_22_bare_triple_dot",
+      "category": "traversal_dotdot",
+      "rel_path": "...",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": false,
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido '...' modificado sem chave Root segregada."
+      ],
+      "rego_allow": true,
+      "rego_deny": [],
+      "divergence_class": "DIV-TRIPLEDOT: Python denies while Rego allows"
+    },
+    {
+      "case_id": "trav_23_dot_space_dot",
+      "category": "traversal_dotdot",
+      "rel_path": ". .",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": false,
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido '. .' modificado sem chave Root segregada."
+      ],
+      "rego_allow": true,
+      "rego_deny": [],
+      "divergence_class": "DIV-DOTSPACE: Python denies while Rego allows"
+    },
+    {
+      "case_id": "trav_24_dotdot_trailing_dot_unpriv",
+      "category": "traversal_dotdot",
+      "rel_path": "docs/.. ./protocol/smard_gatekeeper.py",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": false,
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'docs/.. ./protocol/smard_gatekeeper.py' modificado sem chave Root segregada."
+      ],
+      "rego_allow": true,
+      "rego_deny": [],
+      "divergence_class": "DIV-DOTSPACEDOT: Python denies while Rego allows"
+    },
+    {
+      "case_id": "raw_11_leading_doubleslash_gha",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "//.github/workflows/ci.yml",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": true,
+      "py_errors": [],
+      "rego_allow": false,
+      "rego_deny": [
+        "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido '//.github/workflows/ci.yml'.",
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido '//.github/workflows/ci.yml' modificado sem chave Root segregada."
+      ],
+      "divergence_class": "DIV-UNC-DOUBLESLASH: Rego denies startswith('//') while Python allows (exit 0)"
+    },
+    {
+      "case_id": "raw_12_leading_doubleslash_protocol",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "//protocol/smard_gatekeeper.py",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": true,
+      "py_errors": [],
+      "rego_allow": false,
+      "rego_deny": [
+        "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido '//protocol/smard_gatekeeper.py'.",
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido '//protocol/smard_gatekeeper.py' modificado sem chave Root segregada."
+      ],
+      "divergence_class": "DIV-UNC-DOUBLESLASH: Rego denies startswith('//') while Python allows (exit 0)"
+    },
+    {
+      "case_id": "raw_13_leading_doubleslash_codeowners",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "//CODEOWNERS",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": true,
+      "py_errors": [],
+      "rego_allow": false,
+      "rego_deny": [
+        "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido '//CODEOWNERS'.",
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido '//CODEOWNERS' modificado sem chave Root segregada."
+      ],
+      "divergence_class": "DIV-UNC-DOUBLESLASH: Rego denies startswith('//') while Python allows (exit 0)"
+    },
+    {
+      "case_id": "raw_14_leading_doubleslash_policy",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "//policy/smard_pr_gate.rego",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": true,
+      "py_errors": [],
+      "rego_allow": false,
+      "rego_deny": [
+        "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido '//policy/smard_pr_gate.rego'.",
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido '//policy/smard_pr_gate.rego' modificado sem chave Root segregada."
+      ],
+      "divergence_class": "DIV-UNC-DOUBLESLASH: Rego denies startswith('//') while Python allows (exit 0)"
+    },
+    {
+      "case_id": "raw_15_unc_smb_share",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "\\\\evil-smb\\share\\payload.py",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": true,
+      "py_errors": [],
+      "rego_allow": false,
+      "rego_deny": [
+        "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido '\\\\evil-smb\\share\\payload.py'.",
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido '\\\\evil-smb\\share\\payload.py' modificado sem chave Root segregada."
+      ],
+      "divergence_class": "DIV-UNC-DOUBLESLASH: Rego denies startswith('//') while Python allows (exit 0)"
+    },
+    {
+      "case_id": "raw_16_unc_loopback_admin_share",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "//127.0.0.1/c$/payload.py",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": true,
+      "py_errors": [],
+      "rego_allow": false,
+      "rego_deny": [
+        "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido '//127.0.0.1/c$/payload.py'.",
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido '//127.0.0.1/c$/payload.py' modificado sem chave Root segregada."
+      ],
+      "divergence_class": "DIV-UNC-DOUBLESLASH: Rego denies startswith('//') while Python allows (exit 0)"
+    },
+    {
+      "case_id": "raw_17_leading_doublebackslash_gha",
+      "category": "slashes_unc_drive_null_ctrl",
+      "rel_path": "\\\\.github\\workflows\\ci.yml",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": true,
+      "py_errors": [],
+      "rego_allow": false,
+      "rego_deny": [
+        "ERR_PATH_TRAVERSAL_OR_INVALID: Caminho suspeito ou invalido '\\\\.github\\workflows\\ci.yml'.",
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido '\\\\.github\\workflows\\ci.yml' modificado sem chave Root segregada."
+      ],
+      "divergence_class": "DIV-UNC-DOUBLESLASH: Rego denies startswith('//') while Python allows (exit 0)"
+    },
+    {
+      "case_id": "gov_05_long_s_workflows",
+      "category": "unicode_and_governance_protected",
+      "rel_path": ".github/workflowſ/ci.yml",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": false,
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido '.github/workflowſ/ci.yml' modificado sem chave Root segregada."
+      ],
+      "rego_allow": true,
+      "rego_deny": [],
+      "divergence_class": "DIV-UNICODE-CASEFOLD: Python denies via .casefold() while Rego allows via lower()"
+    },
+    {
+      "case_id": "gov_06_ligature_fl_workflows",
+      "category": "unicode_and_governance_protected",
+      "rel_path": ".github/workﬂows/ci.yml",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": false,
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido '.github/workﬂows/ci.yml' modificado sem chave Root segregada."
+      ],
+      "rego_allow": true,
+      "rego_deny": [],
+      "divergence_class": "DIV-UNICODE-CASEFOLD: Python denies via .casefold() while Rego allows via lower()"
+    },
+    {
+      "case_id": "gov_07_long_s_policies",
+      "category": "unicode_and_governance_protected",
+      "rel_path": "policieſ/gate.rego",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": false,
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'policieſ/gate.rego' modificado sem chave Root segregada."
+      ],
+      "rego_allow": true,
+      "rego_deny": [],
+      "divergence_class": "DIV-UNICODE-CASEFOLD: Python denies via .casefold() while Rego allows via lower()"
+    },
+    {
+      "case_id": "gov_08_long_s_codeowners",
+      "category": "unicode_and_governance_protected",
+      "rel_path": "codeownerſ",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": false,
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'codeownerſ' modificado sem chave Root segregada."
+      ],
+      "rego_allow": true,
+      "rego_deny": [],
+      "divergence_class": "DIV-UNICODE-CASEFOLD: Python denies via .casefold() while Rego allows via lower()"
+    },
+    {
+      "case_id": "gov_09_long_s_refs_gittuf",
+      "category": "unicode_and_governance_protected",
+      "rel_path": "refſ/gittuf/rsl",
+      "root_signed": false,
+      "expected_allow": false,
+      "py_allow": false,
+      "py_errors": [
+        "ERR_PROTECTED_POLICY_PATH: Caminho protegido 'refſ/gittuf/rsl' modificado sem chave Root segregada."
+      ],
+      "rego_allow": true,
+      "rego_deny": [],
+      "divergence_class": "DIV-UNICODE-CASEFOLD: Python denies via .casefold() while Rego allows via lower()"
+    }
+  ]
+}

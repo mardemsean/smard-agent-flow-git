@@ -1,0 +1,9 @@
+[package]
+name = "poly-infra"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+poly-domain = { version = "0.1.0", path = "../domain" }
+poly-application = { version = "0.1.0", path = "../application" }

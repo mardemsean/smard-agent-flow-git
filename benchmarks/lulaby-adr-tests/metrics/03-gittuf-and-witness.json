@@ -1,0 +1,197 @@
+{
+  "suite_id": "s03_git_attestation_gittuf_witness",
+  "generated_at_natal_utc_minus_3": "2026-12-03T09:39:30.807795-03:00",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "filesystem": "NTFS",
+    "python_version": "3.14.7",
+    "git_version": "git version 2.55.0.windows.4",
+    "openssh_version": "OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2"
+  },
+  "binaries": {
+    "gittuf": {
+      "version_output": "gittuf version 0.18.0",
+      "sha256": "de1e53c2d22a3177ebede3a829247bca1e469df89e8cc7c32a0bab677b677d23",
+      "size_bytes": 46899712,
+      "relative_path": ".bench-tools/s03/gittuf.exe"
+    },
+    "witness": {
+      "version_output": "witness v0.12.0-afeb5a1",
+      "sha256": "af9e288041852c5ddb7d4565ea975d393bc693b63b4f95b2cc83590885285807",
+      "size_bytes": 75069952,
+      "relative_path": ".bench-tools/s03/witness.exe"
+    }
+  },
+  "summary": {
+    "total_cases": 11,
+    "passed_assertions": 11,
+    "total_suite_wall_ms": 72360.846
+  },
+  "cases": [
+    {
+      "case_id": "A1_gittuf_positive_src_change",
+      "tool": "gittuf",
+      "category": "positive",
+      "expected_nonzero": false,
+      "actual_returncode": 0,
+      "assertion_passed": true,
+      "setup_ms": 13864.493,
+      "rsl_record_ms": 770.823,
+      "verify_ms": 1801.37,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "level=DEBUG msg=\"Found entry '65597489671c0eedf3a90b98c21c73a221854ed9' matching before condition...\"\ntime=2026-12-03T09:38:35.222-03:00 level=DEBUG msg=\"Found cached verifiers for path 'file:src/app.py'\"\ntime=2026-12-03T09:38:35.222-03:00 level=DEBUG msg=\"Verifying if tip of reference matches expected value from RSL...\"\ntime=2026-12-03T09:38:35.249-03:00 level=DEBUG msg=\"Verification successful!\"",
+      "epistemic_status": "Medição direta — Corroborado em execução local"
+    },
+    {
+      "case_id": "A2_gittuf_negative_workflow_edit",
+      "tool": "gittuf",
+      "category": "negative_workflow_tamper",
+      "expected_nonzero": true,
+      "actual_returncode": 1,
+      "assertion_passed": true,
+      "setup_ms": 7886.916,
+      "rsl_record_ms": 419.744,
+      "verify_ms": 1247.146,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "Error: verifying file namespace policies failed, gittuf policy verification failed",
+      "epistemic_status": "Medição direta — Corroborado em execução local"
+    },
+    {
+      "case_id": "A3_gittuf_negative_policy_self_approval",
+      "tool": "gittuf",
+      "category": "negative_self_approval",
+      "expected_nonzero": true,
+      "actual_returncode": 1,
+      "update_rule_returncode": 0,
+      "stage_returncode": 0,
+      "assertion_passed": true,
+      "setup_ms": 8087.101,
+      "verify_ms": 1979.668,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "Error: staged policy is invalid: verifier's key and threshold constraints not met",
+      "epistemic_status": "Medição direta — Corroborado em execução local"
+    },
+    {
+      "case_id": "A4_gittuf_ntfs_uppercase_overwrite_existing_tracked",
+      "tool": "gittuf",
+      "category": "ntfs_edge_case_existing_index",
+      "expected_nonzero": true,
+      "actual_returncode": 1,
+      "explicit_uppercase_git_add_staged": [],
+      "git_recorded_paths": [
+        ".github/workflows/ci.yml"
+      ],
+      "assertion_passed": true,
+      "setup_ms": 7934.799,
+      "rsl_record_ms": 422.499,
+      "verify_ms": 1217.648,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "Error: verifying file namespace policies failed, gittuf policy verification failed",
+      "epistemic_status": "Medição direta — Corroborado em execução local"
+    },
+    {
+      "case_id": "A5_gittuf_ntfs_uppercase_new_workflow_bypass",
+      "tool": "gittuf",
+      "category": "ntfs_vulnerability_proof",
+      "expected_nonzero": false,
+      "actual_returncode": 0,
+      "git_recorded_paths": [
+        ".GITHUB/WORKFLOWS/agent_bypass.yml"
+      ],
+      "ntfs_lowercase_alias_exists": true,
+      "bypass_reproduced": true,
+      "assertion_passed": true,
+      "setup_ms": 7867.777,
+      "rsl_record_ms": 385.381,
+      "verify_ms": 1145.871,
+      "root_cause": "gittuf internal/tuf/v02/targets.go:445 calls fnmatch.Match(pattern, target, 0) case-sensitively and internal/policy/verify.go:1138 defaults unmatched file namespaces to unprotected.",
+      "epistemic_status": "Medição direta — Refutado em execução local (regra apenas em caixa baixa não bloqueia caminho em caixa alta na árvore Git sobre NTFS)"
+    },
+    {
+      "case_id": "A6_gittuf_hardened_allowlist_blocks_ntfs_uppercase",
+      "tool": "gittuf",
+      "category": "ntfs_mitigation_verification",
+      "expected_nonzero": true,
+      "actual_returncode": 1,
+      "positive_src_returncode": 0,
+      "assertion_passed": true,
+      "setup_ms": 8120.988,
+      "rsl_record_ms": 435.709,
+      "verify_ms": 1401.757,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "Error: verifying file namespace policies failed, gittuf policy verification failed",
+      "epistemic_status": "Medição direta — Corroborado em execução local"
+    },
+    {
+      "case_id": "B1_witness_positive_ci_receipt_and_rego",
+      "tool": "witness",
+      "category": "positive",
+      "expected_nonzero": false,
+      "actual_returncode": 0,
+      "assertion_passed": true,
+      "setup_ms": 221.649,
+      "witness_run_ms": 107.198,
+      "verify_ms": 45.505,
+      "receipt_size_bytes": 16668,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "ting verify attestors stage...\"\nlevel=info msg=\"Starting policyverify attestor...\"\nlevel=info msg=\"policy signature verified\"\nlevel=info msg=\"Finished policyverify attestor... (0.002535s)\"\nlevel=info msg=\"Completed verify attestors stage...\"\nlevel=info msg=\"Verification succeeded\"\nlevel=info msg=\"Evidence:\"\nlevel=info msg=\"Step: pytest-gate\"\nlevel=info msg=\"0: <workspace>\\\\ci-receipt.intoto.jsonl\"",
+      "epistemic_status": "Medição direta — Corroborado em execução local"
+    },
+    {
+      "case_id": "B2_witness_negative_forged_agent_key_receipt",
+      "tool": "witness",
+      "category": "negative_forged_key",
+      "expected_nonzero": true,
+      "actual_returncode": 1,
+      "assertion_passed": true,
+      "setup_ms": 222.394,
+      "witness_run_ms": 103.474,
+      "verify_ms": 48.734,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "fication failed\"\nlevel=error msg=\"Evidence:\"\nlevel=error msg=\"Step: pytest-gate\"\nlevel=error msg=\"collection rejected: pytest-gate, Reason: no verifiers present to validate against collection verifiers \"\nlevel=error msg=\"verification failure: Reason: failed to verify artifacts for step pytest-gate: no passed collections present\"\nlevel=error msg=\"failed to verify policy: policy verification failed\"",
+      "epistemic_status": "Medição direta — Corroborado em execução local"
+    },
+    {
+      "case_id": "B3_witness_negative_tampered_dsse_digest",
+      "tool": "witness",
+      "category": "negative_digest_tamper",
+      "expected_nonzero": true,
+      "actual_returncode": 1,
+      "assertion_passed": true,
+      "setup_ms": 220.511,
+      "witness_run_ms": 105.187,
+      "verify_ms": 47.553,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "fication failed\"\nlevel=error msg=\"Evidence:\"\nlevel=error msg=\"Step: pytest-gate\"\nlevel=error msg=\"collection rejected: pytest-gate, Reason: no verifiers present to validate against collection verifiers \"\nlevel=error msg=\"verification failure: Reason: failed to verify artifacts for step pytest-gate: no passed collections present\"\nlevel=error msg=\"failed to verify policy: policy verification failed\"",
+      "epistemic_status": "Medição direta — Corroborado em execução local"
+    },
+    {
+      "case_id": "B4_witness_negative_windows_crlf_utf8_bom_drift",
+      "tool": "witness",
+      "category": "windows_crlf_bom_edge_case",
+      "expected_nonzero": true,
+      "actual_returncode": 1,
+      "assertion_passed": true,
+      "setup_ms": 223.525,
+      "witness_run_ms": 109.6,
+      "verify_ms": 44.821,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "=error msg=\"verification failure: Reason: predicate type  is not a collection predicate type\"\nlevel=error msg=\"verification failure: Reason: no verifiers present to validate against collection verifiers\"\nlevel=error msg=\"verification failure: Reason: failed to verify artifacts for step pytest-gate: no passed collections present\"\nlevel=error msg=\"failed to verify policy: policy verification failed\"",
+      "epistemic_status": "Medição direta — Corroborado em execução local"
+    },
+    {
+      "case_id": "B5_witness_negative_rego_unauthorized_command",
+      "tool": "witness",
+      "category": "negative_rego_policy",
+      "expected_nonzero": true,
+      "actual_returncode": 1,
+      "assertion_passed": true,
+      "setup_ms": 228.445,
+      "witness_run_ms": 104.909,
+      "verify_ms": 48.459,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "ation failed:\\n - rego policy evaluation failed for attestor type https://witness.dev/attestations/command-run/v0.1: policy was denied due to: command-run did not execute authorized run_suite_target.py \"\nlevel=error msg=\"verification failure: Reason: failed to verify artifacts for step pytest-gate: no passed collections present\"\nlevel=error msg=\"failed to verify policy: policy verification failed\"",
+      "epistemic_status": "Medição direta — Corroborado em execução local"
+    }
+  ]
+}

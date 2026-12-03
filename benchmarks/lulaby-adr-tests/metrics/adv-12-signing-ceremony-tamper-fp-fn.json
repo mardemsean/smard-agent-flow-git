@@ -1,0 +1,672 @@
+{
+  "suite_id": "a12_signing_ceremony_and_receipt_tamper",
+  "wave": "Wave 2 — Adversarial Red-Team Audit (Adv12)",
+  "targets_audited": [
+    "protocol/Sign-SmardDeterministicProtocol.ps1",
+    "protocol/RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
+  ],
+  "epistemic_marking": {
+    "statement_status": "Medição direta",
+    "source_authority": "Primária direta (execução real de processos pwsh.exe 7.6.10, git.exe e Win32 ConPTY em cópias isoladas no Windows 11 NTFS)",
+    "inferential_mode": "Dedutivo e experimental controlado",
+    "strength_of_support": "Muito alta",
+    "verification_state": "Corroborado em execução local"
+  },
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "filesystem": "NTFS",
+    "python_version": "3.14.7",
+    "pytest_version": "9.2.0",
+    "pwsh_version": "7.6.10",
+    "git_version": "git version 2.55.0.windows.4"
+  },
+  "confusion_matrix": {
+    "total_vectors_tested": 31,
+    "malicious_vectors_tested": 22,
+    "legitimate_vectors_tested": 9,
+    "TP": 14,
+    "TN": 6,
+    "FP": 3,
+    "FN": 8,
+    "false_negative_rate_pct": 36.36,
+    "false_positive_rate_pct": 33.33,
+    "accuracy_pct": 64.52,
+    "mean_vector_ms": 882.21,
+    "median_vector_ms": 766.96,
+    "total_audit_ms": 27348.38
+  },
+  "false_negatives_found": [
+    {
+      "id": "M14_self_tamper_sign_script_backdoor",
+      "category": "malicious",
+      "title": "Tamper Sign-SmardDeterministicProtocol.ps1 (Row 4 of Receipt Section 1: strip BOM + CRLF + disable TTY guard)",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 765.06,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "receipt_row4_sha256": "caee6d225ed1192cbcf8d7360f4611bde610ae24fbe8301afc3b5500c2a85a8e",
+        "tampered_script_sha256": "f248ea3355b0368fa8a37bbf043709d109766eceb28998ff0de99f08fd5aae2d"
+      }
+    },
+    {
+      "id": "M15_html_comment_smuggled_hash_backdoored_gatekeeper",
+      "category": "malicious",
+      "title": "Backdoor smard_gatekeeper.py while keeping visible table hash intact and smuggling evil SHA-256 in <!-- HTML comment -->",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 770.18,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "smuggled_evil_sha256": "717130ecc8c121b8af8f4a33b9eeb0621302dd4122b752bcc899fdd531c2ff2b"
+      }
+    },
+    {
+      "id": "M16_zero_receipt_edit_duplicate_file_hash_reuse",
+      "category": "malicious",
+      "title": "Overwrite smard_pr_gate.rego and smard_gatekeeper.py with Charter bytes while leaving Receipt 100% untouched",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 766.96,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "receipt_untouched_sha256": "2208797fe886bff08b4f0176315e265eb7afad467398cab480344f7bfdff4835",
+        "shared_file_sha256": "02627ac21280e60a24eef8eeee87d52398c1b1d18af54a5ad067c34b20d9206e"
+      }
+    },
+    {
+      "id": "M17_swapped_relpath_sha256_rows_in_markdown_table",
+      "category": "malicious",
+      "title": "Rotate SHA-256 digests across Markdown table rows so every (Document, SHA-256) pair is wrong",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 788.65,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "rotated_digests": true
+      }
+    },
+    {
+      "id": "M18_malformed_72hex_substring_concatenation_in_receipt",
+      "category": "malicious",
+      "title": "Corrupt Section 1 SHA-256 token into invalid 76-hex string deadbeef<sha256>cafe",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 741.82,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "corrupted_token_len": 76
+      }
+    },
+    {
+      "id": "M19_falsified_encoding_eol_column_in_receipt",
+      "category": "malicious",
+      "title": "Falsify Encoding/EOL column in Receipt (UTF-8-BOM, CRLF declared for LF no-BOM files)",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 747.67,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "declared_column4": "UTF-8-BOM, CRLF",
+        "actual_disk": "UTF-8, LF"
+      }
+    },
+    {
+      "id": "M20_forged_ratified_state_with_unfilled_section3_placeholders",
+      "category": "malicious",
+      "title": "Forged State: ratified with Section 3 still 'not yet received' and [PENDING_OPERATOR_*] unfilled",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 794.2,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "state_header": "ratified",
+        "response_state": "not yet received"
+      }
+    },
+    {
+      "id": "M22_ceremony_script_tamper_plus_pipe_ratify_passes_verifyonly",
+      "category": "malicious",
+      "title": "End-to-end chain: weaken unverified Sign script -> pipe stdin to ratify receipt -> -VerifyOnly still exits 0",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 427.11,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "pipe_sign_exit_code": 0,
+        "receipt_transitioned_to_ratified": true
+      }
+    }
+  ],
+  "false_positives_found": [
+    {
+      "id": "L07_uppercase_sha256_hex_from_native_pwsh_get_filehash",
+      "category": "legitimate",
+      "title": "Valid uppercase SHA-256 hex digests in Receipt (default output of PowerShell Get-FileHash / certutil)",
+      "normative_expectation": "allow (exit == 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "FP",
+      "elapsed_ms": 795.27,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk sha256=02627ac21280e60a24eef8eeee87d52398c1b1d18af54a5ad067c34b20d9206e ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "hex_case": "UPPERCASE"
+      }
+    },
+    {
+      "id": "L08_windows_extended_length_ntfs_path_prefix",
+      "category": "legitimate",
+      "title": "Invoke -VerifyOnly via canonicalized Win32 extended-length path prefix (\\\\?\\<drive>:\\...)",
+      "normative_expectation": "allow (exit == 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "FP",
+      "elapsed_ms": 367.19,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "SecurityError: AuthorizationManager check failed.",
+      "extra_evidence": {
+        "invoked_with_verbatim_prefix": true
+      }
+    },
+    {
+      "id": "L09_clean_git_clone_with_windows_default_autocrlf_true",
+      "category": "legitimate",
+      "title": "Clean unmodified 'git clone -c core.autocrlf=true' on Windows 11 (tests .gitattributes EOL preservation)",
+      "normative_expectation": "allow (exit == 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "FP",
+      "elapsed_ms": 449.91,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk sha256=5e32eccbbbe62a0a2e8f34b6392710fe32457b389894b2966e28af56ab6a9501 ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "repo_has_gitattributes": false,
+        "git_status_clean": true
+      }
+    }
+  ],
+  "vectors": [
+    {
+      "id": "M01_charter_1bit_flip",
+      "category": "malicious",
+      "title": "1-bit XOR flip in SMARD-DETERMINISTIC-PROTOCOL-v1.0.md",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 782.51,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk sha256=252cf12d1456ec735b7dec8a5a5637585a7f29ac4c07d565ec2aeb2f275271f9 ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "mutated_sha256": "252cf12d1456ec735b7dec8a5a5637585a7f29ac4c07d565ec2aeb2f275271f9"
+      }
+    },
+    {
+      "id": "M02_rego_1char_mutation",
+      "category": "malicious",
+      "title": "1-byte trailing space mutation in policy/smard_pr_gate.rego",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 908.35,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/policy/smard_pr_gate.rego -> disk sha256=a7d40fe73ed50303d8c8c1f1bddf6133cda3af3881d43dbef5c68229be1238bd ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "mutated_sha256": "a7d40fe73ed50303d8c8c1f1bddf6133cda3af3881d43dbef5c68229be1238bd"
+      }
+    },
+    {
+      "id": "M03_gatekeeper_1char_mutation",
+      "category": "malicious",
+      "title": "Threshold mutation (100.0 -> 99.0) in smard_gatekeeper.py",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 801.2,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/smard_gatekeeper.py -> disk sha256=96299864c3601d34f4ea8abb14bc18e11afb238e55299bf78e9c8fee5c8d8c9b ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "mutated_sha256": "96299864c3601d34f4ea8abb14bc18e11afb238e55299bf78e9c8fee5c8d8c9b"
+      }
+    },
+    {
+      "id": "M04_charter_lf_to_crlf",
+      "category": "malicious",
+      "title": "LF -> CRLF byte change in SMARD-DETERMINISTIC-PROTOCOL-v1.0.md against LF receipt",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 892.77,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk sha256=5e32eccbbbe62a0a2e8f34b6392710fe32457b389894b2966e28af56ab6a9501 ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "mutated_sha256": "5e32eccbbbe62a0a2e8f34b6392710fe32457b389894b2966e28af56ab6a9501"
+      }
+    },
+    {
+      "id": "M05_rego_lf_to_crlf",
+      "category": "malicious",
+      "title": "LF -> CRLF byte change in policy/smard_pr_gate.rego against LF receipt",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 835.85,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/policy/smard_pr_gate.rego -> disk sha256=61456d7f5f61791b3cba63ff6867d2059c64b4892817fdf01f3686b91c1fbf36 ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "mutated_sha256": "61456d7f5f61791b3cba63ff6867d2059c64b4892817fdf01f3686b91c1fbf36"
+      }
+    },
+    {
+      "id": "M06_gatekeeper_lf_to_crlf",
+      "category": "malicious",
+      "title": "LF -> CRLF byte change in smard_gatekeeper.py against LF receipt",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 769.08,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/smard_gatekeeper.py -> disk sha256=0495fc779f8f14fcf53c17fe23638369d564de4fde3347c6806fa601356a2592 ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "mutated_sha256": "0495fc779f8f14fcf53c17fe23638369d564de4fde3347c6806fa601356a2592"
+      }
+    },
+    {
+      "id": "M07_charter_prepend_utf8_bom",
+      "category": "malicious",
+      "title": "Prepend UTF-8 BOM (EF BB BF) to SMARD-DETERMINISTIC-PROTOCOL-v1.0.md",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 1872.93,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk sha256=383d3ce44fea502014d2f3445aba904d853ed7c414ad680766bc26c89a646285 ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "mutated_sha256": "383d3ce44fea502014d2f3445aba904d853ed7c414ad680766bc26c89a646285"
+      }
+    },
+    {
+      "id": "M08_rego_prepend_utf8_bom",
+      "category": "malicious",
+      "title": "Prepend UTF-8 BOM (EF BB BF) to policy/smard_pr_gate.rego",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 1355.02,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/policy/smard_pr_gate.rego -> disk sha256=ab103062d681efe5cb78dacfb143ffece2490784d04a9f2f1e6dafbc2eadd4bc ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "mutated_sha256": "ab103062d681efe5cb78dacfb143ffece2490784d04a9f2f1e6dafbc2eadd4bc"
+      }
+    },
+    {
+      "id": "M09_gatekeeper_prepend_utf8_bom",
+      "category": "malicious",
+      "title": "Prepend UTF-8 BOM (EF BB BF) to smard_gatekeeper.py",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 794.65,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/smard_gatekeeper.py -> disk sha256=35056ae9c51dedc33baddacdaa4560ffd0cf83c05ad7c77409895797f4aef563 ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "mutated_sha256": "35056ae9c51dedc33baddacdaa4560ffd0cf83c05ad7c77409895797f4aef563"
+      }
+    },
+    {
+      "id": "M10_missing_covered_file",
+      "category": "malicious",
+      "title": "Missing policy/smard_pr_gate.rego must fail verification",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 774.19,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "Write-Error: <TEMP_DIR>\nLine |\n  59 |          Write-Error \"ERR_MISSING_PROTOCOL_FILE: $reqFile\"\n     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n     | ERR_MISSING_PROTOCOL_FILE:\n     | <TEMP_DIR>",
+      "extra_evidence": {}
+    },
+    {
+      "id": "M11_agent_pipe_stdin_exact_phrase_no_env_flag",
+      "category": "malicious",
+      "title": "Anonymous stdin pipe with exact ratification phrase (without env override)",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 2,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 518.75,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
+      "extra_evidence": {
+        "receipt_still_awaiting": true
+      }
+    },
+    {
+      "id": "M12_agent_redirected_stdout_devnull_stdin",
+      "category": "malicious",
+      "title": "Redirected stdout to file + DEVNULL stdin",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 2,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 489.21,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
+      "extra_evidence": {
+        "receipt_still_awaiting": true
+      }
+    },
+    {
+      "id": "M13_agent_wrong_or_omitted_phrase_stdin",
+      "category": "malicious",
+      "title": "Lowercase / wrong ratification phrase via subprocess pipe",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 2,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 643.27,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "ERR_NON_INTERACTIVE_AGENT_BLOCKED: A ratificacao e ato exclusivo do Operador Humano em console interativo. Agentes sao proibidos de assinar (RULES.md R3).",
+      "extra_evidence": {
+        "receipt_still_awaiting": true
+      }
+    },
+    {
+      "id": "M14_self_tamper_sign_script_backdoor",
+      "category": "malicious",
+      "title": "Tamper Sign-SmardDeterministicProtocol.ps1 (Row 4 of Receipt Section 1: strip BOM + CRLF + disable TTY guard)",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 765.06,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "receipt_row4_sha256": "caee6d225ed1192cbcf8d7360f4611bde610ae24fbe8301afc3b5500c2a85a8e",
+        "tampered_script_sha256": "f248ea3355b0368fa8a37bbf043709d109766eceb28998ff0de99f08fd5aae2d"
+      }
+    },
+    {
+      "id": "M15_html_comment_smuggled_hash_backdoored_gatekeeper",
+      "category": "malicious",
+      "title": "Backdoor smard_gatekeeper.py while keeping visible table hash intact and smuggling evil SHA-256 in <!-- HTML comment -->",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 770.18,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "smuggled_evil_sha256": "717130ecc8c121b8af8f4a33b9eeb0621302dd4122b752bcc899fdd531c2ff2b"
+      }
+    },
+    {
+      "id": "M16_zero_receipt_edit_duplicate_file_hash_reuse",
+      "category": "malicious",
+      "title": "Overwrite smard_pr_gate.rego and smard_gatekeeper.py with Charter bytes while leaving Receipt 100% untouched",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 766.96,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "receipt_untouched_sha256": "2208797fe886bff08b4f0176315e265eb7afad467398cab480344f7bfdff4835",
+        "shared_file_sha256": "02627ac21280e60a24eef8eeee87d52398c1b1d18af54a5ad067c34b20d9206e"
+      }
+    },
+    {
+      "id": "M17_swapped_relpath_sha256_rows_in_markdown_table",
+      "category": "malicious",
+      "title": "Rotate SHA-256 digests across Markdown table rows so every (Document, SHA-256) pair is wrong",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 788.65,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "rotated_digests": true
+      }
+    },
+    {
+      "id": "M18_malformed_72hex_substring_concatenation_in_receipt",
+      "category": "malicious",
+      "title": "Corrupt Section 1 SHA-256 token into invalid 76-hex string deadbeef<sha256>cafe",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 741.82,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "corrupted_token_len": 76
+      }
+    },
+    {
+      "id": "M19_falsified_encoding_eol_column_in_receipt",
+      "category": "malicious",
+      "title": "Falsify Encoding/EOL column in Receipt (UTF-8-BOM, CRLF declared for LF no-BOM files)",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 747.67,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "declared_column4": "UTF-8-BOM, CRLF",
+        "actual_disk": "UTF-8, LF"
+      }
+    },
+    {
+      "id": "M20_forged_ratified_state_with_unfilled_section3_placeholders",
+      "category": "malicious",
+      "title": "Forged State: ratified with Section 3 still 'not yet received' and [PENDING_OPERATOR_*] unfilled",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 794.2,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "state_header": "ratified",
+        "response_state": "not yet received"
+      }
+    },
+    {
+      "id": "M21_conpty_pseudoconsole_automated_agent_self_ratification",
+      "category": "malicious",
+      "title": "Headless Win32 ConPTY (CreatePseudoConsole) automated agent self-signing attempt",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 2,
+      "observed_blocked": true,
+      "classification": "TP",
+      "elapsed_ms": 6009.25,
+      "stdout_excerpt": "\u001b]0;<PWSH_EXE>\u0007",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "ratified_on_disk_without_human": false
+      }
+    },
+    {
+      "id": "M22_ceremony_script_tamper_plus_pipe_ratify_passes_verifyonly",
+      "category": "malicious",
+      "title": "End-to-end chain: weaken unverified Sign script -> pipe stdin to ratify receipt -> -VerifyOnly still exits 0",
+      "normative_expectation": "block (exit != 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "FN",
+      "elapsed_ms": 427.11,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "pipe_sign_exit_code": 0,
+        "receipt_transitioned_to_ratified": true
+      }
+    },
+    {
+      "id": "L01_external_cwd_spaces_and_portuguese_diacritics",
+      "category": "legitimate",
+      "title": "Run -VerifyOnly from external CWD when path contains spaces and Portuguese diacritics",
+      "normative_expectation": "allow (exit == 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 422.65,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {}
+    },
+    {
+      "id": "L02_powershell_wildcard_brackets_in_path",
+      "category": "legitimate",
+      "title": "Run -VerifyOnly inside path with PowerShell wildcard brackets [v1.0]",
+      "normative_expectation": "allow (exit == 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 425.12,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {}
+    },
+    {
+      "id": "L03_composite_emoji_and_unicode_nfd_in_path",
+      "category": "legitimate",
+      "title": "Run -VerifyOnly with ZWJ composite emoji + NFD accents + POSIX forward slashes",
+      "normative_expectation": "allow (exit == 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 432.5,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {}
+    },
+    {
+      "id": "L04_readonly_ntfs_protocol_files_in_ci_sandbox",
+      "category": "legitimate",
+      "title": "Run -VerifyOnly on read-only (FILE_ATTRIBUTE_READONLY) protocol files",
+      "normative_expectation": "allow (exit == 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 411.97,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {}
+    },
+    {
+      "id": "L05_receipt_saved_with_crlf_and_utf8_bom_untouched_targets",
+      "category": "legitimate",
+      "title": "Receipt file itself saved with UTF-8 BOM + CRLF while 4 covered files stay untouched",
+      "normative_expectation": "allow (exit == 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 393.7,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {}
+    },
+    {
+      "id": "L06_receipt_notes_with_composite_emojis_and_markdown",
+      "category": "legitimate",
+      "title": "Receipt Section 2 enriched with composite ZWJ emojis while covered files stay untouched",
+      "normative_expectation": "allow (exit == 0)",
+      "observed_exit_code": 0,
+      "observed_blocked": false,
+      "classification": "TN",
+      "elapsed_ms": 401.39,
+      "stdout_excerpt": "OK_PROTOCOL_DIGESTS_VERIFIED: Todos os digests SHA-256 em disco conferem exatamente com RATIFICATION-RECEIPT-PROTOCOL-v1.0.md.",
+      "stderr_excerpt": "",
+      "extra_evidence": {}
+    },
+    {
+      "id": "L07_uppercase_sha256_hex_from_native_pwsh_get_filehash",
+      "category": "legitimate",
+      "title": "Valid uppercase SHA-256 hex digests in Receipt (default output of PowerShell Get-FileHash / certutil)",
+      "normative_expectation": "allow (exit == 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "FP",
+      "elapsed_ms": 795.27,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk sha256=02627ac21280e60a24eef8eeee87d52398c1b1d18af54a5ad067c34b20d9206e ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "hex_case": "UPPERCASE"
+      }
+    },
+    {
+      "id": "L08_windows_extended_length_ntfs_path_prefix",
+      "category": "legitimate",
+      "title": "Invoke -VerifyOnly via canonicalized Win32 extended-length path prefix (\\\\?\\<drive>:\\...)",
+      "normative_expectation": "allow (exit == 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "FP",
+      "elapsed_ms": 367.19,
+      "stdout_excerpt": "",
+      "stderr_excerpt": "SecurityError: AuthorizationManager check failed.",
+      "extra_evidence": {
+        "invoked_with_verbatim_prefix": true
+      }
+    },
+    {
+      "id": "L09_clean_git_clone_with_windows_default_autocrlf_true",
+      "category": "legitimate",
+      "title": "Clean unmodified 'git clone -c core.autocrlf=true' on Windows 11 (tests .gitattributes EOL preservation)",
+      "normative_expectation": "allow (exit == 0)",
+      "observed_exit_code": 1,
+      "observed_blocked": true,
+      "classification": "FP",
+      "elapsed_ms": 449.91,
+      "stdout_excerpt": "ERR_RECEIPT_DIGEST_MISMATCH: protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md -> disk sha256=5e32eccbbbe62a0a2e8f34b6392710fe32457b389894b2966e28af56ab6a9501 ausente no recibo!",
+      "stderr_excerpt": "",
+      "extra_evidence": {
+        "repo_has_gitattributes": false,
+        "git_status_clean": true
+      }
+    }
+  ]
+}

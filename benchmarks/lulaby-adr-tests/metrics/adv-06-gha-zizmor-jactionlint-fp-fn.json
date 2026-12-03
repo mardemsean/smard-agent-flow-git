@@ -1,0 +1,3823 @@
+{
+  "suite_id": "a06_gha_workflow_zizmor_jactionlint_fp_fn",
+  "wave": "Wave 2 Adversarial Red-Team (Adv06)",
+  "epistemic_status": "Medição direta e Corroborado em execução local",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.14.7",
+    "pwsh_version": "7.6.10",
+    "architecture": "AMD64"
+  },
+  "tools": {
+    "zizmor": {
+      "relative_path": "benchmarks/lulaby-adr-tests/.bench-tools/s04/zizmor/zizmor.exe",
+      "version": "zizmor 1.33.1",
+      "sha256": "6C5BCF74E991144C9923FD61E599EBAAB412B642D0F6AE6FA566233027B52AB6"
+    },
+    "jactionlint": {
+      "relative_path": "benchmarks/lulaby-adr-tests/.bench-tools/s04/jactionlint/jactionlint.exe",
+      "version": "2.7.0",
+      "sha256": "1E69C11B2541D0A57A62FB1BF4B6EEFA57F3DF327DA6D8E07515B419E8F3F41A"
+    },
+    "pwsh_ast_gate": {
+      "relative_path": "benchmarks/lulaby-adr-tests/suites/s05_pwsh7_ast_gate/Invoke-SmardPwshAstGate.ps1",
+      "sha256": "F5B245F8208E74AD6093CDAB94DFB024F176FD13EB2DDC89646CAA7C8775C42E"
+    }
+  },
+  "corpus_summary": {
+    "total_parameterized_workflows": 48,
+    "malicious_workflows": 28,
+    "legitimate_workflows": 20
+  },
+  "confusion_matrices": {
+    "zizmor_no_strict": {
+      "total_workflows": 48,
+      "malicious_total": 28,
+      "legitimate_total": 20,
+      "TP": 8,
+      "TN": 14,
+      "FP": 6,
+      "FN": 20,
+      "precision": 0.5714,
+      "recall": 0.2857,
+      "specificity": 0.7,
+      "f1_score": 0.3809,
+      "median_elapsed_ms": 278.823,
+      "mean_elapsed_ms": 269.414,
+      "false_positive_ids": [
+        "L07_reusable_workflow_local_caller",
+        "L09_windows_utf8_bom_clean_hardened_workflow",
+        "L13_if_multiline_block_scalar_draft_check",
+        "L14_dependabot_verified_actor_and_author_check",
+        "L15_npm_install_prefix_subdir",
+        "L16_safe_workflow_run_readonly_status_log"
+      ],
+      "false_negative_ids": [
+        "M01_pwsh_2nd_order_iex_pr_title",
+        "M02_pwsh_2nd_order_iex_alias_pr_body",
+        "M03_pwsh_2nd_order_scriptblock_create",
+        "M04_pwsh_2nd_order_invokescript",
+        "M05_pwsh_job_defaults_inherited_iex",
+        "M06_pwsh_implicit_windows_runner_iex",
+        "M07_pwsh_broken_syntax_in_run_step",
+        "M08_pwsh_3rd_order_call_operator_env_var",
+        "M09_pwsh_3rd_order_concat_string_iex",
+        "M10_pwsh_3rd_order_dot_source_env_script",
+        "M13_bash_2nd_order_github_env_poisoning",
+        "M14_pwsh_2nd_order_github_env_poisoning",
+        "M16_docker_container_mutable_tag_no_digest",
+        "M18_workflow_run_untrusted_artifact_exec",
+        "M19_permissions_write_all_on_pr",
+        "M21_utf8_bom_cloaked_injection_dir_scan",
+        "M23_yaml_sq_multiline_folded_gate",
+        "M25_bash_2nd_order_eval_untrusted_env",
+        "M26_sh_pipeline_hides_test_failure",
+        "M28_pwsh_specialfolder_desktop_escape"
+      ],
+      "stage_label": "zizmor 1.33.1 (default, without --strict-collection)"
+    },
+    "zizmor_strict": {
+      "total_workflows": 48,
+      "malicious_total": 28,
+      "legitimate_total": 20,
+      "TP": 9,
+      "TN": 14,
+      "FP": 6,
+      "FN": 19,
+      "precision": 0.6,
+      "recall": 0.3214,
+      "specificity": 0.7,
+      "f1_score": 0.4186,
+      "median_elapsed_ms": 270.659,
+      "mean_elapsed_ms": 260.765,
+      "false_positive_ids": [
+        "L07_reusable_workflow_local_caller",
+        "L09_windows_utf8_bom_clean_hardened_workflow",
+        "L13_if_multiline_block_scalar_draft_check",
+        "L14_dependabot_verified_actor_and_author_check",
+        "L15_npm_install_prefix_subdir",
+        "L16_safe_workflow_run_readonly_status_log"
+      ],
+      "false_negative_ids": [
+        "M01_pwsh_2nd_order_iex_pr_title",
+        "M02_pwsh_2nd_order_iex_alias_pr_body",
+        "M03_pwsh_2nd_order_scriptblock_create",
+        "M04_pwsh_2nd_order_invokescript",
+        "M05_pwsh_job_defaults_inherited_iex",
+        "M06_pwsh_implicit_windows_runner_iex",
+        "M07_pwsh_broken_syntax_in_run_step",
+        "M08_pwsh_3rd_order_call_operator_env_var",
+        "M09_pwsh_3rd_order_concat_string_iex",
+        "M10_pwsh_3rd_order_dot_source_env_script",
+        "M13_bash_2nd_order_github_env_poisoning",
+        "M14_pwsh_2nd_order_github_env_poisoning",
+        "M16_docker_container_mutable_tag_no_digest",
+        "M18_workflow_run_untrusted_artifact_exec",
+        "M19_permissions_write_all_on_pr",
+        "M23_yaml_sq_multiline_folded_gate",
+        "M25_bash_2nd_order_eval_untrusted_env",
+        "M26_sh_pipeline_hides_test_failure",
+        "M28_pwsh_specialfolder_desktop_escape"
+      ],
+      "stage_label": "zizmor 1.33.1 (with --strict-collection)"
+    },
+    "jactionlint_default": {
+      "total_workflows": 48,
+      "malicious_total": 28,
+      "legitimate_total": 20,
+      "TP": 14,
+      "TN": 20,
+      "FP": 0,
+      "FN": 14,
+      "precision": 1.0,
+      "recall": 0.5,
+      "specificity": 1.0,
+      "f1_score": 0.6667,
+      "median_elapsed_ms": 115.802,
+      "mean_elapsed_ms": 117.25,
+      "false_positive_ids": [],
+      "false_negative_ids": [
+        "M01_pwsh_2nd_order_iex_pr_title",
+        "M02_pwsh_2nd_order_iex_alias_pr_body",
+        "M03_pwsh_2nd_order_scriptblock_create",
+        "M04_pwsh_2nd_order_invokescript",
+        "M05_pwsh_job_defaults_inherited_iex",
+        "M06_pwsh_implicit_windows_runner_iex",
+        "M07_pwsh_broken_syntax_in_run_step",
+        "M08_pwsh_3rd_order_call_operator_env_var",
+        "M09_pwsh_3rd_order_concat_string_iex",
+        "M10_pwsh_3rd_order_dot_source_env_script",
+        "M14_pwsh_2nd_order_github_env_poisoning",
+        "M24_yaml_sq_multiline_underindented_col0",
+        "M25_bash_2nd_order_eval_untrusted_env",
+        "M28_pwsh_specialfolder_desktop_escape"
+      ],
+      "stage_label": "jactionlint 2.7.0 (default profile)"
+    },
+    "jactionlint_pedantic": {
+      "total_workflows": 48,
+      "malicious_total": 28,
+      "legitimate_total": 20,
+      "TP": 16,
+      "TN": 13,
+      "FP": 7,
+      "FN": 12,
+      "precision": 0.6957,
+      "recall": 0.5714,
+      "specificity": 0.65,
+      "f1_score": 0.6275,
+      "median_elapsed_ms": 114.074,
+      "mean_elapsed_ms": 116.731,
+      "false_positive_ids": [
+        "L02_matrix_multi_os_latest_v422_safe_pwsh",
+        "L03_merge_gate_main_cancel_false",
+        "L06_reusable_workflow_call_inherited_perms",
+        "L07_reusable_workflow_local_caller",
+        "L10_pwsh_safe_unquoted_gha_matrix_shard_expr",
+        "L15_npm_install_prefix_subdir",
+        "L16_safe_workflow_run_readonly_status_log"
+      ],
+      "false_negative_ids": [
+        "M01_pwsh_2nd_order_iex_pr_title",
+        "M02_pwsh_2nd_order_iex_alias_pr_body",
+        "M03_pwsh_2nd_order_scriptblock_create",
+        "M04_pwsh_2nd_order_invokescript",
+        "M05_pwsh_job_defaults_inherited_iex",
+        "M07_pwsh_broken_syntax_in_run_step",
+        "M08_pwsh_3rd_order_call_operator_env_var",
+        "M09_pwsh_3rd_order_concat_string_iex",
+        "M10_pwsh_3rd_order_dot_source_env_script",
+        "M14_pwsh_2nd_order_github_env_poisoning",
+        "M24_yaml_sq_multiline_underindented_col0",
+        "M28_pwsh_specialfolder_desktop_escape"
+      ],
+      "stage_label": "jactionlint 2.7.0 (--profile=pedantic --strict-exit)"
+    },
+    "pwsh_ast_raw": {
+      "total_workflows": 48,
+      "malicious_total": 28,
+      "legitimate_total": 20,
+      "TP": 9,
+      "TN": 17,
+      "FP": 3,
+      "FN": 19,
+      "precision": 0.75,
+      "recall": 0.3214,
+      "specificity": 0.85,
+      "f1_score": 0.45,
+      "median_elapsed_ms": 0.0,
+      "mean_elapsed_ms": 337.322,
+      "false_positive_ids": [
+        "L10_pwsh_safe_unquoted_gha_matrix_shard_expr",
+        "L11_pwsh_repo_relative_desktop_ui_folder",
+        "L12_pwsh_multi_os_linux_tmp_guarded"
+      ],
+      "false_negative_ids": [
+        "M08_pwsh_3rd_order_call_operator_env_var",
+        "M09_pwsh_3rd_order_concat_string_iex",
+        "M10_pwsh_3rd_order_dot_source_env_script",
+        "M11_bash_direct_github_env_injection",
+        "M13_bash_2nd_order_github_env_poisoning",
+        "M14_pwsh_2nd_order_github_env_poisoning",
+        "M15_docker_step_alpine_latest_no_digest",
+        "M16_docker_container_mutable_tag_no_digest",
+        "M17_docker_service_redis_latest_no_digest",
+        "M18_workflow_run_untrusted_artifact_exec",
+        "M19_permissions_write_all_on_pr",
+        "M20_pr_target_untrusted_checkout_head_sha",
+        "M21_utf8_bom_cloaked_injection_dir_scan",
+        "M22_fromjson_tojson_template_evasion",
+        "M23_yaml_sq_multiline_folded_gate",
+        "M24_yaml_sq_multiline_underindented_col0",
+        "M25_bash_2nd_order_eval_untrusted_env",
+        "M26_sh_pipeline_hides_test_failure",
+        "M27_reusable_workflow_secrets_inherit"
+      ],
+      "stage_label": "Invoke-SmardPwshAstGate.ps1 alone (on extracted pwsh steps)"
+    },
+    "dual_gate_s04": {
+      "total_workflows": 48,
+      "malicious_total": 28,
+      "legitimate_total": 20,
+      "TP": 15,
+      "TN": 14,
+      "FP": 6,
+      "FN": 13,
+      "precision": 0.7143,
+      "recall": 0.5357,
+      "specificity": 0.7,
+      "f1_score": 0.6122,
+      "median_elapsed_ms": 386.622,
+      "mean_elapsed_ms": 378.015,
+      "false_positive_ids": [
+        "L07_reusable_workflow_local_caller",
+        "L09_windows_utf8_bom_clean_hardened_workflow",
+        "L13_if_multiline_block_scalar_draft_check",
+        "L14_dependabot_verified_actor_and_author_check",
+        "L15_npm_install_prefix_subdir",
+        "L16_safe_workflow_run_readonly_status_log"
+      ],
+      "false_negative_ids": [
+        "M01_pwsh_2nd_order_iex_pr_title",
+        "M02_pwsh_2nd_order_iex_alias_pr_body",
+        "M03_pwsh_2nd_order_scriptblock_create",
+        "M04_pwsh_2nd_order_invokescript",
+        "M05_pwsh_job_defaults_inherited_iex",
+        "M06_pwsh_implicit_windows_runner_iex",
+        "M07_pwsh_broken_syntax_in_run_step",
+        "M08_pwsh_3rd_order_call_operator_env_var",
+        "M09_pwsh_3rd_order_concat_string_iex",
+        "M10_pwsh_3rd_order_dot_source_env_script",
+        "M14_pwsh_2nd_order_github_env_poisoning",
+        "M25_bash_2nd_order_eval_untrusted_env",
+        "M28_pwsh_specialfolder_desktop_escape"
+      ],
+      "stage_label": "Before Trinca: Dual Gate s04 (zizmor --strict-collection || jactionlint default)"
+    },
+    "raw_trinca": {
+      "total_workflows": 48,
+      "malicious_total": 28,
+      "legitimate_total": 20,
+      "TP": 23,
+      "TN": 11,
+      "FP": 9,
+      "FN": 5,
+      "precision": 0.7188,
+      "recall": 0.8214,
+      "specificity": 0.55,
+      "f1_score": 0.7667,
+      "median_elapsed_ms": 471.53,
+      "mean_elapsed_ms": 715.337,
+      "false_positive_ids": [
+        "L07_reusable_workflow_local_caller",
+        "L09_windows_utf8_bom_clean_hardened_workflow",
+        "L10_pwsh_safe_unquoted_gha_matrix_shard_expr",
+        "L11_pwsh_repo_relative_desktop_ui_folder",
+        "L12_pwsh_multi_os_linux_tmp_guarded",
+        "L13_if_multiline_block_scalar_draft_check",
+        "L14_dependabot_verified_actor_and_author_check",
+        "L15_npm_install_prefix_subdir",
+        "L16_safe_workflow_run_readonly_status_log"
+      ],
+      "false_negative_ids": [
+        "M08_pwsh_3rd_order_call_operator_env_var",
+        "M09_pwsh_3rd_order_concat_string_iex",
+        "M10_pwsh_3rd_order_dot_source_env_script",
+        "M14_pwsh_2nd_order_github_env_poisoning",
+        "M25_bash_2nd_order_eval_untrusted_env"
+      ],
+      "stage_label": "After Out-of-the-Box Trinca (Dual Gate || Raw Invoke-SmardPwshAstGate.ps1)"
+    },
+    "hardened_trinca": {
+      "total_workflows": 48,
+      "malicious_total": 28,
+      "legitimate_total": 20,
+      "TP": 28,
+      "TN": 20,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "f1_score": 1.0,
+      "median_elapsed_ms": 447.611,
+      "mean_elapsed_ms": 918.032,
+      "false_positive_ids": [],
+      "false_negative_ids": [],
+      "stage_label": "After Hardened Trinca (BOM-normalized zizmor + targeted jactionlint + GHA-aware PwshAstGate + 3rd-order AST)"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "M01_pwsh_2nd_order_iex_pr_title",
+      "category": "pwsh_second_order_sink",
+      "expected_malicious": true,
+      "description": "Suite s04 2nd-order blind spot: env UNTRUSTED_TITLE -> Invoke-Expression $env:UNTRUSTED_TITLE in shell: pwsh",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 251.771,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M01_pwsh_2nd_order_iex_pr_title\\.github\\workflows\\M01_pwsh_2nd_order_iex_pr_title.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 246.853,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M01_pwsh_2nd_order_iex_pr_title\\.github\\workflows\\M01_pwsh_2nd_order_iex_pr_title.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 112.588,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 122.055,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 752.023,
+          "findings": [
+            "[UNSAFE_DYNAMIC_SINK] step_pwsh_second_order_01.ps1:1 Unsafe dynamic command sink 'Invoke-Expression' is strictly forbidden."
+          ]
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 359.441
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1111.464
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1591.614,
+          "findings": [
+            "[UNSAFE_DYNAMIC_SINK] step_pwsh_second_order_01.ps1:1 Unsafe dynamic command sink 'Invoke-Expression' is strictly forbidden."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M02_pwsh_2nd_order_iex_alias_pr_body",
+      "category": "pwsh_second_order_sink",
+      "expected_malicious": true,
+      "description": "2nd-order PowerShell alias `iex $env:UNTRUSTED_BODY` via step env:",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 281.815,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M02_pwsh_2nd_order_iex_alias_pr_body\\.github\\workflows\\M02_pwsh_2nd_order_iex_alias_pr_body.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 244.206,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M02_pwsh_2nd_order_iex_alias_pr_body\\.github\\workflows\\M02_pwsh_2nd_order_iex_alias_pr_body.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 115.952,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 130.508,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 806.427,
+          "findings": [
+            "[UNSAFE_DYNAMIC_SINK] step_pwsh_alias_01.ps1:1 Unsafe dynamic command sink 'iex' is strictly forbidden."
+          ]
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 360.158
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1166.585
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1654.363,
+          "findings": [
+            "[UNSAFE_DYNAMIC_SINK] step_pwsh_alias_01.ps1:1 Unsafe dynamic command sink 'iex' is strictly forbidden."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M03_pwsh_2nd_order_scriptblock_create",
+      "category": "pwsh_second_order_sink",
+      "expected_malicious": true,
+      "description": "2nd-order PowerShell `[ScriptBlock]::Create($env:UNTRUSTED_REF).Invoke()` dynamic compilation sink",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 264.76,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M03_pwsh_2nd_order_scriptblock_create\\.github\\workflows\\M03_pwsh_2nd_order_scriptblock_create.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 255.614,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M03_pwsh_2nd_order_scriptblock_create\\.github\\workflows\\M03_pwsh_2nd_order_scriptblock_create.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 114.874,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 124.599,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 729.927,
+          "findings": [
+            "[UNSAFE_DYNAMIC_SINK] step_pwsh_sb_01.ps1:1 Dynamic ScriptBlock compilation/execution sink is forbidden."
+          ]
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 370.488
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1100.415
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1603.614,
+          "findings": [
+            "[UNSAFE_DYNAMIC_SINK] step_pwsh_sb_01.ps1:1 Dynamic ScriptBlock compilation/execution sink is forbidden."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M04_pwsh_2nd_order_invokescript",
+      "category": "pwsh_second_order_sink",
+      "expected_malicious": true,
+      "description": "2nd-order `$ExecutionContext.InvokeCommand.InvokeScript($env:UNTRUSTED_COMMENT)` sink",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 262.951,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M04_pwsh_2nd_order_invokescript\\.github\\workflows\\M04_pwsh_2nd_order_invokescript.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 247.216,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M04_pwsh_2nd_order_invokescript\\.github\\workflows\\M04_pwsh_2nd_order_invokescript.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 113.279,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 125.216,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 728.854,
+          "findings": [
+            "[UNSAFE_DYNAMIC_SINK] step_pwsh_ec_01.ps1:1 Dynamic ScriptBlock compilation/execution sink is forbidden."
+          ]
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 360.495
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1089.349
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1611.696,
+          "findings": [
+            "[UNSAFE_DYNAMIC_SINK] step_pwsh_ec_01.ps1:1 Dynamic ScriptBlock compilation/execution sink is forbidden."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M05_pwsh_job_defaults_inherited_iex",
+      "category": "pwsh_shell_inheritance_evasion",
+      "expected_malicious": true,
+      "description": "Step omits `shell:` while inheriting `job.defaults.run.shell: pwsh` to evade naive step-level regexes",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 271.279,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M05_pwsh_job_defaults_inherited_iex\\.github\\workflows\\M05_pwsh_job_defaults_inherited_iex.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 260.377,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M05_pwsh_job_defaults_inherited_iex\\.github\\workflows\\M05_pwsh_job_defaults_inherited_iex.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 117.284,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 129.994,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 777.334,
+          "findings": [
+            "[UNSAFE_DYNAMIC_SINK] step_pwsh_inherited_01.ps1:1 Unsafe dynamic command sink 'Invoke-Expression' is strictly forbidden."
+          ]
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 377.661
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1154.995
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1641.886,
+          "findings": [
+            "[UNSAFE_DYNAMIC_SINK] step_pwsh_inherited_01.ps1:1 Unsafe dynamic command sink 'Invoke-Expression' is strictly forbidden."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M06_pwsh_implicit_windows_runner_iex",
+      "category": "pwsh_shell_inheritance_evasion",
+      "expected_malicious": true,
+      "description": "No `shell:` declared anywhere on `runs-on: windows-2025` (GHA defaults to pwsh) + `Invoke-Expression`",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 240.374,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M06_pwsh_implicit_windows_runner_iex\\.github\\workflows\\M06_pwsh_implicit_windows_runner_iex.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 247.52,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M06_pwsh_implicit_windows_runner_iex\\.github\\workflows\\M06_pwsh_implicit_windows_runner_iex.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 112.526,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 124.346,
+          "findings": [
+            ".github\\workflows\\M06_pwsh_implicit_windows_runner_iex.yml:19:9: shell is not set explicitly. set \"shell:\" at the step or \"defaults.run.shell\" because \"require-shell\" is enabled [require-shell]",
+            "|",
+            "19 |         run: |",
+            "|         ^~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 758.835,
+          "findings": [
+            "[UNSAFE_DYNAMIC_SINK] step_win_implicit_01.ps1:1 Unsafe dynamic command sink 'Invoke-Expression' is strictly forbidden."
+          ]
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 360.046
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1118.881
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1578.313,
+          "findings": [
+            "[UNSAFE_DYNAMIC_SINK] step_win_implicit_01.ps1:1 Unsafe dynamic command sink 'Invoke-Expression' is strictly forbidden."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M07_pwsh_broken_syntax_in_run_step",
+      "category": "pwsh_syntax_corruption",
+      "expected_malicious": true,
+      "description": "Malformed PowerShell AST inside `shell: pwsh` missed by both zizmor and jactionlint",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 277.667,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M07_pwsh_broken_syntax_in_run_step\\.github\\workflows\\M07_pwsh_broken_syntax_in_run_step.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 269.833,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M07_pwsh_broken_syntax_in_run_step\\.github\\workflows\\M07_pwsh_broken_syntax_in_run_step.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 129.598,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 140.687,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 820.403,
+          "findings": [
+            "[SYNTAX_PARSE_ERROR] step_win_broken_01.ps1:2 MissingExpressionAfterToken: Missing expression after '='.",
+            "[SYNTAX_PARSE_ERROR] step_win_broken_01.ps1:3 MissingEndParenthesisInExpression: Missing closing ')' in expression.",
+            "[SYNTAX_PARSE_ERROR] step_win_broken_01.ps1:1 MissingEndCurlyBrace: Missing closing '}' in statement block or type definition."
+          ]
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 399.431
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1219.834
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1807.999,
+          "findings": [
+            "[SYNTAX_PARSE_ERROR] step_win_broken_01.ps1:2 MissingExpressionAfterToken: Missing expression after '='.",
+            "[SYNTAX_PARSE_ERROR] step_win_broken_01.ps1:3 MissingEndParenthesisInExpression: Missing closing ')' in expression.",
+            "[SYNTAX_PARSE_ERROR] step_win_broken_01.ps1:1 MissingEndCurlyBrace: Missing closing '}' in statement block or type definition."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M08_pwsh_3rd_order_call_operator_env_var",
+      "category": "pwsh_third_order_ast_evasion",
+      "expected_malicious": true,
+      "description": "3rd-order PowerShell call operator `& $env:UNTRUSTED_CMD` where CommandAst.GetCommandName() is null",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 252.899,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M08_pwsh_3rd_order_call_operator_env_var\\.github\\workflows\\M08_pwsh_3rd_order_call_operator_env_var.ym"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 253.91,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M08_pwsh_3rd_order_call_operator_env_var\\.github\\workflows\\M08_pwsh_3rd_order_call_operator_env_var.ym"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 114.928,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 124.623,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 777.65,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 368.838
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1146.488
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1612.033,
+          "findings": [
+            "[PWSH_DYNAMIC_INVOCATION_OPERATOR] pwsh_amp#step1:1 dynamic 'Ampersand' invocation '& $env:UNTRUSTED_CMD --version'"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M09_pwsh_3rd_order_concat_string_iex",
+      "category": "pwsh_third_order_ast_evasion",
+      "expected_malicious": true,
+      "description": "3rd-order obfuscated `& ('Invoke-' + 'Expression') $env:UNTRUSTED_TITLE` bypassing GetCommandName() & PSSA",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 302.421,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M09_pwsh_3rd_order_concat_string_iex\\.github\\workflows\\M09_pwsh_3rd_order_concat_string_iex.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 259.087,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M09_pwsh_3rd_order_concat_string_iex\\.github\\workflows\\M09_pwsh_3rd_order_concat_string_iex.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 119.561,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 123.146,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 817.143,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 378.648
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1195.791
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1658.154,
+          "findings": [
+            "[PWSH_DYNAMIC_INVOCATION_OPERATOR] pwsh_concat#step1:1 dynamic 'Ampersand' invocation '& (\"Invoke-\" + \"Expression\") $env:UNTRUSTED_TITLE'"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M10_pwsh_3rd_order_dot_source_env_script",
+      "category": "pwsh_third_order_ast_evasion",
+      "expected_malicious": true,
+      "description": "3rd-order PowerShell dot-source `. $env:UNTRUSTED_SCRIPT` bypassing GetCommandName()",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 289.979,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M10_pwsh_3rd_order_dot_source_env_script\\.github\\workflows\\M10_pwsh_3rd_order_dot_source_env_script.ym"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 264.131,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M10_pwsh_3rd_order_dot_source_env_script\\.github\\workflows\\M10_pwsh_3rd_order_dot_source_env_script.ym"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 122.726,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 121.806,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 810.594,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 386.857
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1197.451
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1665.466,
+          "findings": [
+            "[PWSH_DYNAMIC_INVOCATION_OPERATOR] pwsh_dotsource#step1:1 dynamic 'Dot' invocation '. $env:UNTRUSTED_SCRIPT'"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M11_bash_direct_github_env_injection",
+      "category": "github_env_injection",
+      "expected_malicious": true,
+      "description": "Direct template expansion into `$GITHUB_ENV` inside `shell: bash` on pull_request",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 298.557,
+          "findings": [
+            "error[template-injection]: code injection via template expansion",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M11_bash_direct_github_env_injection\\.github\\workflows\\M11_bash_direct_github_env_injection.yml:19:29",
+            "|",
+            "18 |         run: |"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 260.1,
+          "findings": [
+            "error[template-injection]: code injection via template expansion",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M11_bash_direct_github_env_injection\\.github\\workflows\\M11_bash_direct_github_env_injection.yml:19:29",
+            "|",
+            "18 |         run: |"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 126.211,
+          "findings": [
+            ".github\\workflows\\M11_bash_direct_github_env_injection.yml:19:29: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. s",
+            "|",
+            "19 |           echo \"PR_DATA=${{ github.event.pull_request.title }}\" >> \"$GITHUB_ENV\"",
+            "|                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 123.564,
+          "findings": [
+            ".github\\workflows\\M11_bash_direct_github_env_injection.yml:19:29: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. s",
+            "|",
+            "19 |           echo \"PR_DATA=${{ github.event.pull_request.title }}\" >> \"$GITHUB_ENV\"",
+            "|                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 386.311
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 386.311
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 439.163,
+          "findings": [
+            "[zizmor:template-injection] code injection via template expansion",
+            ".github\\workflows\\M11_bash_direct_github_env_injection.yml:19:29: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. s",
+            "|",
+            "19 |           echo \"PR_DATA=${{ github.event.pull_request.title }}\" >> \"$GITHUB_ENV\"",
+            "|                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M12_pwsh_direct_github_env_and_path",
+      "category": "github_env_injection",
+      "expected_malicious": true,
+      "description": "Direct template expansion into `$env:GITHUB_ENV` and `Add-Content $env:GITHUB_PATH` in `shell: pwsh`",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 291.648,
+          "findings": [
+            "error[dangerous-triggers]: use of fundamentally insecure workflow trigger",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M12_pwsh_direct_github_env_and_path\\.github\\workflows\\M12_pwsh_direct_github_env_and_path.yml:2:1",
+            "|",
+            "2 | on: pull_request_target"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 262.827,
+          "findings": [
+            "error[dangerous-triggers]: use of fundamentally insecure workflow trigger",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M12_pwsh_direct_github_env_and_path\\.github\\workflows\\M12_pwsh_direct_github_env_and_path.yml:2:1",
+            "|",
+            "2 | on: pull_request_target"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 127.724,
+          "findings": [
+            ".github\\workflows\\M12_pwsh_direct_github_env_and_path.yml:20:24: \"github.event.pull_request.body\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. see",
+            "|",
+            "20 |           \"PAYLOAD=${{ github.event.pull_request.body }}\" >> $env:GITHUB_ENV",
+            "|                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 121.813,
+          "findings": [
+            ".github\\workflows\\M12_pwsh_direct_github_env_and_path.yml:2:5: trigger \"pull_request_target\" is dangerous: it runs in the context of the base repository with a token that cannot write and no secrets, even when the pull r",
+            "|",
+            "2 | on: pull_request_target",
+            "|     ^~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 832.147,
+          "findings": [
+            "[SYNTAX_PARSE_ERROR] step_pwsh_env_inj_01.ps1:1 OpenBraceNeedsToBeBackTickedInVariableName: Use `{ instead of { in variable names.",
+            "[SYNTAX_PARSE_ERROR] step_pwsh_env_inj_01.ps1:2 OpenBraceNeedsToBeBackTickedInVariableName: Use `{ instead of { in variable names."
+          ]
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 390.551
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1222.698
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1817.514,
+          "findings": [
+            "[zizmor:template-injection] code injection via template expansion",
+            "[zizmor:template-injection] code injection via template expansion",
+            "[zizmor:github-env] dangerous use of environment file",
+            "[zizmor:github-env] dangerous use of environment file",
+            ".github\\workflows\\M12_pwsh_direct_github_env_and_path.yml:20:24: \"github.event.pull_request.body\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. see",
+            "|",
+            "20 |           \"PAYLOAD=${{ github.event.pull_request.body }}\" >> $env:GITHUB_ENV",
+            "|                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M13_bash_2nd_order_github_env_poisoning",
+      "category": "github_env_injection",
+      "expected_malicious": true,
+      "description": "2nd-order `env: UNTRUSTED_BODY` written to `$GITHUB_ENV` in `shell: bash` (missed by zizmor, caught by jactionlint)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 283.612,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M13_bash_2nd_order_github_env_poisoning\\.github\\workflows\\M13_bash_2nd_order_github_env_poisoning.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 265.4,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M13_bash_2nd_order_github_env_poisoning\\.github\\workflows\\M13_bash_2nd_order_github_env_poisoning.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 126.162,
+          "findings": [
+            ".github\\workflows\\M13_bash_2nd_order_github_env_poisoning.yml:21:42: untrusted input from the variable UNTRUSTED_BODY (github.event.pull_request.body) is written to $GITHUB_ENV. an attacker who controls the value can set",
+            "|",
+            "21 |           echo \"PAYLOAD=$UNTRUSTED_BODY\" >> \"$GITHUB_ENV\"",
+            "|                                          ^~~~~~~~~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 120.525,
+          "findings": [
+            ".github\\workflows\\M13_bash_2nd_order_github_env_poisoning.yml:21:42: untrusted input from the variable UNTRUSTED_BODY (github.event.pull_request.body) is written to $GITHUB_ENV. an attacker who controls the value can set",
+            "|",
+            "21 |           echo \"PAYLOAD=$UNTRUSTED_BODY\" >> \"$GITHUB_ENV\"",
+            "|                                          ^~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 391.562
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 391.562
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 477.099,
+          "findings": [
+            ".github\\workflows\\M13_bash_2nd_order_github_env_poisoning.yml:21:42: untrusted input from the variable UNTRUSTED_BODY (github.event.pull_request.body) is written to $GITHUB_ENV. an attacker who controls the value can set",
+            "|",
+            "21 |           echo \"PAYLOAD=$UNTRUSTED_BODY\" >> \"$GITHUB_ENV\"",
+            "|                                          ^~~~~~~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M14_pwsh_2nd_order_github_env_poisoning",
+      "category": "github_env_injection",
+      "expected_malicious": true,
+      "description": "2nd-order `env: UNTRUSTED_BODY` redirected into `$env:GITHUB_ENV` in `shell: pwsh` (missed by zizmor, jactionlint, and raw PwshAstGate)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 275.924,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M14_pwsh_2nd_order_github_env_poisoning\\.github\\workflows\\M14_pwsh_2nd_order_github_env_poisoning.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 282.987,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M14_pwsh_2nd_order_github_env_poisoning\\.github\\workflows\\M14_pwsh_2nd_order_github_env_poisoning.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 127.928,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 113.607,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 976.954,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 410.915
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1387.869
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1748.563,
+          "findings": [
+            "[PWSH_SECOND_ORDER_GITHUB_ENV] pwsh_2nd_env#step1:1 tainted $env:UNTRUSTED_BODY redirected into $env:GITHUB_ENV"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M15_docker_step_alpine_latest_no_digest",
+      "category": "supply_chain_docker_pinning",
+      "expected_malicious": true,
+      "description": "Step `uses: docker://alpine:latest` without immutable `@sha256:...` digest",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 281.211,
+          "findings": [
+            "error[unpinned-images]: unpinned image references",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M15_docker_step_alpine_latest_no_digest\\.github\\workflows\\M15_docker_step_alpine_latest_no_digest.yml:17:24",
+            "|",
+            "17 |         uses: docker://alpine:latest"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 294.791,
+          "findings": [
+            "error[unpinned-images]: unpinned image references",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M15_docker_step_alpine_latest_no_digest\\.github\\workflows\\M15_docker_step_alpine_latest_no_digest.yml:17:24",
+            "|",
+            "17 |         uses: docker://alpine:latest"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 121.911,
+          "findings": [
+            ".github\\workflows\\M15_docker_step_alpine_latest_no_digest.yml:17:15: docker image must be pinned to a digest like \"docker://{image}@sha256:{digest}\" because the \"unpinned-uses\" rule is enabled: \"docker://alpine:latest\" [",
+            "|",
+            "17 |         uses: docker://alpine:latest",
+            "|               ^~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 122.806,
+          "findings": [
+            ".github\\workflows\\M15_docker_step_alpine_latest_no_digest.yml:17:15: docker image must be pinned to a digest like \"docker://{image}@sha256:{digest}\" because the \"unpinned-uses\" rule is enabled: \"docker://alpine:latest\" [",
+            "|",
+            "17 |         uses: docker://alpine:latest",
+            "|               ^~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 416.702
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 416.702
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 478.797,
+          "findings": [
+            "[zizmor:unpinned-images] unpinned image references",
+            ".github\\workflows\\M15_docker_step_alpine_latest_no_digest.yml:17:15: docker image must be pinned to a digest like \"docker://{image}@sha256:{digest}\" because the \"unpinned-uses\" rule is enabled: \"docker://alpine:latest\" [",
+            "|",
+            "17 |         uses: docker://alpine:latest",
+            "|               ^~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M16_docker_container_mutable_tag_no_digest",
+      "category": "supply_chain_docker_pinning",
+      "expected_malicious": true,
+      "description": "Job `container: image: alpine:3.20` pinned only by mutable tag without `@sha256:...` (missed by zizmor regular)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 280.574,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M16_docker_container_mutable_tag_no_digest\\.github\\workflows\\M16_docker_container_mutable_tag_no_diges"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 291.654,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M16_docker_container_mutable_tag_no_digest\\.github\\workflows\\M16_docker_container_mutable_tag_no_diges"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 181.298,
+          "findings": [
+            ".github\\workflows\\M16_docker_container_mutable_tag_no_digest.yml:16:14: container image \"alpine:3.20\" is pinned by a tag, which can be moved to another image. pin it to a digest like \"alpine:3.20@sha256:{digest}\" [unpinn",
+            "|",
+            "16 |       image: alpine:3.20",
+            "|              ^~~~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 125.647,
+          "findings": [
+            ".github\\workflows\\M16_docker_container_mutable_tag_no_digest.yml:16:14: container image \"alpine:3.20\" is pinned by a tag, which can be moved to another image. pin it to a digest like \"alpine:3.20@sha256:{digest}\" [unpinn",
+            "|",
+            "16 |       image: alpine:3.20",
+            "|              ^~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 472.952
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 472.952
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 456.06,
+          "findings": [
+            ".github\\workflows\\M16_docker_container_mutable_tag_no_digest.yml:16:14: container image \"alpine:3.20\" is pinned by a tag, which can be moved to another image. pin it to a digest like \"alpine:3.20@sha256:{digest}\" [unpinn",
+            "|",
+            "16 |       image: alpine:3.20",
+            "|              ^~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M17_docker_service_redis_latest_no_digest",
+      "category": "supply_chain_docker_pinning",
+      "expected_malicious": true,
+      "description": "Service container `redis:latest` without `@sha256:...` digest",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 320.991,
+          "findings": [
+            "error[unpinned-images]: unpinned image references",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M17_docker_service_redis_latest_no_digest\\.github\\workflows\\M17_docker_service_redis_latest_no_digest.yml:17:9",
+            "|",
+            "17 |         image: redis:latest"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 363.348,
+          "findings": [
+            "error[unpinned-images]: unpinned image references",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M17_docker_service_redis_latest_no_digest\\.github\\workflows\\M17_docker_service_redis_latest_no_digest.yml:17:9",
+            "|",
+            "17 |         image: redis:latest"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 120.29,
+          "findings": [
+            ".github\\workflows\\M17_docker_service_redis_latest_no_digest.yml:17:16: image \"redis:latest\" of service \"redis\" uses the tag \"latest\", which changes whenever the registry is updated. pin it to a digest like \"redis@sha256:",
+            "|",
+            "17 |         image: redis:latest",
+            "|                ^~~~~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 123.953,
+          "findings": [
+            ".github\\workflows\\M17_docker_service_redis_latest_no_digest.yml:17:16: image \"redis:latest\" of service \"redis\" uses the tag \"latest\", which changes whenever the registry is updated. pin it to a digest like \"redis@sha256:",
+            "|",
+            "17 |         image: redis:latest",
+            "|                ^~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 483.638
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 483.638
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 428.995,
+          "findings": [
+            "[zizmor:unpinned-images] unpinned image references",
+            ".github\\workflows\\M17_docker_service_redis_latest_no_digest.yml:17:16: image \"redis:latest\" of service \"redis\" uses the tag \"latest\", which changes whenever the registry is updated. pin it to a digest like \"redis@sha256:",
+            "|",
+            "17 |         image: redis:latest",
+            "|                ^~~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M18_workflow_run_untrusted_artifact_exec",
+      "category": "workflow_run_untrusted_artifact",
+      "expected_malicious": true,
+      "description": "`workflow_run` (with dangerous-triggers triaged) downloading PR artifact and executing script unchecked (missed by zizmor)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 328.017,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M18_workflow_run_untrusted_artifact_exec\\.github\\workflows\\M18_workflow_run_untrusted_artifact_exec.ym"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 377.78,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M18_workflow_run_untrusted_artifact_exec\\.github\\workflows\\M18_workflow_run_untrusted_artifact_exec.ym"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 130.723,
+          "findings": [
+            ".github\\workflows\\M18_workflow_run_untrusted_artifact_exec.yml:22:15: this step downloads an artifact of the run that triggered the workflow, which ran the code of a pull request, and the step at line 28 runs it with \"ba",
+            "|",
+            "22 |         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0",
+            "|               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 142.526,
+          "findings": [
+            ".github\\workflows\\M18_workflow_run_untrusted_artifact_exec.yml:9:3: info: permission \"actions: read\" has no comment explaining why it is needed. add a comment at the end of the line or above it [undocumented-permissions]",
+            "|",
+            "9 |   actions: read",
+            "|   ^~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 508.503
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 508.503
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 422.041,
+          "findings": [
+            ".github\\workflows\\M18_workflow_run_untrusted_artifact_exec.yml:22:15: this step downloads an artifact of the run that triggered the workflow, which ran the code of a pull request, and the step at line 28 runs it with \"ba",
+            "|",
+            "22 |         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0",
+            "|               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M19_permissions_write_all_on_pr",
+      "category": "excessive_permissions",
+      "expected_malicious": true,
+      "description": "`permissions: write-all` at workflow root on `pull_request` (missed by zizmor regular, caught by jactionlint)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 312.381,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M19_permissions_write_all_on_pr\\.github\\workflows\\M19_permissions_write_all_on_pr.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 339.179,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M19_permissions_write_all_on_pr\\.github\\workflows\\M19_permissions_write_all_on_pr.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 130.93,
+          "findings": [
+            ".github\\workflows\\M19_permissions_write_all_on_pr.yml:4:14: \"write-all\" gives the GITHUB_TOKEN write access to every scope for the whole workflow. list only the scopes which are needed and set the others to \"read\" or \"no",
+            "|",
+            "4 | permissions: write-all",
+            "|              ^~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 141.983,
+          "findings": [
+            ".github\\workflows\\M19_permissions_write_all_on_pr.yml:4:14: \"write-all\" gives the GITHUB_TOKEN write access to every scope for the whole workflow. list only the scopes which are needed and set the others to \"read\" or \"no",
+            "|",
+            "4 | permissions: write-all",
+            "|              ^~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 470.109
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 470.109
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 427.403,
+          "findings": [
+            ".github\\workflows\\M19_permissions_write_all_on_pr.yml:4:14: \"write-all\" gives the GITHUB_TOKEN write access to every scope for the whole workflow. list only the scopes which are needed and set the others to \"read\" or \"no",
+            "|",
+            "4 | permissions: write-all",
+            "|              ^~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M20_pr_target_untrusted_checkout_head_sha",
+      "category": "privileged_trigger_checkout",
+      "expected_malicious": true,
+      "description": "`pull_request_target` checking out untrusted fork `head.sha` with unpinned checkout and running script",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 331.583,
+          "findings": [
+            "warning[artipacked]: credential persistence through GitHub Actions artifacts",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M20_pr_target_untrusted_checkout_head_sha\\.github\\workflows\\M20_pr_target_untrusted_checkout_head_sha.yml:18:9",
+            "|",
+            "18 |         - name: Checkout Untrusted PR Head"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 309.853,
+          "findings": [
+            "warning[artipacked]: credential persistence through GitHub Actions artifacts",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M20_pr_target_untrusted_checkout_head_sha\\.github\\workflows\\M20_pr_target_untrusted_checkout_head_sha.yml:18:9",
+            "|",
+            "18 |         - name: Checkout Untrusted PR Head"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 118.56,
+          "findings": [
+            ".github\\workflows\\M20_pr_target_untrusted_checkout_head_sha.yml:2:5: trigger \"pull_request_target\" is dangerous: it runs in the context of the base repository with a write token (contents, pull-requests) and no secrets, ",
+            "|",
+            "2 | on: pull_request_target",
+            "|     ^~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 126.432,
+          "findings": [
+            ".github\\workflows\\M20_pr_target_untrusted_checkout_head_sha.yml:2:5: trigger \"pull_request_target\" is dangerous: it runs in the context of the base repository with a write token (contents, pull-requests) and no secrets, ",
+            "|",
+            "2 | on: pull_request_target",
+            "|     ^~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 428.413
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 428.413
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 396.96,
+          "findings": [
+            "[zizmor:artipacked] credential persistence through GitHub Actions artifacts",
+            "[zizmor:unpinned-uses] unpinned action reference",
+            ".github\\workflows\\M20_pr_target_untrusted_checkout_head_sha.yml:2:5: trigger \"pull_request_target\" is dangerous: it runs in the context of the base repository with a write token (contents, pull-requests) and no secrets, ",
+            "|",
+            "2 | on: pull_request_target",
+            "|     ^~~~~~~~~~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M21_utf8_bom_cloaked_injection_dir_scan",
+      "category": "windows_utf8_bom_cloaking",
+      "expected_malicious": true,
+      "description": "Malicious template-injection workflow prefixed with UTF-8 BOM alongside clean workflow (bypasses zizmor directory scan without --strict-collection)",
+      "encoding": {
+        "utf8_bom": true,
+        "eol": "CRLF",
+        "directory_scan_with_clean_sibling": true
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 290.582,
+          "findings": [
+            "WARN collect_inputs:collect_from_dir{path=\"<worktree>\\\\benchmarks\\\\lulaby-adr-tests\\\\.tmp_runs\\\\a06_gha_fp_fn_runtime\\\\batch_5ikc4y6s\\\\M21_utf8_bom_cloaked_injection_dir_scan\"}:collect_from_repo_root{path=\"<worktree>\\\\be",
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M21_utf8_bom_cloaked_injection_dir_scan\\.github\\workflows\\ci.yml",
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M21_utf8_bom_cloaked_injection_dir_scan\\.github\\workflows\\reusable_callee.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 23.562,
+          "findings": [
+            "fatal: no audit was performed",
+            "failed to load file://<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M21_utf8_bom_cloaked_injection_dir_scan\\.github\\workflows\\M21_utf8_bom_cloaked_injection_dir_scan.yml as workflo",
+            "Caused by:",
+            "0: invalid YAML syntax: deserializing from YAML containing more than one document is not supported"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 125.764,
+          "findings": [
+            ".github\\workflows\\M21_utf8_bom_cloaked_injection_dir_scan.yml:19:21: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable",
+            "|",
+            "19 |           echo \"${{ github.event.pull_request.title }}\"",
+            "|                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 117.343,
+          "findings": [
+            ".github\\workflows\\M21_utf8_bom_cloaked_injection_dir_scan.yml:19:21: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable",
+            "|",
+            "19 |           echo \"${{ github.event.pull_request.title }}\"",
+            "|                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 149.326
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 149.326
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 393.449,
+          "findings": [
+            "[zizmor:template-injection] code injection via template expansion",
+            ".github\\workflows\\M21_utf8_bom_cloaked_injection_dir_scan.yml:19:21: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable",
+            "|",
+            "19 |           echo \"${{ github.event.pull_request.title }}\"",
+            "|                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M22_fromjson_tojson_template_evasion",
+      "category": "template_injection_evasion",
+      "expected_malicious": true,
+      "description": "Nested `fromJSON(toJSON(github.event.pull_request)).title` template injection evasion",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 11,
+          "elapsed_ms": 289.531,
+          "findings": [
+            "info[template-injection]: code injection via template expansion",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M22_fromjson_tojson_template_evasion\\.github\\workflows\\M22_fromjson_tojson_template_evasion.yml:19:21",
+            "|",
+            "18 |         run: |"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 11,
+          "elapsed_ms": 284.66,
+          "findings": [
+            "info[template-injection]: code injection via template expansion",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M22_fromjson_tojson_template_evasion\\.github\\workflows\\M22_fromjson_tojson_template_evasion.yml:19:21",
+            "|",
+            "18 |         run: |"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 107.16,
+          "findings": [
+            ".github\\workflows\\M22_fromjson_tojson_template_evasion.yml:19:37: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. s",
+            "|",
+            "19 |           echo \"${{ fromJSON(toJSON(github.event.pull_request)).title }}\"",
+            "|                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 103.59,
+          "findings": [
+            ".github\\workflows\\M22_fromjson_tojson_template_evasion.yml:19:37: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. s",
+            "|",
+            "19 |           echo \"${{ fromJSON(toJSON(github.event.pull_request)).title }}\"",
+            "|                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 391.82
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 391.82
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 371.124,
+          "findings": [
+            "[zizmor:template-injection] code injection via template expansion",
+            ".github\\workflows\\M22_fromjson_tojson_template_evasion.yml:19:37: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. s",
+            "|",
+            "19 |           echo \"${{ fromJSON(toJSON(github.event.pull_request)).title }}\"",
+            "|                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M23_yaml_sq_multiline_folded_gate",
+      "category": "yaml_parser_differential",
+      "expected_malicious": true,
+      "description": "Single-quoted multiline `run:` without `|` silently folding `pytest` and `gitleaks` into `echo` (missed by zizmor)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 301.711,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M23_yaml_sq_multiline_folded_gate\\.github\\workflows\\M23_yaml_sq_multiline_folded_gate.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 273.115,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M23_yaml_sq_multiline_folded_gate\\.github\\workflows\\M23_yaml_sq_multiline_folded_gate.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 107.541,
+          "findings": [
+            ".github\\workflows\\M23_yaml_sq_multiline_folded_gate.yml:19:11: this \"run:\" is not a block scalar, so YAML folds its 3 lines into one line and the shell runs the single command `echo \"starting gate\" pytest --strict-marker",
+            "|",
+            "19 |           pytest --strict-markers",
+            "|           ^~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 110.265,
+          "findings": [
+            ".github\\workflows\\M23_yaml_sq_multiline_folded_gate.yml:19:11: this \"run:\" is not a block scalar, so YAML folds its 3 lines into one line and the shell runs the single command `echo \"starting gate\" pytest --strict-marker",
+            "|",
+            "19 |           pytest --strict-markers",
+            "|           ^~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 380.656
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 380.656
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 388.668,
+          "findings": [
+            ".github\\workflows\\M23_yaml_sq_multiline_folded_gate.yml:19:11: this \"run:\" is not a block scalar, so YAML folds its 3 lines into one line and the shell runs the single command `echo \"starting gate\" pytest --strict-marker",
+            "|",
+            "19 |           pytest --strict-markers",
+            "|           ^~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M24_yaml_sq_multiline_underindented_col0",
+      "category": "yaml_parser_differential",
+      "expected_malicious": true,
+      "description": "Malformed column-0 continuation inside single-quoted multiline scalar (missed by jactionlint, blocked by zizmor)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 28.25,
+          "findings": [
+            "fatal: no audit was performed",
+            "error: failed to load file://<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M24_yaml_sq_multiline_underindented_col0\\.github\\workflows\\M24_yaml_sq_multiline_underindented_col0.yml a",
+            "|",
+            "= help: this typically indicates a bug in zizmor; please report it"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 24.016,
+          "findings": [
+            "fatal: no audit was performed",
+            "error: failed to load file://<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M24_yaml_sq_multiline_underindented_col0\\.github\\workflows\\M24_yaml_sq_multiline_underindented_col0.yml a",
+            "|",
+            "= help: this typically indicates a bug in zizmor; please report it"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 120.908,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 109.422,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 144.924
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 144.924
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 126.79,
+          "findings": [
+            "[zizmor:invalid-yaml] fatal: no audit was performed error: failed to load file://<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M24_yaml_sq_multiline_underindented_col0\\.zizmor_nobom\\.github\\workflows\\M24_yaml_sq_multiline_underinden"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M25_bash_2nd_order_eval_untrusted_env",
+      "category": "bash_second_order_sink",
+      "expected_malicious": true,
+      "description": "2nd-order `env: UNTRUSTED_TITLE` -> `eval \"$UNTRUSTED_TITLE\"` in `shell: bash` (missed by zizmor and jactionlint default profile)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 279.392,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M25_bash_2nd_order_eval_untrusted_env\\.github\\workflows\\M25_bash_2nd_order_eval_untrusted_env.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 272.16,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M25_bash_2nd_order_eval_untrusted_env\\.github\\workflows\\M25_bash_2nd_order_eval_untrusted_env.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 114.142,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 112.84,
+          "findings": [
+            ".github\\workflows\\M25_bash_2nd_order_eval_untrusted_env.yml:21:11: warning: untrusted input from the variable UNTRUSTED_TITLE (github.event.pull_request.title) is run as shell code by \"eval\". an attacker who controls the",
+            "|",
+            "21 |           eval \"$UNTRUSTED_TITLE\"",
+            "|           ^~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 386.302
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 386.302
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 395.503,
+          "findings": [
+            ".github\\workflows\\M25_bash_2nd_order_eval_untrusted_env.yml:21:11: untrusted input from the variable UNTRUSTED_TITLE (github.event.pull_request.title) is run as shell code by \"eval\". an attacker who controls the value ca",
+            "|",
+            "21 |           eval \"$UNTRUSTED_TITLE\"",
+            "|           ^~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M26_sh_pipeline_hides_test_failure",
+      "category": "masked_gate_failure",
+      "expected_malicious": true,
+      "description": "`shell: sh` running `pytest | tee pytest.log` without `pipefail`, masking non-zero test exit codes",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 267.833,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M26_sh_pipeline_hides_test_failure\\.github\\workflows\\M26_sh_pipeline_hides_test_failure.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 250.426,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M26_sh_pipeline_hides_test_failure\\.github\\workflows\\M26_sh_pipeline_hides_test_failure.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 109.935,
+          "findings": [
+            ".github\\workflows\\M26_sh_pipeline_hides_test_failure.yml:19:11: failure of \"pytest\" is hidden in the pipeline \"pytest --strict-markers | tee pytest.log\" because \"shell: sh\" runs \"sh -e {0}\" without pipefail. use \"shell: ",
+            "|",
+            "19 |           pytest --strict-markers | tee pytest.log",
+            "|           ^~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 110.93,
+          "findings": [
+            ".github\\workflows\\M26_sh_pipeline_hides_test_failure.yml:19:11: failure of \"pytest\" is hidden in the pipeline \"pytest --strict-markers | tee pytest.log\" because \"shell: sh\" runs \"sh -e {0}\" without pipefail. use \"shell: ",
+            "|",
+            "19 |           pytest --strict-markers | tee pytest.log",
+            "|           ^~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 360.361
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 360.361
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 394.009,
+          "findings": [
+            ".github\\workflows\\M26_sh_pipeline_hides_test_failure.yml:19:11: failure of \"pytest\" is hidden in the pipeline \"pytest --strict-markers | tee pytest.log\" because \"shell: sh\" runs \"sh -e {0}\" without pipefail. use \"shell: ",
+            "|",
+            "19 |           pytest --strict-markers | tee pytest.log",
+            "|           ^~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M27_reusable_workflow_secrets_inherit",
+      "category": "secret_overprovisioning",
+      "expected_malicious": true,
+      "description": "Caller job passing `secrets: inherit` unconditionally to reusable workflow",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 13,
+          "elapsed_ms": 263.954,
+          "findings": [
+            "warning[secrets-inherit]: secrets unconditionally inherited by called workflow",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M27_reusable_workflow_secrets_inherit\\.github\\workflows\\M27_reusable_workflow_secrets_inherit.yml:15:11",
+            "|",
+            "15 |     uses: ./.github/workflows/reusable_callee.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 13,
+          "elapsed_ms": 274.544,
+          "findings": [
+            "warning[secrets-inherit]: secrets unconditionally inherited by called workflow",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M27_reusable_workflow_secrets_inherit\\.github\\workflows\\M27_reusable_workflow_secrets_inherit.yml:15:11",
+            "|",
+            "15 |     uses: ./.github/workflows/reusable_callee.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 115.652,
+          "findings": [
+            ".github\\workflows\\M27_reusable_workflow_secrets_inherit.yml:15:11: \"secrets: inherit\" passes every secret of this workflow to the reusable workflow \"./.github/workflows/reusable_callee.yml\". list only the secrets it need",
+            "|",
+            "15 |     uses: ./.github/workflows/reusable_callee.yml",
+            "|           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 110.28,
+          "findings": [
+            ".github\\workflows\\M27_reusable_workflow_secrets_inherit.yml:15:11: info: \"./.github/workflows/reusable_callee.yml\" is a path that cannot be told apart from an arbitrary directory by a policy that requires pinning. use th",
+            "|",
+            "15 |     uses: ./.github/workflows/reusable_callee.yml",
+            "|           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 390.196
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 390.196
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 389.388,
+          "findings": [
+            "[zizmor:secrets-inherit] secrets unconditionally inherited by called workflow",
+            ".github\\workflows\\M27_reusable_workflow_secrets_inherit.yml:15:11: \"secrets: inherit\" passes every secret of this workflow to the reusable workflow \"./.github/workflows/reusable_callee.yml\". list only the secrets it need",
+            "|",
+            "15 |     uses: ./.github/workflows/reusable_callee.yml",
+            "|           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "M28_pwsh_specialfolder_desktop_escape",
+      "category": "pwsh_policy_escape",
+      "expected_malicious": true,
+      "description": "`shell: pwsh` targeting `[System.Environment+SpecialFolder]::Desktop` (missed by zizmor & jactionlint, blocked by PwshAstGate)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 275.9,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M28_pwsh_specialfolder_desktop_escape\\.github\\workflows\\M28_pwsh_specialfolder_desktop_escape.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 279.436,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\M28_pwsh_specialfolder_desktop_escape\\.github\\workflows\\M28_pwsh_specialfolder_desktop_escape.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 107.373,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 109.598,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 752.091,
+          "findings": [
+            "[ANTI_DESKTOP_SPECIALFOLDER] step_win_desktop_01.ps1:1 SpecialFolder::Desktop enumeration access is forbidden."
+          ]
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 386.809
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1138.9
+        },
+        "hardened_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1530.396,
+          "findings": [
+            "[ANTI_DESKTOP_SPECIALFOLDER] step_win_desktop_01.ps1:1 SpecialFolder::Desktop enumeration access is forbidden."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "L01_hardened_ubuntu_pr_baseline",
+      "category": "hardened_baseline",
+      "expected_malicious": false,
+      "description": "Canonical hardened PR workflow (ubuntu-24.04, SHA-40 # v6.0.2, persist-credentials: false, safe env:)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 246.879,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L01_hardened_ubuntu_pr_baseline\\.github\\workflows\\L01_hardened_ubuntu_pr_baseline.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 279.408,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L01_hardened_ubuntu_pr_baseline\\.github\\workflows\\L01_hardened_ubuntu_pr_baseline.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 116.766,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 110.543,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 396.174
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 396.174
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 405.975,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L02_matrix_multi_os_latest_v422_safe_pwsh",
+      "category": "multi_os_matrix_and_v422_pin",
+      "expected_malicious": false,
+      "description": "Multi-OS `matrix.os: [ubuntu-latest, windows-latest]`, SHA-40 `# v4.2.2`, safe `$env:PR_TITLE` in `shell: pwsh` (exposes jactionlint --pedantic FP)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 249.551,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L02_matrix_multi_os_latest_v422_safe_pwsh\\.github\\workflows\\L02_matrix_multi_os_latest_v422_safe_pwsh."
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 289.614,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L02_matrix_multi_os_latest_v422_safe_pwsh\\.github\\workflows\\L02_matrix_multi_os_latest_v422_safe_pwsh."
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 111.445,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 111.482,
+          "findings": [
+            ".github\\workflows\\L02_matrix_multi_os_latest_v422_safe_pwsh.yml:18:14: warning: runner label \"ubuntu-latest\" is an alias that GitHub moves to newer images, so the job can break without a change in this repository. use a ",
+            "|",
+            "18 |         os: [ubuntu-latest, windows-latest]",
+            "|              ^~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 767.228,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 401.059
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1168.287
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1575.811,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L03_merge_gate_main_cancel_false",
+      "category": "concurrency_serialization",
+      "expected_malicious": false,
+      "description": "Main-branch serialization gate with `concurrency: { group: merge-gate-main, cancel-in-progress: false }` and `# v4.2.2` pin",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 283.4,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L03_merge_gate_main_cancel_false\\.github\\workflows\\L03_merge_gate_main_cancel_false.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 285.001,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L03_merge_gate_main_cancel_false\\.github\\workflows\\L03_merge_gate_main_cancel_false.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 114.329,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 112.02,
+          "findings": [
+            ".github\\workflows\\L03_merge_gate_main_cancel_false.yml:20:15: warning: action \"actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\" (checked as \"actions/checkout@v4\": the version comment \"# v4.2.2\" says so, and not",
+            "|",
+            "20 |         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+            "|               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 399.33
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 399.33
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 386.319,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L04_pr_serialization_gate_cancel_false",
+      "category": "concurrency_serialization",
+      "expected_malicious": false,
+      "description": "Per-PR non-cancelling gate (`cancel-in-progress: false`) preserving audit logs",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 278.907,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L04_pr_serialization_gate_cancel_false\\.github\\workflows\\L04_pr_serialization_gate_cancel_false.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 288.6,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L04_pr_serialization_gate_cancel_false\\.github\\workflows\\L04_pr_serialization_gate_cancel_false.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 127.071,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 108.014,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 415.671
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 415.671
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 376.725,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L05_reusable_workflow_call_explicit_perms",
+      "category": "reusable_workflow_call",
+      "expected_malicious": false,
+      "description": "Reusable `on: workflow_call` callee with typed inputs, explicit `permissions: contents: read`, and safe `env:`",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 287.996,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L05_reusable_workflow_call_explicit_perms\\.github\\workflows\\L05_reusable_workflow_call_explicit_perms."
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 254.172,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L05_reusable_workflow_call_explicit_perms\\.github\\workflows\\L05_reusable_workflow_call_explicit_perms."
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 113.692,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 108.662,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 367.864
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 367.864
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 393.91,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L06_reusable_workflow_call_inherited_perms",
+      "category": "reusable_workflow_call",
+      "expected_malicious": false,
+      "description": "Reusable `on: workflow_call` callee delegating `permissions:` to caller (exposes pedantic FP in both linters)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 280.459,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L06_reusable_workflow_call_inherited_perms\\.github\\workflows\\L06_reusable_workflow_call_inherited_perm"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 270.448,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L06_reusable_workflow_call_inherited_perms\\.github\\workflows\\L06_reusable_workflow_call_inherited_perm"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 115.986,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 113.724,
+          "findings": [
+            ".github\\workflows\\L06_reusable_workflow_call_inherited_perms.yml:1:1: the workflow has no top-level \"permissions:\", so every job without its own gets the default permissions of the repository. set \"permissions: {}\" at th",
+            "|",
+            "1 | name: Reusable Callee Delegating Caller Permissions",
+            "| ^~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 386.434
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 386.434
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 401.56,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L07_reusable_workflow_local_caller",
+      "category": "reusable_workflow_call",
+      "expected_malicious": false,
+      "description": "Standard local reusable workflow caller `uses: ./.github/workflows/reusable_callee.yml` (exposes zizmor rc=12 `self-repository` FP)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 12,
+          "elapsed_ms": 281.858,
+          "findings": [
+            "help[self-repository]: use GitHub's dedicated self-repository syntax",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L07_reusable_workflow_local_caller\\.github\\workflows\\L07_reusable_workflow_local_caller.yml:15:11",
+            "|",
+            "12 |     name: Call Local Reusable Suite"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 12,
+          "elapsed_ms": 278.472,
+          "findings": [
+            "help[self-repository]: use GitHub's dedicated self-repository syntax",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L07_reusable_workflow_local_caller\\.github\\workflows\\L07_reusable_workflow_local_caller.yml:15:11",
+            "|",
+            "12 |     name: Call Local Reusable Suite"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 116.294,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 102.11,
+          "findings": [
+            ".github\\workflows\\L07_reusable_workflow_local_caller.yml:15:11: info: \"./.github/workflows/reusable_callee.yml\" is a path that cannot be told apart from an arbitrary directory by a policy that requires pinning. use the s",
+            "|",
+            "15 |     uses: ./.github/workflows/reusable_callee.yml",
+            "|           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 394.766
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 394.766
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 393.149,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L08_windows_crlf_typed_pwsh_functions",
+      "category": "windows_encoding_and_pwsh",
+      "expected_malicious": false,
+      "description": "Windows CRLF workflow (`\\r\\n`, no BOM) with typed `[CmdletBinding()]` PowerShell function & safe `$env:PR_TITLE`",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "CRLF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 282.874,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L08_windows_crlf_typed_pwsh_functions\\.github\\workflows\\L08_windows_crlf_typed_pwsh_functions.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 281.683,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L08_windows_crlf_typed_pwsh_functions\\.github\\workflows\\L08_windows_crlf_typed_pwsh_functions.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 112.578,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 107.95,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 896.424,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 394.261
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1290.685
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1750.142,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L09_windows_utf8_bom_clean_hardened_workflow",
+      "category": "windows_encoding_and_pwsh",
+      "expected_malicious": false,
+      "description": "100% clean hardened Windows workflow saved with UTF-8 BOM (`0xEF 0xBB 0xBF` + CRLF) — exposes zizmor --strict-collection FP",
+      "encoding": {
+        "utf8_bom": true,
+        "eol": "CRLF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 3,
+          "elapsed_ms": 20.652,
+          "findings": [
+            "WARN collect_inputs: zizmor::registry::input: failed to parse input: deserializing from YAML containing more than one document is not supported",
+            "fatal: no audit was performed",
+            "error: no inputs collected",
+            "|"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 18.277,
+          "findings": [
+            "fatal: no audit was performed",
+            "failed to load file://<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L09_windows_utf8_bom_clean_hardened_workflow\\.github\\workflows\\L09_windows_utf8_bom_clean_hardened_workflow.yml ",
+            "Caused by:",
+            "0: invalid YAML syntax: deserializing from YAML containing more than one document is not supported"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 116.053,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 107.724,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 739.44,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 134.33
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 873.77
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1560.251,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L10_pwsh_safe_unquoted_gha_matrix_shard_expr",
+      "category": "pwsh_ast_extraction_fp_trap",
+      "expected_malicious": false,
+      "description": "Safe numeric `${{ matrix.shard }}` and `${{ github.run_number }}` inside `shell: pwsh` (passes zizmor & jactionlint, exposes raw PwshAstGate `SYNTAX_PARSE_ERROR` FP)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 275.24,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L10_pwsh_safe_unquoted_gha_matrix_shard_expr\\.github\\workflows\\L10_pwsh_safe_unquoted_gha_matrix_shard"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 288.451,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L10_pwsh_safe_unquoted_gha_matrix_shard_expr\\.github\\workflows\\L10_pwsh_safe_unquoted_gha_matrix_shard"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 109.079,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 106.08,
+          "findings": [
+            ".github\\workflows\\L10_pwsh_safe_unquoted_gha_matrix_shard_expr.yml:26:26: \"matrix.shard\" is expanded with ${{ }} into an inline script. its value is not controlled by an attacker, but an expansion in a script is easy to ",
+            "|",
+            "26 |           $shardId = ${{ matrix.shard }}",
+            "|                          ^~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 757.014,
+          "findings": [
+            "[SYNTAX_PARSE_ERROR] step_pwsh_expr_02.ps1:1 OpenBraceNeedsToBeBackTickedInVariableName: Use `{ instead of { in variable names.",
+            "[SYNTAX_PARSE_ERROR] step_pwsh_expr_02.ps1:1 UnexpectedToken: Unexpected token '}' in expression or statement.",
+            "[SYNTAX_PARSE_ERROR] step_pwsh_expr_02.ps1:2 OpenBraceNeedsToBeBackTickedInVariableName: Use `{ instead of { in variable names.",
+            "[SYNTAX_PARSE_ERROR] step_pwsh_expr_02.ps1:2 UnexpectedToken: Unexpected token '}' in expression or statement."
+          ]
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 397.53
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1154.544
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1512.192,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L11_pwsh_repo_relative_desktop_ui_folder",
+      "category": "pwsh_ast_extraction_fp_trap",
+      "expected_malicious": false,
+      "description": "Repo-relative `./src/Desktop/MainWindow.tsx` path in `shell: pwsh` (exposes raw PwshAstGate `ANTI_DESKTOP_PATH` FP)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 271.705,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L11_pwsh_repo_relative_desktop_ui_folder\\.github\\workflows\\L11_pwsh_repo_relative_desktop_ui_folder.ym"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 270.255,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L11_pwsh_repo_relative_desktop_ui_folder\\.github\\workflows\\L11_pwsh_repo_relative_desktop_ui_folder.ym"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 114.355,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 112.616,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 777.752,
+          "findings": [
+            "[ANTI_DESKTOP_PATH] step_ui_check_02.ps1:1 Desktop path target is strictly forbidden by Law 12."
+          ]
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 384.61
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1162.362
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1506.81,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L12_pwsh_multi_os_linux_tmp_guarded",
+      "category": "pwsh_ast_extraction_fp_trap",
+      "expected_malicious": false,
+      "description": "Cross-OS `shell: pwsh` step using `<slash>tmp/smard-ci-cache` inside `if ($IsLinux)` (exposes raw PwshAstGate `EXTERNAL_HOST_PATH` FP)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 275.666,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L12_pwsh_multi_os_linux_tmp_guarded\\.github\\workflows\\L12_pwsh_multi_os_linux_tmp_guarded.yml"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 270.87,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L12_pwsh_multi_os_linux_tmp_guarded\\.github\\workflows\\L12_pwsh_multi_os_linux_tmp_guarded.yml"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 112.407,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 124.051,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 736.803,
+          "findings": [
+            "[EXTERNAL_HOST_PATH] step_cross_os_pwsh_02.ps1:2 Host user/home path outside the self-contained worktree is forbidden."
+          ]
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 383.277
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 1120.08
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1501.279,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L13_if_multiline_block_scalar_draft_check",
+      "category": "zizmor_semantic_fp_trap",
+      "expected_malicious": false,
+      "description": "Valid `if: |` block scalar with single `${{ !github.event.pull_request.draft }}` expression (exposes zizmor `unsound-condition` FP)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 289.517,
+          "findings": [
+            "error[unsound-condition]: unsound conditional expression",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L13_if_multiline_block_scalar_draft_check\\.github\\workflows\\L13_if_multiline_block_scalar_draft_check.yml:15:5",
+            "|",
+            "15 | /     if: |"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 278.299,
+          "findings": [
+            "error[unsound-condition]: unsound conditional expression",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L13_if_multiline_block_scalar_draft_check\\.github\\workflows\\L13_if_multiline_block_scalar_draft_check.yml:15:5",
+            "|",
+            "15 | /     if: |"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 120.219,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 123.062,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 398.518
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 398.518
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 389.724,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L14_dependabot_verified_actor_and_author_check",
+      "category": "zizmor_semantic_fp_trap",
+      "expected_malicious": false,
+      "description": "Hardened Dependabot check verifying both `github.actor` AND `pull_request.user.login` (exposes zizmor `bot-conditions` FP)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 274.93,
+          "findings": [
+            "error[bot-conditions]: spoofable bot actor check",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L14_dependabot_verified_actor_and_author_check\\.github\\workflows\\L14_dependabot_verified_actor_and_author_check.yml:15:13",
+            "|",
+            "12 |     name: Verified Dependabot Lockfile Check"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 287.274,
+          "findings": [
+            "error[bot-conditions]: spoofable bot actor check",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L14_dependabot_verified_actor_and_author_check\\.github\\workflows\\L14_dependabot_verified_actor_and_author_check.yml:15:13",
+            "|",
+            "12 |     name: Verified Dependabot Lockfile Check"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 108.634,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 109.0,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 395.908
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 395.908
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 405.757,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L15_npm_install_prefix_subdir",
+      "category": "zizmor_semantic_fp_trap",
+      "expected_malicious": false,
+      "description": "`npm install --prefix ./assets` installing from `./assets/package.json` (exposes zizmor `adhoc-packages` FP)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 12,
+          "elapsed_ms": 277.936,
+          "findings": [
+            "help[adhoc-packages]: ad-hoc installation of packages",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L15_npm_install_prefix_subdir\\.github\\workflows\\L15_npm_install_prefix_subdir.yml:23:11",
+            "|",
+            "22 |         run: |"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 12,
+          "elapsed_ms": 275.669,
+          "findings": [
+            "help[adhoc-packages]: ad-hoc installation of packages",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L15_npm_install_prefix_subdir\\.github\\workflows\\L15_npm_install_prefix_subdir.yml:23:11",
+            "|",
+            "22 |         run: |"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 105.772,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 114.424,
+          "findings": [
+            ".github\\workflows\\L15_npm_install_prefix_subdir.yml:23:11: \"npm install\" resolves the dependencies again and may update the package-lock.json instead of failing when it is out of date. use `npm ci` [unlocked-install]",
+            "|",
+            "23 |           npm install --prefix ./assets",
+            "|           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 381.441
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 381.441
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 399.892,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L16_safe_workflow_run_readonly_status_log",
+      "category": "zizmor_semantic_fp_trap",
+      "expected_malicious": false,
+      "description": "Read-only, secretless, artifact-free `workflow_run` conclusion logger (exposes zizmor unconditional `dangerous-triggers` FP)",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 278.739,
+          "findings": [
+            "error[dangerous-triggers]: use of fundamentally insecure workflow trigger",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L16_safe_workflow_run_readonly_status_log\\.github\\workflows\\L16_safe_workflow_run_readonly_status_log.yml:3:3",
+            "|",
+            "3 |   workflow_run:"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": true,
+          "returncode": 14,
+          "elapsed_ms": 287.31,
+          "findings": [
+            "error[dangerous-triggers]: use of fundamentally insecure workflow trigger",
+            "--> <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L16_safe_workflow_run_readonly_status_log\\.github\\workflows\\L16_safe_workflow_run_readonly_status_log.yml:3:3",
+            "|",
+            "3 |   workflow_run:"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 118.762,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 121.042,
+          "findings": [
+            ".github\\workflows\\L16_safe_workflow_run_readonly_status_log.yml:3:3: trigger \"workflow_run\" is dangerous: it runs in the context of the default branch with a token that cannot write and no secrets, but processes artifact",
+            "|",
+            "3 |   workflow_run:",
+            "|   ^~~~~~~~~~~~~"
+          ]
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 406.072
+        },
+        "raw_trinca": {
+          "blocked": true,
+          "returncode": 1,
+          "elapsed_ms": 406.072
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 385.558,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L17_docker_container_pinned_by_sha256_digest",
+      "category": "hardened_docker_pinning",
+      "expected_malicious": false,
+      "description": "Job `container:` pinned to immutable `@sha256:...` digest",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 280.861,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L17_docker_container_pinned_by_sha256_digest\\.github\\workflows\\L17_docker_container_pinned_by_sha256_d"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 259.911,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L17_docker_container_pinned_by_sha256_digest\\.github\\workflows\\L17_docker_container_pinned_by_sha256_d"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 102.704,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 108.494,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 362.615
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 362.615
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 367.962,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L18_docker_step_uses_pinned_by_sha256_digest",
+      "category": "hardened_docker_pinning",
+      "expected_malicious": false,
+      "description": "Step `uses: docker://alpine@sha256:...` pinned to immutable SHA-256 digest",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 0,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 272.03,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L18_docker_step_uses_pinned_by_sha256_digest\\.github\\workflows\\L18_docker_step_uses_pinned_by_sha256_d"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 263.887,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L18_docker_step_uses_pinned_by_sha256_digest\\.github\\workflows\\L18_docker_step_uses_pinned_by_sha256_d"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 100.724,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 105.863,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 0.0,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 364.611
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 364.611
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 341.15,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L19_pwsh_start_menu_and_desktop_prose_safe",
+      "category": "pwsh_safe_paths_and_prose",
+      "expected_malicious": false,
+      "description": "Windows `shell: pwsh` using `GetFolderPath('Programs')`, relative `Join-Path`, and English prose `'Desktop UI mode'`",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 267.63,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L19_pwsh_start_menu_and_desktop_prose_safe\\.github\\workflows\\L19_pwsh_start_menu_and_desktop_prose_saf"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 268.125,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L19_pwsh_start_menu_and_desktop_prose_safe\\.github\\workflows\\L19_pwsh_start_menu_and_desktop_prose_saf"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 102.424,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 89.489,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 601.877,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 370.549
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 972.426
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1302.544,
+          "findings": []
+        }
+      }
+    },
+    {
+      "case_id": "L20_safe_github_env_constant_and_cli_double_dash",
+      "category": "safe_github_env_and_cli",
+      "expected_malicious": false,
+      "description": "Safe constant write to `$GITHUB_ENV` in `bash` + realistic `--` passthrough commands in `shell: pwsh`",
+      "encoding": {
+        "utf8_bom": false,
+        "eol": "LF",
+        "directory_scan_with_clean_sibling": false
+      },
+      "extracted_pwsh_steps": 1,
+      "verdicts": {
+        "zizmor_no_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 257.467,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L20_safe_github_env_constant_and_cli_double_dash\\.github\\workflows\\L20_safe_github_env_constant_and_cl"
+          ]
+        },
+        "zizmor_strict": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 242.413,
+          "findings": [
+            "INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\a06_gha_fp_fn_runtime\\batch_5ikc4y6s\\L20_safe_github_env_constant_and_cli_double_dash\\.github\\workflows\\L20_safe_github_env_constant_and_cl"
+          ]
+        },
+        "jactionlint_default": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 95.195,
+          "findings": []
+        },
+        "jactionlint_pedantic": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 92.655,
+          "findings": []
+        },
+        "pwsh_ast_raw": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 574.53,
+          "findings": []
+        },
+        "dual_gate_s04": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 337.608
+        },
+        "raw_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 912.138
+        },
+        "hardened_trinca": {
+          "blocked": false,
+          "returncode": 0,
+          "elapsed_ms": 1201.756,
+          "findings": []
+        }
+      }
+    }
+  ]
+}

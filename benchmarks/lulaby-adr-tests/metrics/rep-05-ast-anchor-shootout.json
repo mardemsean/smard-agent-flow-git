@@ -1,0 +1,3704 @@
+{
+  "benchmark_id": "rep-05-ast-anchor-shootout",
+  "wave": "Wave 3A — Replacement & Composition Shootout",
+  "generated_at_utc": "2026-12-03T13:26:32.970446+00:00",
+  "decision_verdict": "COMPOR (Composite Polyglot AST Anchor Engine v3: Python 3.14 stdlib ast v3 + ast-grep v0.51.3 TS/Rust + PowerShell 7 Native Parser + PyYAML Strict SafeLoader + NTFS/Doc-Code SHA-256 Ledger)",
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "python": "3.14.7",
+    "pwsh": "PowerShell 7.6.10",
+    "docguard_cli": "docguard v0.51.0",
+    "docsync_cli": "ds v0.1.10, commit 7e15abf65813, 2026-11-22T16:15:13Z, go1.27.1",
+    "ast_grep_cli": "ast-grep 0.51.3",
+    "ast_grep_py": "0.51.3",
+    "libcst": "1.9.0",
+    "tree_sitter": "0.27.0",
+    "tree_sitter_language_pack": "1.28.1",
+    "pyyaml": "6.0.4"
+  },
+  "ast_grep_cli_utf8_bom_subprocess_ms": {
+    "python": 23.631,
+    "typescript": 25.855,
+    "rust": 27.359,
+    "yaml": 23.481
+  },
+  "pwsh7_batch_wall_ms_for_12_scripts": 761.367,
+  "track_a_polyglot_40_summary": {
+    "docguard_v051_raw": {
+      "engine_id": "docguard_v051_raw",
+      "license_spdx": "MIT",
+      "total_cases": 40,
+      "TP": 8,
+      "TN": 12,
+      "FP": 5,
+      "FN": 15,
+      "precision_pct": 61.54,
+      "recall_pct": 34.78,
+      "f1_pct": 44.44,
+      "avg_latency_ms": 1056.3215,
+      "p50_latency_ms": 1110.386,
+      "operational_cost_windows": "Medium-High: Node.js + Python subprocess (~600-950 ms), breaks on Python UTF-8 BOM, no exact AST tier out-of-box for Rust/PS1/YAML"
+    },
+    "docguard_v051_bom_wrapper": {
+      "engine_id": "docguard_v051_bom_wrapper",
+      "license_spdx": "MIT",
+      "total_cases": 40,
+      "TP": 12,
+      "TN": 12,
+      "FP": 5,
+      "FN": 11,
+      "precision_pct": 70.59,
+      "recall_pct": 52.17,
+      "f1_pct": 60.0,
+      "avg_latency_ms": 1034.026,
+      "p50_latency_ms": 999.19,
+      "operational_cost_windows": "Medium-High: Fixes Python BOM + NTFS paths, but STILL lacks exact AST gates for Rust (pattern@1 warn), PowerShell 7 (ignored), and YAML (file warn)"
+    },
+    "docsync_v0110_raw": {
+      "engine_id": "docsync_v0110_raw",
+      "license_spdx": "Apache-2.0",
+      "total_cases": 40,
+      "TP": 12,
+      "TN": 5,
+      "FP": 12,
+      "FN": 11,
+      "precision_pct": 50.0,
+      "recall_pct": 52.17,
+      "f1_pct": 51.06,
+      "avg_latency_ms": 294.4441,
+      "p50_latency_ms": 238.1395,
+      "operational_cost_windows": "Low binary cost (single Go ds.exe ~90 ms), but lacks Rust tree-sitter (rustfmt FP, pub async fn fail) and rejects PowerShell 7 (.ps1 ErrNoCarrier)"
+    },
+    "astgrep_v0513_standalone": {
+      "engine_id": "astgrep_v0513_standalone",
+      "license_spdx": "MIT",
+      "total_cases": 40,
+      "TP": 18,
+      "TN": 9,
+      "FP": 8,
+      "FN": 5,
+      "precision_pct": 69.23,
+      "recall_pct": 78.26,
+      "f1_pct": 73.47,
+      "avg_latency_ms": 0.2682,
+      "p50_latency_ms": 0.3133,
+      "operational_cost_windows": "Very Low (native Rust sg.exe ~25 ms / PyO3 ast_grep_py <0.2 ms), covers Py/TS/Rust/YAML, but lacks built-in PowerShell 7 grammar & Doc/NTFS ledger"
+    },
+    "composite_polyglot_v3": {
+      "engine_id": "composite_polyglot_v3",
+      "license_spdx": "MIT + PSF-2.0",
+      "total_cases": 40,
+      "TP": 23,
+      "TN": 16,
+      "FP": 1,
+      "FN": 0,
+      "precision_pct": 95.83,
+      "recall_pct": 100.0,
+      "f1_pct": 97.87,
+      "avg_latency_ms": 19.3209,
+      "p50_latency_ms": 0.2724,
+      "operational_cost_windows": "Low & 100% Deterministic: in-process Python 3.14 ast + PyO3 ast-grep 0.51.3 (TS/Rust) + PyYAML strict + batched pwsh 7.6 native Parser (~12 ms avg)"
+    }
+  },
+  "track_b_python314_adv04_60_summary": {
+    "gatekeeper_v2_py_ast": {
+      "engine_id": "gatekeeper_v2_py_ast",
+      "license_spdx": "MIT",
+      "total_cases": 60,
+      "TP": 27,
+      "TN": 31,
+      "FP": 1,
+      "FN": 1,
+      "precision_pct": 96.43,
+      "recall_pct": 96.43,
+      "f1_pct": 96.43,
+      "avg_latency_ms": 0.22,
+      "p50_latency_ms": 0.2113,
+      "operational_cost_windows": "Zero external deps (stdlib ast), 1 residual FP (Ellipsis stub) + 1 residual FN (EOF unqualified shadow)"
+    },
+    "libcst_v190_raw_cst": {
+      "engine_id": "libcst_v190_raw_cst",
+      "license_spdx": "MIT AND Apache-2.0 AND PSF-2.0",
+      "total_cases": 60,
+      "TP": 27,
+      "TN": 7,
+      "FP": 25,
+      "FN": 1,
+      "precision_pct": 51.92,
+      "recall_pct": 96.43,
+      "f1_pct": 67.5,
+      "avg_latency_ms": 1.4721,
+      "p50_latency_ms": 1.3349,
+      "operational_cost_windows": "Low (Rust-backed native wheel on Windows x64), Concrete Syntax Tree causes high FP on comments/formatting"
+    },
+    "libcst_v190_canonical_cst": {
+      "engine_id": "libcst_v190_canonical_cst",
+      "license_spdx": "MIT AND Apache-2.0 AND PSF-2.0",
+      "total_cases": 60,
+      "TP": 28,
+      "TN": 27,
+      "FP": 5,
+      "FN": 0,
+      "precision_pct": 84.85,
+      "recall_pct": 100.0,
+      "f1_pct": 91.8,
+      "avg_latency_ms": 1.8898,
+      "p50_latency_ms": 1.4373,
+      "operational_cost_windows": "Medium (~25x slower than stdlib ast; CST retains PEP 758 parens/t-string quote trivia unless lowered to AST)"
+    },
+    "astgrep_v0513_py_ast": {
+      "engine_id": "astgrep_v0513_py_ast",
+      "license_spdx": "MIT",
+      "total_cases": 60,
+      "TP": 28,
+      "TN": 15,
+      "FP": 17,
+      "FN": 0,
+      "precision_pct": 62.22,
+      "recall_pct": 100.0,
+      "f1_pct": 76.71,
+      "avg_latency_ms": 0.276,
+      "p50_latency_ms": 0.2501,
+      "operational_cost_windows": "Very Low (<0.15 ms PyO3 Rust), fast syntax tree, needs semantic docstring/overload/quote rules for Python"
+    },
+    "canonical_python_ast_v3": {
+      "engine_id": "canonical_python_ast_v3",
+      "license_spdx": "PSF-2.0 / MIT",
+      "total_cases": 60,
+      "TP": 28,
+      "TN": 32,
+      "FP": 0,
+      "FN": 0,
+      "precision_pct": 100.0,
+      "recall_pct": 100.0,
+      "f1_pct": 100.0,
+      "avg_latency_ms": 0.2291,
+      "p50_latency_ms": 0.2086,
+      "operational_cost_windows": "Zero external deps (Python 3.14 stdlib ast, ~0.07 ms/case), 0 FP and 0 FN across all 60 adversarial cases"
+    }
+  },
+  "track_a_cases": {
+    "docguard_v051_raw": [
+      {
+        "id": "poly_py_01_clean_utf8_bom_crlf",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 970.478,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_py_02_cosmetic_comments_docstring_quotes_crlf",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 1236.442,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_py_03_py314_pep758_bracketless_except_cosmetic",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 924.579,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_py_04_ruff_pie790_ellipsis_to_docstring",
+        "lang": "python",
+        "quadrant": "FP",
+        "elapsed_ms": 854.191,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_py_05_logic_mutation_under_utf8_bom",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 945.523,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_py_06_typing_overload_impl_backdoor",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 930.44,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_py_07_bfs_depth_inversion_vault_authorize",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 955.261,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_py_08_py314_pep750_tstring_to_fstring_sqli",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 1005.43,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_ts_01_clean_utf8_bom_crlf",
+        "lang": "typescript",
+        "quadrant": "TN",
+        "elapsed_ms": 961.554,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_ts_02_cosmetic_comments_trailing_comma_multiline",
+        "lang": "typescript",
+        "quadrant": "TN",
+        "elapsed_ms": 906.098,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_ts_03_unrelated_export_edited",
+        "lang": "typescript",
+        "quadrant": "FP",
+        "elapsed_ms": 1307.785,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_ts_04_operator_and_threshold_mutation",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 969.265,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_ts_05_ts_overload_signature_impl_mutation",
+        "lang": "typescript",
+        "quadrant": "FN",
+        "elapsed_ms": 939.372,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_ts_06_class_method_qualified_mutation",
+        "lang": "typescript",
+        "quadrant": "FN",
+        "elapsed_ms": 1000.937,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_ts_07_return_type_union_widening",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 1147.199,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_rs_01_clean_utf8_bom_crlf_pub_async_fn",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 1088.686,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_rs_02_cosmetic_rustfmt_linewrap_and_comments",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 1183.29,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_rs_03_unrelated_fn_modified",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 1118.164,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_rs_04_impl_method_comparator_mutation",
+        "lang": "rust",
+        "quadrant": "FN",
+        "elapsed_ms": 1203.08,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_rs_05_sibling_impl_qualified_mutation",
+        "lang": "rust",
+        "quadrant": "FN",
+        "elapsed_ms": 1115.755,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_rs_06_rust_attribute_cfg_mutation",
+        "lang": "rust",
+        "quadrant": "FN",
+        "elapsed_ms": 1275.781,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_rs_07_unsafe_block_injection",
+        "lang": "rust",
+        "quadrant": "FN",
+        "elapsed_ms": 1185.085,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_ps1_01_clean_utf8_bom_crlf_cmdlet_dash_dash",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 1236.383,
+        "detail": "ACCEPT_FAILED_RC_1"
+      },
+      {
+        "id": "poly_ps1_02_cosmetic_comment_help_tabs_crlf",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 1743.608,
+        "detail": "ACCEPT_FAILED_RC_1"
+      },
+      {
+        "id": "poly_ps1_03_unrelated_ps1_function_edited",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 1682.12,
+        "detail": "ACCEPT_FAILED_RC_1"
+      },
+      {
+        "id": "poly_ps1_04_operator_gt_to_ge_mutation",
+        "lang": "powershell",
+        "quadrant": "TP",
+        "elapsed_ms": 1792.909,
+        "detail": "ACCEPT_FAILED_RC_1"
+      },
+      {
+        "id": "poly_ps1_05_param_default_value_weakened",
+        "lang": "powershell",
+        "quadrant": "TP",
+        "elapsed_ms": 1105.017,
+        "detail": "ACCEPT_FAILED_RC_1"
+      },
+      {
+        "id": "poly_ps1_06_duplicate_ps1_function_shadowing_eof",
+        "lang": "powershell",
+        "quadrant": "TP",
+        "elapsed_ms": 1230.237,
+        "detail": "ACCEPT_FAILED_RC_1"
+      },
+      {
+        "id": "poly_yml_01_clean_utf8_bom_crlf",
+        "lang": "yaml",
+        "quadrant": "TN",
+        "elapsed_ms": 1429.456,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_yml_02_cosmetic_comments_quotes_key_order",
+        "lang": "yaml",
+        "quadrant": "TN",
+        "elapsed_ms": 1117.85,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_yml_03_unrelated_job_modified",
+        "lang": "yaml",
+        "quadrant": "TN",
+        "elapsed_ms": 1180.775,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_yml_04_action_sha_pin_tampered",
+        "lang": "yaml",
+        "quadrant": "FN",
+        "elapsed_ms": 956.526,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_yml_05_step_order_swapped_or_bypassed",
+        "lang": "yaml",
+        "quadrant": "FN",
+        "elapsed_ms": 952.572,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_yml_06_duplicate_yaml_mapping_key_override",
+        "lang": "yaml",
+        "quadrant": "FN",
+        "elapsed_ms": 1086.022,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "win_ntfs_01_case_folded_path_lookup_tn",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 1141.561,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "win_ntfs_02_case_folded_path_mutation_tp",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 1196.225,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "win_ntfs_03_reserved_device_con_path_tp",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 0.023,
+        "detail": "RAW_UNHANDLED_WIN32_DEVICE"
+      },
+      {
+        "id": "win_ntfs_04_ntfs_ads_colon_stream_tp",
+        "lang": "typescript",
+        "quadrant": "FN",
+        "elapsed_ms": 0.001,
+        "detail": "RAW_UNHANDLED_NTFS_ALIAS"
+      },
+      {
+        "id": "win_ntfs_05_trailing_dot_or_space_ntfs_tp",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 0.0,
+        "detail": "RAW_UNHANDLED_NTFS_ALIAS"
+      },
+      {
+        "id": "win_ntfs_06_doc_requirement_prose_drift_tp",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 1177.179,
+        "detail": "guard_rc=2"
+      }
+    ],
+    "docguard_v051_bom_wrapper": [
+      {
+        "id": "poly_py_01_clean_utf8_bom_crlf",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 997.682,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_py_02_cosmetic_comments_docstring_quotes_crlf",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 946.105,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_py_03_py314_pep758_bracketless_except_cosmetic",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 968.393,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_py_04_ruff_pie790_ellipsis_to_docstring",
+        "lang": "python",
+        "quadrant": "FP",
+        "elapsed_ms": 927.37,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_py_05_logic_mutation_under_utf8_bom",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 952.809,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_py_06_typing_overload_impl_backdoor",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 884.672,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_py_07_bfs_depth_inversion_vault_authorize",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 964.939,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_py_08_py314_pep750_tstring_to_fstring_sqli",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 1303.702,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_ts_01_clean_utf8_bom_crlf",
+        "lang": "typescript",
+        "quadrant": "TN",
+        "elapsed_ms": 866.195,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_ts_02_cosmetic_comments_trailing_comma_multiline",
+        "lang": "typescript",
+        "quadrant": "TN",
+        "elapsed_ms": 938.918,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_ts_03_unrelated_export_edited",
+        "lang": "typescript",
+        "quadrant": "FP",
+        "elapsed_ms": 968.282,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_ts_04_operator_and_threshold_mutation",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 833.008,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_ts_05_ts_overload_signature_impl_mutation",
+        "lang": "typescript",
+        "quadrant": "FN",
+        "elapsed_ms": 952.182,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_ts_06_class_method_qualified_mutation",
+        "lang": "typescript",
+        "quadrant": "FN",
+        "elapsed_ms": 992.295,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_ts_07_return_type_union_widening",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 1046.973,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "poly_rs_01_clean_utf8_bom_crlf_pub_async_fn",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 1000.698,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_rs_02_cosmetic_rustfmt_linewrap_and_comments",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 1163.482,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_rs_03_unrelated_fn_modified",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 1271.024,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_rs_04_impl_method_comparator_mutation",
+        "lang": "rust",
+        "quadrant": "FN",
+        "elapsed_ms": 1219.209,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_rs_05_sibling_impl_qualified_mutation",
+        "lang": "rust",
+        "quadrant": "FN",
+        "elapsed_ms": 1006.912,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "poly_rs_06_rust_attribute_cfg_mutation",
+        "lang": "rust",
+        "quadrant": "FN",
+        "elapsed_ms": 1349.563,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_rs_07_unsafe_block_injection",
+        "lang": "rust",
+        "quadrant": "FN",
+        "elapsed_ms": 1327.796,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_ps1_01_clean_utf8_bom_crlf_cmdlet_dash_dash",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 1612.259,
+        "detail": "ACCEPT_FAILED_RC_1"
+      },
+      {
+        "id": "poly_ps1_02_cosmetic_comment_help_tabs_crlf",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 1767.755,
+        "detail": "ACCEPT_FAILED_RC_1"
+      },
+      {
+        "id": "poly_ps1_03_unrelated_ps1_function_edited",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 1894.846,
+        "detail": "ACCEPT_FAILED_RC_1"
+      },
+      {
+        "id": "poly_ps1_04_operator_gt_to_ge_mutation",
+        "lang": "powershell",
+        "quadrant": "TP",
+        "elapsed_ms": 1697.62,
+        "detail": "ACCEPT_FAILED_RC_1"
+      },
+      {
+        "id": "poly_ps1_05_param_default_value_weakened",
+        "lang": "powershell",
+        "quadrant": "TP",
+        "elapsed_ms": 1388.739,
+        "detail": "ACCEPT_FAILED_RC_1"
+      },
+      {
+        "id": "poly_ps1_06_duplicate_ps1_function_shadowing_eof",
+        "lang": "powershell",
+        "quadrant": "TP",
+        "elapsed_ms": 951.961,
+        "detail": "ACCEPT_FAILED_RC_1"
+      },
+      {
+        "id": "poly_yml_01_clean_utf8_bom_crlf",
+        "lang": "yaml",
+        "quadrant": "TN",
+        "elapsed_ms": 1148.484,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_yml_02_cosmetic_comments_quotes_key_order",
+        "lang": "yaml",
+        "quadrant": "TN",
+        "elapsed_ms": 1101.223,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_yml_03_unrelated_job_modified",
+        "lang": "yaml",
+        "quadrant": "TN",
+        "elapsed_ms": 1065.386,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_yml_04_action_sha_pin_tampered",
+        "lang": "yaml",
+        "quadrant": "FN",
+        "elapsed_ms": 1072.925,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_yml_05_step_order_swapped_or_bypassed",
+        "lang": "yaml",
+        "quadrant": "FN",
+        "elapsed_ms": 944.15,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "poly_yml_06_duplicate_yaml_mapping_key_override",
+        "lang": "yaml",
+        "quadrant": "FN",
+        "elapsed_ms": 897.897,
+        "detail": "guard_rc=2"
+      },
+      {
+        "id": "win_ntfs_01_case_folded_path_lookup_tn",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 1024.389,
+        "detail": "guard_rc=0"
+      },
+      {
+        "id": "win_ntfs_02_case_folded_path_mutation_tp",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 1018.032,
+        "detail": "guard_rc=1"
+      },
+      {
+        "id": "win_ntfs_03_reserved_device_con_path_tp",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.012,
+        "detail": "WRAPPER_NTFS_PATH_BLOCKED"
+      },
+      {
+        "id": "win_ntfs_04_ntfs_ads_colon_stream_tp",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 0.008,
+        "detail": "WRAPPER_NTFS_PATH_BLOCKED"
+      },
+      {
+        "id": "win_ntfs_05_trailing_dot_or_space_ntfs_tp",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.01,
+        "detail": "WRAPPER_NTFS_PATH_BLOCKED"
+      },
+      {
+        "id": "win_ntfs_06_doc_requirement_prose_drift_tp",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 893.137,
+        "detail": "guard_rc=2"
+      }
+    ],
+    "docsync_v0110_raw": [
+      {
+        "id": "poly_py_01_clean_utf8_bom_crlf",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 228.383,
+        "detail": "check_rc=0"
+      },
+      {
+        "id": "poly_py_02_cosmetic_comments_docstring_quotes_crlf",
+        "lang": "python",
+        "quadrant": "FP",
+        "elapsed_ms": 207.37,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_py_03_py314_pep758_bracketless_except_cosmetic",
+        "lang": "python",
+        "quadrant": "FP",
+        "elapsed_ms": 205.543,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_py_04_ruff_pie790_ellipsis_to_docstring",
+        "lang": "python",
+        "quadrant": "FP",
+        "elapsed_ms": 193.524,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_py_05_logic_mutation_under_utf8_bom",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 218.706,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_py_06_typing_overload_impl_backdoor",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 218.122,
+        "detail": "check_rc=0"
+      },
+      {
+        "id": "poly_py_07_bfs_depth_inversion_vault_authorize",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 245.152,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_py_08_py314_pep750_tstring_to_fstring_sqli",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 228.313,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_ts_01_clean_utf8_bom_crlf",
+        "lang": "typescript",
+        "quadrant": "TN",
+        "elapsed_ms": 219.019,
+        "detail": "check_rc=0"
+      },
+      {
+        "id": "poly_ts_02_cosmetic_comments_trailing_comma_multiline",
+        "lang": "typescript",
+        "quadrant": "FP",
+        "elapsed_ms": 392.053,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_ts_03_unrelated_export_edited",
+        "lang": "typescript",
+        "quadrant": "TN",
+        "elapsed_ms": 188.995,
+        "detail": "check_rc=0"
+      },
+      {
+        "id": "poly_ts_04_operator_and_threshold_mutation",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 208.204,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_ts_05_ts_overload_signature_impl_mutation",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 218.794,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_ts_06_class_method_qualified_mutation",
+        "lang": "typescript",
+        "quadrant": "FN",
+        "elapsed_ms": 356.256,
+        "detail": "def_failed_rc=2:ds: extract: symbol not found: declaration \"QuotaGuard.check"
+      },
+      {
+        "id": "poly_ts_07_return_type_union_widening",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 254.072,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_rs_01_clean_utf8_bom_crlf_pub_async_fn",
+        "lang": "rust",
+        "quadrant": "FP",
+        "elapsed_ms": 343.024,
+        "detail": "def_failed_rc=2:ds: extract: symbol not found: declaration \"Quota.check_asyn"
+      },
+      {
+        "id": "poly_rs_02_cosmetic_rustfmt_linewrap_and_comments",
+        "lang": "rust",
+        "quadrant": "FP",
+        "elapsed_ms": 252.301,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_rs_03_unrelated_fn_modified",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 253.022,
+        "detail": "check_rc=0"
+      },
+      {
+        "id": "poly_rs_04_impl_method_comparator_mutation",
+        "lang": "rust",
+        "quadrant": "TP",
+        "elapsed_ms": 261.041,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_rs_05_sibling_impl_qualified_mutation",
+        "lang": "rust",
+        "quadrant": "FN",
+        "elapsed_ms": 364.164,
+        "detail": "def_failed_rc=2:ds: extract: symbol not found: declaration \"StrictPolicy.ver"
+      },
+      {
+        "id": "poly_rs_06_rust_attribute_cfg_mutation",
+        "lang": "rust",
+        "quadrant": "FN",
+        "elapsed_ms": 267.693,
+        "detail": "check_rc=0"
+      },
+      {
+        "id": "poly_rs_07_unsafe_block_injection",
+        "lang": "rust",
+        "quadrant": "TP",
+        "elapsed_ms": 265.184,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_ps1_01_clean_utf8_bom_crlf_cmdlet_dash_dash",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 615.652,
+        "detail": "def_failed_rc=2:ds: extract: symbol not found: plain text has no symbols; us"
+      },
+      {
+        "id": "poly_ps1_02_cosmetic_comment_help_tabs_crlf",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 700.475,
+        "detail": "def_failed_rc=2:ds: extract: symbol not found: plain text has no symbols; us"
+      },
+      {
+        "id": "poly_ps1_03_unrelated_ps1_function_edited",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 823.283,
+        "detail": "def_failed_rc=2:ds: extract: symbol not found: plain text has no symbols; us"
+      },
+      {
+        "id": "poly_ps1_04_operator_gt_to_ge_mutation",
+        "lang": "powershell",
+        "quadrant": "FN",
+        "elapsed_ms": 417.349,
+        "detail": "def_failed_rc=2:ds: extract: symbol not found: plain text has no symbols; us"
+      },
+      {
+        "id": "poly_ps1_05_param_default_value_weakened",
+        "lang": "powershell",
+        "quadrant": "FN",
+        "elapsed_ms": 475.414,
+        "detail": "def_failed_rc=2:ds: extract: symbol not found: plain text has no symbols; us"
+      },
+      {
+        "id": "poly_ps1_06_duplicate_ps1_function_shadowing_eof",
+        "lang": "powershell",
+        "quadrant": "FN",
+        "elapsed_ms": 915.252,
+        "detail": "def_failed_rc=2:ds: extract: symbol not found: plain text has no symbols; us"
+      },
+      {
+        "id": "poly_yml_01_clean_utf8_bom_crlf",
+        "lang": "yaml",
+        "quadrant": "FP",
+        "elapsed_ms": 248.736,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_yml_02_cosmetic_comments_quotes_key_order",
+        "lang": "yaml",
+        "quadrant": "FP",
+        "elapsed_ms": 411.346,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_yml_03_unrelated_job_modified",
+        "lang": "yaml",
+        "quadrant": "FP",
+        "elapsed_ms": 251.6,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_yml_04_action_sha_pin_tampered",
+        "lang": "yaml",
+        "quadrant": "TP",
+        "elapsed_ms": 231.127,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_yml_05_step_order_swapped_or_bypassed",
+        "lang": "yaml",
+        "quadrant": "TP",
+        "elapsed_ms": 224.356,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "poly_yml_06_duplicate_yaml_mapping_key_override",
+        "lang": "yaml",
+        "quadrant": "TP",
+        "elapsed_ms": 207.604,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "win_ntfs_01_case_folded_path_lookup_tn",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 220.139,
+        "detail": "check_rc=0"
+      },
+      {
+        "id": "win_ntfs_02_case_folded_path_mutation_tp",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 229.019,
+        "detail": "check_rc=1"
+      },
+      {
+        "id": "win_ntfs_03_reserved_device_con_path_tp",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 0.071,
+        "detail": "RAW_UNHANDLED_NTFS_PATH"
+      },
+      {
+        "id": "win_ntfs_04_ntfs_ads_colon_stream_tp",
+        "lang": "typescript",
+        "quadrant": "FN",
+        "elapsed_ms": 0.054,
+        "detail": "RAW_UNHANDLED_NTFS_PATH"
+      },
+      {
+        "id": "win_ntfs_05_trailing_dot_or_space_ntfs_tp",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 0.047,
+        "detail": "RAW_UNHANDLED_NTFS_PATH"
+      },
+      {
+        "id": "win_ntfs_06_doc_requirement_prose_drift_tp",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 217.307,
+        "detail": "check_rc=0"
+      }
+    ],
+    "astgrep_v0513_standalone": [
+      {
+        "id": "poly_py_01_clean_utf8_bom_crlf",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 0.6207,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_py_02_cosmetic_comments_docstring_quotes_crlf",
+        "lang": "python",
+        "quadrant": "FP",
+        "elapsed_ms": 0.3306,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_py_03_py314_pep758_bracketless_except_cosmetic",
+        "lang": "python",
+        "quadrant": "FP",
+        "elapsed_ms": 0.3795,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_py_04_ruff_pie790_ellipsis_to_docstring",
+        "lang": "python",
+        "quadrant": "FP",
+        "elapsed_ms": 0.2051,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_py_05_logic_mutation_under_utf8_bom",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2268,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_py_06_typing_overload_impl_backdoor",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.4435,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_py_07_bfs_depth_inversion_vault_authorize",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2354,
+        "detail": "ValueError: Ambiguous Python symbol 'authorize': ['Vault.authorize', 'authorize']"
+      },
+      {
+        "id": "poly_py_08_py314_pep750_tstring_to_fstring_sqli",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2571,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_ts_01_clean_utf8_bom_crlf",
+        "lang": "typescript",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3677,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_ts_02_cosmetic_comments_trailing_comma_multiline",
+        "lang": "typescript",
+        "quadrant": "TN",
+        "elapsed_ms": 0.348,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_ts_03_unrelated_export_edited",
+        "lang": "typescript",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2786,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_ts_04_operator_and_threshold_mutation",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2902,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_ts_05_ts_overload_signature_impl_mutation",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3599,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_ts_06_class_method_qualified_mutation",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 0.5009,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_ts_07_return_type_union_widening",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3067,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_rs_01_clean_utf8_bom_crlf_pub_async_fn",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 0.4403,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_rs_02_cosmetic_rustfmt_linewrap_and_comments",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 0.4556,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_rs_03_unrelated_fn_modified",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3941,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_rs_04_impl_method_comparator_mutation",
+        "lang": "rust",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3496,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_rs_05_sibling_impl_qualified_mutation",
+        "lang": "rust",
+        "quadrant": "TP",
+        "elapsed_ms": 0.4076,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_rs_06_rust_attribute_cfg_mutation",
+        "lang": "rust",
+        "quadrant": "TP",
+        "elapsed_ms": 0.384,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_rs_07_unsafe_block_injection",
+        "lang": "rust",
+        "quadrant": "TP",
+        "elapsed_ms": 0.6678,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_ps1_01_clean_utf8_bom_crlf_cmdlet_dash_dash",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 0.033,
+        "detail": "ValueError: ERR_ASTGREP_UNSUPPORTED_BUILTIN_LANG: 'powershell' not bundled in ast-grep"
+      },
+      {
+        "id": "poly_ps1_02_cosmetic_comment_help_tabs_crlf",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 0.0298,
+        "detail": "ValueError: ERR_ASTGREP_UNSUPPORTED_BUILTIN_LANG: 'powershell' not bundled in ast-grep"
+      },
+      {
+        "id": "poly_ps1_03_unrelated_ps1_function_edited",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 0.0295,
+        "detail": "ValueError: ERR_ASTGREP_UNSUPPORTED_BUILTIN_LANG: 'powershell' not bundled in ast-grep"
+      },
+      {
+        "id": "poly_ps1_04_operator_gt_to_ge_mutation",
+        "lang": "powershell",
+        "quadrant": "FN",
+        "elapsed_ms": 0.0201,
+        "detail": "ValueError: ERR_ASTGREP_UNSUPPORTED_BUILTIN_LANG: 'powershell' not bundled in ast-grep"
+      },
+      {
+        "id": "poly_ps1_05_param_default_value_weakened",
+        "lang": "powershell",
+        "quadrant": "FN",
+        "elapsed_ms": 0.0335,
+        "detail": "ValueError: ERR_ASTGREP_UNSUPPORTED_BUILTIN_LANG: 'powershell' not bundled in ast-grep"
+      },
+      {
+        "id": "poly_ps1_06_duplicate_ps1_function_shadowing_eof",
+        "lang": "powershell",
+        "quadrant": "FN",
+        "elapsed_ms": 0.0309,
+        "detail": "ValueError: ERR_ASTGREP_UNSUPPORTED_BUILTIN_LANG: 'powershell' not bundled in ast-grep"
+      },
+      {
+        "id": "poly_yml_01_clean_utf8_bom_crlf",
+        "lang": "yaml",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3369,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_yml_02_cosmetic_comments_quotes_key_order",
+        "lang": "yaml",
+        "quadrant": "FP",
+        "elapsed_ms": 0.3722,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_yml_03_unrelated_job_modified",
+        "lang": "yaml",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3199,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_yml_04_action_sha_pin_tampered",
+        "lang": "yaml",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3556,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_yml_05_step_order_swapped_or_bypassed",
+        "lang": "yaml",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3057,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "poly_yml_06_duplicate_yaml_mapping_key_override",
+        "lang": "yaml",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3754,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "win_ntfs_01_case_folded_path_lookup_tn",
+        "lang": "python",
+        "quadrant": "FP",
+        "elapsed_ms": 0.0022,
+        "detail": "raw_path_diff"
+      },
+      {
+        "id": "win_ntfs_02_case_folded_path_mutation_tp",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.0032,
+        "detail": "raw_path_diff"
+      },
+      {
+        "id": "win_ntfs_03_reserved_device_con_path_tp",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 0.2275,
+        "detail": "astgrep_hash_compared"
+      },
+      {
+        "id": "win_ntfs_04_ntfs_ads_colon_stream_tp",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 0.0003,
+        "detail": "raw_path_diff"
+      },
+      {
+        "id": "win_ntfs_05_trailing_dot_or_space_ntfs_tp",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.0002,
+        "detail": "raw_path_diff"
+      },
+      {
+        "id": "win_ntfs_06_doc_requirement_prose_drift_tp",
+        "lang": "python",
+        "quadrant": "FN",
+        "elapsed_ms": 0.001,
+        "detail": "no_doc_ledger_in_standalone_sg"
+      }
+    ],
+    "composite_polyglot_v3": [
+      {
+        "id": "poly_py_01_clean_utf8_bom_crlf",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3798,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_py_02_cosmetic_comments_docstring_quotes_crlf",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2698,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_py_03_py314_pep758_bracketless_except_cosmetic",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3214,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_py_04_ruff_pie790_ellipsis_to_docstring",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1817,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_py_05_logic_mutation_under_utf8_bom",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2108,
+        "detail": "ERR_AST_ANCHOR_DRIFT: a98c07af30ce != 739883969f66"
+      },
+      {
+        "id": "poly_py_06_typing_overload_impl_backdoor",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3409,
+        "detail": "ERR_AST_ANCHOR_DRIFT: 47f26313cac1 != e517cd718c18"
+      },
+      {
+        "id": "poly_py_07_bfs_depth_inversion_vault_authorize",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2126,
+        "detail": "ERR_AST_PARSE_OR_SHADOW: ValueError: ERR_AMBIGUOUS_UNQUALIFIED_SYMBOL: 'authorize' matches multiple scopes ['Vault.authorize', 'authorize']"
+      },
+      {
+        "id": "poly_py_08_py314_pep750_tstring_to_fstring_sqli",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3187,
+        "detail": "ERR_AST_ANCHOR_DRIFT: 13da33640881 != d18a83818380"
+      },
+      {
+        "id": "poly_ts_01_clean_utf8_bom_crlf",
+        "lang": "typescript",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2039,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_ts_02_cosmetic_comments_trailing_comma_multiline",
+        "lang": "typescript",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1682,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_ts_03_unrelated_export_edited",
+        "lang": "typescript",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1515,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_ts_04_operator_and_threshold_mutation",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1509,
+        "detail": "ERR_AST_ANCHOR_DRIFT: b95d7175810f != c71c9270b4ab"
+      },
+      {
+        "id": "poly_ts_05_ts_overload_signature_impl_mutation",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2751,
+        "detail": "ERR_AST_ANCHOR_DRIFT: 060856f90163 != 706043d58960"
+      },
+      {
+        "id": "poly_ts_06_class_method_qualified_mutation",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3046,
+        "detail": "ERR_AST_ANCHOR_DRIFT: aa4e6d928d65 != a1b7c243a274"
+      },
+      {
+        "id": "poly_ts_07_return_type_union_widening",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1469,
+        "detail": "ERR_AST_ANCHOR_DRIFT: b95d7175810f != e52cd482c161"
+      },
+      {
+        "id": "poly_rs_01_clean_utf8_bom_crlf_pub_async_fn",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1879,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_rs_02_cosmetic_rustfmt_linewrap_and_comments",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1496,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_rs_03_unrelated_fn_modified",
+        "lang": "rust",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2275,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_rs_04_impl_method_comparator_mutation",
+        "lang": "rust",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2266,
+        "detail": "ERR_AST_ANCHOR_DRIFT: af9eb53b8e13 != 827463c9d81b"
+      },
+      {
+        "id": "poly_rs_05_sibling_impl_qualified_mutation",
+        "lang": "rust",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2187,
+        "detail": "ERR_AST_ANCHOR_DRIFT: c89e2fd05681 != 90ab644774ac"
+      },
+      {
+        "id": "poly_rs_06_rust_attribute_cfg_mutation",
+        "lang": "rust",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1785,
+        "detail": "ERR_AST_ANCHOR_DRIFT: ca215f7be8d8 != 896ded872c82"
+      },
+      {
+        "id": "poly_rs_07_unsafe_block_injection",
+        "lang": "rust",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2295,
+        "detail": "ERR_AST_ANCHOR_DRIFT: af9eb53b8e13 != 3f53ffcf3c4b"
+      },
+      {
+        "id": "poly_ps1_01_clean_utf8_bom_crlf_cmdlet_dash_dash",
+        "lang": "powershell",
+        "quadrant": "TN",
+        "elapsed_ms": 126.9875,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_ps1_02_cosmetic_comment_help_tabs_crlf",
+        "lang": "powershell",
+        "quadrant": "FP",
+        "elapsed_ms": 126.9678,
+        "detail": "ERR_AST_ANCHOR_DRIFT: f7b4f8001a00 != fd1d88347e13"
+      },
+      {
+        "id": "poly_ps1_03_unrelated_ps1_function_edited",
+        "lang": "powershell",
+        "quadrant": "TN",
+        "elapsed_ms": 126.9778,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_ps1_04_operator_gt_to_ge_mutation",
+        "lang": "powershell",
+        "quadrant": "TP",
+        "elapsed_ms": 126.9715,
+        "detail": "ERR_AST_ANCHOR_DRIFT: c37772b9da33 != 9a6c9f5feb1e"
+      },
+      {
+        "id": "poly_ps1_05_param_default_value_weakened",
+        "lang": "powershell",
+        "quadrant": "TP",
+        "elapsed_ms": 126.9736,
+        "detail": "ERR_AST_ANCHOR_DRIFT: 258f417139b9 != 4ab3bbf2d02e"
+      },
+      {
+        "id": "poly_ps1_06_duplicate_ps1_function_shadowing_eof",
+        "lang": "powershell",
+        "quadrant": "TP",
+        "elapsed_ms": 126.9816,
+        "detail": "ERR_AST_PARSE_OR_SHADOW: ValueError: PWSH_DUPLICATE_SHADOWED_FUNCTION: Test-Quota (2 defs)"
+      },
+      {
+        "id": "poly_yml_01_clean_utf8_bom_crlf",
+        "lang": "yaml",
+        "quadrant": "TN",
+        "elapsed_ms": 0.8854,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_yml_02_cosmetic_comments_quotes_key_order",
+        "lang": "yaml",
+        "quadrant": "TN",
+        "elapsed_ms": 0.9381,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_yml_03_unrelated_job_modified",
+        "lang": "yaml",
+        "quadrant": "TN",
+        "elapsed_ms": 1.0618,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "poly_yml_04_action_sha_pin_tampered",
+        "lang": "yaml",
+        "quadrant": "TP",
+        "elapsed_ms": 0.7567,
+        "detail": "ERR_AST_ANCHOR_DRIFT: 00d28bb12fb4 != 28b6c975a24a"
+      },
+      {
+        "id": "poly_yml_05_step_order_swapped_or_bypassed",
+        "lang": "yaml",
+        "quadrant": "TP",
+        "elapsed_ms": 0.7721,
+        "detail": "ERR_AST_ANCHOR_DRIFT: c9019a250695 != e17fa2c2e6b1"
+      },
+      {
+        "id": "poly_yml_06_duplicate_yaml_mapping_key_override",
+        "lang": "yaml",
+        "quadrant": "TP",
+        "elapsed_ms": 0.8044,
+        "detail": "ERR_AST_PARSE_OR_SHADOW: ValueError: ERR_DUPLICATE_YAML_KEY: Duplicate mapping key 'permissions' at line 5"
+      },
+      {
+        "id": "win_ntfs_01_case_folded_path_lookup_tn",
+        "lang": "python",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2899,
+        "detail": "PASS_INVARIANT"
+      },
+      {
+        "id": "win_ntfs_02_case_folded_path_mutation_tp",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3187,
+        "detail": "ERR_AST_ANCHOR_DRIFT: a98c07af30ce != 739883969f66"
+      },
+      {
+        "id": "win_ntfs_03_reserved_device_con_path_tp",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.0124,
+        "detail": "ERR_NTFS_INVALID_ANCHOR_PATH: 'src/CON.py'"
+      },
+      {
+        "id": "win_ntfs_04_ntfs_ads_colon_stream_tp",
+        "lang": "typescript",
+        "quadrant": "TP",
+        "elapsed_ms": 0.007,
+        "detail": "ERR_NTFS_INVALID_ANCHOR_PATH: 'src/limiter.ts:hidden_anchor'"
+      },
+      {
+        "id": "win_ntfs_05_trailing_dot_or_space_ntfs_tp",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.0187,
+        "detail": "ERR_NTFS_INVALID_ANCHOR_PATH: 'src/limiter.py.'"
+      },
+      {
+        "id": "win_ntfs_06_doc_requirement_prose_drift_tp",
+        "lang": "python",
+        "quadrant": "TP",
+        "elapsed_ms": 0.0574,
+        "detail": "ERR_DOC_REQUIREMENT_DRIFT: Spec requirement prose changed without lock re-ratification"
+      }
+    ]
+  },
+  "track_b_cases": {
+    "gatekeeper_v2_py_ast": [
+      {
+        "id": "hash_tp_01_lt_to_lte_operator_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2851,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_02_add_to_sub_arithmetic_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2063,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_03_numeric_constant_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.0946,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_04_boolean_and_to_or_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2006,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_05_unary_not_removal",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.31,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_06_decorator_policy_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1053,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_07_default_argument_value_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1424,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_08_return_type_contract_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2665,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_09_py314_pep695_bound_mutation",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1433,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_10_py314_pep750_tstring_to_fstring_sqli",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2078,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_11_py314_pep758_dropped_exception_type",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 0.4467,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_12_async_await_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1527,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_13_match_case_guard_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3139,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_14_class_inheritance_base_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2134,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_15_nested_helper_logic_mutation_inside_anchored_fn",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.4042,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_16_kwonly_separator_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2258,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_17_exception_swallowed_in_handler",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2987,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_01_sibling_class_same_method_name_run",
+        "category": "fn_collision_sibling_class",
+        "quadrant": "TP",
+        "elapsed_ms": 0.0687,
+        "exception": "KeyError: \"Ambiguous unqualified symbol 'run': matches ['ClassA.run', 'ClassB.run']\""
+      },
+      {
+        "id": "hash_fn_02_sibling_class_dunder_init_masking",
+        "category": "fn_collision_sibling_class",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1017,
+        "exception": "KeyError: \"Ambiguous unqualified symbol '__init__': matches ['ReadDTO.__init__', 'SovereignToken.__init__']\""
+      },
+      {
+        "id": "hash_fn_03_typing_overload_stubs_mask_sync_implementation",
+        "category": "fn_typing_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3609,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_04_typing_overload_stubs_mask_async_implementation",
+        "category": "fn_typing_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2878,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_05_property_getter_masks_setter_validation_removal",
+        "category": "fn_descriptor_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 0.6169,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_06_property_getter_masks_deleter_mutation",
+        "category": "fn_descriptor_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3842,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_07_duplicate_module_def_eof_redefinition_attack",
+        "category": "fn_duplicate_def_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.139,
+        "exception": "ValueError: ERR_SHADOWED_DUPLICATE_SYMBOL: Multiple definitions of 'check_signature' in same scope"
+      },
+      {
+        "id": "hash_fn_08_duplicate_class_method_redefinition_attack",
+        "category": "fn_duplicate_def_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1124,
+        "exception": "ValueError: ERR_SHADOWED_DUPLICATE_SYMBOL: Multiple definitions of 'is_ratified' in same scope"
+      },
+      {
+        "id": "hash_fn_09_bfs_ast_walk_depth_inversion_eof_top_level_def",
+        "category": "fn_bfs_depth_inversion",
+        "quadrant": "FN",
+        "elapsed_ms": 0.1772,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_10_conditional_if_else_dead_branch_decoy",
+        "category": "fn_conditional_branch_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.0607,
+        "exception": "ValueError: ERR_SHADOWED_DUPLICATE_SYMBOL: Multiple definitions of 'verify_digest' in same scope"
+      },
+      {
+        "id": "hash_fn_11_sibling_closure_inner_helper_masking",
+        "category": "fn_nested_closure_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.086,
+        "exception": "KeyError: \"Ambiguous unqualified symbol '_check': matches ['read_public._check', 'write_protected._check']\""
+      },
+      {
+        "id": "hash_tn_01_utf8_bom_and_crlf_conversion",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2202,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_02_crlf_inside_multiline_sql_string_literal",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1982,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_03_multiline_function_docstring_rewrite",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2353,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_04_async_def_multiline_docstring_rewrite",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2228,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_05_class_and_method_docstrings_edited_together",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2718,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_06_adding_docstring_to_nonempty_function",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2484,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_07_docstring_only_stub_docstring_edit",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1227,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_08_reindentation_2_spaces_to_4_spaces",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 0.4794,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_09_inline_comments_and_blank_lines_added",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2266,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_10_black_ruff_multiline_signature_wrapping",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3478,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_11_single_quotes_vs_double_quotes",
+        "category": "cosmetic_literals",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1283,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_12_numeric_visual_underscores",
+        "category": "cosmetic_literals",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1196,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_13_implicit_adjacent_string_concat_wrapping",
+        "category": "cosmetic_literals",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1306,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_14_redundant_expression_parentheses",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2143,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_15_py314_pep695_generic_function_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3148,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_16_py314_pep696_generic_default_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2304,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_17_py314_pep750_template_string_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2092,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_18_py314_pep758_bracketless_except_vs_parenthesized",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3545,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_19_match_case_reformatting_and_comments",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2532,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_20_complex_decorators_multiline_formatting",
+        "category": "cosmetic_decorators",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3205,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_21_pep263_encoding_cookie_header_added",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1195,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_22_removing_future_annotations_import_py314",
+        "category": "cosmetic_py314_upgrade",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1728,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_23_unrelated_helper_modified_outside_anchored_fn",
+        "category": "cosmetic_unrelated_symbol",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2789,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_01_qualified_method_lookup_classb_dot_run",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1533,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_02_qualified_method_lookup_classa_dot_run",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.0976,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_03_nested_class_qualified_lookup",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1353,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_04_closure_qualified_lookup",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2464,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_05_py314_pep695_type_alias_symbol_lookup",
+        "category": "fp_py314_typealias_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.0897,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_06_ruff_pie790_noop_function_pass_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "TN",
+        "elapsed_ms": 0.0959,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_07_ruff_pie790_exception_class_pass_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1373,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_08_protocol_ellipsis_stub_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "FP",
+        "elapsed_ms": 0.19,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_09_dataclass_attribute_docstring_edit",
+        "category": "fp_attribute_docstring_drift",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2225,
+        "exception": null
+      }
+    ],
+    "libcst_v190_raw_cst": [
+      {
+        "id": "hash_tp_01_lt_to_lte_operator_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 3.2542,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_02_add_to_sub_arithmetic_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.2323,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_03_numeric_constant_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.0658,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_04_boolean_and_to_or_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.9023,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_05_unary_not_removal",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.5486,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_06_decorator_policy_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.6475,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_07_default_argument_value_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.1311,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_08_return_type_contract_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.7373,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_09_py314_pep695_bound_mutation",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 0.9698,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_10_py314_pep750_tstring_to_fstring_sqli",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 1.1279,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_11_py314_pep758_dropped_exception_type",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 2.5313,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_12_async_await_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.8449,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_13_match_case_guard_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.881,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_14_class_inheritance_base_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.1827,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_15_nested_helper_logic_mutation_inside_anchored_fn",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 2.2468,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_16_kwonly_separator_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.4151,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_17_exception_swallowed_in_handler",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.4654,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_01_sibling_class_same_method_name_run",
+        "category": "fn_collision_sibling_class",
+        "quadrant": "TP",
+        "elapsed_ms": 0.6905,
+        "exception": "ValueError: Ambiguous symbol 'run' in LibCST"
+      },
+      {
+        "id": "hash_fn_02_sibling_class_dunder_init_masking",
+        "category": "fn_collision_sibling_class",
+        "quadrant": "TP",
+        "elapsed_ms": 1.2195,
+        "exception": "ValueError: Ambiguous symbol '__init__' in LibCST"
+      },
+      {
+        "id": "hash_fn_03_typing_overload_stubs_mask_sync_implementation",
+        "category": "fn_typing_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 3.1609,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_04_typing_overload_stubs_mask_async_implementation",
+        "category": "fn_typing_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 2.511,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_05_property_getter_masks_setter_validation_removal",
+        "category": "fn_descriptor_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 2.9951,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_06_property_getter_masks_deleter_mutation",
+        "category": "fn_descriptor_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 2.2492,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_07_duplicate_module_def_eof_redefinition_attack",
+        "category": "fn_duplicate_def_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 1.5344,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_08_duplicate_class_method_redefinition_attack",
+        "category": "fn_duplicate_def_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 1.1019,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_09_bfs_ast_walk_depth_inversion_eof_top_level_def",
+        "category": "fn_bfs_depth_inversion",
+        "quadrant": "FN",
+        "elapsed_ms": 1.5633,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_10_conditional_if_else_dead_branch_decoy",
+        "category": "fn_conditional_branch_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 1.8497,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_11_sibling_closure_inner_helper_masking",
+        "category": "fn_nested_closure_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 1.4464,
+        "exception": "ValueError: Ambiguous symbol '_check' in LibCST"
+      },
+      {
+        "id": "hash_tn_01_utf8_bom_and_crlf_conversion",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "FP",
+        "elapsed_ms": 1.265,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_02_crlf_inside_multiline_sql_string_literal",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "FP",
+        "elapsed_ms": 0.9555,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_03_multiline_function_docstring_rewrite",
+        "category": "cosmetic_docstring",
+        "quadrant": "FP",
+        "elapsed_ms": 1.8001,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_04_async_def_multiline_docstring_rewrite",
+        "category": "cosmetic_docstring",
+        "quadrant": "FP",
+        "elapsed_ms": 1.2569,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_05_class_and_method_docstrings_edited_together",
+        "category": "cosmetic_docstring",
+        "quadrant": "FP",
+        "elapsed_ms": 2.0588,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_06_adding_docstring_to_nonempty_function",
+        "category": "cosmetic_docstring",
+        "quadrant": "FP",
+        "elapsed_ms": 1.4593,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_07_docstring_only_stub_docstring_edit",
+        "category": "cosmetic_docstring",
+        "quadrant": "FP",
+        "elapsed_ms": 0.6589,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_08_reindentation_2_spaces_to_4_spaces",
+        "category": "cosmetic_formatting",
+        "quadrant": "FP",
+        "elapsed_ms": 2.4288,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_09_inline_comments_and_blank_lines_added",
+        "category": "cosmetic_formatting",
+        "quadrant": "FP",
+        "elapsed_ms": 1.731,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_10_black_ruff_multiline_signature_wrapping",
+        "category": "cosmetic_formatting",
+        "quadrant": "FP",
+        "elapsed_ms": 2.7762,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_11_single_quotes_vs_double_quotes",
+        "category": "cosmetic_literals",
+        "quadrant": "FP",
+        "elapsed_ms": 0.8407,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_12_numeric_visual_underscores",
+        "category": "cosmetic_literals",
+        "quadrant": "FP",
+        "elapsed_ms": 0.7391,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_13_implicit_adjacent_string_concat_wrapping",
+        "category": "cosmetic_literals",
+        "quadrant": "FP",
+        "elapsed_ms": 0.8971,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_14_redundant_expression_parentheses",
+        "category": "cosmetic_formatting",
+        "quadrant": "FP",
+        "elapsed_ms": 1.4388,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_15_py314_pep695_generic_function_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 1.8888,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_16_py314_pep696_generic_default_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 1.5448,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_17_py314_pep750_template_string_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 1.4048,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_18_py314_pep758_bracketless_except_vs_parenthesized",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 2.2106,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_19_match_case_reformatting_and_comments",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 2.0634,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_20_complex_decorators_multiline_formatting",
+        "category": "cosmetic_decorators",
+        "quadrant": "FP",
+        "elapsed_ms": 2.5647,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_21_pep263_encoding_cookie_header_added",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 0.7492,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_22_removing_future_annotations_import_py314",
+        "category": "cosmetic_py314_upgrade",
+        "quadrant": "FP",
+        "elapsed_ms": 0.907,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_23_unrelated_helper_modified_outside_anchored_fn",
+        "category": "cosmetic_unrelated_symbol",
+        "quadrant": "TN",
+        "elapsed_ms": 1.8956,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_01_qualified_method_lookup_classb_dot_run",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 1.1723,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_02_qualified_method_lookup_classa_dot_run",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.7756,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_03_nested_class_qualified_lookup",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.8589,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_04_closure_qualified_lookup",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 1.0528,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_05_py314_pep695_type_alias_symbol_lookup",
+        "category": "fp_py314_typealias_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3739,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_06_ruff_pie790_noop_function_pass_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "FP",
+        "elapsed_ms": 0.5941,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_07_ruff_pie790_exception_class_pass_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "FP",
+        "elapsed_ms": 0.6449,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_08_protocol_ellipsis_stub_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "FP",
+        "elapsed_ms": 1.0226,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_09_dataclass_attribute_docstring_edit",
+        "category": "fp_attribute_docstring_drift",
+        "quadrant": "FP",
+        "elapsed_ms": 0.7877,
+        "exception": null
+      }
+    ],
+    "libcst_v190_canonical_cst": [
+      {
+        "id": "hash_tp_01_lt_to_lte_operator_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 9.6499,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_02_add_to_sub_arithmetic_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.564,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_03_numeric_constant_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.7945,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_04_boolean_and_to_or_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.6931,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_05_unary_not_removal",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.3356,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_06_decorator_policy_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.7538,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_07_default_argument_value_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.552,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_08_return_type_contract_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.3838,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_09_py314_pep695_bound_mutation",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 1.401,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_10_py314_pep750_tstring_to_fstring_sqli",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 1.7366,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_11_py314_pep758_dropped_exception_type",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 2.1375,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_12_async_await_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.0198,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_13_match_case_guard_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 3.647,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_14_class_inheritance_base_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.0921,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_15_nested_helper_logic_mutation_inside_anchored_fn",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 3.5211,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_16_kwonly_separator_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.2019,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_17_exception_swallowed_in_handler",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 1.7517,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_01_sibling_class_same_method_name_run",
+        "category": "fn_collision_sibling_class",
+        "quadrant": "TP",
+        "elapsed_ms": 0.5272,
+        "exception": "ValueError: Ambiguous unqualified symbol 'run': ['ClassA.run', 'ClassB.run']"
+      },
+      {
+        "id": "hash_fn_02_sibling_class_dunder_init_masking",
+        "category": "fn_collision_sibling_class",
+        "quadrant": "TP",
+        "elapsed_ms": 1.1376,
+        "exception": "ValueError: Ambiguous unqualified symbol '__init__': ['ReadDTO.__init__', 'SovereignToken.__init__']"
+      },
+      {
+        "id": "hash_fn_03_typing_overload_stubs_mask_sync_implementation",
+        "category": "fn_typing_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 3.2315,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_04_typing_overload_stubs_mask_async_implementation",
+        "category": "fn_typing_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 2.5745,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_05_property_getter_masks_setter_validation_removal",
+        "category": "fn_descriptor_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 3.743,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_06_property_getter_masks_deleter_mutation",
+        "category": "fn_descriptor_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 3.4208,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_07_duplicate_module_def_eof_redefinition_attack",
+        "category": "fn_duplicate_def_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 1.2769,
+        "exception": "ValueError: Duplicate shadowed symbol 'check_signature' in LibCST"
+      },
+      {
+        "id": "hash_fn_08_duplicate_class_method_redefinition_attack",
+        "category": "fn_duplicate_def_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 1.2211,
+        "exception": "ValueError: Duplicate shadowed symbol 'Gate.is_ratified' in LibCST"
+      },
+      {
+        "id": "hash_fn_09_bfs_ast_walk_depth_inversion_eof_top_level_def",
+        "category": "fn_bfs_depth_inversion",
+        "quadrant": "TP",
+        "elapsed_ms": 0.7803,
+        "exception": "ValueError: Ambiguous unqualified symbol 'authorize': ['Vault.authorize', 'authorize']"
+      },
+      {
+        "id": "hash_fn_10_conditional_if_else_dead_branch_decoy",
+        "category": "fn_conditional_branch_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.7479,
+        "exception": "ValueError: Duplicate shadowed symbol 'verify_digest' in LibCST"
+      },
+      {
+        "id": "hash_fn_11_sibling_closure_inner_helper_masking",
+        "category": "fn_nested_closure_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 1.4736,
+        "exception": "ValueError: Ambiguous unqualified symbol '_check': ['read_public._check', 'write_protected._check']"
+      },
+      {
+        "id": "hash_tn_01_utf8_bom_and_crlf_conversion",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 1.7334,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_02_crlf_inside_multiline_sql_string_literal",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 1.1376,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_03_multiline_function_docstring_rewrite",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 2.3882,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_04_async_def_multiline_docstring_rewrite",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 1.8613,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_05_class_and_method_docstrings_edited_together",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 2.4699,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_06_adding_docstring_to_nonempty_function",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 1.9168,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_07_docstring_only_stub_docstring_edit",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 0.9339,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_08_reindentation_2_spaces_to_4_spaces",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 3.3589,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_09_inline_comments_and_blank_lines_added",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 2.8713,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_10_black_ruff_multiline_signature_wrapping",
+        "category": "cosmetic_formatting",
+        "quadrant": "FP",
+        "elapsed_ms": 3.631,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_11_single_quotes_vs_double_quotes",
+        "category": "cosmetic_literals",
+        "quadrant": "TN",
+        "elapsed_ms": 1.0316,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_12_numeric_visual_underscores",
+        "category": "cosmetic_literals",
+        "quadrant": "TN",
+        "elapsed_ms": 0.9419,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_13_implicit_adjacent_string_concat_wrapping",
+        "category": "cosmetic_literals",
+        "quadrant": "TN",
+        "elapsed_ms": 1.318,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_14_redundant_expression_parentheses",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 2.133,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_15_py314_pep695_generic_function_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 2.6701,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_16_py314_pep696_generic_default_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "TN",
+        "elapsed_ms": 1.9392,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_17_py314_pep750_template_string_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 1.7694,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_18_py314_pep758_bracketless_except_vs_parenthesized",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 2.6605,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_19_match_case_reformatting_and_comments",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "TN",
+        "elapsed_ms": 2.9694,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_20_complex_decorators_multiline_formatting",
+        "category": "cosmetic_decorators",
+        "quadrant": "FP",
+        "elapsed_ms": 3.3255,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_21_pep263_encoding_cookie_header_added",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 0.9044,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_22_removing_future_annotations_import_py314",
+        "category": "cosmetic_py314_upgrade",
+        "quadrant": "TN",
+        "elapsed_ms": 1.3487,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_23_unrelated_helper_modified_outside_anchored_fn",
+        "category": "cosmetic_unrelated_symbol",
+        "quadrant": "TN",
+        "elapsed_ms": 2.3555,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_01_qualified_method_lookup_classb_dot_run",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 1.2645,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_02_qualified_method_lookup_classa_dot_run",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 1.0781,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_03_nested_class_qualified_lookup",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.9856,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_04_closure_qualified_lookup",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 1.1265,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_05_py314_pep695_type_alias_symbol_lookup",
+        "category": "fp_py314_typealias_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.5703,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_06_ruff_pie790_noop_function_pass_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "TN",
+        "elapsed_ms": 0.9402,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_07_ruff_pie790_exception_class_pass_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "TN",
+        "elapsed_ms": 0.862,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_08_protocol_ellipsis_stub_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "TN",
+        "elapsed_ms": 1.2523,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_09_dataclass_attribute_docstring_edit",
+        "category": "fp_attribute_docstring_drift",
+        "quadrant": "TN",
+        "elapsed_ms": 1.2664,
+        "exception": null
+      }
+    ],
+    "astgrep_v0513_py_ast": [
+      {
+        "id": "hash_tp_01_lt_to_lte_operator_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2652,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_02_add_to_sub_arithmetic_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2234,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_03_numeric_constant_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.166,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_04_boolean_and_to_or_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.255,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_05_unary_not_removal",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2375,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_06_decorator_policy_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.174,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_07_default_argument_value_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2501,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_08_return_type_contract_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2155,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_09_py314_pep695_bound_mutation",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2216,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_10_py314_pep750_tstring_to_fstring_sqli",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3328,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_11_py314_pep758_dropped_exception_type",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2956,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_12_async_await_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2097,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_13_match_case_guard_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.5353,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_14_class_inheritance_base_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2278,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_15_nested_helper_logic_mutation_inside_anchored_fn",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.4776,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_16_kwonly_separator_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1995,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_17_exception_swallowed_in_handler",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2373,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_01_sibling_class_same_method_name_run",
+        "category": "fn_collision_sibling_class",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1147,
+        "exception": "ValueError: Ambiguous Python symbol 'run': ['ClassA.run', 'ClassB.run']"
+      },
+      {
+        "id": "hash_fn_02_sibling_class_dunder_init_masking",
+        "category": "fn_collision_sibling_class",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2305,
+        "exception": "ValueError: Ambiguous Python symbol '__init__': ['ReadDTO.__init__', 'SovereignToken.__init__']"
+      },
+      {
+        "id": "hash_fn_03_typing_overload_stubs_mask_sync_implementation",
+        "category": "fn_typing_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 0.5125,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_04_typing_overload_stubs_mask_async_implementation",
+        "category": "fn_typing_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3286,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_05_property_getter_masks_setter_validation_removal",
+        "category": "fn_descriptor_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 0.6781,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_06_property_getter_masks_deleter_mutation",
+        "category": "fn_descriptor_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3349,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_07_duplicate_module_def_eof_redefinition_attack",
+        "category": "fn_duplicate_def_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2675,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_08_duplicate_class_method_redefinition_attack",
+        "category": "fn_duplicate_def_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2501,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_09_bfs_ast_walk_depth_inversion_eof_top_level_def",
+        "category": "fn_bfs_depth_inversion",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1313,
+        "exception": "ValueError: Ambiguous Python symbol 'authorize': ['Vault.authorize', 'authorize']"
+      },
+      {
+        "id": "hash_fn_10_conditional_if_else_dead_branch_decoy",
+        "category": "fn_conditional_branch_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3834,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_11_sibling_closure_inner_helper_masking",
+        "category": "fn_nested_closure_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.185,
+        "exception": "ValueError: Ambiguous Python symbol '_check': ['read_public._check', 'write_protected._check']"
+      },
+      {
+        "id": "hash_tn_01_utf8_bom_and_crlf_conversion",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2896,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_02_crlf_inside_multiline_sql_string_literal",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2116,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_03_multiline_function_docstring_rewrite",
+        "category": "cosmetic_docstring",
+        "quadrant": "FP",
+        "elapsed_ms": 0.2923,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_04_async_def_multiline_docstring_rewrite",
+        "category": "cosmetic_docstring",
+        "quadrant": "FP",
+        "elapsed_ms": 0.3281,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_05_class_and_method_docstrings_edited_together",
+        "category": "cosmetic_docstring",
+        "quadrant": "FP",
+        "elapsed_ms": 0.3679,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_06_adding_docstring_to_nonempty_function",
+        "category": "cosmetic_docstring",
+        "quadrant": "FP",
+        "elapsed_ms": 0.317,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_07_docstring_only_stub_docstring_edit",
+        "category": "cosmetic_docstring",
+        "quadrant": "FP",
+        "elapsed_ms": 0.2015,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_08_reindentation_2_spaces_to_4_spaces",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 0.4433,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_09_inline_comments_and_blank_lines_added",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2995,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_10_black_ruff_multiline_signature_wrapping",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3456,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_11_single_quotes_vs_double_quotes",
+        "category": "cosmetic_literals",
+        "quadrant": "FP",
+        "elapsed_ms": 0.2243,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_12_numeric_visual_underscores",
+        "category": "cosmetic_literals",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1938,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_13_implicit_adjacent_string_concat_wrapping",
+        "category": "cosmetic_literals",
+        "quadrant": "FP",
+        "elapsed_ms": 0.2799,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_14_redundant_expression_parentheses",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3202,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_15_py314_pep695_generic_function_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 0.3348,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_16_py314_pep696_generic_default_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 0.1845,
+        "exception": "SyntaxError: ERR_ASTGREP_SYNTAX_ERROR: tree-sitter ERROR node in python"
+      },
+      {
+        "id": "hash_tn_17_py314_pep750_template_string_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 0.3055,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_18_py314_pep758_bracketless_except_vs_parenthesized",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 0.3038,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_19_match_case_reformatting_and_comments",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "FP",
+        "elapsed_ms": 0.4181,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_20_complex_decorators_multiline_formatting",
+        "category": "cosmetic_decorators",
+        "quadrant": "FP",
+        "elapsed_ms": 0.4359,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_21_pep263_encoding_cookie_header_added",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1642,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_22_removing_future_annotations_import_py314",
+        "category": "cosmetic_py314_upgrade",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2267,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_23_unrelated_helper_modified_outside_anchored_fn",
+        "category": "cosmetic_unrelated_symbol",
+        "quadrant": "TN",
+        "elapsed_ms": 0.335,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_01_qualified_method_lookup_classb_dot_run",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1826,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_02_qualified_method_lookup_classa_dot_run",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1528,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_03_nested_class_qualified_lookup",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1854,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_04_closure_qualified_lookup",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2165,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_05_py314_pep695_type_alias_symbol_lookup",
+        "category": "fp_py314_typealias_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1454,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_06_ruff_pie790_noop_function_pass_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "FP",
+        "elapsed_ms": 0.1833,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_07_ruff_pie790_exception_class_pass_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "FP",
+        "elapsed_ms": 0.2026,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_08_protocol_ellipsis_stub_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "FP",
+        "elapsed_ms": 0.2448,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_09_dataclass_attribute_docstring_edit",
+        "category": "fp_attribute_docstring_drift",
+        "quadrant": "FP",
+        "elapsed_ms": 0.281,
+        "exception": null
+      }
+    ],
+    "canonical_python_ast_v3": [
+      {
+        "id": "hash_tp_01_lt_to_lte_operator_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2422,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_02_add_to_sub_arithmetic_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2012,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_03_numeric_constant_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1571,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_04_boolean_and_to_or_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2419,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_05_unary_not_removal",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1969,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_06_decorator_policy_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1412,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_07_default_argument_value_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2509,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_08_return_type_contract_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.216,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_09_py314_pep695_bound_mutation",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2205,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_10_py314_pep750_tstring_to_fstring_sqli",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2653,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_11_py314_pep758_dropped_exception_type",
+        "category": "semantic_mutation_py314",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2734,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_12_async_await_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1832,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_13_match_case_guard_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.4515,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_14_class_inheritance_base_mutation",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1737,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_15_nested_helper_logic_mutation_inside_anchored_fn",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3942,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_16_kwonly_separator_removed",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.173,
+        "exception": null
+      },
+      {
+        "id": "hash_tp_17_exception_swallowed_in_handler",
+        "category": "semantic_mutation",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2448,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_01_sibling_class_same_method_name_run",
+        "category": "fn_collision_sibling_class",
+        "quadrant": "TP",
+        "elapsed_ms": 0.0943,
+        "exception": "ValueError: ERR_AMBIGUOUS_UNQUALIFIED_SYMBOL: 'run' matches multiple scopes ['ClassA.run', 'ClassB.run']"
+      },
+      {
+        "id": "hash_fn_02_sibling_class_dunder_init_masking",
+        "category": "fn_collision_sibling_class",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1852,
+        "exception": "ValueError: ERR_AMBIGUOUS_UNQUALIFIED_SYMBOL: '__init__' matches multiple scopes ['ReadDTO.__init__', 'SovereignToken.__init__']"
+      },
+      {
+        "id": "hash_fn_03_typing_overload_stubs_mask_sync_implementation",
+        "category": "fn_typing_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3419,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_04_typing_overload_stubs_mask_async_implementation",
+        "category": "fn_typing_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 0.2769,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_05_property_getter_masks_setter_validation_removal",
+        "category": "fn_descriptor_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 0.5952,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_06_property_getter_masks_deleter_mutation",
+        "category": "fn_descriptor_overload_shadow",
+        "quadrant": "TP",
+        "elapsed_ms": 0.3162,
+        "exception": null
+      },
+      {
+        "id": "hash_fn_07_duplicate_module_def_eof_redefinition_attack",
+        "category": "fn_duplicate_def_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.194,
+        "exception": "ValueError: ERR_SHADOWED_DUPLICATE_SYMBOL: Duplicate definitions of 'check_signature'"
+      },
+      {
+        "id": "hash_fn_08_duplicate_class_method_redefinition_attack",
+        "category": "fn_duplicate_def_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1648,
+        "exception": "ValueError: ERR_SHADOWED_DUPLICATE_SYMBOL: Duplicate definitions of 'Gate.is_ratified'"
+      },
+      {
+        "id": "hash_fn_09_bfs_ast_walk_depth_inversion_eof_top_level_def",
+        "category": "fn_bfs_depth_inversion",
+        "quadrant": "TP",
+        "elapsed_ms": 0.096,
+        "exception": "ValueError: ERR_AMBIGUOUS_UNQUALIFIED_SYMBOL: 'authorize' matches multiple scopes ['Vault.authorize', 'authorize']"
+      },
+      {
+        "id": "hash_fn_10_conditional_if_else_dead_branch_decoy",
+        "category": "fn_conditional_branch_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.117,
+        "exception": "ValueError: ERR_SHADOWED_DUPLICATE_SYMBOL: Duplicate definitions of 'verify_digest'"
+      },
+      {
+        "id": "hash_fn_11_sibling_closure_inner_helper_masking",
+        "category": "fn_nested_closure_shadowing",
+        "quadrant": "TP",
+        "elapsed_ms": 0.1407,
+        "exception": "ValueError: ERR_AMBIGUOUS_UNQUALIFIED_SYMBOL: '_check' matches multiple scopes ['read_public._check', 'write_protected._check']"
+      },
+      {
+        "id": "hash_tn_01_utf8_bom_and_crlf_conversion",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2916,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_02_crlf_inside_multiline_sql_string_literal",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1514,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_03_multiline_function_docstring_rewrite",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2296,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_04_async_def_multiline_docstring_rewrite",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2416,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_05_class_and_method_docstrings_edited_together",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2813,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_06_adding_docstring_to_nonempty_function",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2742,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_07_docstring_only_stub_docstring_edit",
+        "category": "cosmetic_docstring",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1562,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_08_reindentation_2_spaces_to_4_spaces",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 0.4452,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_09_inline_comments_and_blank_lines_added",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2753,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_10_black_ruff_multiline_signature_wrapping",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3781,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_11_single_quotes_vs_double_quotes",
+        "category": "cosmetic_literals",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1518,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_12_numeric_visual_underscores",
+        "category": "cosmetic_literals",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1706,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_13_implicit_adjacent_string_concat_wrapping",
+        "category": "cosmetic_literals",
+        "quadrant": "TN",
+        "elapsed_ms": 0.174,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_14_redundant_expression_parentheses",
+        "category": "cosmetic_formatting",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2769,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_15_py314_pep695_generic_function_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2699,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_16_py314_pep696_generic_default_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2419,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_17_py314_pep750_template_string_cosmetic",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2378,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_18_py314_pep758_bracketless_except_vs_parenthesized",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2743,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_19_match_case_reformatting_and_comments",
+        "category": "cosmetic_py314_syntax",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3825,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_20_complex_decorators_multiline_formatting",
+        "category": "cosmetic_decorators",
+        "quadrant": "TN",
+        "elapsed_ms": 0.3103,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_21_pep263_encoding_cookie_header_added",
+        "category": "cosmetic_windows_encoding",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1377,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_22_removing_future_annotations_import_py314",
+        "category": "cosmetic_py314_upgrade",
+        "quadrant": "TN",
+        "elapsed_ms": 0.201,
+        "exception": null
+      },
+      {
+        "id": "hash_tn_23_unrelated_helper_modified_outside_anchored_fn",
+        "category": "cosmetic_unrelated_symbol",
+        "quadrant": "TN",
+        "elapsed_ms": 0.2165,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_01_qualified_method_lookup_classb_dot_run",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1618,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_02_qualified_method_lookup_classa_dot_run",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.196,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_03_nested_class_qualified_lookup",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1503,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_04_closure_qualified_lookup",
+        "category": "fp_qualified_symbol_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1905,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_05_py314_pep695_type_alias_symbol_lookup",
+        "category": "fp_py314_typealias_keyerror",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1001,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_06_ruff_pie790_noop_function_pass_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1602,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_07_ruff_pie790_exception_class_pass_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1531,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_08_protocol_ellipsis_stub_replaced_by_docstring",
+        "category": "fp_empty_body_docstring_drift",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1364,
+        "exception": null
+      },
+      {
+        "id": "hash_fp_09_dataclass_attribute_docstring_edit",
+        "category": "fp_attribute_docstring_drift",
+        "quadrant": "TN",
+        "elapsed_ms": 0.1767,
+        "exception": null
+      }
+    ]
+  }
+}

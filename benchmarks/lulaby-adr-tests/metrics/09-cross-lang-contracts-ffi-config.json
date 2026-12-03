@@ -1,0 +1,166 @@
+{
+  "suite_id": "s09_cross_lang_contracts_ffi_config",
+  "suite_number": 9,
+  "platform": {
+    "os": "Windows 11 NTFS",
+    "python_version": "3.14.7",
+    "rustc_version": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "node_version": "v26.12.1",
+    "oasdiff_version": "oasdiff version 1.41.0",
+    "tsc_version": "Version 7.0.2",
+    "pyright_version": "pyright 1.1.414",
+    "pytest_version": "pytest 9.2.0"
+  },
+  "isolated_binaries": {
+    "oasdiff_exe": "benchmarks/lulaby-adr-tests/.bench-tools/s09/oasdiff.exe",
+    "oasdiff_archive_sha256": "dcacaa482ba2e5a783c7e5c7682a96e1d0d65180a897fc66f13e66dc814a7a83",
+    "tsc_bin": "benchmarks/lulaby-adr-tests/.bench-tools/s09/node/node_modules/.bin/tsc.cmd",
+    "pyright_bin": "benchmarks/lulaby-adr-tests/.bench-tools/s09/node/node_modules/.bin/pyright.cmd"
+  },
+  "epistemic_marking": {
+    "statement_status": "Medição direta",
+    "source_authority": "Primária direta (execução real de binários e compiladores locais)",
+    "inferential_mode": "Dedutivo e experimental por falsificação adversarial",
+    "support_strength": "Muito alta",
+    "verification_state": "Corroborado em execução local"
+  },
+  "blind_spots": {
+    "blind_spot_1_openapi_contracts": {
+      "epistemic_state": "Corroborado em execução local",
+      "positive_compatible_change": {
+        "returncode": 0,
+        "elapsed_ms": 43.49,
+        "issue_count": 0
+      },
+      "negative_remove_required_field": {
+        "returncode": 1,
+        "elapsed_ms": 45.67,
+        "issue_ids": [
+          "response-required-property-removed",
+          "response-required-property-removed"
+        ]
+      },
+      "negative_type_change_and_required_request": {
+        "returncode": 1,
+        "elapsed_ms": 46.07,
+        "issue_ids": [
+          "new-required-request-property",
+          "response-property-type-changed",
+          "response-property-type-changed"
+        ]
+      },
+      "cli_trap_without_fail_on_flag": {
+        "epistemic_state": "Refutado em execução local (hipótese ingênua de bloqueio sem --fail-on)",
+        "returncode": 0,
+        "elapsed_ms": 41.73,
+        "issue_count": 3
+      }
+    },
+    "blind_spot_2_ffi_drift_rust_ts_python": {
+      "epistemic_state": "Corroborado em execução local",
+      "positive_aligned_4_stage": {
+        "returncode": 0,
+        "elapsed_ms": 1087.12,
+        "stage_latencies_ms": {
+          "rustc": 118.62,
+          "binding_freshness": 73.11,
+          "tsc": 364.58,
+          "pyright": 529.94
+        }
+      },
+      "negative_rust_u32_to_string_stale_stubs": {
+        "returncode": 1,
+        "elapsed_ms": 991.07,
+        "rustc_isolated_returncode": 0,
+        "tsc_isolated_returncode": 0,
+        "pyright_isolated_returncode": 0,
+        "binding_freshness_returncode": 1
+      },
+      "negative_rust_u32_to_string_regenerated_stubs_stale_consumers": {
+        "returncode": 1,
+        "elapsed_ms": 1012.15,
+        "tsc_returncode": 1,
+        "pyright_returncode": 1
+      }
+    },
+    "blind_spot_3_config_8080_vs_8888": {
+      "epistemic_state": "Corroborado em execução local",
+      "positive_aligned_8888": {
+        "returncode": 0,
+        "elapsed_ms": 0.83,
+        "drift_count": 0
+      },
+      "negative_spec_8080_vs_runtime_8888": {
+        "returncode": 1,
+        "elapsed_ms": 2.86,
+        "drift_count": 1,
+        "drifts": [
+          {
+            "parameter": "APP_PORT",
+            "issue": "cross_artifact_value_drift",
+            "values_by_source": {
+              "config.schema.json": 8888,
+              "config.py": 8888,
+              "docker-compose.yml": 8888,
+              ".env.example": 8888,
+              "SPEC.md": 8080
+            }
+          }
+        ]
+      }
+    },
+    "blind_spot_4_dynamic_dispatch_ast_and_audithook": {
+      "epistemic_state": "Corroborado em execução local",
+      "positive_allowlisted_plugin": {
+        "returncode": 0,
+        "elapsed_ms": 432.33,
+        "recorded_imports": [
+          {
+            "channel": "smard.import_module",
+            "module": "app.plugins.tax_br",
+            "caller_file": "app/plugin_loader.py",
+            "caller_line": 11,
+            "caller_func": "load_registered_plugin",
+            "allowed": true
+          },
+          {
+            "channel": "pep578.exec",
+            "module": "app.plugins.tax_br",
+            "requested_name": "tax_br.py",
+            "ntfs_case_spoofed": false,
+            "allowed": true
+          }
+        ]
+      },
+      "negative_static_ast_unallowlisted_var": {
+        "returncode": 1,
+        "elapsed_ms": 19.01,
+        "violation_count": 1
+      },
+      "negative_runtime_audithook_unallowlisted_plugin": {
+        "returncode": 1,
+        "elapsed_ms": 461.57,
+        "blocked_imports": [
+          {
+            "channel": "smard.import_module",
+            "module": "app.plugins.rogue_shadow",
+            "caller_file": "app/plugin_loader.py",
+            "caller_line": 11,
+            "caller_func": "load_registered_plugin",
+            "allowed": false
+          }
+        ]
+      },
+      "cpython314_pep578_import_only_blindspot": {
+        "epistemic_state": "Refutado em execução local (hipótese ingênua de que event=='import' captura módulos-folha via importlib.import_module)",
+        "naive_hook_returncode": 1,
+        "naive_hook_blocked_count": 0
+      }
+    }
+  },
+  "pytest_suite_execution": {
+    "returncode": 0,
+    "elapsed_ms": 15369.52,
+    "test_count": 17
+  }
+}

@@ -1,0 +1,7 @@
+# Canonical CODEOWNERS fixture for Suite 07 (UTF-8 without BOM, LF line endings)
+src/core/** @smard-core-maintainers
+src/ledger/** @smard-ledger-owners
+web/** @smard-frontend-owners
+policies/** @smard-security-root
+capabilities_hermetic.json @smard-security-root
+CODEOWNERS @smard-security-root
