@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:smard:protocol:v1:pr-bundle",
+  "title": "SMard Deterministic Protocol v1.0 Authenticated PR Evidence Bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "bundle_provenance",
+    "requires_ratification",
+    "human_ratification",
+    "changed_files",
+    "scanner_telemetry",
+    "scanner_errors",
+    "root_policy_key_signed",
+    "candidate_tree_commit_sha40",
+    "test_attestation",
+    "diff_coverage",
+    "policy_thresholds",
+    "layer_violations",
+    "dynamic_import_violations",
+    "ast_anchor_drifts",
+    "doc_derivation_drifts",
+    "workflow_security_findings",
+    "new_lockfile_vulnerabilities",
+    "unowned_files",
+    "self_containment_violations",
+    "trojan_unicode_findings",
+    "config_spec_mismatches",
+    "untrusted_sink_violations",
+    "secrets_leaked"
+  ],
+  "properties": {
+    "bundle_provenance": {
+      "$ref": "#/$defs/bundleProvenanceObj"
+    },
+    "requires_ratification": {
+      "type": "boolean"
+    },
+    "root_policy_key_signed": {
+      "type": "boolean"
+    },
+    "human_ratification": {
+      "$ref": "#/$defs/humanRatificationObj"
+    },
+    "llm_review": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/llmReviewObj" }
+      ]
+    },
+    "changed_files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      }
+    },
+    "scanner_telemetry": {
+      "$ref": "#/$defs/scannerTelemetryObj"
+    },
+    "scanner_errors": {
+      "$ref": "#/$defs/violationStringArray"
+    },
+    "candidate_tree_commit_sha40": {
+      "$ref": "#/$defs/sha40Hex"
+    },
+    "test_attestation": {
+      "$ref": "#/$defs/testAttestationObj"
+    },
+    "diff_coverage": {
+      "$ref": "#/$defs/diffCoverageObj"
+    },
+    "policy_thresholds": {
+      "$ref": "#/$defs/policyThresholdsObj"
+    },
+    "layer_violations": {
+      "$ref": "#/$defs/violationStringArray"
+    },
+    "dynamic_import_violations": {
+      "$ref": "#/$defs/violationStringArray"
+    },
+    "ast_anchor_drifts": {
+      "$ref": "#/$defs/violationStringArray"
+    },
+    "doc_derivation_drifts": {
+      "$ref": "#/$defs/violationStringArray"
+    },
+    "workflow_security_findings": {
+      "$ref": "#/$defs/violationStringArray"
+    },
+    "new_lockfile_vulnerabilities": {
+      "$ref": "#/$defs/violationStringArray"
+    },
+    "unowned_files": {
+      "$ref": "#/$defs/violationStringArray"
+    },
+    "self_containment_violations": {
+      "$ref": "#/$defs/violationStringArray"
+    },
+    "trojan_unicode_findings": {
+      "$ref": "#/$defs/violationStringArray"
+    },
+    "config_spec_mismatches": {
+      "$ref": "#/$defs/violationStringArray"
+    },
+    "untrusted_sink_violations": {
+      "$ref": "#/$defs/violationStringArray"
+    },
+    "secrets_leaked": {
+      "$ref": "#/$defs/safeNonNegativeInt"
+    }
+  },
+  "$defs": {
+    "safeInt": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "safeNonNegativeInt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "lineCountInt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "basisPointsInt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "sha40Hex": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 40,
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha64Hex": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "violationStringArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      }
+    },
+    "bundleProvenanceObj": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "base_commit_sha40",
+        "candidate_commit_sha40",
+        "candidate_tree_sha40",
+        "policy_manifest_sha256",
+        "trusted_verifier_origin",
+        "builder_identity"
+      ],
+      "properties": {
+        "repository": { "$ref": "#/$defs/nonEmptyString" },
+        "base_commit_sha40": { "$ref": "#/$defs/sha40Hex" },
+        "candidate_commit_sha40": { "$ref": "#/$defs/sha40Hex" },
+        "candidate_tree_sha40": { "$ref": "#/$defs/sha40Hex" },
+        "policy_manifest_sha256": { "$ref": "#/$defs/sha64Hex" },
+        "trusted_verifier_origin": {
+          "type": "string",
+          "enum": ["protected_base_branch", "pinned_trusted_root"]
+        },
+        "builder_identity": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "humanRatificationObj": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verified"],
+      "properties": {
+        "verified": { "type": "boolean" },
+        "signer_role": { "type": "string" },
+        "signature_fingerprint_sha256": { "$ref": "#/$defs/sha64Hex" },
+        "signed_manifest_sha256": { "$ref": "#/$defs/sha64Hex" }
+      },
+      "if": {
+        "properties": { "verified": { "const": true } },
+        "required": ["verified"]
+      },
+      "then": {
+        "required": [
+          "verified",
+          "signer_role",
+          "signature_fingerprint_sha256",
+          "signed_manifest_sha256"
+        ]
+      }
+    },
+    "llmReviewObj": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "verdict": { "type": "string" },
+        "treated_as_approval": { "type": "boolean" }
+      }
+    },
+    "scannerTelemetryObj": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enumerated_files",
+        "analyzed_files",
+        "expected_code_targets",
+        "analyzed_code_units",
+        "all_changed_code_files_trivial_init"
+      ],
+      "properties": {
+        "enumerated_files": { "$ref": "#/$defs/safeNonNegativeInt" },
+        "analyzed_files": { "$ref": "#/$defs/safeNonNegativeInt" },
+        "expected_code_targets": { "$ref": "#/$defs/safeNonNegativeInt" },
+        "analyzed_code_units": { "$ref": "#/$defs/safeInt" },
+        "all_changed_code_files_trivial_init": { "type": "boolean" }
+      }
+    },
+    "testAttestationObj": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verified"],
+      "properties": {
+        "verified": { "type": "boolean" },
+        "signer_zone": { "$ref": "#/$defs/nonEmptyString" },
+        "git_commit_sha40": { "$ref": "#/$defs/sha40Hex" },
+        "tree_sha40": { "$ref": "#/$defs/sha40Hex" },
+        "exit_code": { "$ref": "#/$defs/safeInt" },
+        "envelope_sha256": { "$ref": "#/$defs/sha64Hex" }
+      },
+      "if": {
+        "properties": { "verified": { "const": true } },
+        "required": ["verified"]
+      },
+      "then": {
+        "required": [
+          "verified",
+          "signer_zone",
+          "git_commit_sha40",
+          "tree_sha40",
+          "exit_code",
+          "envelope_sha256"
+        ]
+      }
+    },
+    "diffCoverageObj": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["covered_executable_lines", "executable_lines_modified"],
+      "properties": {
+        "covered_executable_lines": { "$ref": "#/$defs/lineCountInt" },
+        "executable_lines_modified": { "$ref": "#/$defs/lineCountInt" }
+      }
+    },
+    "policyThresholdsObj": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_diff_coverage_bps"],
+      "properties": {
+        "min_diff_coverage_bps": { "$ref": "#/$defs/basisPointsInt" }
+      }
+    }
+  }
+}

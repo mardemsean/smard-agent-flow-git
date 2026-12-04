@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "protocol_id": "SMARD-DETERMINISTIC-PROTOCOL-v1.0",
+  "decision_engine": {
+    "normative_engine": "opa",
+    "opa_min_version": "1.23.0",
+    "policy_path": "protocol/policy/smard_pr_gate.rego",
+    "schema_path": "protocol/policy/smard_pr_bundle_2020_12.schema.json",
+    "capabilities_path": "protocol/policy/capabilities.hermetic.json",
+    "research_comparator_only": "docs/explorations/cedar-comparator"
+  },
+  "policy_thresholds": {
+    "min_diff_coverage_bps": 10000
+  },
+  "trust_zones": {
+    "zone_3_operator_sovereign": {
+      "principal_id": "operator_sovereign",
+      "ssh_namespace": "smard-protocol-ratification-v1",
+      "git_commit_namespace": "git",
+      "status": "awaiting_operator_public_key_pin",
+      "authorized_public_keys_openssh": []
+    },
+    "zone_2_ephemeral_ci": {
+      "signer_zone": "ephemeral_ci_oidc",
+      "dsse_payload_type": "application/vnd.in-toto+json",
+      "required_step_name": "pytest-acceptance",
+      "authorized_ci_ed25519_public_keys_hex": []
+    },
+    "zone_1_restricted_agents": {
+      "can_ratify_documents": false,
+      "can_modify_protected_governance_paths": false,
+      "can_lower_coverage_thresholds": false,
+      "can_sign_ci_test_attestations": false
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0.0",
+  "protocol_id": "SMARD-DETERMINISTIC-PROTOCOL-v1.0",
+  "core_tcb_tools": {
+    "python": {
+      "version_range": ">=3.12,<3.15",
+      "verified_windows_version": "3.14.7",
+      "role": "core_assembler_and_schema_verifier",
+      "required": true
+    },
+    "opa": {
+      "version": "1.23.0",
+      "build_commit": "7c0ba9de299900febb624e46c8255fdf97847b12",
+      "license": "Apache-2.0",
+      "role": "sole_normative_policy_decision_engine",
+      "required": true,
+      "release_digests_sha256": {
+        "windows_amd64": "ceac79fc9f9ee73a27429e8f291f8841d6638768db2e93be2bab277f5fdfaf1c",
+        "linux_amd64": "5a3fe2aee94c370a5cdf59acca2101e2a48ae17d2cf911d45f0af6cdd3fe4e6a"
+      }
+    },
+    "git": {
+      "version_min": "2.43.0",
+      "verified_windows_version": "2.55.0.windows.4",
+      "role": "immutable_tree_and_ssh_commit_verification",
+      "required": true
+    },
+    "openssh": {
+      "version_min": "9.0",
+      "verified_windows_version": "9.5p2",
+      "role": "ed25519_detached_and_commit_signatures",
+      "required": true
+    },
+    "python_packages": {
+      "jsonschema": "4.26.0",
+      "referencing": "0.37.0",
+      "cryptography": "51.0.0",
+      "pyyaml": "6.0.4",
+      "pytest": "9.2.0"
+    }
+  },
+  "conditional_surface_tools": {
+    "powershell_surface": {
+      "trigger_extensions": [".ps1", ".psm1", ".psd1"],
+      "tool": "pwsh",
+      "version_min": "7.2.0",
+      "verified_windows_version": "7.6.10",
+      "static_analyzer": "PSScriptAnalyzer>=1.25.0"
+    },
+    "github_actions_surface": {
+      "trigger_glob": ".github/workflows/*.yml",
+      "tool": "zizmor",
+      "version": "1.33.1",
+      "license": "MIT"
+    },
+    "dependency_lockfile_surface": {
+      "trigger_files": ["package-lock.json", "pnpm-lock.yaml", "poetry.lock", "uv.lock", "Cargo.lock", "requirements.txt"],
+      "tool": "osv-scanner",
+      "verified_windows_version": "2.0.2",
+      "windows_amd64_sha256": "f9765a35b5776494fde22adfef9a17f9d4bd71ee5f61e6756a5e0bb3c695ce27",
+      "linux_2_7_1_amd64_sha256": "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8"
+    },
+    "secrets_surface": {
+      "trigger_glob": "**/*",
+      "tool": "gitleaks",
+      "version": "8.30.1",
+      "windows_x64_zip_sha256": "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e"
+    },
+    "openapi_surface": {
+      "trigger_glob": "**/openapi*.{yaml,yml,json}",
+      "tool": "oasdiff",
+      "version": "1.41.0",
+      "windows_amd64_archive_sha256": "dcacaa482ba2e5a783c7e5c7682a96e1d0d65180a897fc66f13e66dc814a7a83"
+    },
+    "python_type_and_scip_surface": {
+      "trigger_extensions": [".py"],
+      "tools": {
+        "pyrefly": "1.5.2",
+        "ty": "1.1.0",
+        "grimp": "3.20"
+      }
+    },
+    "mcp_runtime_isolation_surface": {
+      "trigger_role": "wave_3_runtime_gateway",
+      "python_packages": {
+        "tenuo": "0.3.9",
+        "ssrfguard": "0.4.1",
+        "pathvalidate": "3.3.1",
+        "path-jail": "0.4.1",
+        "pyjwt": "2.15.1",
+        "httpx": "0.29.0"
+      }
+    },
+    "semantic_merge_driver_surface": {
+      "default_driver": "ort",
+      "optional_explicit_drivers": {
+        "weave": {
+          "version": "0.7.1",
+          "license": "Apache-2.0",
+          "windows_x86_64_zip_sha256": "1a5bfb56b5e819fb249c9f81dba43c0bf99fafa89004d86c51a6fd610b7e4ab7"
+        },
+        "mergiraf": {
+          "version": "0.20.0",
+          "license": "GPL-3.0-only"
+        }
+      }
+    }
+  },
+  "research_comparators_non_blocking": {
+    "cedar": {
+      "cedarpy_version": "4.12.2",
+      "archive_path": "docs/explorations/cedar-comparator",
+      "normative_authority": false
+    }
+  }
+}
