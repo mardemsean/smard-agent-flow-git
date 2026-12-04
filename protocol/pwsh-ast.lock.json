@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "2.2.0",
+  "symbols": {
+    "protocol/Invoke-SmardPwshAstGate.ps1::fn::Get-Sha256Hex#0": {
+      "file": "protocol/Invoke-SmardPwshAstGate.ps1",
+      "kind": "function",
+      "symbol": "Get-Sha256Hex",
+      "ordinal": 0,
+      "sha256": "510aec24b3e6838330befbccdc9d81e975fd38ae24a659ddfcad7a82d67debaa"
+    },
+    "protocol/Invoke-SmardPwshAstGate.ps1::fn::ConvertTo-NtfsCasefoldKey#0": {
+      "file": "protocol/Invoke-SmardPwshAstGate.ps1",
+      "kind": "function",
+      "symbol": "ConvertTo-NtfsCasefoldKey",
+      "ordinal": 0,
+      "sha256": "7be6d6ef826076da1fb62753f69f97eba5dd807c52fa347b10f08c19b2754faa"
+    },
+    "protocol/Invoke-SmardPwshAstGate.ps1::fn::ConvertTo-CanonicalAstRepresentation#0": {
+      "file": "protocol/Invoke-SmardPwshAstGate.ps1",
+      "kind": "function",
+      "symbol": "ConvertTo-CanonicalAstRepresentation",
+      "ordinal": 0,
+      "sha256": "c5540e9186a97b5e4a5e948103d01e3b2b213b31524440eb09340ed564be8065"
+    },
+    "protocol/Invoke-SmardPwshAstGate.ps1::fn::Add-TargetInputItem#0": {
+      "file": "protocol/Invoke-SmardPwshAstGate.ps1",
+      "kind": "function",
+      "symbol": "Add-TargetInputItem",
+      "ordinal": 0,
+      "sha256": "f8fb1e691430e530511c9e589dae8b12bc3cbf12207d75704c25b697213df5d6"
+    },
+    "protocol/Invoke-SmardPwshAstGate.ps1::<script_top_level>": {
+      "file": "protocol/Invoke-SmardPwshAstGate.ps1",
+      "kind": "script_top_level",
+      "symbol": "<script_top_level>",
+      "ordinal": 0,
+      "sha256": "44b6a9eee6b8dc626882de897bf954b0adfd53490b3cc90c57b7e657c5297b10"
+    },
+    "protocol/Sign-SmardDeterministicProtocol.ps1::fn::ConvertTo-CleanWinPath#0": {
+      "file": "protocol/Sign-SmardDeterministicProtocol.ps1",
+      "kind": "function",
+      "symbol": "ConvertTo-CleanWinPath",
+      "ordinal": 0,
+      "sha256": "219e5f6fdce73afeb5536431d5a415f87737fc4b8673fcd426056981d0ce3c86"
+    },
+    "protocol/Sign-SmardDeterministicProtocol.ps1::fn::Get-ExactFileMetadata#0": {
+      "file": "protocol/Sign-SmardDeterministicProtocol.ps1",
+      "kind": "function",
+      "symbol": "Get-ExactFileMetadata",
+      "ordinal": 0,
+      "sha256": "250899d0a87e453192df9dfdb42f7670244da60c7ca98d23b6c7955fc74a04bb"
+    },
+    "protocol/Sign-SmardDeterministicProtocol.ps1::<script_top_level>": {
+      "file": "protocol/Sign-SmardDeterministicProtocol.ps1",
+      "kind": "script_top_level",
+      "symbol": "<script_top_level>",
+      "ordinal": 0,
+      "sha256": "0d9b186b313aeaa071cc802ba1878150605a01af080350a16c9ca5b5be0a2b39"
+    }
+  }
+}

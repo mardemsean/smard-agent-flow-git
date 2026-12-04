@@ -62,7 +62,7 @@ def test_c05_pwsh_ast_block_identity_multifile_lockfile_and_fail_closed(tmp_path
     )
     assert p_w.returncode == 0, p_w.stdout
     w_data = json.loads(p_w.stdout)
-    assert w_data["symbols"]["s1.ps1::__top_level__"]["sha256"] != w_data["symbols"]["s2.ps1::__top_level__"]["sha256"]
+    assert w_data["symbols"]["s1.ps1::<script_top_level>"]["sha256"] != w_data["symbols"]["s2.ps1::<script_top_level>"]["sha256"]
 
     # Mutate s1.ps1 moving `$c = 0` from `begin` to `process` -> MUST fail `-VerifyLockfile`!
     s_begin.write_text("begin { }\nprocess { $c = 0; $c++; $c }\n", encoding="utf-8")
@@ -381,9 +381,19 @@ def test_c11_live_e2e_mcp_gateway_jwt_tenuo_pop_ntfs_jail_and_pinned_ssrf(tmp_pa
         )
 
         with mcp_gw.LiveMcpGatewayServerV3(engine) as gw:
-            # 1. Valid `write_file` (with `content`!) and case-insensitive `read_file` -> HTTP 200
+            # 0. Missing `mcp-session-id` on `tools/call` MUST fail closed (HTTP 401), then `initialize` issues session ID
             w_args = {"path": "src/note.md", "content": "# Written via Tenuo\n"}
-            w_hdrs = {"Authorization": f"Bearer {jwt_tok}", **mcp_gw.build_tenuo_mcp_headers(bound_w, "write_file", w_args, warrant_chain=chain)}
+            no_sid_hdrs = {"Authorization": f"Bearer {jwt_tok}", **mcp_gw.build_tenuo_mcp_headers(bound_w, "write_file", w_args, warrant_chain=chain)}
+            r_no_sid = httpx.post(gw.mcp_url, headers=no_sid_hdrs, json={"jsonrpc": "2.0", "id": 0, "method": "tools/call", "params": {"name": "write_file", "arguments": w_args}})
+            assert r_no_sid.status_code == 401
+
+            r_init = httpx.post(gw.mcp_url, headers={"Authorization": f"Bearer {jwt_tok}"}, json={"jsonrpc": "2.0", "id": 100, "method": "initialize", "params": {}})
+            assert r_init.status_code == 200
+            sid = r_init.headers["mcp-session-id"]
+            assert len(sid) >= 16
+
+            # 1. Valid `write_file` (with `content` + `mcp-session-id`) -> HTTP 200
+            w_hdrs = {"Authorization": f"Bearer {jwt_tok}", "mcp-session-id": sid, **mcp_gw.build_tenuo_mcp_headers(bound_w, "write_file", w_args, warrant_chain=chain)}
             r_write = httpx.post(gw.mcp_url, headers=w_hdrs, json={"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "write_file", "arguments": w_args}})
             assert r_write.status_code == 200 and r_write.json()["result"]["receiptOutcome"] == "allow"
 
@@ -394,25 +404,25 @@ def test_c11_live_e2e_mcp_gateway_jwt_tenuo_pop_ntfs_jail_and_pinned_ssrf(tmp_pa
             # 3. Holder mismatch (JWT bound to holder_key, warrant minted for rogue_key) -> HTTP 403!
             rogue_w, r_chain = issuer.grant_subagent_bound_warrant(holder_key=rogue_key, ntfs_subpath_scope="/workspace/src")
             rg_args = {"path": "src/note.md"}
-            rg_hdrs = {"Authorization": f"Bearer {jwt_tok}", **mcp_gw.build_tenuo_mcp_headers(rogue_w, "read_file", rg_args, warrant_chain=r_chain)}
+            rg_hdrs = {"Authorization": f"Bearer {jwt_tok}", "mcp-session-id": sid, **mcp_gw.build_tenuo_mcp_headers(rogue_w, "read_file", rg_args, warrant_chain=r_chain)}
             r_mismatch = httpx.post(gw.mcp_url, headers=rg_hdrs, json={"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "read_file", "arguments": rg_args}})
             assert r_mismatch.status_code == 403
 
             # 4. NTFS ADS `:stream` and `{ABCDE~1` 8.3 shortname -> HTTP 403 (no split-brain allow receipt!)
             for bad_p in ("src/note.md:hidden", "src/{ABCDE~1/note.md", "src/$Mft"):
                 b_args = {"path": bad_p}
-                b_hdrs = {"Authorization": f"Bearer {jwt_tok}", **mcp_gw.build_tenuo_mcp_headers(bound_w, "read_file", b_args, warrant_chain=chain)}
+                b_hdrs = {"Authorization": f"Bearer {jwt_tok}", "mcp-session-id": sid, **mcp_gw.build_tenuo_mcp_headers(bound_w, "read_file", b_args, warrant_chain=chain)}
                 r_bad = httpx.post(gw.mcp_url, headers=b_hdrs, json={"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "read_file", "arguments": b_args}})
                 assert r_bad.status_code == 403
 
             # 5. Approved HTTP fetch succeeds (`200`), while redirect to unapproved port is blocked BEFORE TCP (`evil_hits == 0`)!
             ok_u = {"url": f"http://api.approved.example:{app_port}/ok"}
-            ok_hdrs = {"Authorization": f"Bearer {jwt_tok}", **mcp_gw.build_tenuo_mcp_headers(bound_w, "http_fetch", ok_u, warrant_chain=chain)}
+            ok_hdrs = {"Authorization": f"Bearer {jwt_tok}", "mcp-session-id": sid, **mcp_gw.build_tenuo_mcp_headers(bound_w, "http_fetch", ok_u, warrant_chain=chain)}
             r_http_ok = httpx.post(gw.mcp_url, headers=ok_hdrs, json={"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "http_fetch", "arguments": ok_u}})
             assert r_http_ok.status_code == 200
 
             redir_u = {"url": f"http://api.approved.example:{app_port}/redirect-evil"}
-            redir_hdrs = {"Authorization": f"Bearer {jwt_tok}", **mcp_gw.build_tenuo_mcp_headers(bound_w, "http_fetch", redir_u, warrant_chain=chain)}
+            redir_hdrs = {"Authorization": f"Bearer {jwt_tok}", "mcp-session-id": sid, **mcp_gw.build_tenuo_mcp_headers(bound_w, "http_fetch", redir_u, warrant_chain=chain)}
             r_http_redir = httpx.post(gw.mcp_url, headers=redir_hdrs, json={"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "http_fetch", "arguments": redir_u}})
             assert r_http_redir.status_code == 403
             assert evil_hits["count"] == 0

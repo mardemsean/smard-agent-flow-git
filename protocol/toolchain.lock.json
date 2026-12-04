@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "protocol_id": "SMARD-DETERMINISTIC-PROTOCOL-v1.0",
   "core_tcb_tools": {
     "python": {
@@ -45,16 +45,39 @@
       "tool": "pwsh",
       "version_min": "7.2.0",
       "verified_windows_version": "7.6.10",
-      "static_analyzer": "PSScriptAnalyzer>=1.25.0"
+      "static_analyzer": "PSScriptAnalyzer>=1.25.0",
+      "ast_lockfile": "protocol/pwsh-ast.lock.json"
     },
     "github_actions_surface": {
       "trigger_glob": ".github/workflows/*.yml",
+      "trigger_globs": [
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        ".github/actions/**/action.yml",
+        ".github/actions/**/action.yaml",
+        "action.yml",
+        "action.yaml"
+      ],
       "tool": "zizmor",
       "version": "1.33.1",
       "license": "MIT"
     },
     "dependency_lockfile_surface": {
-      "trigger_files": ["package-lock.json", "pnpm-lock.yaml", "poetry.lock", "uv.lock", "Cargo.lock", "requirements.txt"],
+      "trigger_files": [
+        "package.json",
+        "pyproject.toml",
+        "Cargo.toml",
+        "package-lock.json",
+        "pnpm-lock.yaml",
+        "poetry.lock",
+        "uv.lock",
+        "Cargo.lock",
+        "requirements.txt"
+      ],
+      "trigger_globs": [
+        "**/requirements*.txt",
+        "**/constraints*.txt"
+      ],
       "tool": "osv-scanner",
       "verified_windows_version": "2.0.2",
       "windows_amd64_sha256": "f9765a35b5776494fde22adfef9a17f9d4bd71ee5f61e6756a5e0bb3c695ce27",
@@ -81,7 +104,7 @@
       }
     },
     "mcp_runtime_isolation_surface": {
-      "trigger_role": "wave_3_runtime_gateway",
+      "trigger_role": "standalone_runtime_gateway_module",
       "python_packages": {
         "tenuo": "0.3.9",
         "ssrfguard": "0.4.1",
@@ -92,6 +115,7 @@
       }
     },
     "semantic_merge_driver_surface": {
+      "trigger_role": "standalone_merge_queue_module",
       "default_driver": "ort",
       "optional_explicit_drivers": {
         "weave": {

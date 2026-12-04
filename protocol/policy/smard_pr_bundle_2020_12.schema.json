@@ -6,6 +6,7 @@
   "additionalProperties": false,
   "required": [
     "bundle_provenance",
+    "surface_collectors",
     "requires_ratification",
     "human_ratification",
     "changed_files",
@@ -32,6 +33,9 @@
   "properties": {
     "bundle_provenance": {
       "$ref": "#/$defs/bundleProvenanceObj"
+    },
+    "surface_collectors": {
+      "$ref": "#/$defs/surfaceCollectorsObj"
     },
     "requires_ratification": {
       "type": "boolean"
@@ -154,6 +158,53 @@
         "$ref": "#/$defs/nonEmptyString"
       }
     },
+    "collectorStatusEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "executed_clean",
+            "executed_with_findings",
+            "not_applicable",
+            "not_executed_or_failed"
+          ]
+        },
+        "reason": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "surfaceCollectorsObj": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "python_ast_and_layers",
+        "untrusted_sinks",
+        "powershell_ast_and_lock",
+        "gha_workflows_and_actions",
+        "dependency_lockfiles_osv",
+        "contracts_openapi_ffi_schemas",
+        "doc_derivation_bridge",
+        "codeowners_governance",
+        "worktree_self_containment",
+        "trojan_unicode",
+        "secrets_hygiene"
+      ],
+      "properties": {
+        "python_ast_and_layers": { "$ref": "#/$defs/collectorStatusEntry" },
+        "untrusted_sinks": { "$ref": "#/$defs/collectorStatusEntry" },
+        "powershell_ast_and_lock": { "$ref": "#/$defs/collectorStatusEntry" },
+        "gha_workflows_and_actions": { "$ref": "#/$defs/collectorStatusEntry" },
+        "dependency_lockfiles_osv": { "$ref": "#/$defs/collectorStatusEntry" },
+        "contracts_openapi_ffi_schemas": { "$ref": "#/$defs/collectorStatusEntry" },
+        "doc_derivation_bridge": { "$ref": "#/$defs/collectorStatusEntry" },
+        "codeowners_governance": { "$ref": "#/$defs/collectorStatusEntry" },
+        "worktree_self_containment": { "$ref": "#/$defs/collectorStatusEntry" },
+        "trojan_unicode": { "$ref": "#/$defs/collectorStatusEntry" },
+        "secrets_hygiene": { "$ref": "#/$defs/collectorStatusEntry" }
+      }
+    },
     "bundleProvenanceObj": {
       "type": "object",
       "additionalProperties": false,
@@ -234,7 +285,10 @@
       "required": ["verified"],
       "properties": {
         "verified": { "type": "boolean" },
-        "signer_zone": { "$ref": "#/$defs/nonEmptyString" },
+        "signer_zone": {
+          "type": "string",
+          "enum": ["ephemeral_ci_oidc", "zone2_pinned_ci_key"]
+        },
         "git_commit_sha40": { "$ref": "#/$defs/sha40Hex" },
         "tree_sha40": { "$ref": "#/$defs/sha40Hex" },
         "exit_code": { "$ref": "#/$defs/safeInt" },

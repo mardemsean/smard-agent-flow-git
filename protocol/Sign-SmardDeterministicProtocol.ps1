@@ -52,6 +52,26 @@ function Get-ExactFileMetadata {
     ).Replace('-', '').ToLowerInvariant()
 
     $hasBom = ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
+    $hasForbiddenBom = (
+        ($bytes.Length -ge 4 -and $bytes[0] -eq 0xFF -and $bytes[1] -eq 0xFE -and $bytes[2] -eq 0x00 -and $bytes[3] -eq 0x00) -or
+        ($bytes.Length -ge 4 -and $bytes[0] -eq 0x00 -and $bytes[1] -eq 0x00 -and $bytes[2] -eq 0xFE -and $bytes[3] -eq 0xFF) -or
+        ($bytes.Length -ge 2 -and $bytes[0] -eq 0xFF -and $bytes[1] -eq 0xFE) -or
+        ($bytes.Length -ge 2 -and $bytes[0] -eq 0xFE -and $bytes[1] -eq 0xFF)
+    )
+    $enc = 'INVALID-UTF8'
+    if ($hasForbiddenBom) {
+        $enc = 'UTF-16-OR-UTF-32-FORBIDDEN'
+    } else {
+        $strictUtf8 = [System.Text.UTF8Encoding]::new($false, $true)
+        try {
+            $offset = if ($hasBom) { 3 } else { 0 }
+            [void]$strictUtf8.GetString($bytes, $offset, $bytes.Length - $offset)
+            $enc = if ($hasBom) { 'UTF-8-BOM' } else { 'UTF-8' }
+        } catch {
+            $enc = 'INVALID-UTF8'
+        }
+    }
+
     $crlf = 0
     $lfOnly = 0
     for ($i = 0; $i -lt $bytes.Length; $i++) {
@@ -68,7 +88,7 @@ function Get-ExactFileMetadata {
         Path     = $cleanPath
         Sha256   = $sha
         Bytes    = $bytes.Length
-        Encoding = if ($hasBom) { 'UTF-8-BOM' } else { 'UTF-8' }
+        Encoding = $enc
         Eol      = $eol
     }
 }
@@ -80,15 +100,44 @@ foreach ($reqFile in @($CharterPath, $RegoPath, $GatePath, $SelfPath, $ReceiptPa
     }
 }
 
+$receiptMeta = Get-ExactFileMetadata -FilePath $ReceiptPath
+if ($receiptMeta.Encoding -notin @('UTF-8', 'UTF-8-BOM')) {
+    [Console]::Error.WriteLine("ERR_INVALID_RECEIPT_ENCODING: $($receiptMeta.Encoding)")
+    exit 1
+}
 $rawReceiptBytes = [System.IO.File]::ReadAllBytes($ReceiptPath)
 $receiptHasBom = ($rawReceiptBytes.Length -ge 3 -and $rawReceiptBytes[0] -eq 0xEF -and $rawReceiptBytes[1] -eq 0xBB -and $rawReceiptBytes[2] -eq 0xBF)
+$strictReader = [System.Text.UTF8Encoding]::new($false, $true)
 $receiptText = if ($receiptHasBom) {
-    [System.Text.Encoding]::UTF8.GetString($rawReceiptBytes, 3, $rawReceiptBytes.Length - 3)
+    $strictReader.GetString($rawReceiptBytes, 3, $rawReceiptBytes.Length - 3)
 } else {
-    [System.Text.Encoding]::UTF8.GetString($rawReceiptBytes)
+    $strictReader.GetString($rawReceiptBytes)
+}
+
+# Verify balanced HTML comments and forbid state markers hidden inside HTML comments
+$scanPos = 0
+while ($true) {
+    $cStart = $receiptText.IndexOf('<!--', $scanPos, [System.StringComparison]::Ordinal)
+    if ($cStart -lt 0) { break }
+    $cEnd = $receiptText.IndexOf('-->', $cStart + 4, [System.StringComparison]::Ordinal)
+    if ($cEnd -lt 0) {
+        [Console]::Error.WriteLine("ERR_UNCLOSED_HTML_COMMENT: Unclosed '<!--' in receipt.")
+        exit 1
+    }
+    $cInner = $receiptText.Substring($cStart + 4, $cEnd - ($cStart + 4))
+    if ($cInner.Contains('**State:**', [System.StringComparison]::Ordinal) -or
+        $cInner.Contains('**State of the response:**', [System.StringComparison]::Ordinal)) {
+        [Console]::Error.WriteLine("ERR_COMMENTED_STATE_MARKER_FORBIDDEN: State markers cannot appear inside HTML comments.")
+        exit 1
+    }
+    $scanPos = $cEnd + 3
 }
 
 $strippedReceipt = [regex]::Replace($receiptText, '<!--[\s\S]*?-->', '')
+if ($strippedReceipt.Contains('-->', [System.StringComparison]::Ordinal)) {
+    [Console]::Error.WriteLine("ERR_STRAY_HTML_COMMENT_CLOSER: Stray '-->' in receipt.")
+    exit 1
+}
 $rowPattern = '(?m)^\|\s*`(?<rel>[^`\r\n]+)`\s*\|[^|\r\n]+\|\s*`(?<sha>[0-9A-Fa-f]{64})`\s*\|\s*`(?<enc>UTF-8(?:-BOM)?),\s*(?<eol>LF|CRLF|NONE|MIXED)`\s*\|'
 $rowMatches = [regex]::Matches($strippedReceipt, $rowPattern)
 $parsedTable = [ordered]@{}
@@ -185,9 +234,27 @@ foreach ($mRel in $tcbFiles.Keys) {
     }
 }
 
-$stateMatch = [regex]::Match($strippedReceipt, '(?m)^\*\*State:\*\*\s*(?<st>[^\r\n]+)\r?$')
-if (-not $stateMatch.Success) {
-    [Console]::Error.WriteLine("ERR_MALFORMED_RECEIPT_STATE: Missing '**State:**' field.")
+# Verify toolchain_lock_sha256 in release-manifest.json against protocol/toolchain.lock.json
+$ToolchainLockPath = Join-Path $ProtocolDir 'toolchain.lock.json'
+if (-not (Test-Path -LiteralPath $ToolchainLockPath)) {
+    [Console]::Error.WriteLine("ERR_MISSING_TOOLCHAIN_LOCK: $ToolchainLockPath")
+    exit 1
+}
+$tcActual = Get-ExactFileMetadata -FilePath $ToolchainLockPath
+if (-not [string]::Equals($tcActual.Sha256, [string]$manifestObj['toolchain_lock_sha256'], [System.StringComparison]::OrdinalIgnoreCase)) {
+    [Console]::Error.WriteLine("ERR_TOOLCHAIN_LOCK_SHA_MISMATCH: disk=$($tcActual.Sha256) vs manifest=$($manifestObj['toolchain_lock_sha256'])")
+    exit 1
+}
+
+$stateMatches = [regex]::Matches($strippedReceipt, '(?m)^\*\*State:\*\*\s*(?<st>[^\r\n]+)\r?$')
+if ($stateMatches.Count -ne 1) {
+    [Console]::Error.WriteLine("ERR_MALFORMED_RECEIPT_STATE: Expected exactly 1 '**State:**' field, found $($stateMatches.Count).")
+    exit 1
+}
+$stateMatch = $stateMatches[0]
+$sec1Idx = $strippedReceipt.IndexOf("`n## 1.", [System.StringComparison]::Ordinal)
+if ($sec1Idx -ge 0 -and $stateMatch.Index -gt $sec1Idx) {
+    [Console]::Error.WriteLine("ERR_MISPLACED_RECEIPT_STATE: '**State:**' must appear in header before '## 1.'.")
     exit 1
 }
 $docState = $stateMatch.Groups['st'].Value.Trim()
@@ -205,9 +272,15 @@ if (-not $stateAllowed) {
     exit 1
 }
 
-$respMatch = [regex]::Match($strippedReceipt, '(?m)^\*\*State of the response:\*\*\s*(?<rst>[^\r\n]+)\r?$')
-if (-not $respMatch.Success) {
-    [Console]::Error.WriteLine("ERR_MALFORMED_RECEIPT_SECTION3: Missing '**State of the response:**' field.")
+$respMatches = [regex]::Matches($strippedReceipt, '(?m)^\*\*State of the response:\*\*\s*(?<rst>[^\r\n]+)\r?$')
+if ($respMatches.Count -ne 1) {
+    [Console]::Error.WriteLine("ERR_MALFORMED_RECEIPT_SECTION3: Expected exactly 1 '**State of the response:**' field, found $($respMatches.Count).")
+    exit 1
+}
+$respMatch = $respMatches[0]
+$sec3Idx = $strippedReceipt.IndexOf("`n## 3.", [System.StringComparison]::Ordinal)
+if ($sec3Idx -ge 0 -and $respMatch.Index -lt $sec3Idx) {
+    [Console]::Error.WriteLine("ERR_MISPLACED_RECEIPT_SECTION3: '**State of the response:**' must appear inside '## 3.'.")
     exit 1
 }
 $respState = $respMatch.Groups['rst'].Value.Trim()
@@ -249,5 +322,5 @@ if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected -or (-not [En
     exit 2
 }
 
-Write-Host "Human ratification requires signing protocol/release-manifest.json with the Operator's sovereign OpenSSH Ed25519 key (ssh-keygen -Y sign -n smard-protocol-ratification-v1)." -ForegroundColor Yellow
+Write-Host "Human ratification requires signing protocol/release-manifest.json with the Operator's sovereign OpenSSH Ed25519 key (ssh-keygen -Y sign -n smard-tcb-release-manifest-v1)." -ForegroundColor Yellow
 exit 3

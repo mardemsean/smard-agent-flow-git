@@ -1,49 +1,160 @@
 {
   "protocol_id": "SMARD-DETERMINISTIC-PROTOCOL-v1.0",
-  "platform": "Windows-11-10.0.26300-SP0",
-  "python_version": "3.14.7",
-  "gates": [
+  "branch": "remediate/smard-deterministic-protocol-v1",
+  "audited_baseline_commit": "a2d5dee5c1b0bff1b0418e3a4054a297de3df8d6",
+  "protected_main_commit": "a2f7595ae4e314c27903638939b290a6af8186c8",
+  "research_pr6_commit": "cba8a647d229d08ee4648e208cfc304e6e23f516",
+  "steps": [
     {
-      "gate": "opa_check_strict_34_builtins",
+      "step": "opa_strict_check",
+      "command": [
+        "<TOOLS_ROOT>\\opa.exe",
+        "check",
+        "--strict",
+        "--capabilities",
+        "protocol/policy/capabilities.hermetic.json",
+        "protocol/policy/smard_pr_gate.rego"
+      ],
       "exit_code": 0,
       "stdout": "",
       "stderr": ""
     },
     {
-      "gate": "verify_tcb_manifest_proposal",
+      "step": "verify_manifest_proposal",
+      "command": [
+        "<VENV_ROOT>\\Scripts\\python.exe",
+        "protocol/verify_attestation.py",
+        "verify-manifest",
+        "--root",
+        "."
+      ],
       "exit_code": 0,
-      "stdout": "{\n  \"ok\": true,\n  \"manifest_sha256\": \"17915169e599277dc4aee201e1ec14328d99bd367fe754fba5c1169f78c50260\",\n  \"verified_files\": 26,\n  \"ratification_state\": \"awaiting response\",\n  \"signature_verified\": false,\n  \"errors\": []\n}",
+      "stdout": "{\n  \"ok\": true,\n  \"manifest_sha256\": \"c5ce90d74a097a7bf871aed9b52c47ff24e2dadb5b5f574fe740232a6b49e7f9\",\n  \"verified_files\": 28,\n  \"ratification_state\": \"awaiting response\",\n  \"signature_verified\": false,\n  \"errors\": []\n}",
       "stderr": ""
     },
     {
-      "gate": "verify_tcb_manifest_require_ratified_negative_control",
+      "step": "verify_manifest_require_ratified_neg",
+      "command": [
+        "<VENV_ROOT>\\Scripts\\python.exe",
+        "protocol/verify_attestation.py",
+        "verify-manifest",
+        "--root",
+        ".",
+        "--require-ratified"
+      ],
       "exit_code": 1,
-      "stdout": "{\n  \"ok\": false,\n  \"manifest_sha256\": \"5928a5d6a67c91352cda1c840e1490655fe98b7168e553bee369a60a34333b2b\",\n  \"verified_files\": 26,\n  \"ratification_state\": \"awaiting response\",\n  \"signature_verified\": false,\n  \"errors\": [\n    \"ERR_MISSING_DETACHED_OPERATOR_SIGNATURE: Ratification requires valid detached OpenSSH Ed25519 signature.\",\n    \"ERR_RECEIPT_NOT_RATIFIED: current state is 'awaiting response'\"\n  ]\n}",
+      "stdout": "{\n  \"ok\": false,\n  \"manifest_sha256\": \"c5ce90d74a097a7bf871aed9b52c47ff24e2dadb5b5f574fe740232a6b49e7f9\",\n  \"verified_files\": 28,\n  \"ratification_state\": \"awaiting response\",\n  \"signature_verified\": false,\n  \"errors\": [\n    \"ERR_MISSING_DETACHED_OPERATOR_SIGNATURE: Ratification requires valid detached OpenSSH Ed25519 signature.\",\n    \"ERR_NO_AUTHORIZED_OPERATOR_KEYS: Zone-3 operator keys empty in trust-policy.json.\",\n    \"ERR_RECEIPT_NOT_RATIFIED: current state is 'awaiting response'\"\n  ]\n}",
       "stderr": ""
     },
     {
-      "gate": "pwsh_receipt_verify_only",
+      "step": "pwsh_ast_verify_lockfile",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "protocol/Invoke-SmardPwshAstGate.ps1",
+        "-SkipPSScriptAnalyzer",
+        "-TargetPaths",
+        "protocol",
+        "-BaseDir",
+        ".",
+        "-LockfilePath",
+        "protocol/pwsh-ast.lock.json",
+        "-VerifyLockfile"
+      ],
       "exit_code": 0,
-      "stdout": "OK_PROTOCOL_DIGESTS_VERIFIED: All 27 receipt targets and 26 TCB manifest entries verified cleanly (state='awaiting response').",
+      "stdout": "{\n  \"passed\": true,\n  \"fileCount\": 2,\n  \"analyzedFiles\": [\n    \"protocol/Invoke-SmardPwshAstGate.ps1\",\n    \"protocol/Sign-SmardDeterministicProtocol.ps1\"\n  ],\n  \"psScriptAnalyzerLoaded\": false,\n  \"violationCount\": 0,\n  \"violations\": [],\n  \"symbols\": {\n    \"protocol/Invoke-SmardPwshAstGate.ps1::fn::Get-Sha256Hex#0\": {\n      \"file\": \"protocol/Invoke-SmardPwshAstGate.ps1\",\n      \"kind\": \"function\",\n      \"symbol\": \"Get-Sha256Hex\",\n      \"ordinal\": 0,\n      \"sha256\": \"510aec24b3e6838330befbccdc9d81e975fd38ae24a659ddfcad7a82d67debaa\"\n    },\n    \"protocol/Invoke-SmardPwshAstGate.ps1::fn::ConvertTo-NtfsCasefoldKey#0\": {\n      \"file\": \"protocol/Invoke-SmardPwshAstGate.ps1\",\n      \"kind\": \"function\",\n      \"symbol\": \"ConvertTo-NtfsCasefoldKey\",\n      \"ordinal\": 0,\n      \"sha256\": \"7be6d6ef826076da1fb62753f69f97eba5dd807c52fa347b10f08c19b2754faa\"\n    },\n    \"protocol/Invoke-SmardPwshAstGate.ps1::fn::ConvertTo-CanonicalAstRepresentation#0\": {\n      \"file\": \"protocol/Invoke-SmardPwshAstGate.ps1\",\n      \"kind\": \"function\",\n      \"symbol\": \"ConvertTo-CanonicalAstRepresentation\",\n      \"ordinal\": 0,\n      \"sha256\": \"c5540e9186a97b5e4a5e948103d01e3b2b213b31524440eb09340ed564be8065\"\n    },\n    \"protocol/Invoke-SmardPwshAstGate.ps1::fn::Add-TargetInputItem#0\": {\n      \"file\": \"protocol/Invoke-SmardPwshAstGate.ps1\",\n      \"kind\": \"function\",\n      \"symbol\": \"Add-TargetInputItem\",\n      \"ordinal\": 0,\n      \"sha256\": \"f8fb1e691430e530511c9e589dae8b12bc3cbf12207d75704c25b697213df5d6\"\n    },\n    \"protocol/Invoke-SmardPwshAstGate.ps1::<script_top_level>\": {\n      \"file\": \"protocol/Invoke-SmardPwshAstGate.ps1\",\n      \"kind\": \"script_top_level\",\n      \"symbol\": \"<script_top_level>\",\n      \"ordinal\": 0,\n      \"sha256\": \"44b6a9eee6b8dc626882de897bf954b0adfd53490b3cc90c57b7e657c5297b10\"\n    },\n    \"protocol/Sign-SmardDeterministicProtocol.ps1::fn::ConvertTo-CleanWinPath#0\": {\n      \"file\": \"protocol/Sign-SmardDeterministicProtocol.ps1\",\n      \"kind\": \"function\",\n      \"symbol\": \"ConvertTo-CleanWinPath\",\n      \"ordinal\": 0,\n      \"sha256\": \"219e5f6fdce73afeb5536431d5a415f87737fc4b8673fcd426056981d0ce3c86\"\n    },\n    \"protocol/Sign-SmardDeterministicProtocol.ps1::fn::Get-ExactFileMetadata#0\": {\n      \"file\": \"protocol/Sign-SmardDeterministicProtocol.ps1\",\n      \"kind\": \"function\",\n      \"symbol\": \"Get-ExactFileMetadata\",\n      \"ordinal\": 0,\n      \"sha256\": \"250899d0a87e453192df9dfdb42f7670244da60c7ca98d23b6c7955fc74a04bb\"\n    },\n    \"protocol/Sign-SmardDeterministicProtocol.ps1::<script_top_level>\": {\n      \"file\": \"protocol/Sign-SmardDeterministicProtocol.ps1\",\n      \"kind\": \"script_top_level\",\n      \"symbol\": \"<script_top_level>\",\n      \"ordinal\": 0,\n      \"sha256\": \"0d9b186b313aeaa071cc802ba1878150605a01af080350a16c9ca5b5be0a2b39\"\n    }\n  }\n}",
       "stderr": ""
     },
     {
-      "gate": "pwsh_ast_gate_protocol_dir",
+      "step": "receipt_verify_only",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "protocol/Sign-SmardDeterministicProtocol.ps1",
+        "-VerifyOnly"
+      ],
       "exit_code": 0,
-      "stdout": "{\n  \"passed\": true,\n  \"fileCount\": 2,\n  \"psScriptAnalyzerLoaded\": false,\n  \"violationCount\": 0,\n  \"violations\": [],\n  \"symbols\": {\n    \"Invoke-SmardPwshAstGate.ps1::Get-Sha256Hex\": {\n      \"file\": \"Invoke-SmardPwshAstGate.ps1\",\n      \"function\": \"Get-Sha256Hex\",\n      \"sha256\": \"b5854592b1fa382f19c6422d53bd7681478d70a5431e29b75d5f7bfc2c34d422\"\n    },\n    \"Invoke-SmardPwshAstGate.ps1::ConvertTo-CanonicalAstRepresentation\": {\n      \"file\": \"Invoke-SmardPwshAstGate.ps1\",\n      \"function\": \"ConvertTo-CanonicalAstRepresentation\",\n      \"sha256\": \"f0b3eb667b5ec5dce5eccc090c9b3ddb07ddd0c1b9c247404b254592cb57c9e9\"\n    },\n    \"Invoke-SmardPwshAstGate.ps1::__top_level__\": {\n      \"file\": \"Invoke-SmardPwshAstGate.ps1\",\n      \"function\": \"__top_level__\",\n      \"sha256\": \"c3490cb560379f1188a2514755f59f2be45cbd132b457ea4c30b76d3d9b78b11\"\n    },\n    \"Sign-SmardDeterministicProtocol.ps1::ConvertTo-CleanWinPath\": {\n      \"file\": \"Sign-SmardDeterministicProtocol.ps1\",\n      \"function\": \"ConvertTo-CleanWinPath\",\n      \"sha256\": \"d7f50b1da2871c55e57c7f39ae1aff70c861ce5e77489883e888c980d68d06d9\"\n    },\n    \"Sign-SmardDeterministicProtocol.ps1::Get-ExactFileMetadata\": {\n      \"file\": \"Sign-SmardDeterministicProtocol.ps1\",\n      \"function\": \"Get-ExactFileMetadata\",\n      \"sha256\": \"1e8102969ac8e8c2e5deb4b099c3fae5e07fc834a4dfcbe9f01d7f538354e82b\"\n    },\n    \"Sign-SmardDeterministicProtocol.ps1::__top_level__\": {\n      \"file\": \"Sign-SmardDeterministicProtocol.ps1\",\n      \"function\": \"__top_level__\",\n      \"sha256\": \"41e2b8781ce71ff929006458465fb8b164705cc88fac33a685a52874bef1d0d5\"\n    }\n  }\n}",
+      "stdout": "OK_PROTOCOL_DIGESTS_VERIFIED: All 29 receipt targets and 28 TCB manifest entries verified cleanly (state='awaiting response').",
       "stderr": ""
     },
     {
-      "gate": "pytest_regression_suites_strict_warnings",
-      "exit_code": 0,
-      "stdout": "============================= test session starts =============================\nplatform win32 -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- <WORKSPACE>\\.venv\\Scripts\\python.exe\nrootdir: <WORKSPACE>\nplugins: anyio-4.16.0\ncollecting ... collected 27 items\n\ntests/test_smard_deterministic_protocol.py::test_receipt_verify_only_passes_and_remains_awaiting_response PASSED [  3%]\ntests/test_smard_deterministic_protocol.py::test_canonical_ast_hash_ignores_formatting_bom_crlf_but_catches_logic_mutation PASSED [  7%]\ntests/test_smard_deterministic_protocol.py::test_python_layer_and_dynamic_import_evasion_v3_blocked PASSED [ 11%]\ntests/test_smard_deterministic_protocol.py::test_trojan_unicode_utf32_bom_order_and_ifc_sink_guard PASSED [ 14%]\ntests/test_smard_deterministic_protocol.py::test_verify_bridge_coverage_requires_both_impl_and_verify_and_blocks_txt PASSED [ 18%]\ntests/test_smard_deterministic_protocol.py::test_audit_worktree_hygiene_closes_all_f02_fail_open_vectors PASSED [ 22%]\ntests/test_evidence_boundary.py::test_tcb_release_manifest_verifies_current_worktree_and_blocks_ratified_without_sig PASSED [ 25%]\ntests/test_evidence_boundary.py::test_openssh_detached_signature_pure_verifier_and_namespace_isolation PASSED [ 29%]\ntests/test_evidence_boundary.py::test_authenticated_bundle_assembler_and_git_cross_verification_closes_f01 PASSED [ 33%]\ntests/test_policy_contract.py::test_schema_is_100pct_self_contained_with_naked_draft202012_validator PASSED [ 37%]\ntests/test_policy_contract.py::test_integer_float_bool_and_safe_int_bounds_matrix PASSED [ 40%]\ntests/test_policy_contract.py::test_34_builtin_capabilities_blocks_host_timezone_and_nondeterministic_builtins PASSED [ 44%]\ntests/test_policy_contract.py::test_rational_coverage_wire_floats_trailing_slashes_and_unicode_collisions_closed PASSED [ 48%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[.gitattributes] PASSED [ 51%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[src/.gitattributes] PASSED [ 55%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[protocol/policy/capabilities.hermetic.json] PASSED [ 59%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[src/audit-marker.cedar] PASSED [ 62%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[src/audit-marker.cedarschema] PASSED [ 66%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[.github/CODEOWNERS] PASSED [ 70%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[RULES.md] PASSED [ 74%]\ntests/test_defective_guards_remediated.py::test_c05_pwsh_ast_block_identity_multifile_lockfile_and_fail_closed PASSED [ 77%]\ntests/test_defective_guards_remediated.py::test_c06_gha_strict_pyyaml_quoted_keys_reordered_on_and_duplicate_keys PASSED [ 81%]\ntests/test_defective_guards_remediated.py::test_c07_git_attestation_guard_blocks_cedar_gitattributes_symlink_collision_and_zero_dsse PASSED [ 85%]\ntests/test_defective_guards_remediated.py::test_c09_contract_guard_propagates_directory_scanner_errors_and_missing_configs PASSED [ 88%]\ntests/test_defective_guards_remediated.py::test_c10_r09_context_provenance_dirty_worktree_header_tamper_and_scip_guards PASSED [ 92%]\ntests/test_defective_guards_remediated.py::test_c08_semantic_merge_queue_starred_arity_tree_cas_and_merge_union_defense PASSED [ 96%]\ntests/test_defective_guards_remediated.py::test_c11_live_e2e_mcp_gateway_jwt_tenuo_pop_ntfs_jail_and_pinned_ssrf PASSED [100%]\n\n============================= 27 passed in 12.38s =============================",
+      "step": "raw_verify_bundle_cli_blocked",
+      "command": [
+        "<VENV_ROOT>\\Scripts\\python.exe",
+        "protocol/smard_gatekeeper.py",
+        "verify-bundle",
+        "protocol/release-manifest.json"
+      ],
+      "exit_code": 2,
+      "stdout": "{\n  \"exit_code\": 2,\n  \"verdict\": \"DENY\",\n  \"admission_authorized\": false,\n  \"errors\": [\n    \"ERR_UNAUTHENTICATED_BUNDLE_CLI_FORBIDDEN: Raw JSON bundle CLI cannot authorize PR admission; use 'admit-pr' or pass '--policy-fixture-only' for offline policy unit tests.\"\n  ]\n}",
       "stderr": ""
     },
     {
-      "gate": "zizmor_workflow_audit",
+      "step": "zizmor_workflow_audit",
+      "command": [
+        "<VENV_ROOT>\\Scripts\\zizmor.exe",
+        ".github/workflows/smard-gate.yml"
+      ],
       "exit_code": 0,
       "stdout": "No findings to report. Good job! (2 suppressed)",
-      "stderr": "INFO zizmor: \ud83c\udf08 zizmor v1.33.1\n WARN audit: zizmor: zizmor is running in offline mode by default; some audits and auto-fixes will not be available. see https://docs.zizmor.sh/usage/#operating-modes for details\n INFO audit: zizmor: \ud83c\udf08 completed .github\\workflows\\smard-gate.yml"
+      "stderr": "INFO zizmor: 🌈 zizmor v1.33.1\n WARN audit: zizmor: zizmor is running in offline mode by default; some audits and auto-fixes will not be available. see https://docs.zizmor.sh/usage/#operating-modes for details\n INFO audit: zizmor: 🌈 completed .github\\workflows\\smard-gate.yml"
+    },
+    {
+      "step": "gitleaks_worktree_scan",
+      "command": [
+        "<TOOLS_ROOT>\\gitleaks-bin\\gitleaks.exe",
+        "detect",
+        "--no-git",
+        "--source",
+        "."
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "○\n    │╲\n    │ ○\n    ○ ░\n    ░    gitleaks\n\n8:27AM INF scanned ~3136100 bytes (3.14 MB) in 313ms\n8:27AM INF no leaks found"
+    },
+    {
+      "step": "pytest_full_suite",
+      "command": [
+        "<VENV_ROOT>\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-v",
+        "-W",
+        "error",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_smard_deterministic_protocol.py",
+        "tests/test_evidence_boundary.py",
+        "tests/test_policy_contract.py",
+        "tests/test_defective_guards_remediated.py",
+        "tests/test_pr7_audit_blockers_a1_a8.py"
+      ],
+      "exit_code": 0,
+      "stdout": "============================= test session starts =============================\nplatform win32 -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- <VENV_ROOT>\\Scripts\\python.exe\nrootdir: <REPO_ROOT>\nplugins: anyio-4.16.0\ncollecting ... collected 37 items\n\ntests/test_smard_deterministic_protocol.py::test_receipt_verify_only_passes_and_remains_awaiting_response PASSED [  2%]\ntests/test_smard_deterministic_protocol.py::test_canonical_ast_hash_ignores_formatting_bom_crlf_but_catches_logic_mutation PASSED [  5%]\ntests/test_smard_deterministic_protocol.py::test_python_layer_and_dynamic_import_evasion_v3_blocked PASSED [  8%]\ntests/test_smard_deterministic_protocol.py::test_trojan_unicode_utf32_bom_order_and_ifc_sink_guard PASSED [ 10%]\ntests/test_smard_deterministic_protocol.py::test_verify_bridge_coverage_requires_both_impl_and_verify_and_blocks_txt PASSED [ 13%]\ntests/test_smard_deterministic_protocol.py::test_audit_worktree_hygiene_closes_all_f02_fail_open_vectors PASSED [ 16%]\ntests/test_smard_deterministic_protocol.py::test_receipt_verify_only_rejects_malformed_utf8_hidden_comments_and_duplicate_state PASSED [ 18%]\ntests/test_evidence_boundary.py::test_tcb_release_manifest_verifies_current_worktree_and_blocks_ratified_without_sig PASSED [ 21%]\ntests/test_evidence_boundary.py::test_openssh_detached_signature_pure_verifier_and_namespace_isolation PASSED [ 24%]\ntests/test_evidence_boundary.py::test_authenticated_bundle_assembler_and_git_cross_verification_closes_f01 PASSED [ 27%]\ntests/test_policy_contract.py::test_schema_is_100pct_self_contained_with_naked_draft202012_validator PASSED [ 29%]\ntests/test_policy_contract.py::test_integer_float_bool_and_safe_int_bounds_matrix PASSED [ 32%]\ntests/test_policy_contract.py::test_33_builtin_capabilities_blocks_host_timezone_and_nondeterministic_builtins PASSED [ 35%]\ntests/test_policy_contract.py::test_rational_coverage_wire_floats_trailing_slashes_and_unicode_collisions_closed PASSED [ 37%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[.gitattributes] PASSED [ 40%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[src/.gitattributes] PASSED [ 43%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[protocol/policy/capabilities.hermetic.json] PASSED [ 45%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[src/audit-marker.cedar] PASSED [ 48%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[src/audit-marker.cedarschema] PASSED [ 51%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[.github/CODEOWNERS] PASSED [ 54%]\ntests/test_policy_contract.py::test_protected_governance_paths_blocked_without_root_key[RULES.md] PASSED [ 56%]\ntests/test_defective_guards_remediated.py::test_c05_pwsh_ast_block_identity_multifile_lockfile_and_fail_closed PASSED [ 59%]\ntests/test_defective_guards_remediated.py::test_c06_gha_strict_pyyaml_quoted_keys_reordered_on_and_duplicate_keys PASSED [ 62%]\ntests/test_defective_guards_remediated.py::test_c07_git_attestation_guard_blocks_cedar_gitattributes_symlink_collision_and_zero_dsse PASSED [ 64%]\ntests/test_defective_guards_remediated.py::test_c09_contract_guard_propagates_directory_scanner_errors_and_missing_configs PASSED [ 67%]\ntests/test_defective_guards_remediated.py::test_c10_r09_context_provenance_dirty_worktree_header_tamper_and_scip_guards PASSED [ 70%]\ntests/test_defective_guards_remediated.py::test_c08_semantic_merge_queue_starred_arity_tree_cas_and_merge_union_defense PASSED [ 72%]\ntests/test_defective_guards_remediated.py::test_c11_live_e2e_mcp_gateway_jwt_tenuo_pop_ntfs_jail_and_pinned_ssrf PASSED [ 75%]\ntests/test_pr7_audit_blockers_a1_a8.py::test_a1_admission_blocks_raw_cli_self_cert_unratified_bootstrap_and_admits_synthetic_tcb PASSED [ 78%]\ntests/test_pr7_audit_blockers_a1_a8.py::test_a2_surface_collectors_coverage_underreporting_ratification_downgrade_and_ts_rs_credit PASSED [ 81%]\ntests/test_pr7_audit_blockers_a1_a8.py::test_a3_a4_powershell_ast_gate_positional_reject_wildcard_paths_and_structural_drift PASSED [ 83%]\ntests/test_pr7_audit_blockers_a1_a8.py::test_a5_gha_yaml12_core_matrix_shell_reusable_workflows_and_local_composite_actions PASSED [ 86%]\ntests/test_pr7_audit_blockers_a1_a8.py::test_a6_constraints_txt_osv_malformed_json_and_semantic_ffi_rust_compile PASSED [ 89%]\ntests/test_pr7_audit_blockers_a1_a8.py::test_a7_merge_queue_linked_worktree_broken_driver_pep570_mutation_and_rsa_reject PASSED [ 91%]\ntests/test_pr7_audit_blockers_a1_a8.py::test_a8_scip_span_scoped_zero_cross_contamination_decorator_alias_and_mode_120000 PASSED [ 94%]\ntests/test_pr7_audit_blockers_a1_a8.py::test_c11_gateway_zero_pre_warrant_dns_redirect_hop_tenuo_hardlink_sigma_and_bounded_receipts PASSED [ 97%]\ntests/test_pr7_audit_blockers_a1_a8.py::test_cr01_cr02_cr03_cr04_counter_review_regressions PASSED [100%]\n\n============================= 37 passed in 49.30s =============================",
+      "stderr": ""
+    },
+    {
+      "step": "ood_core_only",
+      "command": [
+        "<VENV_ROOT>\\Scripts\\python.exe",
+        "-B",
+        "tests/ood/run_ood_validation.py",
+        "--core-only"
+      ],
+      "exit_code": 0,
+      "summary_file": "docs/explorations/remediation-evidence/ood-core-only-results.json"
+    },
+    {
+      "step": "ood_full_polyglot",
+      "command": [
+        "<VENV_ROOT>\\Scripts\\python.exe",
+        "-B",
+        "tests/ood/run_ood_validation.py"
+      ],
+      "exit_code": 0,
+      "summary_file": "docs/explorations/remediation-evidence/raw-ood-results-win11.json"
     }
   ]
 }

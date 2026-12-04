@@ -227,3 +227,65 @@ def test_audit_worktree_hygiene_closes_all_f02_fail_open_vectors(tmp_path: pathl
         rc_j, rep_j = gk.audit_worktree_hygiene(repo_d)
         assert rc_j == 1
         assert len(rep_j["mode_and_symlink_violations"]) >= 1
+
+    # 7. Non-empty `.gitkeep` smuggling trojan unicode or payload MUST be blocked (0-byte invariant)
+    repo_gk = tmp_path / "repo_gitkeep"
+    repo_gk.mkdir()
+    subprocess.run(["git", "-C", str(repo_gk), "init"], check=True, capture_output=True)
+    (repo_gk / "sub").mkdir()
+    (repo_gk / "sub/.gitkeep").write_bytes(b"hidden payload\n")
+    subprocess.run(["git", "-C", str(repo_gk), "add", "."], check=True, capture_output=True)
+    rc_gk, rep_gk = gk.audit_worktree_hygiene(repo_gk)
+    assert rc_gk == 1 and rep_gk["verdict"] == "BLOCKED"
+    assert any(v.get("kind") == "ERR_NON_EMPTY_GITKEEP" for v in rep_gk["mode_and_symlink_violations"])
+
+
+def test_receipt_verify_only_rejects_malformed_utf8_hidden_comments_and_duplicate_state(tmp_path: pathlib.Path) -> None:
+    pwsh = shutil.which("pwsh")
+    assert pwsh is not None
+    script_src = PROTOCOL_DIR / "Sign-SmardDeterministicProtocol.ps1"
+
+    stage_proto = tmp_path / "protocol"
+    stage_proto.mkdir(parents=True)
+    for fn in (
+        "Sign-SmardDeterministicProtocol.ps1",
+        "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md",
+        "SMARD-DETERMINISTIC-PROTOCOL-v1.0.md",
+        "smard_gatekeeper.py",
+        "toolchain.lock.json",
+    ):
+        shutil.copy2(PROTOCOL_DIR / fn, stage_proto / fn)
+        (stage_proto / fn).chmod(0o600)
+    (stage_proto / "policy").mkdir()
+    for fn in ("smard_pr_gate.rego", "smard_pr_bundle_2020_12.schema.json", "capabilities.hermetic.json"):
+        shutil.copy2(PROTOCOL_DIR / "policy" / fn, stage_proto / "policy" / fn)
+        (stage_proto / "policy" / fn).chmod(0o600)
+
+    staged_script = stage_proto / "Sign-SmardDeterministicProtocol.ps1"
+    staged_receipt = stage_proto / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
+    orig_bytes = staged_receipt.read_bytes()
+
+    # 1. Invalid UTF-8 byte `0xff` -> `-VerifyOnly` MUST fail closed
+    staged_receipt.write_bytes(orig_bytes + b"\n\xff\n")
+    p_bad_utf8 = subprocess.run(
+        [pwsh, "-NoProfile", "-File", str(staged_script), "-VerifyOnly"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    assert p_bad_utf8.returncode != 0
+
+    # 2. Hidden HTML comment containing `**State:** approved` -> `-VerifyOnly` MUST fail closed
+    staged_receipt.write_bytes(orig_bytes + b"\n<!-- **State:** approved -->\n")
+    p_comment = subprocess.run(
+        [pwsh, "-NoProfile", "-File", str(staged_script), "-VerifyOnly"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    assert p_comment.returncode != 0
+
+    # 3. Duplicate `**State:** awaiting response` line -> `-VerifyOnly` MUST fail closed
+    staged_receipt.write_bytes(orig_bytes + b"\n**State:** awaiting response\n")
+    p_dup = subprocess.run(
+        [pwsh, "-NoProfile", "-File", str(staged_script), "-VerifyOnly"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    assert p_dup.returncode != 0
+    _ = script_src

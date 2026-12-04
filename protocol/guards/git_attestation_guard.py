@@ -1,30 +1,33 @@
 """
 Multi-Parent Git SSH Ed25519 Attestation & NTFS Path Governance Guard (protocol/guards/git_attestation_guard.py).
 
-Fixes all C07 & Leader-1 adversarial findings:
-1. Covers `*.cedar`, `*.cedarschema`, `.gitattributes`, `**/.gitattributes`, `.gitmodules`, `**/.gitmodules`,
-   `capabilities.hermetic.json`, `**/capabilities.hermetic.json`, `CODEOWNERS` (plus exact Linux casing
-   check on `.github/CODEOWNERS` / `docs/CODEOWNERS`), `protocol/**`, `.github/workflows/**`,
-   `REQUIREMENT-ZERO.MD`, and `PREFLIGHT-ADR.md`.
-2. Sovereign governance floor is non-disableable.
-3. Unifies NTFS `$UpCase` (Greek `Σ/ς -> σ`, Turkish `İ -> i`), BiDi, and homoglyph canonicalization
-   across path rules AND multi-parent lookup helpers.
-4. Cross-checks leaf entries (`100644`, `120000`, `160000`) against directory prefixes in every commit
-   tree (`src/linkdir` vs `src/LINKDIR/payload.py`, CVE-2021-21300 / CVE-2024-32002 class), inspects
-   raw unstripped symlink blobs, blocks symlinks targeting subtrees containing protected files, and
-   blocks orphan/unsafe `160000` gitlinks.
-5. Eliminates the `len(sig_raw) == 64` zero-byte DSSE bypass by delegating directly to
-   `verify_attestation.verify_dsse_ci_test_attestation` (pure `cryptography` Ed25519 verification).
+Remediated guarantees (C07 + A7 Ed25519-only enforcement):
+1. Enforces `ssh-ed25519` exclusively in BOTH `allowed_signers` (`validate_ed25519_allowed_signers`,
+   verifying 51-byte wire pubkey blobs and rejecting `ssh-rsa`, `ecdsa-*`, `sk-*`, and `cert-authority`)
+   AND every commit's embedded `gpgsig` OpenSSH `SSHSIG` v1 envelope (`_verify_commit_sshsig_envelope_ed25519`,
+   verifying 51-byte `ssh-ed25519` pubkey wire prefix and 83-byte `ssh-ed25519` signature wire prefix,
+   plus `Good "git" signature for <principal> with ED25519 key ` from `git verify-commit --raw`).
+2. Covers `*.cedar`, `*.cedarschema`, `.gitattributes`, `**/.gitattributes`, `.gitmodules`, `**/.gitmodules`,
+   `capabilities.hermetic.json`, `**/capabilities.hermetic.json`, `CODEOWNERS` (with exact Linux casing
+   checks on `.github/CODEOWNERS` / `docs/CODEOWNERS`), `protocol/**`, `.github/workflows/**`,
+   `.github/actions/**`, `REQUIREMENT-ZERO.md`, and `PREFLIGHT-ADR.md`.
+3. Non-disableable sovereign governance floor (`deny-wins` over any delegated rule).
+4. Cross-checks leaf entries (`100644`, `100755`, `120000`, `160000`) against directory prefixes in every
+   commit tree (`src/linkdir` vs `src/LINKDIR/payload.py`, CVE-2021-21300 / CVE-2024-32002 class),
+   inspects raw unstripped symlink blobs, blocks symlinks targeting protected subtrees, and blocks
+   orphan/unsafe `160000` gitlinks.
+5. Delegates optional CI receipt verification to `verify_attestation.verify_dsse_ci_test_attestation`.
 """
 from __future__ import annotations
 
+import base64
+from dataclasses import dataclass, field
 import fnmatch
 import pathlib
+import struct
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass, field
-from typing import Any
 
 PROTOCOL_DIR = pathlib.Path(__file__).resolve().parent.parent
 if str(PROTOCOL_DIR) not in sys.path:
@@ -32,6 +35,12 @@ if str(PROTOCOL_DIR) not in sys.path:
 
 import smard_gatekeeper as gk  # noqa: E402
 import verify_attestation as va  # noqa: E402
+
+ALLOWED_SSH_KEY_TYPE = "ssh-ed25519"
+_ED25519_PUBKEY_WIRE_PREFIX = b"\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20"
+_ED25519_PUBKEY_WIRE_LEN = 51
+_ED25519_SIG_WIRE_PREFIX = b"\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x40"
+_ED25519_SIG_WIRE_LEN = 83
 
 SOVEREIGN_PROTECTED_PATTERNS: tuple[str, ...] = (
     "protocol/**",
@@ -167,13 +176,11 @@ def authorize_path_for_principal(raw_path: str, principal: str, policy: GuardPol
     if issues:
         return False, issues
 
-    # Non-disableable sovereign governance floor (deny-wins over any delegated rule!)
     if is_sovereign_governance_path(canon):
         if principal in policy.sovereign_principals:
             return True, []
         return False, [f"ERR_UNAUTHORIZED_PATH_MODIFICATION:SOVEREIGN_GOVERNANCE_FLOOR_DENY:{raw_path}"]
 
-    # Most-specific matching delegated rule (deny-wins on tie)
     matched: list[tuple[tuple[int, int], PathRule]] = []
     for rule in policy.delegated_rules:
         if _matches_glob(canon, rule.pattern):
@@ -192,6 +199,177 @@ def authorize_path_for_principal(raw_path: str, principal: str, policy: GuardPol
     return False, [f"ERR_UNAUTHORIZED_PATH_MODIFICATION:RULE_DENY:{raw_path}"]
 
 
+def _tokenize_allowed_signers_line(line: str) -> list[str] | None:
+    tokens: list[str] = []
+    buf: list[str] = []
+    in_quotes = False
+    escape = False
+    for ch in line:
+        if escape:
+            buf.append(ch)
+            escape = False
+            continue
+        if ch == "\\" and in_quotes:
+            buf.append(ch)
+            escape = True
+            continue
+        if ch == '"':
+            in_quotes = not in_quotes
+            buf.append(ch)
+            continue
+        if ch.isspace() and not in_quotes:
+            if buf:
+                tokens.append("".join(buf))
+                buf = []
+            continue
+        buf.append(ch)
+    if in_quotes or escape:
+        return None
+    if buf:
+        tokens.append("".join(buf))
+    return tokens
+
+
+def _is_ssh_options_token(tok: str) -> tuple[bool, bool]:
+    """Return `(is_options_token, has_disallowed_cert_authority)`."""
+    parts: list[str] = []
+    cur: list[str] = []
+    in_q = False
+    for ch in tok:
+        if ch == '"':
+            in_q = not in_q
+            cur.append(ch)
+        elif ch == "," and not in_q:
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    parts.append("".join(cur))
+    if not parts or any(not p for p in parts):
+        return False, False
+    has_ca = False
+    for p in parts:
+        low = p.lower()
+        if low == "cert-authority":
+            has_ca = True
+        elif low.startswith(("namespaces=", "valid-after=", "valid-before=")):
+            continue
+        else:
+            return False, False
+    return True, has_ca
+
+
+def validate_ed25519_allowed_signers(allowed_signers_content: str) -> tuple[bool, str]:
+    """Ensure every signer entry in `allowed_signers_content` uses `ssh-ed25519` exclusively."""
+    valid_entries = 0
+    for lineno, raw_line in enumerate(allowed_signers_content.splitlines(), start=1):
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        tokens = _tokenize_allowed_signers_line(stripped)
+        if tokens is None or len(tokens) < 3:
+            return False, f"ERR_MALFORMED_ALLOWED_SIGNERS_LINE:{lineno}"
+        is_opt, has_ca = _is_ssh_options_token(tokens[1])
+        if is_opt:
+            if has_ca:
+                return False, f"ERR_DISALLOWED_SSH_CERT_AUTHORITY:{lineno}"
+            if len(tokens) < 4:
+                return False, f"ERR_MALFORMED_ALLOWED_SIGNERS_LINE:{lineno}"
+            key_type, key_b64 = tokens[2], tokens[3]
+        else:
+            key_type, key_b64 = tokens[1], tokens[2]
+
+        if key_type != ALLOWED_SSH_KEY_TYPE:
+            return False, f"ERR_DISALLOWED_SSH_KEY_TYPE:{key_type}"
+
+        try:
+            key_raw = base64.b64decode(key_b64, validate=True)
+        except Exception:
+            return False, f"ERR_INVALID_SSH_ED25519_KEY_BLOB:{lineno}"
+        if len(key_raw) != _ED25519_PUBKEY_WIRE_LEN or not key_raw.startswith(_ED25519_PUBKEY_WIRE_PREFIX):
+            return False, f"ERR_INVALID_SSH_ED25519_KEY_BLOB:{lineno}"
+        valid_entries += 1
+
+    if valid_entries == 0:
+        return False, "ERR_ALLOWED_SIGNERS_EMPTY"
+    return True, ""
+
+
+def _read_ssh_wire_string(buf: bytes, offset: int) -> tuple[bytes, int] | None:
+    if offset + 4 > len(buf):
+        return None
+    (slen,) = struct.unpack(">I", buf[offset : offset + 4])
+    end = offset + 4 + slen
+    if end > len(buf):
+        return None
+    return buf[offset + 4 : end], end
+
+
+def _verify_commit_sshsig_envelope_ed25519(repo: pathlib.Path, commit_sha: str) -> tuple[bool, str]:
+    """Verify the commit's embedded `gpgsig` OpenSSH `SSHSIG` envelope uses `ssh-ed25519` exclusively."""
+    p_cat = _git_bytes(repo, "cat-file", "commit", commit_sha)
+    if p_cat.returncode != 0:
+        return False, f"ERR_COMMIT_SIGNATURE_INVALID:UNREADABLE_COMMIT:{commit_sha}"
+    header_bytes = p_cat.stdout.split(b"\n\n", 1)[0]
+    header_lines = header_bytes.decode("utf-8", errors="replace").splitlines()
+
+    in_sig = False
+    b64_chunks: list[str] = []
+    found_sig = False
+    for hl in header_lines:
+        if hl.startswith("gpgsig -----BEGIN SSH SIGNATURE-----"):
+            in_sig = True
+            found_sig = True
+            continue
+        if in_sig:
+            clean = hl[1:] if hl.startswith(" ") else hl
+            if clean.strip() == "-----END SSH SIGNATURE-----":
+                in_sig = False
+                break
+            b64_chunks.append(clean.strip())
+
+    if not found_sig or in_sig or not b64_chunks:
+        return False, f"ERR_COMMIT_SIGNATURE_INVALID:UNSIGNED_OR_UNTRUSTED_COMMIT:{commit_sha}"
+
+    try:
+        raw_sig = base64.b64decode("".join(b64_chunks), validate=True)
+    except Exception:
+        return False, f"ERR_COMMIT_SIGNATURE_INVALID:MALFORMED_SSHSIG_ARMOR:{commit_sha}"
+
+    if len(raw_sig) < 10 or raw_sig[:6] != b"SSHSIG":
+        return False, f"ERR_COMMIT_SIGNATURE_INVALID:INVALID_SSHSIG_MAGIC:{commit_sha}"
+    (sig_ver,) = struct.unpack(">I", raw_sig[6:10])
+    if sig_ver != 1:
+        return False, f"ERR_COMMIT_SIGNATURE_INVALID:UNSUPPORTED_SSHSIG_VERSION:{sig_ver}:{commit_sha}"
+
+    pub_res = _read_ssh_wire_string(raw_sig, 10)
+    if pub_res is None:
+        return False, f"ERR_COMMIT_SIGNATURE_INVALID:TRUNCATED_SSHSIG:{commit_sha}"
+    pub_blob, pos = pub_res
+    pub_kt_res = _read_ssh_wire_string(pub_blob, 0)
+    if pub_kt_res is None:
+        return False, f"ERR_COMMIT_SIGNATURE_INVALID:INVALID_SSHSIG_PUBKEY:{commit_sha}"
+    pub_kt = pub_kt_res[0].decode("ascii", errors="replace")
+    if pub_kt != ALLOWED_SSH_KEY_TYPE or len(pub_blob) != _ED25519_PUBKEY_WIRE_LEN or not pub_blob.startswith(_ED25519_PUBKEY_WIRE_PREFIX):
+        return False, f"ERR_COMMIT_SIGNATURE_INVALID:NON_ED25519_SSH_SIGNATURE:{pub_kt}:{commit_sha}"
+
+    for _ in range(3):
+        step = _read_ssh_wire_string(raw_sig, pos)
+        if step is None:
+            return False, f"ERR_COMMIT_SIGNATURE_INVALID:TRUNCATED_SSHSIG:{commit_sha}"
+        _, pos = step
+    sig_res = _read_ssh_wire_string(raw_sig, pos)
+    if sig_res is None or pos + 4 + len(sig_res[0]) != len(raw_sig):
+        return False, f"ERR_COMMIT_SIGNATURE_INVALID:INVALID_SSHSIG_BLOB:{commit_sha}"
+    sig_blob = sig_res[0]
+    sig_kt_res = _read_ssh_wire_string(sig_blob, 0)
+    sig_kt = sig_kt_res[0].decode("ascii", errors="replace") if sig_kt_res else "unknown"
+    if sig_kt != ALLOWED_SSH_KEY_TYPE or len(sig_blob) != _ED25519_SIG_WIRE_LEN or not sig_blob.startswith(_ED25519_SIG_WIRE_PREFIX):
+        return False, f"ERR_COMMIT_SIGNATURE_INVALID:NON_ED25519_SSH_SIGNATURE:{sig_kt}:{commit_sha}"
+
+    return True, ""
+
+
 def verify_commit_ssh_signature(
     repo: pathlib.Path,
     commit_sha: str,
@@ -199,13 +377,20 @@ def verify_commit_ssh_signature(
 ) -> tuple[bool, str, str]:
     """
     Verify native Git SSH Ed25519 commit signature against `allowed_signers_content`
-    and extract the matched signer principal.
+    (enforcing `ssh-ed25519` keys exclusively) and extract the matched signer principal.
     """
+    signers_ok, signers_err = validate_ed25519_allowed_signers(allowed_signers_content)
+    if not signers_ok:
+        return False, "", f"ERR_COMMIT_SIGNATURE_INVALID:{signers_err}:{commit_sha}"
+
+    env_ok, env_err = _verify_commit_sshsig_envelope_ed25519(repo, commit_sha)
+    if not env_ok:
+        return False, "", env_err
+
     with tempfile.TemporaryDirectory(prefix="smard_git_sig_") as td:
         signers_file = pathlib.Path(td) / "allowed_signers"
         signers_file.write_text(allowed_signers_content, encoding="utf-8")
 
-        # Use git verify-commit --raw with pinned gpg.ssh.allowedSignersFile
         proc = subprocess.run(
             [
                 "git", "-C", str(repo),
@@ -215,21 +400,18 @@ def verify_commit_ssh_signature(
             ],
             capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
         )
-        combined = (proc.stdout + "\n" + proc.stderr)
+        combined = proc.stdout + "\n" + proc.stderr
         if proc.returncode != 0:
             return False, "", f"ERR_COMMIT_SIGNATURE_INVALID:UNSIGNED_OR_UNTRUSTED_COMMIT:{commit_sha}"
 
         for line in combined.splitlines():
-            # Format: [GNUPG:] GOODSIG <principal> ... or Good "git" signature for <principal> with ED25519 key ...
-            if line.startswith("[GNUPG:] GOODSIG "):
-                principal = line.split("[GNUPG:] GOODSIG ", 1)[1].strip().split()[0]
-                return True, principal, ""
-            if 'Good "git" signature for ' in line:
+            if 'Good "git" signature for ' in line and " with ED25519 key " in line:
                 after = line.split('Good "git" signature for ', 1)[1]
-                principal = after.split(" with ", 1)[0].strip()
-                return True, principal, ""
+                principal = after.split(" with ED25519 key ", 1)[0].strip()
+                if principal:
+                    return True, principal, ""
 
-        return False, "", f"ERR_COMMIT_SIGNATURE_INVALID:MISSING_GOODSIG_PRINCIPAL:{commit_sha}"
+        return False, "", f"ERR_COMMIT_SIGNATURE_INVALID:MISSING_ED25519_GOODSIG_PRINCIPAL:{commit_sha}"
 
 
 def _audit_tree_entries(
@@ -238,20 +420,13 @@ def _audit_tree_entries(
     principal: str,
     policy: GuardPolicy,
 ) -> tuple[dict[str, tuple[str, str, str]], list[str]]:
-    """
-    Inspect every entry in `commit_sha`'s tree:
-    - Cross-checks leaf paths against directory prefixes (`src/linkdir` vs `src/LINKDIR/payload.py`).
-    - Inspects raw unstripped `120000` symlink blobs and blocks non-sovereign symlinks, control chars,
-      chained symlinks, and directory symlinks whose target subtree contains protected governance files.
-    - Blocks non-sovereign or orphan `160000` gitlinks lacking `.gitmodules`.
-    """
     violations: list[str] = []
     p_ls = _git_bytes(repo, "ls-tree", "-r", "-z", commit_sha)
     if p_ls.returncode != 0:
         return {}, [f"ERR_GIT_LS_TREE_FAILED:{commit_sha}"]
 
-    canon_leaves: dict[str, tuple[str, str, str]] = {}  # canon_path -> (raw_path, mode, oid)
-    canon_dirs: dict[str, str] = {}  # canon_dir_prefix -> raw_example
+    canon_leaves: dict[str, tuple[str, str, str]] = {}
+    canon_dirs: dict[str, str] = {}
 
     raw_records: list[tuple[str, str, str]] = []
     for rec in p_ls.stdout.split(b"\x00"):
@@ -273,10 +448,8 @@ def _audit_tree_entries(
         if not canon:
             continue
 
-        # Leaf-vs-Leaf case collision
         if canon in canon_leaves and canon_leaves[canon][0] != raw_path:
             violations.append(f"ERR_NTFS_CASE_COLLISION_IN_TREE:{commit_sha}:{raw_path}!={canon_leaves[canon][0]}")
-        # Leaf-vs-Directory prefix collision (CVE-2021-21300 / CVE-2024-32002 class!)
         if canon in canon_dirs:
             violations.append(f"ERR_NTFS_FILE_DIR_COLLISION_IN_TREE:{commit_sha}:{raw_path}_vs_dir_{canon_dirs[canon]}")
 
@@ -291,7 +464,6 @@ def _audit_tree_entries(
 
         canon_leaves[canon] = (raw_path, mode, oid)
 
-    # Special-mode checks (`120000` symlinks and `160000` gitlinks)
     has_gitmodules = ".gitmodules" in canon_leaves
     gitmodules_txt = ""
     if has_gitmodules:
@@ -318,7 +490,6 @@ def _audit_tree_entries(
             except UnicodeDecodeError:
                 violations.append(f"ERR_NON_UTF8_SYMLINK_TARGET:{commit_sha}:{raw_path}")
                 continue
-            # Resolve relative symlink target inside repo POSIX namespace without stripping whitespace
             parent_parts = canon.split("/")[:-1]
             resolved_parts = list(parent_parts)
             escaped = False
@@ -340,7 +511,6 @@ def _audit_tree_entries(
                 violations.append(f"ERR_ESCAPING_OR_INVALID_SYMLINK_120000:{commit_sha}:{raw_path}->{target_str!r}")
                 continue
             target_canon = "/".join(resolved_parts)
-            # Block chained symlinks and symlinks pointing to (or ancestor of) any protected governance file!
             if target_canon in canon_leaves and canon_leaves[target_canon][1] == "120000":
                 violations.append(f"ERR_CHAINED_SYMLINK_120000:{commit_sha}:{raw_path}->{target_canon}")
             if is_sovereign_governance_path(target_canon) or any(
@@ -394,6 +564,10 @@ def audit_commit_range(
     if not commits:
         return GuardAuditResult(False, 1, [], ["ERR_EMPTY_COMMIT_RANGE"])
 
+    signers_ok, signers_err = validate_ed25519_allowed_signers(allowed_signers_content)
+    if not signers_ok:
+        return GuardAuditResult(False, 1, commits, [f"ERR_COMMIT_SIGNATURE_INVALID:{signers_err}"])
+
     tip_principal = ""
     for c_sha in commits:
         sig_ok, principal, sig_err = verify_commit_ssh_signature(repo, c_sha, allowed_signers_content)
@@ -403,23 +577,19 @@ def audit_commit_range(
         if c_sha == head_sha:
             tip_principal = principal
 
-        # Inspect tree collisions & special modes using Unified Canonicalizer
-        c_leaves, tree_viols = _audit_tree_entries(repo, c_sha, principal, eff_policy)
+        _c_leaves, tree_viols = _audit_tree_entries(repo, c_sha, principal, eff_policy)
         violations.extend(tree_viols)
 
-        # Inspect diff against EVERY parent (blocks multi-parent / evil-merge rollback smuggling!)
         p_parents = _git_text(repo, "rev-list", "--parents", "-n", "1", c_sha)
         parts = p_parents.stdout.strip().split()
         parents = parts[1:]
         if not parents:
             p_dt = _git_bytes(repo, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-z", c_sha)
-            parent_list = [None]
             diff_outputs = [p_dt.stdout]
         else:
-            parent_list = parents
             diff_outputs = [
                 _git_bytes(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", "-z", p_sha, c_sha).stdout
-                for p_sha in parent_list
+                for p_sha in parents
             ]
 
         for diff_out in diff_outputs:
@@ -435,7 +605,6 @@ def audit_commit_range(
                 if not ok_p:
                     violations.extend(f"{c_sha}:{e}" for e in p_errs)
 
-    # Also enforce authorization over the net base..head diff for the tip signer unless a sovereign signed in range
     p_net = _git_bytes(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", "-z", base_sha, head_sha)
     if p_net.returncode == 0 and tip_principal:
         for path_b in p_net.stdout.split(b"\x00"):
@@ -444,7 +613,6 @@ def audit_commit_range(
             raw_p = path_b.decode("utf-8", errors="replace")
             canon, _ = canonicalize_git_path(raw_p)
             if canon and is_sovereign_governance_path(canon) and tip_principal not in eff_policy.sovereign_principals:
-                # Verify at least one sovereign commit explicitly authorized the exact blob at head_sha
                 head_blob = _git_bytes(repo, "rev-parse", f"{head_sha}:{raw_p}").stdout.strip()
                 sovereign_matched = False
                 for c_sha in commits:
@@ -457,7 +625,6 @@ def audit_commit_range(
                 if not sovereign_matched:
                     violations.append(f"ERR_NET_PROTECTED_DIFF_UNATTESTED_BY_SOVEREIGN:{raw_p}")
 
-    # Optional DSSE Witness CI receipt check (pure cryptography, fail-closed!)
     if dsse_receipt_bytes is not None:
         p_htree = _git_text(repo, "rev-parse", "--verify", f"{head_sha}^{{tree}}")
         head_tree_sha = p_htree.stdout.strip().lower()

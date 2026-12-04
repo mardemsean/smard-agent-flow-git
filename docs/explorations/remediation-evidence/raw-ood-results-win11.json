@@ -40,7 +40,7 @@
       "version": "ty 1.1.0 (bcbb5d295 2026-12-03)"
     }
   },
-  "duration_seconds": 8.343,
+  "duration_seconds": 12.336,
   "total_ood_probes": 10,
   "passed": 10,
   "probes": [
@@ -48,8 +48,8 @@
       "id": "OOD-01",
       "surface": "PowerShell 7 AST clean{} vs end{} block identity",
       "passed": true,
-      "clean_sha12": "f53eaf109034",
-      "end_sha12": "16c7e1d0ca6a",
+      "clean_sha12": "b0579d87bf99",
+      "end_sha12": "2adc42f61bd2",
       "comment_crlf_invariant": true
     },
     {
@@ -81,9 +81,10 @@
     },
     {
       "id": "OOD-06",
-      "surface": "Semantic merge queue (driver=weave) + **kwargs keyword-rename skew",
+      "surface": "Semantic merge queue (driver=weave) same-file 3-way merge + **kwargs keyword-rename skew",
       "passed": true,
-      "driver_used": "weave"
+      "driver_used": "weave",
+      "driver_invoked_on_samefile": true
     },
     {
       "id": "OOD-07",

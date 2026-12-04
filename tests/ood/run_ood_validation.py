@@ -96,7 +96,20 @@ def _base_valid_bundle() -> dict[str, Any]:
             "candidate_tree_sha40": "c" * 40,
             "policy_manifest_sha256": "d" * 64,
             "trusted_verifier_origin": "protected_base_branch",
-            "builder_identity": "smard_trusted_ci_collector_v1",
+            "builder_identity": "smard_trusted_ci_collector_v2",
+        },
+        "surface_collectors": {
+            "python_ast_and_layers": {"status": "executed_clean", "reason": "python_ast_and_layer_scan_passed"},
+            "untrusted_sinks": {"status": "executed_clean", "reason": "python_untrusted_sink_scan_passed"},
+            "powershell_ast_and_lock": {"status": "not_applicable", "reason": "surface_not_present_or_modified"},
+            "gha_workflows_and_actions": {"status": "not_applicable", "reason": "surface_not_present_or_modified"},
+            "dependency_lockfiles_osv": {"status": "not_applicable", "reason": "surface_not_present_or_modified"},
+            "contracts_openapi_ffi_schemas": {"status": "not_applicable", "reason": "surface_not_present_or_modified"},
+            "doc_derivation_bridge": {"status": "not_applicable", "reason": "surface_not_present_or_modified"},
+            "codeowners_governance": {"status": "executed_clean", "reason": "codeowners_ownership_verified"},
+            "worktree_self_containment": {"status": "executed_clean", "reason": "candidate_tree_self_contained"},
+            "trojan_unicode": {"status": "executed_clean", "reason": "candidate_tree_unicode_clean"},
+            "secrets_hygiene": {"status": "executed_clean", "reason": "candidate_tree_secrets_clean"},
         },
         "requires_ratification": False,
         "human_ratification": {
@@ -219,9 +232,9 @@ def run_ood_suite(
             check=True,
         )
         syms = json.loads(p_ps.stdout)["symbols"]
-        h_clean = syms["clean_blk.ps1::__top_level__"]["sha256"]
-        h_end = syms["end_blk.ps1::__top_level__"]["sha256"]
-        h_clean2 = syms["clean_comment.ps1::__top_level__"]["sha256"]
+        h_clean = syms["clean_blk.ps1::<script_top_level>"]["sha256"]
+        h_end = syms["end_blk.ps1::<script_top_level>"]["sha256"]
+        h_clean2 = syms["clean_comment.ps1::<script_top_level>"]["sha256"]
         assert h_clean != h_end and h_clean == h_clean2
         results.append(
             {
@@ -425,30 +438,61 @@ def run_ood_suite(
                 }
             )
 
-        # OOD-06: Speculative semantic merge queue (`weave` when available, else `ort`) + `**kwargs` keyword-rename skew
+        # OOD-06: Speculative semantic merge queue (`weave` 3-way entity merge when available, else `ort`) + `**kwargs` skew
         mq_repo = td / "ood06_mq"
         mq_repo.mkdir()
         subprocess.run(["git", "-C", str(mq_repo), "init", "-b", "main"], check=True, capture_output=True)
         subprocess.run(["git", "-C", str(mq_repo), "config", "core.autocrlf", "false"], check=True)
         subprocess.run(["git", "-C", str(mq_repo), "config", "user.email", "t@example.org"], check=True)
         subprocess.run(["git", "-C", str(mq_repo), "config", "user.name", "Tester"], check=True)
-        (mq_repo / "math_ops.py").write_bytes(b"def tax(price: float, pct: float = 0.1) -> float:\n    return price * pct\n")
+        base_math = (
+            b"def header_id() -> int:\n"
+            b"    return 1\n\n\n"
+            b"def spacer_a() -> int:\n"
+            b"    return 10\n\n\n"
+            b"def spacer_b() -> int:\n"
+            b"    return 20\n\n\n"
+            b"def tax(price: float, pct: float = 0.1) -> float:\n"
+            b"    return price * pct\n"
+        )
+        (mq_repo / "math_ops.py").write_bytes(base_math)
         (mq_repo / "test_math.py").write_bytes(b"from math_ops import tax\ndef test_tax():\n    assert round(tax(100.0), 2) == 10.0\n")
         subprocess.run(["git", "-C", str(mq_repo), "add", "."], check=True)
         subprocess.run(["git", "-C", str(mq_repo), "commit", "-m", "init"], check=True, capture_output=True)
 
         subprocess.run(["git", "-C", str(mq_repo), "checkout", "-b", "pr-a"], check=True, capture_output=True)
         (mq_repo / "math_ops.py").write_bytes(
-            b"def tax(price: float, rate: float = 0.1) -> float:\n    return price * rate\n\ndef double(x: int) -> int:\n    return x * 2\n"
+            b"def header_id() -> int:\n"
+            b"    return 1\n\n\n"
+            b"def spacer_a() -> int:\n"
+            b"    return 10\n\n\n"
+            b"def spacer_b() -> int:\n"
+            b"    return 20\n\n\n"
+            b"def tax(price: float, rate: float = 0.1) -> float:\n"
+            b"    return price * rate\n\n\n"
+            b"def double(x: int) -> int:\n"
+            b"    return x * 2\n"
         )
         subprocess.run(["git", "-C", str(mq_repo), "add", "."], check=True)
         subprocess.run(["git", "-C", str(mq_repo), "commit", "-m", "rename pct->rate"], check=True, capture_output=True)
 
         subprocess.run(["git", "-C", str(mq_repo), "checkout", "main"], check=True, capture_output=True)
-        subprocess.run(["git", "-C", str(mq_repo), "checkout", "-b", "pr-b-good"], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(mq_repo), "checkout", "-b", "pr-b-samefile"], check=True, capture_output=True)
+        (mq_repo / "math_ops.py").write_bytes(
+            b"def header_id() -> int:\n"
+            b"    return 2\n\n\n"
+            b"def triple(x: int) -> int:\n"
+            b"    return x * 3\n\n\n"
+            b"def spacer_a() -> int:\n"
+            b"    return 10\n\n\n"
+            b"def spacer_b() -> int:\n"
+            b"    return 20\n\n\n"
+            b"def tax(price: float, pct: float = 0.1) -> float:\n"
+            b"    return price * pct\n"
+        )
         (mq_repo / "extra.py").write_bytes(b"from math_ops import tax\ndef ok_call() -> float:\n    return tax(50.0)\n")
         subprocess.run(["git", "-C", str(mq_repo), "add", "."], check=True)
-        subprocess.run(["git", "-C", str(mq_repo), "commit", "-m", "good call"], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(mq_repo), "commit", "-m", "samefile header+triple and good call"], check=True, capture_output=True)
 
         subprocess.run(["git", "-C", str(mq_repo), "checkout", "main"], check=True, capture_output=True)
         subprocess.run(["git", "-C", str(mq_repo), "checkout", "-b", "pr-c-kwskew"], check=True, capture_output=True)
@@ -467,16 +511,22 @@ def run_ood_suite(
             driver_binary=resolved_weave if drv == "weave" else None,
         )
         d_a = wq.process_pr("pr-a")
-        d_b = wq.process_pr("pr-b-good")
+        d_b = wq.process_pr("pr-b-samefile")
         d_c = wq.process_pr("pr-c-kwskew")
         assert d_a.status == "PROMOTED" and d_b.status == "PROMOTED"
+        if drv == "weave":
+            assert d_b.driver_invoked is True and "math_ops.py" in d_b.driver_merged_paths
+            assert d_b.effective_merge_mechanism == "external_driver:weave" and d_b.merge_driver_used == "weave"
+        else:
+            assert d_b.driver_invoked is False and d_b.effective_merge_mechanism == "git_tree_ort"
         assert d_c.status == "SEMANTIC_AST_SKEW" and d_c.exit_code == 15
         results.append(
             {
                 "id": "OOD-06",
-                "surface": f"Semantic merge queue (driver={drv}) + **kwargs keyword-rename skew",
+                "surface": f"Semantic merge queue (driver={drv}) same-file 3-way merge + **kwargs keyword-rename skew",
                 "passed": True,
-                "driver_used": drv,
+                "driver_used": d_b.merge_driver_used,
+                "driver_invoked_on_samefile": d_b.driver_invoked,
             }
         )
 
@@ -627,8 +677,28 @@ def run_ood_suite(
                 big_blocked = True
             assert big_blocked is True
 
+            # Missing `mcp-session-id` on `tools/call` MUST return 401 before `initialize`
+            t_hdrs_nosid = mcp_gw.build_tenuo_mcp_headers(bw, "ping", {}, warrant_chain=ch)
+            r_nosid = httpx.post(
+                gw.mcp_url,
+                headers={"Authorization": f"Bearer {jwt_tok}", **t_hdrs_nosid},
+                json={"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "ping", "arguments": {}}},
+                trust_env=False,
+            )
+            assert r_nosid.status_code == 401
+
+            r_init = httpx.post(
+                gw.mcp_url,
+                headers={"Authorization": f"Bearer {jwt_tok}"},
+                json={"jsonrpc": "2.0", "id": 11, "method": "initialize", "params": {}},
+                trust_env=False,
+            )
+            assert r_init.status_code == 200
+            sid = r_init.headers["mcp-session-id"]
+
             bad_ping_hdrs = {
                 "Authorization": f"Bearer {jwt_tok}",
+                "mcp-session-id": sid,
                 **mcp_gw.build_tenuo_mcp_headers(bw, "ping", {"extra": 1}, warrant_chain=ch),
             }
             r_bping = httpx.post(
@@ -643,7 +713,7 @@ def run_ood_suite(
             meta_tenuo = {"warrant": t_hdrs["X-Tenuo-Warrant"], "signature": t_hdrs["X-Tenuo-PoP"]}
             r_meta = httpx.post(
                 gw.mcp_url,
-                headers={"Authorization": f"Bearer {jwt_tok}"},
+                headers={"Authorization": f"Bearer {jwt_tok}", "mcp-session-id": sid},
                 json={
                     "jsonrpc": "2.0",
                     "id": 2,

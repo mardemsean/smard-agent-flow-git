@@ -1,53 +1,60 @@
 r"""
-Deterministic End-to-End MCP/HTTP Gateway + Tenuo Warrant PoP + NTFS Realpath Jail + Pinned SSRF
+Deterministic End-to-End MCP/HTTP Gateway + Tenuo Warrant PoP + Handle-Bound NTFS/POSIX Jail + Pinned SSRF
 (protocol/guards/mcp_tenuo_gateway.py).
 
-Fixes all C11, R11, and Leader-2 adversarial findings:
-1. Self-contained ratified dependencies (`tenuo==0.3.9`, `ssrfguard==0.4.1`, `pathvalidate==3.3.1`,
-   `path-jail==0.4.1`, `pyjwt==2.15.1`, `httpx==0.29.0`; zero legacy `url_jail` import).
-2. Hardened Windows 11 NTFS Realpath Jail (`NtfsRealpathJailV3`):
-   - Strips `\\?\` and `\\?\UNC\` on both jail root and resolved targets (>250-char paths work with 0 FP).
-   - Walks every prefix segment rejecting `os.path.isjunction(cursor) or cursor.is_symlink()`.
-   - Rejects `:`, NFKC `U+FF1A`, leading/trailing spaces, trailing dots, `os.path.isreserved`, `CONIN$`,
-     `CONOUT$`, `CLOCK$`, nested `$Mft`/`$BitMap`, `{ABCDE~1` 8.3 regex (`{}%~` included), AND checks
-     post-`realpath` segment-rename parity so ANY kernel-resolved 8.3 shortname (`PR4F2A~1`, `{ABCDE~1`)
-     is deterministically blocked!
-   - Normalizes Greek `Σ/ς -> σ` and Turkish `İ -> i` matching NTFS `$UpCase`.
-3. Fail-closed Socket-Pinned Anti-SSRF (`PinnedSsrfClientV3`):
-   - Rejects `allowed_hosts=[]` at construction (`ValueError`).
-   - Zero `resolve_dns=False` toggle and zero `127.0.0.1/32` backdoors in production defaults.
-   - Hop-by-hop manual redirect validation (`follow_redirects=False` per socket hop, validating every
-     `Location:` target BEFORE issuing TCP connect) backed by `ssrfguard.httpx.SafeTransport`.
-4. End-to-End Authenticated MCP Gateway (`DeterministicMcpGatewayEngineV3` + `LiveMcpGatewayServerV3`):
-   - Enforces `MAX_RPC_BYTES = 1_048_576`, `strict_loads_json_bytes`, and bounded session TTL/eviction.
-   - Binds ES256 session JWT `cnf.tenuo_holder_pub_hex` + `mcp-session-id` to mandatory per-call
-     Tenuo `BoundWarrant` (`X-Tenuo-Warrant` + `X-Tenuo-PoP` HTTP headers OR `params._meta` for
-     `AgentGateway v1.8.1` stdio bridging).
-   - Enforces explicit per-tool parameter allowlists (blocking extra args even on zero-arg tools like `ping`),
-     includes `content=Wildcard()` on `write_file`, and pre-normalizes `constraint_args` prior to
-     `tenuo.enforce_tool_call(..., verify_mode="verify", verify_replay=True, nonce_store=...)` to
-     eliminate split-brain Ed25519 receipts.
+Remediated guarantees (C11 / R11 + PR #7 Section 4 Gateway Residuals):
+1. Mandatory `mcp-session-id` Enforcement (`C11a`):
+   - `DeterministicMcpGatewayEngineV3(..., require_session: bool = True)` requires `initialize`
+     followed by a bound, non-expired `mcp-session-id` header on every non-`initialize` HTTP request
+     (`401` on omission, expiration, or `sub`/`tenuo_holder_pub_hex` mismatch).
+2. Warrant-Before-DNS Ordering & Hop-by-Hop Redirect Authorization (`C11b` & `C11c`):
+   - Splits pure no-I/O lexical URL validation (`validate_url_syntax_no_io`) from DNS resolution so
+     Tenuo Warrant + PoP verification ALWAYS runs BEFORE any DNS query or socket activity.
+   - Replaces `ssrfguard.httpx.Client` (whose `_build_redirect_request` broke all `3xx` responses under
+     `Policy(max_redirects=0)`) with `httpx.Client(transport=ssrfguard.httpx.SafeTransport(...),
+     follow_redirects=False, trust_env=False)` inside an explicit hop-by-hop loop that validates
+     every redirect `Location:` against `[*parent_chain, leaf_warrant]` (`warrant.why_denied`)
+     BEFORE DNS resolution or TCP connection on every hop (`follow_redirects=True -> 200`, `False -> 302`).
+3. Handle-Bound Zero-TOCTOU Filesystem Jail Without 1-to-Many Unicode Scope Conflation (`C11d`):
+   - Enforces strict NFC and NFKC normalization in `validate_ntfs_segments_v3` (rejecting compatibility
+     ligatures such as `\ufb01`, fullwidth characters, and NFD sequences) WITHOUT applying 1-to-many
+     `_ntfs_fold_segment` folding (`straße != strasse`, `ς != σ`, `İ != i`, `ſ != s`).
+   - On Windows (`os.name == "nt"`), opens every directory/file handle with `CreateFileW` +
+     `FILE_FLAG_OPEN_REPARSE_POINT`, inspects `BY_HANDLE_FILE_INFORMATION` (`!REPARSE_POINT`,
+     `nNumberOfLinks == 1` blocking hardlink escapes, matching `dwVolumeSerialNumber`), and checks
+     `GetFinalPathNameByHandleW` (`len(act_s) == len(inp_s)` blocking 8.3 shortname expansion);
+     writes open with `OPEN_ALWAYS` and `dwShareMode=0`, truncating ONLY after handle verification.
+   - On POSIX (`os.name != "nt"`), walks parent directories via `dir_fd` + `O_NOFOLLOW | O_DIRECTORY`
+     and opens leaf files with `O_NOFOLLOW` (without `O_TRUNC`), verifying `os.fstat(fd)` (`S_ISREG`,
+     `st_nlink == 1`, `st_dev == root_stat.st_dev`) BEFORE reading or `ftruncate(0)`.
+4. Bounded Receipt Drain/Acknowledge & Fail-Closed Receipt Verification (`C11e`):
+   - Calls `drain_receipts()` + `acknowledge_receipts(len(drained))` inside `self._lock`, asserts
+     `receipt_overflows == 0`, verifies `tenuo.verify_receipt` (`outcome == "allow"`, `action == tool_name`,
+     `signer_key == enforcer_pub_hex`), and removes all `"allow"` fallback paths.
 """
 from __future__ import annotations
 
 import base64
+from collections.abc import Callable, Collection, Sequence
+import ctypes
+from ctypes import wintypes
+from dataclasses import dataclass
 import hashlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import ipaddress
 import json
 import os
 import pathlib
+from pathlib import Path
 import re
+import stat
 import sys
 import threading
 import time
-import unicodedata
-import uuid
-from collections.abc import Collection, Sequence
-from dataclasses import dataclass
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from typing import Any
+import unicodedata
 from urllib.parse import urljoin, urlsplit
+import uuid
 
 import httpx
 import jwt
@@ -61,6 +68,9 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from tenuo.exceptions import ConfigurationError, TenuoError
 from tenuo.nonce import NonceStore
 from tenuo.receipts import collect_enforcement_receipt
+
+if os.name == "nt":
+    import msvcrt
 
 PROTOCOL_DIR = pathlib.Path(__file__).resolve().parent.parent
 if str(PROTOCOL_DIR) not in sys.path:
@@ -85,7 +95,7 @@ class GatewaySecurityError(PermissionError):
 
 
 class PathIsolationViolation(GatewaySecurityError):
-    """Raised when a path violates Windows 11 NTFS lexical or realpath containment."""
+    """Raised when a path violates lexical, handle-bound, hardlink, or reparse containment."""
 
 
 class SsrfIsolationViolation(GatewaySecurityError):
@@ -93,11 +103,11 @@ class SsrfIsolationViolation(GatewaySecurityError):
 
 
 class JwtAuthenticationViolation(GatewaySecurityError):
-    """Raised when session JWT is missing, malformed, expired, or unbound."""
+    """Raised when session JWT or `mcp-session-id` is missing, malformed, expired, or unbound."""
 
 
 class WarrantAuthorizationViolation(GatewaySecurityError):
-    """Raised when Tenuo Warrant / PoP is missing, unbound, replayed, or denied."""
+    """Raised when Tenuo Warrant, PoP, redirect hop constraint, or receipt verification fails."""
 
 
 NTFS_SHORTNAME_SEG_RE = re.compile(
@@ -115,6 +125,51 @@ NTFS_METADATA_STEM_RE = re.compile(
 PERCENT_ENCODED_TRAP_RE = re.compile(r"(?i)%(?:2e|2f|5c|00|3a|20|7e|25(?:2e|2f|5c|00|3a|20|7e))")
 UNICODE_SEPARATOR_HOMOGLYPH_RE = re.compile(r"[\uff0e\u3002\uff61\ufe52\uff0f\uff3c\u2024\u2025\u2026\u2044\u2215\uff1a]")
 
+if os.name == "nt":
+    _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+    GENERIC_READ = 0x80000000
+    GENERIC_WRITE = 0x40000000
+    FILE_READ_ATTRIBUTES = 0x0080
+    FILE_SHARE_READ = 0x00000001
+    FILE_SHARE_WRITE = 0x00000002
+    FILE_SHARE_DELETE = 0x00000004
+    OPEN_EXISTING = 3
+    OPEN_ALWAYS = 4
+    FILE_ATTRIBUTE_NORMAL = 0x00000080
+    FILE_ATTRIBUTE_DIRECTORY = 0x00000010
+    FILE_ATTRIBUTE_REPARSE_POINT = 0x00000400
+    FILE_FLAG_BACKUP_SEMANTICS = 0x02000000
+    FILE_FLAG_OPEN_REPARSE_POINT = 0x00200000
+    INVALID_HANDLE_VALUE = wintypes.HANDLE(-1).value
+    VOLUME_NAME_DOS = 0x0
+
+    class BY_HANDLE_FILE_INFORMATION(ctypes.Structure):
+        _fields_ = [
+            ("dwFileAttributes", wintypes.DWORD),
+            ("ftCreationTime", wintypes.FILETIME),
+            ("ftLastAccessTime", wintypes.FILETIME),
+            ("ftLastWriteTime", wintypes.FILETIME),
+            ("dwVolumeSerialNumber", wintypes.DWORD),
+            ("nFileSizeHigh", wintypes.DWORD),
+            ("nFileSizeLow", wintypes.DWORD),
+            ("nNumberOfLinks", wintypes.DWORD),
+            ("nFileIndexHigh", wintypes.DWORD),
+            ("nFileIndexLow", wintypes.DWORD),
+        ]
+
+    _kernel32.CreateFileW.argtypes = [
+        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+        wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE,
+    ]
+    _kernel32.CreateFileW.restype = wintypes.HANDLE
+    _kernel32.GetFileInformationByHandle.argtypes = [wintypes.HANDLE, ctypes.POINTER(BY_HANDLE_FILE_INFORMATION)]
+    _kernel32.GetFileInformationByHandle.restype = wintypes.BOOL
+    _kernel32.GetFinalPathNameByHandleW.argtypes = [wintypes.HANDLE, wintypes.LPWSTR, wintypes.DWORD, wintypes.DWORD]
+    _kernel32.GetFinalPathNameByHandleW.restype = wintypes.DWORD
+    _kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    _kernel32.CloseHandle.restype = wintypes.BOOL
+
 
 def strip_win32_verbatim_prefix(raw_path: str) -> str:
     if raw_path.startswith("\\\\?\\UNC\\"):
@@ -124,26 +179,30 @@ def strip_win32_verbatim_prefix(raw_path: str) -> str:
     return raw_path
 
 
-def _ntfs_fold_segment(seg: str) -> str:
-    return gk._fold_unicode_rego_compatible(seg)
-
-
 def _is_reserved_or_ntfs_meta_segment(seg: str) -> bool:
     nfkc = unicodedata.normalize("NFKC", seg)
     for variant in (seg, nfkc):
         if hasattr(os.path, "isreserved") and os.path.isreserved(variant):
             return True
-        stem = _ntfs_fold_segment(variant).split(".", 1)[0].strip(" .")
+        stem = gk._fold_unicode_rego_compatible(variant).split(".", 1)[0].strip(" .")
         if WIN32_RESERVED_STEM_RE.match(stem) or NTFS_METADATA_STEM_RE.match(stem):
             return True
     return False
 
 
 def validate_ntfs_segments_v3(candidate: str, *, allow_leading_slash: bool = False) -> list[str]:
+    """
+    Strict lexical & NFC/NFKC segment validator WITHOUT 1-to-many Unicode folding:
+    - Rejects non-NFC or non-NFKC strings (blocking ligatures like `U+FB01`, fullwidth chars, NFD).
+    - Preserves exact codepoints (`ß` vs `ss`, `ς` vs `σ`, `İ` vs `i`, `ſ` vs `s`) so Tenuo `Subpath`
+      never conflates distinct filesystem entries.
+    """
     if not isinstance(candidate, str) or not candidate or not candidate.strip():
         raise PathIsolationViolation("Empty or whitespace-only path rejected")
     if "\x00" in candidate or any(ord(ch) < 32 or ord(ch) == 0x7F for ch in candidate):
         raise PathIsolationViolation("Control character or NUL byte rejected")
+    if not unicodedata.is_normalized("NFC", candidate) or not unicodedata.is_normalized("NFKC", candidate):
+        raise PathIsolationViolation(f"Non-NFC/NFKC compatibility path rejected: {candidate!r}")
     if any(ch in '<>"|?*' for ch in candidate):
         raise PathIsolationViolation(f"Illegal Win32 wildcard/character in path: {candidate!r}")
     if candidate.startswith(("\\\\", "//", "\\??\\")):
@@ -167,19 +226,16 @@ def validate_ntfs_segments_v3(candidate: str, *, allow_leading_slash: bool = Fal
 
     segments = stripped.split("/")
     for seg in segments:
-        nfkc = unicodedata.normalize("NFKC", seg)
-        if seg in ("", ".", "..") or nfkc in ("", ".", ".."):
+        if seg in ("", ".", ".."):
             raise PathIsolationViolation(f"Traversal or empty segment rejected: {seg!r}")
-        if any(sep in nfkc for sep in ("/", "\\", ":")):
-            raise PathIsolationViolation(f"NFKC separator/colon smuggling rejected: {seg!r}")
-        if seg.startswith(" ") or seg.endswith((".", " ")) or nfkc.startswith(" ") or nfkc.endswith((".", " ")):
+        if seg.startswith(" ") or seg.endswith((".", " ")):
             raise PathIsolationViolation(f"Win32 leading/trailing dot or space rejected: {seg!r}")
         if _is_reserved_or_ntfs_meta_segment(seg):
             raise PathIsolationViolation(f"Win32 reserved device or NTFS metadata rejected: {seg!r}")
-        if NTFS_SHORTNAME_SEG_RE.match(seg) or NTFS_SHORTNAME_SEG_RE.match(nfkc):
+        if NTFS_SHORTNAME_SEG_RE.match(seg):
             raise PathIsolationViolation(f"NTFS 8.3 shortname alias rejected: {seg!r}")
         try:
-            pathvalidate.validate_filename(seg, platform="Windows", check_reserved=True)
+            pathvalidate.validate_filename(seg, platform="Windows", max_len=255, check_reserved=True)
         except pathvalidate.ValidationError as exc:
             raise PathIsolationViolation(f"pathvalidate rejected segment {seg!r}: {exc}") from exc
 
@@ -187,73 +243,434 @@ def validate_ntfs_segments_v3(candidate: str, *, allow_leading_slash: bool = Fal
 
 
 class NtfsRealpathJailV3:
-    """Windows 11 NTFS sandbox combining lexical hardening, pathvalidate, path_jail, and realpath 8.3 parity."""
+    """
+    Handle-bound cross-platform filesystem jail (`CreateFileW` + `FILE_FLAG_OPEN_REPARSE_POINT` on Windows;
+    `dir_fd` + `O_NOFOLLOW` on POSIX) blocking TOCTOU swaps, hardlinks (`nlink > 1`), non-regular files,
+    8.3 shortname expansion, and 1-to-many Unicode scope conflation.
+    """
 
     def __init__(self, root_dir: Path, *, allow_internal_reparse: bool = False) -> None:
+        if root_dir.is_symlink() or (hasattr(os.path, "isjunction") and os.path.isjunction(root_dir)):
+            raise ValueError(f"Jail root cannot be a symlink or junction: {root_dir}")
         real_root_str = strip_win32_verbatim_prefix(os.path.realpath(root_dir))
         self._root = Path(real_root_str)
         if not self._root.is_dir():
             raise ValueError(f"Jail root must be an existing directory: {self._root}")
-        self._root_cf = _ntfs_fold_segment(str(self._root).rstrip("\\/"))
-        self._jail = path_jail.Jail(str(self._root))
         self._allow_internal_reparse = allow_internal_reparse
+        self._jail = path_jail.Jail(str(self._root))
+        self._root_stat = os.stat(self._root)
+
+        probe_name = f".smard_case_probe_{uuid.uuid4().hex[:8]}_a"
+        probe_lo = self._root / probe_name
+        probe_hi = self._root / probe_name.upper()
+        try:
+            probe_lo.write_bytes(b"")
+            try:
+                self.fs_case_sensitive = not (probe_hi.exists() and os.path.samefile(probe_lo, probe_hi))
+            finally:
+                probe_lo.unlink(missing_ok=True)
+        except OSError:
+            self.fs_case_sensitive = os.name != "nt"
+
+        if os.name == "nt":
+            h_root, info_root, final_root = self._win32_open_and_inspect(
+                self._root,
+                access=FILE_READ_ATTRIBUTES,
+                share=FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                disposition=OPEN_EXISTING,
+                flags=FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                expect_dir=True,
+            )
+            _kernel32.CloseHandle(h_root)
+            self._root = Path(final_root)
+            self._root_vol_serial = info_root.dwVolumeSerialNumber
+            self._root_prefix = str(self._root).rstrip("\\/")
 
     @property
     def root(self) -> Path:
         return self._root
 
-    def _assert_within_root(self, candidate_path: Path, raw_input: str) -> Path:
-        real_str = strip_win32_verbatim_prefix(os.path.realpath(candidate_path))
-        real_cf = _ntfs_fold_segment(real_str.rstrip("\\/"))
-        if real_cf != self._root_cf and not real_cf.startswith(self._root_cf + os.sep):
-            raise PathIsolationViolation(
-                f"Reparse point / realpath escapes jail root ({raw_input!r} -> {Path(real_str).name!r})"
-            )
-        if os.path.commonpath([self._root_cf, real_cf]) != self._root_cf:
-            raise PathIsolationViolation(f"Canonical path outside jail root: {raw_input!r}")
-        return Path(real_str)
+    def _win32_open_and_inspect(
+        self,
+        target: Path,
+        *,
+        access: int,
+        share: int,
+        disposition: int,
+        flags: int,
+        expect_dir: bool,
+    ) -> tuple[int, Any, str]:
+        verbatim = "\\\\?\\" + str(target) if not str(target).startswith("\\\\?\\") else str(target)
+        h = _kernel32.CreateFileW(verbatim, access, share, None, disposition, flags, None)
+        if h == INVALID_HANDLE_VALUE or h is None:
+            err = ctypes.get_last_error()
+            raise FileNotFoundError(err, f"CreateFileW failed (winerr={err})", str(target))
+        try:
+            info = BY_HANDLE_FILE_INFORMATION()
+            if not _kernel32.GetFileInformationByHandle(h, ctypes.byref(info)):
+                raise PathIsolationViolation("GetFileInformationByHandle failed")
+            if not self._allow_internal_reparse and (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT):
+                raise PathIsolationViolation(f"NTFS reparse point (junction/symlink) rejected on handle: {target.name!r}")
+            is_dir = bool(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            if expect_dir and not is_dir:
+                raise PathIsolationViolation(f"Expected directory handle, got non-directory: {target.name!r}")
+            if not expect_dir and is_dir:
+                raise PathIsolationViolation(f"Expected regular file handle, got directory: {target.name!r}")
+            if not expect_dir and info.nNumberOfLinks > 1:
+                raise PathIsolationViolation(
+                    f"Hardlinked file rejected (nNumberOfLinks={info.nNumberOfLinks}): {target.name!r}"
+                )
+            buf = ctypes.create_unicode_buffer(4096)
+            n = _kernel32.GetFinalPathNameByHandleW(h, buf, 4096, VOLUME_NAME_DOS)
+            if n == 0 or n >= 4096:
+                raise PathIsolationViolation("GetFinalPathNameByHandleW failed or exceeded buffer")
+            final_str = strip_win32_verbatim_prefix(buf.value)
+            return h, info, final_str
+        except BaseException:
+            _kernel32.CloseHandle(h)
+            raise
+
+    def _verify_win32_final_path_and_segments(self, final_str: str, info: Any, input_segments: Sequence[str]) -> list[str]:
+        if info.dwVolumeSerialNumber != self._root_vol_serial:
+            raise PathIsolationViolation("Cross-volume mount escape rejected")
+        if final_str != self._root_prefix and not final_str.startswith(self._root_prefix + "\\"):
+            raise PathIsolationViolation(f"Handle final path escaped jail root: {final_str!r}")
+        rel = final_str[len(self._root_prefix) :].lstrip("\\")
+        actual_segs = rel.split("\\") if rel else []
+        if len(actual_segs) != len(input_segments):
+            raise PathIsolationViolation("Segment depth mismatch after handle resolution")
+        for inp_s, act_s in zip(input_segments, actual_segs):
+            if NTFS_SHORTNAME_SEG_RE.match(act_s) or _is_reserved_or_ntfs_meta_segment(act_s):
+                raise PathIsolationViolation(f"Resolved shortname or reserved segment rejected: {act_s!r}")
+            if len(act_s) != len(inp_s):
+                raise PathIsolationViolation(f"Kernel alias / 8.3 shortname expansion mismatch: {inp_s!r} -> {act_s!r}")
+            if self.fs_case_sensitive and act_s != inp_s:
+                raise PathIsolationViolation(f"Case mismatch on case-sensitive filesystem: {inp_s!r} != {act_s!r}")
+        return actual_segs
+
+    def _posix_walk_parent_fd(self, segments: Sequence[str], *, create_missing: bool) -> int:
+        o_dir = getattr(os, "O_DIRECTORY", 0)
+        o_nofollow = getattr(os, "O_NOFOLLOW", 0)
+        cur_fd = os.open(self._root, os.O_RDONLY | o_dir | o_nofollow)
+        try:
+            st_root = os.fstat(cur_fd)
+            if st_root.st_dev != self._root_stat.st_dev or st_root.st_ino != self._root_stat.st_ino:
+                raise PathIsolationViolation("Jail root inode/device changed concurrently")
+            for seg in segments[:-1]:
+                if create_missing:
+                    try:
+                        os.mkdir(seg, 0o755, dir_fd=cur_fd)
+                    except FileExistsError:
+                        pass
+                    except OSError as exc:
+                        raise PathIsolationViolation(f"Unable to create directory {seg!r}: {exc}") from exc
+                try:
+                    nxt_fd = os.open(seg, os.O_RDONLY | o_dir | o_nofollow, dir_fd=cur_fd)
+                except OSError as exc:
+                    raise PathIsolationViolation(f"Directory step rejected ({seg!r}): {exc}") from exc
+                st_d = os.fstat(nxt_fd)
+                if not stat.S_ISDIR(st_d.st_mode) or st_d.st_dev != self._root_stat.st_dev:
+                    os.close(nxt_fd)
+                    raise PathIsolationViolation(f"Directory step failed S_ISDIR/device check: {seg!r}")
+                os.close(cur_fd)
+                cur_fd = nxt_fd
+            return cur_fd
+        except BaseException:
+            os.close(cur_fd)
+            raise
+
+    def canonicalize_scope_for_warrant(self, scope: str) -> tuple[str, bool]:
+        """Canonicalize a Tenuo `Subpath` scope against the live jail filesystem WITHOUT 1-to-many folding."""
+        segs = validate_ntfs_segments_v3(scope, allow_leading_slash=True)
+        if segs[0] != "workspace":
+            raise PathIsolationViolation(f"Scope must start with /workspace: {scope!r}")
+        sub_segs = segs[1:]
+        resolved_segs: list[str] = []
+        cursor = self._root
+        for idx, s in enumerate(sub_segs):
+            cand = cursor / s
+            if os.name == "nt" and cand.exists():
+                h, info, final_s = self._win32_open_and_inspect(
+                    cand,
+                    access=FILE_READ_ATTRIBUTES,
+                    share=FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                    disposition=OPEN_EXISTING,
+                    flags=FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                    expect_dir=True,
+                )
+                _kernel32.CloseHandle(h)
+                act_segs = self._verify_win32_final_path_and_segments(final_s, info, sub_segs[: idx + 1])
+                resolved_segs.append(act_segs[-1])
+                cursor = Path(final_s)
+            else:
+                resolved_segs.append(s)
+                cursor = cand
+        canon = "/workspace" + ("/" + "/".join(resolved_segs) if resolved_segs else "")
+        return canon, self.fs_case_sensitive
 
     def resolve_safe(self, candidate: str) -> tuple[Path, str]:
-        segments = validate_ntfs_segments_v3(candidate, allow_leading_slash=False)
-        rel_win = "\\".join(segments)
-        if len(rel_win.encode("utf-8")) > 4096:
-            raise PathIsolationViolation(f"Path exceeds 4096-byte bound ({len(rel_win.encode('utf-8'))} bytes)")
-        try:
-            for seg in segments:
-                pathvalidate.validate_filename(seg, platform="Windows", max_len=255, check_reserved=True)
-        except pathvalidate.ValidationError as exc:
-            raise PathIsolationViolation(f"pathvalidate segment check failed: {exc}") from exc
-
-        cursor = self._root
-        for seg in segments:
-            cursor = cursor / seg
-            is_junc = hasattr(os.path, "isjunction") and os.path.isjunction(cursor)
-            if not self._allow_internal_reparse and (is_junc or cursor.is_symlink()):
-                raise PathIsolationViolation(f"NTFS junction or symlink forbidden under strict reparse policy: {seg!r}")
-            checked = self._assert_within_root(cursor, candidate)
-            if _is_reserved_or_ntfs_meta_segment(checked.name):
-                raise PathIsolationViolation(f"Resolved reserved leaf rejected: {checked.name!r}")
-
-        final_real = self._assert_within_root(cursor, candidate)
-        if final_real == self._root:
-            raise PathIsolationViolation("Candidate resolved to jail root directory itself")
-
-        rel_inside = os.path.relpath(final_real, self._root)
-        rel_parts = rel_inside.replace("\\", "/").split("/")
-        # Kernel 8.3 shortname expansion parity check (`{ABCDE~1` -> `{abcdef12-...}`)!
-        if tuple(_ntfs_fold_segment(p) for p in rel_parts) != tuple(_ntfs_fold_segment(s) for s in segments):
-            raise PathIsolationViolation(
-                f"Kernel path alias / NTFS 8.3 shortname expansion mismatch: {segments!r} -> {rel_parts!r}"
-            )
-
+        """Resolve `candidate` safely inside jail root without 1-to-many Unicode folding."""
+        canon_path, segs = self.preflight_for_write(candidate)
+        rel_inside = os.sep.join(canon_path.split("/")[2:])
         try:
             jailed_str = strip_win32_verbatim_prefix(self._jail.join(rel_inside))
         except Exception as exc:
             raise PathIsolationViolation(f"path_jail rejected {candidate!r}: {exc}") from exc
+        real_target = Path(strip_win32_verbatim_prefix(os.path.realpath(jailed_str)))
+        root_str = str(self._root).rstrip("\\/")
+        real_str = str(real_target).rstrip("\\/")
+        if self.fs_case_sensitive:
+            in_root = real_str == root_str or real_str.startswith(root_str + os.sep)
+        else:
+            in_root = real_str.upper() == root_str.upper() or real_str.upper().startswith(root_str.upper() + os.sep)
+        if not in_root or real_target == self._root or len(segs) == 0:
+            raise PathIsolationViolation(f"Resolved path escaped jail root: {candidate!r}")
+        return real_target, canon_path
 
-        verified_real = self._assert_within_root(Path(jailed_str), candidate)
-        rel_posix_cf = "/".join(_ntfs_fold_segment(p) for p in rel_parts)
-        return verified_real, f"/workspace/{rel_posix_cf}"
+    def preflight_and_open_for_read(self, candidate: str) -> tuple[str, Callable[[], tuple[str, str]], Callable[[], None]]:
+        """Open verified read-only handle BEFORE Tenuo auth (zero content read until authorized)."""
+        segments = validate_ntfs_segments_v3(candidate, allow_leading_slash=False)
+        if len("\\".join(segments).encode("utf-8")) > 4096:
+            raise PathIsolationViolation("Path exceeds 4096-byte bound")
+
+        if os.name == "nt":
+            cursor = self._root
+            for idx, seg in enumerate(segments[:-1]):
+                cursor = cursor / seg
+                try:
+                    h_dir, info_dir, final_dir = self._win32_open_and_inspect(
+                        cursor,
+                        access=FILE_READ_ATTRIBUTES,
+                        share=FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                        disposition=OPEN_EXISTING,
+                        flags=FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                        expect_dir=True,
+                    )
+                    _kernel32.CloseHandle(h_dir)
+                    self._verify_win32_final_path_and_segments(final_dir, info_dir, segments[: idx + 1])
+                    cursor = Path(final_dir)
+                except FileNotFoundError as exc:
+                    raise PathIsolationViolation(f"Directory does not exist: {seg!r}") from exc
+
+            leaf_target = cursor / segments[-1]
+            try:
+                h_file, info_file, final_file = self._win32_open_and_inspect(
+                    leaf_target,
+                    access=GENERIC_READ,
+                    share=FILE_SHARE_READ,
+                    disposition=OPEN_EXISTING,
+                    flags=FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT,
+                    expect_dir=False,
+                )
+            except FileNotFoundError as exc:
+                raise PathIsolationViolation(f"File does not exist: {segments[-1]!r}") from exc
+
+            try:
+                actual_segs = self._verify_win32_final_path_and_segments(final_file, info_file, segments)
+                fd = msvcrt.open_osfhandle(h_file, os.O_RDONLY)
+            except BaseException:
+                _kernel32.CloseHandle(h_file)
+                raise
+
+            st = os.fstat(fd)
+            if not stat.S_ISREG(st.st_mode) or st.st_nlink > 1 or st.st_dev != self._root_stat.st_dev:
+                os.close(fd)
+                raise PathIsolationViolation("Handle failed fstat regular/hardlink/device check")
+        else:
+            dir_fd = self._posix_walk_parent_fd(segments, create_missing=False)
+            try:
+                fd = os.open(segments[-1], os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0), dir_fd=dir_fd)
+            except OSError as exc:
+                raise PathIsolationViolation(f"File open rejected ({segments[-1]!r}): {exc}") from exc
+            finally:
+                os.close(dir_fd)
+            st = os.fstat(fd)
+            if not stat.S_ISREG(st.st_mode) or st.st_nlink > 1 or st.st_dev != self._root_stat.st_dev:
+                os.close(fd)
+                raise PathIsolationViolation("POSIX handle failed S_ISREG/hardlink/device check")
+            actual_segs = list(segments)
+
+        closed = False
+
+        def _close() -> None:
+            nonlocal closed
+            if not closed:
+                closed = True
+                os.close(fd)
+
+        def _read() -> tuple[str, str]:
+            nonlocal closed
+            assert not closed
+            closed = True
+            with os.fdopen(fd, "r", encoding="utf-8-sig", closefd=True) as fobj:
+                text = fobj.read()
+            return text, actual_segs[-1]
+
+        return "/workspace/" + "/".join(actual_segs), _read, _close
+
+    def preflight_for_write(self, candidate: str) -> tuple[str, list[str]]:
+        """Non-mutating preflight for `write_file` / `resolve_safe` BEFORE Tenuo authorization."""
+        segments = validate_ntfs_segments_v3(candidate, allow_leading_slash=False)
+        if len("\\".join(segments).encode("utf-8")) > 4096:
+            raise PathIsolationViolation("Path exceeds 4096-byte bound")
+
+        if os.name == "nt":
+            actual_segs: list[str] = []
+            cursor = self._root
+            diverged = False
+            for idx, seg in enumerate(segments[:-1]):
+                cand = cursor / seg
+                is_junc = hasattr(os.path, "isjunction") and os.path.isjunction(cand)
+                if not self._allow_internal_reparse and (is_junc or cand.is_symlink()):
+                    raise PathIsolationViolation(f"NTFS reparse point rejected: {seg!r}")
+                if not diverged and cand.exists():
+                    h_dir, info_dir, final_dir = self._win32_open_and_inspect(
+                        cand,
+                        access=FILE_READ_ATTRIBUTES,
+                        share=FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                        disposition=OPEN_EXISTING,
+                        flags=FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                        expect_dir=True,
+                    )
+                    _kernel32.CloseHandle(h_dir)
+                    verified_prefix = self._verify_win32_final_path_and_segments(final_dir, info_dir, segments[: idx + 1])
+                    actual_segs.append(verified_prefix[-1])
+                    cursor = Path(final_dir)
+                else:
+                    diverged = True
+                    actual_segs.append(seg)
+                    cursor = cand
+
+            leaf_cand = cursor / segments[-1]
+            is_leaf_junc = hasattr(os.path, "isjunction") and os.path.isjunction(leaf_cand)
+            if not self._allow_internal_reparse and (is_leaf_junc or leaf_cand.is_symlink()):
+                raise PathIsolationViolation(f"NTFS leaf reparse point rejected: {segments[-1]!r}")
+            if not diverged and leaf_cand.exists():
+                h_f, info_f, final_f = self._win32_open_and_inspect(
+                    leaf_cand,
+                    access=FILE_READ_ATTRIBUTES,
+                    share=FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                    disposition=OPEN_EXISTING,
+                    flags=FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT,
+                    expect_dir=False,
+                )
+                _kernel32.CloseHandle(h_f)
+                verified_all = self._verify_win32_final_path_and_segments(final_f, info_f, segments)
+                actual_segs.append(verified_all[-1])
+            else:
+                actual_segs.append(segments[-1])
+            return "/workspace/" + "/".join(actual_segs), list(segments)
+
+        # POSIX non-mutating walk
+        cursor = self._root
+        diverged = False
+        for seg in segments[:-1]:
+            cand = cursor / seg
+            if not diverged:
+                try:
+                    lst = os.lstat(cand)
+                except FileNotFoundError:
+                    diverged = True
+                    cursor = cand
+                    continue
+                if stat.S_ISLNK(lst.st_mode) and not self._allow_internal_reparse:
+                    raise PathIsolationViolation(f"Symlink ancestor rejected: {seg!r}")
+                if not stat.S_ISDIR(lst.st_mode) or lst.st_dev != self._root_stat.st_dev:
+                    raise PathIsolationViolation(f"Invalid ancestor directory: {seg!r}")
+            cursor = cand
+        if not diverged:
+            leaf_cand = cursor / segments[-1]
+            try:
+                lst_leaf = os.lstat(leaf_cand)
+                if stat.S_ISLNK(lst_leaf.st_mode) and not self._allow_internal_reparse:
+                    raise PathIsolationViolation(f"Symlink leaf rejected: {segments[-1]!r}")
+                if not stat.S_ISREG(lst_leaf.st_mode) or lst_leaf.st_nlink > 1 or lst_leaf.st_dev != self._root_stat.st_dev:
+                    raise PathIsolationViolation(f"Hardlink or non-regular leaf rejected: {segments[-1]!r}")
+            except FileNotFoundError:
+                pass
+        return "/workspace/" + "/".join(segments), list(segments)
+
+    def execute_handle_bound_write(self, segments: Sequence[str], expected_canon_path: str, content: str) -> int:
+        """
+        Execute handle-bound write AFTER Tenuo authorization & receipt verification:
+        NEVER truncates before verifying `!REPARSE_POINT`/`O_NOFOLLOW`, `S_ISREG`, and `nlink == 1`.
+        """
+        data = content.encode("utf-8")
+        if os.name == "nt":
+            cursor = self._root
+            for idx, seg in enumerate(segments[:-1]):
+                cursor = cursor / seg
+                if not cursor.exists():
+                    cursor.mkdir(exist_ok=True)
+                h_dir, info_dir, final_dir = self._win32_open_and_inspect(
+                    cursor,
+                    access=FILE_READ_ATTRIBUTES,
+                    share=FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                    disposition=OPEN_EXISTING,
+                    flags=FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+                    expect_dir=True,
+                )
+                _kernel32.CloseHandle(h_dir)
+                self._verify_win32_final_path_and_segments(final_dir, info_dir, segments[: idx + 1])
+                cursor = Path(final_dir)
+
+            leaf_target = cursor / segments[-1]
+            h_file, info_file, final_file = self._win32_open_and_inspect(
+                leaf_target,
+                access=GENERIC_READ | GENERIC_WRITE,
+                share=0,
+                disposition=OPEN_ALWAYS,
+                flags=FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT,
+                expect_dir=False,
+            )
+            try:
+                actual_segs = self._verify_win32_final_path_and_segments(final_file, info_file, segments)
+                actual_canon = "/workspace/" + "/".join(actual_segs)
+                mismatch = (
+                    (actual_canon != expected_canon_path)
+                    if self.fs_case_sensitive
+                    else (actual_canon.upper() != expected_canon_path.upper())
+                )
+                if mismatch:
+                    raise PathIsolationViolation(
+                        f"TOCTOU post-open path drift rejected: {actual_canon!r} != {expected_canon_path!r}"
+                    )
+                fd = msvcrt.open_osfhandle(h_file, os.O_RDWR)
+            except BaseException:
+                _kernel32.CloseHandle(h_file)
+                raise
+
+            with os.fdopen(fd, "wb", closefd=True) as fobj:
+                fobj.truncate(0)
+                fobj.write(data)
+                fobj.flush()
+            return len(data)
+
+        dir_fd = self._posix_walk_parent_fd(segments, create_missing=True)
+        try:
+            fd = os.open(
+                segments[-1],
+                os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0),
+                0o644,
+                dir_fd=dir_fd,
+            )
+        except OSError as exc:
+            raise PathIsolationViolation(f"POSIX write open rejected ({segments[-1]!r}): {exc}") from exc
+        finally:
+            os.close(dir_fd)
+
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink > 1 or st.st_dev != self._root_stat.st_dev:
+            os.close(fd)
+            raise PathIsolationViolation("POSIX write handle failed S_ISREG/hardlink/device check")
+        with os.fdopen(fd, "wb", closefd=True) as fobj:
+            fobj.truncate(0)
+            fobj.write(data)
+            fobj.flush()
+        return len(data)
+
+
+HandleBoundNtfsJailV4 = NtfsRealpathJailV3
 
 
 INTERNAL_AND_REBINDING_SUFFIXES: tuple[str, ...] = (
@@ -268,9 +685,9 @@ class PinnedSsrfClientV3:
     """
     Fail-closed anti-SSRF HTTP client backed by `ssrfguard.httpx.SafeTransport`:
     - `allowed_hosts=[]` raises `ValueError`.
-    - Production default hardcodes `allowed_networks=()` (zero loopback/private access).
-    - Follows redirects hop-by-hop (`follow_redirects=False` per socket hop) validating EVERY
-      `Location:` target BEFORE opening any TCP socket!
+    - `validate_url_syntax_no_io` performs pure lexical + policy checks with ZERO DNS or socket I/O.
+    - `fetch` uses `httpx.Client(transport=SafeTransport(...), follow_redirects=False, trust_env=False)`
+      and validates every redirect hop via `per_hop_authorizer` BEFORE DNS resolution or TCP connect.
     """
 
     def __init__(
@@ -350,7 +767,8 @@ class PinnedSsrfClientV3:
         )
         self.decisions: list[ssrfguard.Decision] = []
 
-    def preflight_validate_url(self, raw_url: str) -> str:
+    def validate_url_syntax_no_io(self, raw_url: str) -> str:
+        """Pure lexical & policy check with ZERO DNS resolution and ZERO socket I/O."""
         if not isinstance(raw_url, str) or not raw_url:
             raise SsrfIsolationViolation("Empty or non-string URL")
         if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 0x7F for ch in raw_url):
@@ -371,7 +789,6 @@ class PinnedSsrfClientV3:
 
         if not is_explicit_test:
             if self._loopback_origins:
-                # When explicit test loopback origins are configured, block ANY other host/port on 127.0.0.1 BEFORE TCP!
                 try:
                     if ipaddress.ip_address(host_clean).is_loopback:
                         raise SsrfIsolationViolation(f"Unapproved loopback origin {host_clean}:{port} blocked pre-connect")
@@ -392,32 +809,61 @@ class PinnedSsrfClientV3:
                 raise SsrfIsolationViolation(f"tenuo.UrlSafe blocked URL: {raw_url!r}")
 
         try:
-            target = self._policy.check_url(raw_url, observer=self.decisions.append)
+            self._policy.check_url(raw_url, observer=self.decisions.append)
+        except ssrfguard.SSRFGuardError as exc:
+            raise SsrfIsolationViolation(f"ssrfguard URL policy blocked URL: {exc}") from exc
+        return raw_url
+
+    def _resolve_and_verify_url(self, raw_url: str) -> None:
+        target = self._policy.check_url(raw_url, observer=self.decisions.append)
+        try:
             addrs = ssrfguard.resolve(target, policy=self._policy, resolver=self._resolver)
         except (ssrfguard.SSRFGuardError, OSError) as exc:
             raise SsrfIsolationViolation(f"ssrfguard preflight/resolve blocked URL: {exc}") from exc
 
         if not addrs:
             raise SsrfIsolationViolation("No permitted addresses resolved")
-        if self._loopback_origins and not is_explicit_test and any(a.ip.is_loopback for a in addrs):
+        parts = urlsplit(raw_url)
+        scheme = parts.scheme.lower()
+        port = parts.port if parts.port is not None else (443 if scheme == "https" else 80)
+        host_clean = (parts.hostname or "").strip("[]").rstrip(".").lower()
+        if self._loopback_origins and (host_clean, port) not in self._loopback_origins and any(a.ip.is_loopback for a in addrs):
             raise SsrfIsolationViolation(f"Resolved loopback address for unapproved origin {host_clean}:{port}")
+
+    def preflight_validate_url(self, raw_url: str) -> str:
+        self.validate_url_syntax_no_io(raw_url)
+        self._resolve_and_verify_url(raw_url)
         return raw_url
 
-    def fetch(self, url: str, *, timeout: float = 5.0, follow_redirects: bool = True) -> httpx.Response:
-        """Execute real IP-pinned HTTP GET hop-by-hop so every redirect target is validated BEFORE TCP connect."""
+    def fetch(
+        self,
+        url: str,
+        *,
+        timeout: float = 5.0,
+        follow_redirects: bool = True,
+        per_hop_authorizer: Callable[[str], None] | None = None,
+    ) -> httpx.Response:
+        """Execute IP-pinned HTTP GET hop-by-hop with pre-DNS per-hop warrant & SSRF validation."""
         current_url = url
         hops = 0
+        transport = ssrfguard.httpx.SafeTransport(
+            policy=self._policy,
+            resolver=self._resolver,
+            observer=self.decisions.append,
+            trust_env=False,
+        )
         try:
-            with ssrfguard.httpx.Client(
-                policy=self._policy,
-                resolver=self._resolver,
-                observer=self.decisions.append,
+            with httpx.Client(
+                transport=transport,
                 follow_redirects=False,
                 trust_env=False,
                 timeout=timeout,
             ) as client:
                 while True:
-                    self.preflight_validate_url(current_url)
+                    self.validate_url_syntax_no_io(current_url)
+                    if per_hop_authorizer is not None:
+                        per_hop_authorizer(current_url)
+                    self._resolve_and_verify_url(current_url)
                     resp = client.get(current_url)
                     if not follow_redirects or resp.status_code not in (301, 302, 303, 307, 308):
                         return resp
@@ -430,6 +876,18 @@ class PinnedSsrfClientV3:
                     current_url = urljoin(current_url, loc)
         except ssrfguard.SSRFGuardError as exc:
             raise SsrfIsolationViolation(f"ssrfguard transport blocked request: {exc}") from exc
+
+
+def enforce_warrant_chain_url_hop(warrant_stack: Sequence[tenuo.Warrant], hop_url: str) -> None:
+    """Verify EVERY warrant in `[*parent_chain, leaf_warrant]` authorizes `http_fetch(url=hop_url)`."""
+    for idx, w in enumerate(warrant_stack):
+        if w.is_expired():
+            raise WarrantAuthorizationViolation(f"Warrant at depth {idx} expired during redirect hop")
+        wd = w.why_denied("http_fetch", {"url": hop_url})
+        if wd.denied:
+            raise WarrantAuthorizationViolation(
+                f"Redirect hop blocked by warrant constraint ({wd.deny_code} on {wd.field}): {hop_url!r}"
+            )
 
 
 @dataclass(frozen=True)
@@ -478,22 +936,24 @@ class GatewayIssuerBundle:
         allow_write: bool = False,
         allowed_url_domains: Sequence[str] = (),
         ttl_seconds: int = 120,
+        case_sensitive: bool | None = None,
     ) -> tuple[tenuo.BoundWarrant, list[tenuo.Warrant]]:
         segs = validate_ntfs_segments_v3(ntfs_subpath_scope, allow_leading_slash=True)
-        canon_scope = "/" + "/".join(_ntfs_fold_segment(s) for s in segs)
+        canon_scope = "/" + "/".join(segs)
+        eff_cs = (os.name != "nt") if case_sensitive is None else bool(case_sensitive)
 
         gb = (
             self.root_warrant.grant_builder()
             .capability("ping")
             .capability(
                 "read_file",
-                path=tenuo.Subpath(canon_scope, case_sensitive=False, allow_equal=True),
+                path=tenuo.Subpath(canon_scope, case_sensitive=eff_cs, allow_equal=True),
             )
         )
         if allow_write:
             gb = gb.capability(
                 "write_file",
-                path=tenuo.Subpath(canon_scope, case_sensitive=False, allow_equal=True),
+                path=tenuo.Subpath(canon_scope, case_sensitive=eff_cs, allow_equal=True),
                 content=tenuo.Wildcard(),
             )
         if allowed_url_domains:
@@ -524,7 +984,7 @@ def build_tenuo_mcp_headers(
 
 
 class DeterministicMcpGatewayEngineV3:
-    """Core deterministic PEP combining ES256 JWT + BoundWarrant PoP + NTFS Jail + Pinned SSRF."""
+    """Core deterministic PEP combining ES256 JWT + Session Binding + BoundWarrant PoP + Handle-Bound Jail + Pinned SSRF."""
 
     def __init__(
         self,
@@ -536,6 +996,8 @@ class DeterministicMcpGatewayEngineV3:
         jwt_audience: str = "smard-mcp-gateway-v3",
         trusted_tenuo_roots: Sequence[tenuo.PublicKey],
         enforcer_key: tenuo.SigningKey,
+        require_session: bool = True,
+        receipt_maxsize: int = 4096,
     ) -> None:
         self.ntfs_jail = NtfsRealpathJailV3(jail_root, allow_internal_reparse=False)
         self.ssrf_client = ssrf_client
@@ -543,10 +1005,13 @@ class DeterministicMcpGatewayEngineV3:
         self._jwt_issuer = jwt_issuer
         self._jwt_audience = jwt_audience
         self._trusted_roots = list(trusted_tenuo_roots)
+        self._enforcer_pub_hex = enforcer_key.public_key.to_bytes().hex().lower()
+        self.require_session = require_session
         self.runtime = tenuo.Runtime(
             identity=tenuo.HolderIdentity(enforcer_key),
             trusted_roots=self._trusted_roots,
             receipts="collect",
+            receipt_maxsize=max(16, int(receipt_maxsize)),
         )
         self.nonce_store = NonceStore(ttl_seconds=600)
         self._dummy_verify_key = tenuo.SigningKey.generate()
@@ -651,7 +1116,6 @@ class DeterministicMcpGatewayEngineV3:
         if tool_name not in TOOL_ALLOWED_KEYS:
             raise WarrantAuthorizationViolation(f"Unknown or unsupported tool: {tool_name!r}")
 
-        # Explicit per-tool parameter allowlist (closes zero-arg extra-key injection!)
         extra_keys = set(wire_args.keys()) - TOOL_ALLOWED_KEYS[tool_name]
         if extra_keys:
             raise WarrantAuthorizationViolation(f"Unexpected arguments for {tool_name}: {sorted(extra_keys)}")
@@ -668,87 +1132,139 @@ class DeterministicMcpGatewayEngineV3:
         )
 
         constraint_args = dict(wire_args)
-        resolved_fs_path: Path | None = None
+        read_fn: Callable[[], tuple[str, str]] | None = None
+        close_read_fn: Callable[[], None] | None = None
+        write_segments: list[str] | None = None
+        write_canon_path: str | None = None
         preflight_violation: GatewaySecurityError | None = None
 
-        if tool_name in ("read_file", "write_file") and "path" in wire_args:
-            raw_p = wire_args["path"]
-            if not isinstance(raw_p, str):
-                constraint_args["path"] = "/__ntfs_violation__/non_string"
-                preflight_violation = PathIsolationViolation("Non-string path argument")
-            else:
-                try:
-                    resolved_fs_path, canon_tenuo_path = self.ntfs_jail.resolve_safe(raw_p)
-                    constraint_args["path"] = canon_tenuo_path
-                except PathIsolationViolation as exc:
-                    digest = hashlib.sha256(raw_p.encode("utf-8", errors="surrogatepass")).hexdigest()[:12]
-                    constraint_args["path"] = f"/__ntfs_violation__/{digest}"
-                    preflight_violation = exc
-        elif tool_name == "http_fetch" and "url" in wire_args:
-            raw_u = wire_args["url"]
-            if not isinstance(raw_u, str):
-                constraint_args["url"] = "http://127.0.0.1/__non_string_url__"
-                preflight_violation = SsrfIsolationViolation("Non-string URL argument")
-            else:
-                try:
-                    self.ssrf_client.preflight_validate_url(raw_u)
-                    constraint_args["url"] = raw_u
-                except SsrfIsolationViolation as exc:
-                    constraint_args["url"] = "http://127.0.0.1/__ssrf_blocked__"
-                    preflight_violation = exc
+        try:
+            if tool_name == "read_file":
+                raw_p = wire_args.get("path")
+                if not isinstance(raw_p, str):
+                    constraint_args["path"] = "/__ntfs_violation__/non_string"
+                    preflight_violation = PathIsolationViolation("Non-string path argument")
+                else:
+                    try:
+                        canon_tenuo_path, read_fn, close_read_fn = self.ntfs_jail.preflight_and_open_for_read(raw_p)
+                        constraint_args["path"] = canon_tenuo_path
+                    except PathIsolationViolation as exc:
+                        digest = hashlib.sha256(raw_p.encode("utf-8", errors="surrogatepass")).hexdigest()[:12]
+                        constraint_args["path"] = f"/__ntfs_violation__/{digest}"
+                        preflight_violation = exc
+            elif tool_name == "write_file":
+                raw_p = wire_args.get("path")
+                if not isinstance(raw_p, str):
+                    constraint_args["path"] = "/__ntfs_violation__/non_string"
+                    preflight_violation = PathIsolationViolation("Non-string path argument")
+                elif not isinstance(wire_args.get("content"), str):
+                    constraint_args["path"] = "/__ntfs_violation__/non_string_content"
+                    preflight_violation = WarrantAuthorizationViolation("write_file requires string 'content'")
+                else:
+                    try:
+                        write_canon_path, write_segments = self.ntfs_jail.preflight_for_write(raw_p)
+                        constraint_args["path"] = write_canon_path
+                    except PathIsolationViolation as exc:
+                        digest = hashlib.sha256(raw_p.encode("utf-8", errors="surrogatepass")).hexdigest()[:12]
+                        constraint_args["path"] = f"/__ntfs_violation__/{digest}"
+                        preflight_violation = exc
+            elif tool_name == "http_fetch":
+                raw_u = wire_args.get("url")
+                if not isinstance(raw_u, str):
+                    constraint_args["url"] = "http://127.0.0.1/__non_string_url__"
+                    preflight_violation = SsrfIsolationViolation("Non-string URL argument")
+                else:
+                    try:
+                        # Pure lexical & policy check — ZERO DNS query BEFORE Tenuo Warrant/PoP!
+                        self.ssrf_client.validate_url_syntax_no_io(raw_u)
+                        constraint_args["url"] = raw_u
+                    except SsrfIsolationViolation as exc:
+                        constraint_args["url"] = "http://127.0.0.1/__ssrf_blocked__"
+                        preflight_violation = exc
 
-        verify_bound = tenuo.BoundWarrant(leaf_warrant, self._dummy_verify_key, trusted_roots=self._trusted_roots)
-        with self._lock:
-            before_count = len(self.runtime.peek_receipts())
-            authorizer = self.runtime.authorizer()
+            verify_bound = tenuo.BoundWarrant(leaf_warrant, self._dummy_verify_key, trusted_roots=self._trusted_roots)
+            with self._lock:
+                # Drain any leftover receipts before enforcement so this call's receipt is unambiguous
+                stale = self.runtime.drain_receipts()
+                if stale:
+                    self.runtime.acknowledge_receipts(len(stale))
+                overflow_before = self.runtime.receipt_overflows
+                authorizer = self.runtime.authorizer()
+                try:
+                    with self.runtime.bind():
+                        enf_res = tenuo.enforce_tool_call(
+                            tool_name,
+                            wire_args,
+                            verify_bound,
+                            pop_args=wire_args,
+                            constraint_args=constraint_args,
+                            allowed_tools=list(allowed_role_tools),
+                            verify_mode="verify",
+                            precomputed_signature=pop_bytes,
+                            authorizer=authorizer,
+                            warrant_chain=parent_chain,
+                            nonce_store=self.nonce_store,
+                            verify_replay=True,
+                        )
+                        collect_enforcement_receipt(enf_res, runtime=self.runtime)
+                except (ConfigurationError, TenuoError) as exc:
+                    raise WarrantAuthorizationViolation(f"Tenuo verification error: {exc}") from exc
+
+                drained = self.runtime.drain_receipts()
+                if drained:
+                    self.runtime.acknowledge_receipts(len(drained))
+                overflow_after = self.runtime.receipt_overflows
+
+            if not enf_res.allowed:
+                reason = str(preflight_violation) if preflight_violation else (enf_res.denial_reason or "denied")
+                raise WarrantAuthorizationViolation(f"Tenuo denied {tool_name} ({enf_res.error_type}): {reason}")
+            if preflight_violation is not None:
+                raise preflight_violation
+
+            # Fail-closed receipt verification: zero `"allow"` fallback!
+            if overflow_after > overflow_before or len(drained) != 1:
+                raise WarrantAuthorizationViolation("ERR_MISSING_OR_OVERFLOWED_TENUO_RECEIPT")
             try:
-                with self.runtime.bind():
-                    enf_res = tenuo.enforce_tool_call(
-                        tool_name,
-                        wire_args,
-                        verify_bound,
-                        pop_args=wire_args,
-                        constraint_args=constraint_args,
-                        allowed_tools=list(allowed_role_tools),
-                        verify_mode="verify",
-                        precomputed_signature=pop_bytes,
-                        authorizer=authorizer,
-                        warrant_chain=parent_chain,
-                        nonce_store=self.nonce_store,
-                        verify_replay=True,
-                    )
-                    collect_enforcement_receipt(enf_res, runtime=self.runtime)
-            except (ConfigurationError, TenuoError) as exc:
-                raise WarrantAuthorizationViolation(f"Tenuo verification error: {exc}") from exc
+                verified_receipt = tenuo.verify_receipt(drained[-1])
+            except Exception as exc:
+                raise WarrantAuthorizationViolation(f"ERR_INVALID_TENUO_RECEIPT_SIGNATURE: {exc}") from exc
 
-            receipts = self.runtime.peek_receipts()
-            verified_receipt = tenuo.verify_receipt(receipts[-1]) if len(receipts) > before_count else None
+            r_outcome = str(getattr(verified_receipt, "outcome", ""))
+            r_action = str(getattr(verified_receipt, "action", ""))
+            r_signer = getattr(verified_receipt, "signer_key", None)
+            r_signer_hex = (
+                r_signer.to_bytes().hex().lower()
+                if hasattr(r_signer, "to_bytes")
+                else (bytes(r_signer).hex().lower() if isinstance(r_signer, (bytes, bytearray)) else str(r_signer or "").lower())
+            )
+            if r_outcome != "allow" or r_action != tool_name or (r_signer_hex and r_signer_hex != self._enforcer_pub_hex):
+                raise WarrantAuthorizationViolation(
+                    f"ERR_TENUO_RECEIPT_INVARIANT_MISMATCH: outcome={r_outcome!r}, action={r_action!r}"
+                )
 
-        if not enf_res.allowed:
-            reason = str(preflight_violation) if preflight_violation else (enf_res.denial_reason or "denied")
-            raise WarrantAuthorizationViolation(f"Tenuo denied {tool_name} ({enf_res.error_type}): {reason}")
-        if preflight_violation is not None:
-            raise preflight_violation
+            if tool_name == "ping":
+                return {"tool": "ping", "pong": True}, verified_receipt
+            if tool_name == "read_file":
+                assert read_fn is not None
+                text, resolved_name = read_fn()
+                return {"tool": "read_file", "content": text, "resolved_name": resolved_name}, verified_receipt
+            if tool_name == "write_file":
+                assert write_segments is not None and write_canon_path is not None
+                content_val = str(wire_args["content"])
+                n_bytes = self.ntfs_jail.execute_handle_bound_write(write_segments, write_canon_path, content_val)
+                return {"tool": "write_file", "bytes_written": n_bytes}, verified_receipt
+            if tool_name == "http_fetch":
+                warrant_stack = [*parent_chain, leaf_warrant]
+                resp = self.ssrf_client.fetch(
+                    str(wire_args["url"]),
+                    per_hop_authorizer=lambda hop_u: enforce_warrant_chain_url_hop(warrant_stack, hop_u),
+                )
+                return {"tool": "http_fetch", "status_code": resp.status_code, "body": resp.text}, verified_receipt
 
-        if tool_name == "ping":
-            return {"tool": "ping", "pong": True}, verified_receipt
-        if tool_name == "read_file":
-            assert resolved_fs_path is not None
-            text = resolved_fs_path.read_text(encoding="utf-8-sig")
-            return {"tool": "read_file", "content": text, "resolved_name": resolved_fs_path.name}, verified_receipt
-        if tool_name == "write_file":
-            assert resolved_fs_path is not None
-            content_val = wire_args.get("content")
-            if not isinstance(content_val, str):
-                raise WarrantAuthorizationViolation("write_file requires string 'content'")
-            resolved_fs_path.parent.mkdir(parents=True, exist_ok=True)
-            resolved_fs_path.write_text(content_val, encoding="utf-8")
-            return {"tool": "write_file", "bytes_written": len(content_val.encode("utf-8"))}, verified_receipt
-        if tool_name == "http_fetch":
-            resp = self.ssrf_client.fetch(str(wire_args["url"]))
-            return {"tool": "http_fetch", "status_code": resp.status_code, "body": resp.text}, verified_receipt
-
-        raise WarrantAuthorizationViolation(f"Unsupported tool: {tool_name!r}")
+            raise WarrantAuthorizationViolation(f"Unsupported tool: {tool_name!r}")
+        finally:
+            if close_read_fn is not None:
+                close_read_fn()
 
 
 class LiveMcpGatewayServerV3:
@@ -825,7 +1341,11 @@ class LiveMcpGatewayServerV3:
 
                 req_id = rpc.get("id")
                 method = rpc.get("method")
-                params = rpc.get("params") if isinstance(rpc.get("params"), dict) else {}
+                raw_params = rpc.get("params", {})
+                if not isinstance(raw_params, dict):
+                    self._send_json(400, {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": "Invalid params: expected JSON object"}})
+                    return
+                params = raw_params
 
                 if method == "initialize":
                     sid = engine.register_or_verify_session(claims, None, is_init=True)
@@ -836,9 +1356,8 @@ class LiveMcpGatewayServerV3:
                     )
                     return
 
-                # Verify session binding if mcp-session-id is supplied
                 hdr_sid = self.headers.get("mcp-session-id")
-                if hdr_sid is not None:
+                if engine.require_session or hdr_sid is not None:
                     try:
                         engine.register_or_verify_session(claims, hdr_sid, is_init=False)
                     except JwtAuthenticationViolation as exc:
@@ -850,8 +1369,11 @@ class LiveMcpGatewayServerV3:
                     return
 
                 tool_name = str(params.get("name", ""))
-                wire_args = params.get("arguments") if isinstance(params.get("arguments"), dict) else {}
-                # Support both HTTP headers AND `params._meta` (`AgentGateway v1.8.1` stdio bridging!)
+                wire_args = params.get("arguments", {})
+                if not isinstance(wire_args, dict):
+                    self._send_json(403, {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32001, "message": "Tool arguments must be a JSON object"}})
+                    return
+
                 meta_obj = params.get("_meta") if isinstance(params.get("_meta"), dict) else {}
                 nested_tenuo = meta_obj.get("tenuo") if isinstance(meta_obj.get("tenuo"), dict) else {}
                 warrant_tok = (
@@ -867,20 +1389,19 @@ class LiveMcpGatewayServerV3:
                 )
 
                 try:
-                    result_obj, receipt = engine.authorize_and_execute_tool(
+                    result_obj, verified_receipt = engine.authorize_and_execute_tool(
                         jwt_claims=claims,
                         tool_name=tool_name,
                         wire_args=wire_args,
                         warrant_hdr=warrant_tok,
                         pop_hdr=pop_tok,
                     )
-                    outcome = getattr(receipt, "outcome", "allow") if receipt is not None else "allow"
                     self._send_json(
                         200,
                         {
                             "jsonrpc": "2.0",
                             "id": req_id,
-                            "result": {**result_obj, "receiptOutcome": str(outcome)},
+                            "result": {**result_obj, "receiptOutcome": str(verified_receipt.outcome)},
                         },
                     )
                 except GatewaySecurityError as exc:

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "protocol_id": "SMARD-DETERMINISTIC-PROTOCOL-v1.0",
   "decision_engine": {
     "normative_engine": "opa",
@@ -12,18 +12,32 @@
   "policy_thresholds": {
     "min_diff_coverage_bps": 10000
   },
+  "ast_anchors": {
+    "pwsh_lockfile_path": "protocol/pwsh-ast.lock.json"
+  },
   "trust_zones": {
     "zone_3_operator_sovereign": {
       "principal_id": "operator_sovereign",
       "ssh_namespace": "smard-protocol-ratification-v1",
+      "namespaces": {
+        "tcb_release_manifest": "smard-tcb-release-manifest-v1",
+        "ratification_receipt": "smard-receipt-ratification-v1",
+        "pr_ratification": "smard-pr-ratification-v1",
+        "root_policy_override": "smard-root-policy-override-v1"
+      },
       "git_commit_namespace": "git",
       "status": "awaiting_operator_public_key_pin",
-      "authorized_public_keys_openssh": []
+      "authorized_public_keys_openssh": [],
+      "authorized_root_policy_keys_openssh": []
     },
     "zone_2_ephemeral_ci": {
       "signer_zone": "ephemeral_ci_oidc",
       "dsse_payload_type": "application/vnd.in-toto+json",
-      "required_step_name": "pytest-acceptance",
+      "predicate_type": "https://smard.protocol/attestations/ci-test-execution/v2",
+      "required_step_name": "ci-pytest-gate",
+      "require_oidc_jwt": true,
+      "oidc_issuer": "https://token.actions.githubusercontent.com",
+      "oidc_jwks": [],
       "authorized_ci_ed25519_public_keys_hex": []
     },
     "zone_1_restricted_agents": {

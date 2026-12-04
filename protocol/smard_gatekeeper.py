@@ -161,9 +161,9 @@ BOM_SENSITIVE_MANIFESTS: frozenset[str] = frozenset({
 })
 
 CODE_SCAN_EXTS: frozenset[str] = frozenset({
-    ".py", ".ps1", ".psm1", ".psd1", ".ts", ".tsx", ".js", ".mjs", ".cjs", ".cts", ".mts",
-    ".rs", ".yml", ".yaml", ".json", ".toml", ".rego", ".cedar", ".cedarschema",
-    ".sh", ".bash", ".env", ".ini", ".cfg", ".conf", ".xml", ".sql",
+    ".py", ".pyi", ".ps1", ".psm1", ".psd1", ".ts", ".tsx", ".js", ".mjs", ".cjs", ".cts", ".mts",
+    ".rs", ".yml", ".yaml", ".json", ".jsonc", ".json5", ".toml", ".lock", ".rego", ".cedar", ".cedarschema",
+    ".sh", ".bash", ".env", ".ini", ".cfg", ".conf", ".editorconfig", ".npmrc", ".xml", ".sql", ".graphql", ".proto",
 })
 DOC_SCAN_EXTS: frozenset[str] = frozenset({".md", ".cff"})
 EXTENSIONLESS_TEXT_NAMES: frozenset[str] = frozenset({
@@ -172,9 +172,18 @@ EXTENSIONLESS_TEXT_NAMES: frozenset[str] = frozenset({
 
 
 def exact_file_digest(path: pathlib.Path) -> dict[str, Any]:
-    """Compute exact-byte SHA-256 without EOL normalization, recording BOM and LF/CRLF."""
+    """Compute exact-byte SHA-256 without EOL normalization, strictly validating UTF-8 encoding, BOM, and LF/CRLF."""
     raw = path.read_bytes()
     has_bom = raw.startswith(b"\xef\xbb\xbf")
+    if raw.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff", b"\xff\xfe", b"\xfe\xff")):
+        enc = "UTF-16-OR-UTF-32-FORBIDDEN"
+    else:
+        body = raw[3:] if has_bom else raw
+        try:
+            body.decode("utf-8", errors="strict")
+            enc = "UTF-8-BOM" if has_bom else "UTF-8"
+        except UnicodeDecodeError:
+            enc = "INVALID-UTF8"
     crlf_count = raw.count(b"\r\n")
     lf_only_count = raw.count(b"\n") - crlf_count
     if crlf_count > 0 and lf_only_count == 0:
@@ -188,7 +197,7 @@ def exact_file_digest(path: pathlib.Path) -> dict[str, Any]:
     return {
         "sha256": hashlib.sha256(raw).hexdigest(),
         "bytes": len(raw),
-        "encoding": "UTF-8-BOM" if has_bom else "UTF-8",
+        "encoding": enc,
         "eol": eol,
     }
 
@@ -1179,7 +1188,10 @@ def seal_external_evidence_envelope(
     queried_at: str,
     selection_reason: str,
     nonce_hex: str | None = None,
+    vcs_type: str = "git",
 ) -> dict[str, Any]:
+    if vcs_type not in {"git", "git_dirty_snapshot", "nongit_snapshot"}:
+        raise ValueError(f"ERR_INVALID_VCS_TYPE: unsupported vcs_type {vcs_type!r}")
     if not isinstance(revision_sha40, str) or not re.fullmatch(r"[0-9a-f]{40}", revision_sha40):
         raise ValueError("ERR_UNPINNED_EXTERNAL_REF: revision_sha40 must be an exact 40-char lowercase hex SHA")
     if nonce_hex is None:
@@ -1212,7 +1224,7 @@ def seal_external_evidence_envelope(
         "integrity_label": "untrusted_external",
         "executable": False,
         "tainted": True,
-        "vcs_context": {"type": "git", "repository": safe_repo, "revision_sha40": revision_sha40},
+        "vcs_context": {"type": vcs_type, "repository": safe_repo, "revision_sha40": revision_sha40},
         "file_attribution": {"path": safe_path, "symbol": safe_sym},
         "queried_at": safe_ts,
         "selection_reason": safe_reason,
@@ -1341,6 +1353,36 @@ def resolve_opa_binary(explicit_opa: pathlib.Path | None = None) -> pathlib.Path
     return pathlib.Path(found) if found else None
 
 
+def verify_opa_binary_digest(opa_path: pathlib.Path, trusted_root: pathlib.Path) -> tuple[bool, str]:
+    """Verify OPA binary SHA-256 against `trusted_root/protocol/toolchain.lock.json` BEFORE execution."""
+    lock_p = trusted_root / "protocol/toolchain.lock.json"
+    if not lock_p.is_file():
+        return False, f"ERR_MISSING_TOOLCHAIN_LOCK: {lock_p}"
+    try:
+        lock_obj = json.loads(lock_p.read_text(encoding="utf-8"))
+        allowed_shas: set[str] = set()
+        opa_core = lock_obj.get("core_tcb_tools", {}).get("opa", {})
+        rel_digests = opa_core.get("release_digests_sha256", {}) if isinstance(opa_core, dict) else {}
+        if isinstance(rel_digests, dict):
+            for v in rel_digests.values():
+                if isinstance(v, str) and re.fullmatch(r"[0-9a-fA-F]{64}", v.strip()):
+                    allowed_shas.add(v.strip().lower())
+        opa_legacy = lock_obj.get("cli_binaries", {}).get("opa", {})
+        if isinstance(opa_legacy, dict):
+            for k in ("sha256_windows_amd64", "sha256_linux_amd64"):
+                v = opa_legacy.get(k)
+                if isinstance(v, str) and re.fullmatch(r"[0-9a-fA-F]{64}", v.strip()):
+                    allowed_shas.add(v.strip().lower())
+        if not allowed_shas:
+            return False, "ERR_EMPTY_PINNED_OPA_DIGESTS_IN_LOCKFILE"
+        actual_sha = hashlib.sha256(opa_path.read_bytes()).hexdigest().lower()
+        if actual_sha not in allowed_shas:
+            return False, f"ERR_UNVERIFIED_OPA_BINARY_DIGEST: {opa_path.name} sha256={actual_sha} not in {sorted(allowed_shas)}"
+        return True, actual_sha
+    except Exception as exc:
+        return False, f"ERR_OPA_DIGEST_CHECK_FAILED: {exc}"
+
+
 def verify_bundle_with_opa(
     raw_json_bytes: bytes,
     *,
@@ -1348,13 +1390,17 @@ def verify_bundle_with_opa(
     opa_bin: pathlib.Path | None = None,
     repo_root: pathlib.Path | None = None,
     base_ref: str | None = None,
+    expected_repo: str | None = None,
+    expected_base_sha40: str | None = None,
+    expected_head_sha40: str | None = None,
+    verify_opa_lock_digest: bool = True,
 ) -> tuple[int, list[str]]:
     """
     Execute the 3-stage fail-closed verification pipeline:
     1. Strict Wire Guard (`strict_loads_json_bytes`)
     2. Self-Contained Draft 2020-12 Schema + NFC/NFKC Path Check
     3. Sole Policy Engine: `opa eval --strict --strict-builtin-errors --fail --capabilities ...`
-       plus optional live Git object / diff / manifest verification against `repo_root`.
+       with pre-exec OPA SHA-256 lockfile verification and independent Git/channel bindings.
     """
     try:
         bundle = strict_loads_json_bytes(raw_json_bytes)
@@ -1390,14 +1436,21 @@ def verify_bundle_with_opa(
                         f"ERR_PATH_NON_NFC_OR_NFKC: Path '{item}' violates canonical NFC/NFKC normalization."
                     )
 
-    # Optional live Git cross-verification (prevents unauthenticated self-declared JSON spoofing)
+    # Independent channel & live Git cross-verification
     git_errors: list[str] = []
-    if repo_root is not None:
-        prov = bundle.get("bundle_provenance", {}) if isinstance(bundle.get("bundle_provenance"), dict) else {}
-        cand_sha = str(bundle.get("candidate_tree_commit_sha40", ""))
-        base_sha = str(prov.get("base_commit_sha40", ""))
-        tree_sha = str(prov.get("candidate_tree_sha40", ""))
+    prov = bundle.get("bundle_provenance", {}) if isinstance(bundle.get("bundle_provenance"), dict) else {}
+    cand_sha = str(bundle.get("candidate_tree_commit_sha40", "")).lower()
+    base_sha = str(prov.get("base_commit_sha40", "")).lower()
+    tree_sha = str(prov.get("candidate_tree_sha40", "")).lower()
 
+    if expected_repo is not None and prov.get("repository") != expected_repo:
+        git_errors.append(f"ERR_EXPECTED_REPOSITORY_MISMATCH: bundle={prov.get('repository')!r} != expected={expected_repo!r}")
+    if expected_base_sha40 is not None and base_sha != expected_base_sha40.strip().lower():
+        git_errors.append(f"ERR_EXPECTED_BASE_SHA_MISMATCH: bundle={base_sha!r} != expected={expected_base_sha40.strip().lower()!r}")
+    if expected_head_sha40 is not None and cand_sha != expected_head_sha40.strip().lower():
+        git_errors.append(f"ERR_EXPECTED_HEAD_SHA_MISMATCH: bundle={cand_sha!r} != expected={expected_head_sha40.strip().lower()!r}")
+
+    if repo_root is not None:
         if base_ref is not None:
             p_base = subprocess.run(
                 ["git", "-C", str(repo_root), "rev-parse", "--verify", f"{base_ref}^{{commit}}"],
@@ -1459,10 +1512,15 @@ def verify_bundle_with_opa(
                     f"ERR_POLICY_MANIFEST_DIGEST_MISMATCH: bundle={prov.get('policy_manifest_sha256')} != trusted={actual_man_sha}"
                 )
 
-    # Stage 3: OPA v1.23.0 Sole Decision Authority
+    # Stage 3: OPA v1.23.0 Sole Decision Authority (with pre-exec SHA-256 check)
     resolved_opa = resolve_opa_binary(opa_bin)
     if resolved_opa is None:
         return 1, sorted(set([*schema_errors, *git_errors, "ERR_OPA_BINARY_UNAVAILABLE: OPA CLI required for fail-closed decision."]))
+
+    if verify_opa_lock_digest and (trusted_root / "protocol/toolchain.lock.json").is_file():
+        ok_opa, opa_err = verify_opa_binary_digest(resolved_opa, trusted_root)
+        if not ok_opa:
+            return 1, sorted(set([*schema_errors, *git_errors, opa_err]))
 
     canonical_json = json.dumps(bundle, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
     try:
@@ -1513,6 +1571,242 @@ def verify_bundle_with_opa(
             all_errors = ["ERR_POLICY_DEFAULT_DENY: OPA allow evaluated to false."]
         return 1, all_errors
     return 0, []
+
+
+def admit_pr(
+    *,
+    trusted_root: pathlib.Path,
+    candidate_repo: pathlib.Path,
+    expected_repo: str,
+    expected_base_sha: str,
+    expected_head_sha: str,
+    mode: str = "production",
+    dsse_attestation_path: pathlib.Path | None = None,
+    ratification_sig_path: pathlib.Path | None = None,
+    root_policy_sig_path: pathlib.Path | None = None,
+    opa_bin: pathlib.Path | None = None,
+    out_bundle_path: pathlib.Path | None = None,
+) -> tuple[int, dict[str, Any]]:
+    """
+    End-to-end authenticated PR admission orchestrator (`A1` & `A2`):
+    `trusted base/HEAD channel -> verified TCB -> authenticated collectors -> attestation checks -> OPA decision`.
+    - In `mode="production"` (default): forbids `trusted_root == candidate_repo`, requires ratified TCB
+      with detached Operator signature and non-empty Zone-2 & Zone-3 keys (`ADMISSION_BLOCKED_BOOTSTRAP_UNRATIFIED`
+      otherwise), verifies OPA binary digest, builds the authenticated bundle from `trusted_root` collectors,
+      and evaluates OPA (`ADMISSION_ALLOW` vs `ADMISSION_DENY`).
+    - In `mode="proposal-check"`: allows isolated proposal simulation (`admission_authorized` is ALWAYS `False`
+      and NEVER emits `ADMISSION_ALLOW`).
+    """
+    if mode not in {"production", "proposal-check"}:
+        return 2, {
+            "exit_code": 2,
+            "verdict": "ADMISSION_DENY",
+            "admission_authorized": False,
+            "mode": mode,
+            "errors": [f"ERR_INVALID_ADMISSION_MODE: {mode!r}"],
+        }
+
+    if not re.fullmatch(r"[0-9a-f]{40}", expected_base_sha.strip().lower()):
+        return 1, {
+            "exit_code": 1,
+            "verdict": "ADMISSION_DENY",
+            "admission_authorized": False,
+            "mode": mode,
+            "errors": [f"ERR_INVALID_EXPECTED_BASE_SHA: {expected_base_sha!r}"],
+        }
+    if not re.fullmatch(r"[0-9a-f]{40}", expected_head_sha.strip().lower()):
+        return 1, {
+            "exit_code": 1,
+            "verdict": "ADMISSION_DENY",
+            "admission_authorized": False,
+            "mode": mode,
+            "errors": [f"ERR_INVALID_EXPECTED_HEAD_SHA: {expected_head_sha!r}"],
+        }
+
+    if not trusted_root.exists() or not trusted_root.is_dir():
+        return 1, {
+            "exit_code": 1,
+            "verdict": "ADMISSION_BLOCKED_BOOTSTRAP_UNRATIFIED",
+            "admission_authorized": False,
+            "mode": mode,
+            "errors": [f"ERR_MISSING_TRUSTED_ROOT: {trusted_root}"],
+        }
+    if not candidate_repo.exists() or not candidate_repo.is_dir():
+        return 1, {
+            "exit_code": 1,
+            "verdict": "ADMISSION_DENY",
+            "admission_authorized": False,
+            "mode": mode,
+            "errors": [f"ERR_MISSING_CANDIDATE_REPO: {candidate_repo}"],
+        }
+
+    trusted_real = pathlib.Path(_strip_win32_verbatim(os.path.realpath(trusted_root)))
+    cand_real = pathlib.Path(_strip_win32_verbatim(os.path.realpath(candidate_repo)))
+
+    if mode == "production" and trusted_real == cand_real:
+        return 1, {
+            "exit_code": 1,
+            "verdict": "ADMISSION_BLOCKED_SELF_CERTIFICATION",
+            "admission_authorized": False,
+            "mode": mode,
+            "errors": ["ERR_CANDIDATE_AS_TRUSTED_ROOT_FORBIDDEN: Production admission cannot load TCB/verifiers from candidate checkout."],
+        }
+
+    if not (trusted_real / "protocol/release-manifest.json").is_file():
+        return 1, {
+            "exit_code": 1,
+            "verdict": "ADMISSION_BLOCKED_BOOTSTRAP_UNRATIFIED",
+            "admission_authorized": False,
+            "mode": mode,
+            "errors": [
+                "ERR_BOOTSTRAP_TCB_ABSENT_ON_BASE: Protected base does not yet contain ratified protocol/release-manifest.json; candidate self-certification is forbidden."
+            ],
+        }
+
+    import verify_attestation as va
+    import build_evidence_bundle as beb
+
+    man_res = va.verify_tcb_release_manifest(
+        trusted_real,
+        require_operator_signature=(mode == "production"),
+    )
+    if not man_res.ok:
+        verdict_code = (
+            "ADMISSION_BLOCKED_BOOTSTRAP_UNRATIFIED"
+            if any(
+                "ERR_NO_AUTHORIZED_OPERATOR_KEYS" in e
+                or "ERR_MISSING_DETACHED_OPERATOR_SIGNATURE" in e
+                or "ERR_RECEIPT_NOT_RATIFIED" in e
+                for e in man_res.errors
+            )
+            else "ADMISSION_BLOCKED_TCB_INTEGRITY"
+        )
+        return 1, {
+            "exit_code": 1,
+            "verdict": verdict_code,
+            "admission_authorized": False,
+            "mode": mode,
+            "errors": man_res.errors,
+        }
+
+    tp_path = trusted_real / "protocol/trust/trust-policy.json"
+    try:
+        tp_obj = json.loads(tp_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return 1, {
+            "exit_code": 1,
+            "verdict": "ADMISSION_BLOCKED_TCB_INTEGRITY",
+            "admission_authorized": False,
+            "mode": mode,
+            "errors": [f"ERR_TRUST_POLICY_READ_FAILED: {exc}"],
+        }
+
+    if mode == "production":
+        z2_cfg = tp_obj.get("trust_zones", {}).get("zone_2_ephemeral_ci", {})
+        z2_keys = z2_cfg.get("authorized_ci_ed25519_public_keys_hex", [])
+        z3_keys = tp_obj.get("trust_zones", {}).get("zone_3_operator_sovereign", {}).get("authorized_public_keys_openssh", [])
+        req_oidc = bool(z2_cfg.get("require_oidc_jwt", False))
+        oidc_jwks = z2_cfg.get("oidc_jwks", [])
+        if not z2_keys or not z3_keys or (req_oidc and not oidc_jwks):
+            return 1, {
+                "exit_code": 1,
+                "verdict": "ADMISSION_BLOCKED_BOOTSTRAP_UNRATIFIED",
+                "admission_authorized": False,
+                "mode": mode,
+                "errors": [
+                    "ERR_BOOTSTRAP_TRUST_ROOTS_UNCONFIGURED: Zone-2 CI keys, Zone-3 Operator keys, and (when require_oidc_jwt=true) oidc_jwks must all be configured for production admission."
+                ],
+            }
+
+    resolved_opa = resolve_opa_binary(opa_bin)
+    if resolved_opa is None:
+        return 1, {
+            "exit_code": 1,
+            "verdict": "ADMISSION_DENY",
+            "admission_authorized": False,
+            "mode": mode,
+            "errors": ["ERR_OPA_BINARY_UNAVAILABLE"],
+        }
+    ok_opa_sha, opa_sha_or_err = verify_opa_binary_digest(resolved_opa, trusted_real)
+    if not ok_opa_sha:
+        return 1, {
+            "exit_code": 1,
+            "verdict": "ADMISSION_BLOCKED_TCB_INTEGRITY",
+            "admission_authorized": False,
+            "mode": mode,
+            "errors": [opa_sha_or_err],
+        }
+
+    base_sha_norm = expected_base_sha.strip().lower()
+    head_sha_norm = expected_head_sha.strip().lower()
+
+    try:
+        bundle = beb.assemble_authenticated_pr_bundle(
+            repo_root=cand_real,
+            trusted_root=trusted_real,
+            repository_slug=expected_repo,
+            base_ref=base_sha_norm,
+            candidate_ref=head_sha_norm,
+            trusted_verifier_origin="protected_base_branch" if mode == "production" else "pinned_trusted_root",
+            builder_identity="smard_authenticated_admission_v2" if mode == "production" else "smard_proposal_check_v2",
+            dsse_attestation_path=dsse_attestation_path,
+            ratification_sig_path=ratification_sig_path,
+            root_policy_sig_path=root_policy_sig_path,
+        )
+    except Exception as exc:
+        return 1, {
+            "exit_code": 1,
+            "verdict": "ADMISSION_DENY",
+            "admission_authorized": False,
+            "mode": mode,
+            "errors": [f"ERR_BUNDLE_ASSEMBLY_FAILED: {exc}"],
+        }
+
+    raw_bundle_bytes = (json.dumps(bundle, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if out_bundle_path is not None:
+        out_bundle_path.parent.mkdir(parents=True, exist_ok=True)
+        out_bundle_path.write_bytes(raw_bundle_bytes)
+
+    rc, errs = verify_bundle_with_opa(
+        raw_bundle_bytes,
+        trusted_root=trusted_real,
+        opa_bin=resolved_opa,
+        repo_root=cand_real,
+        base_ref=base_sha_norm,
+        expected_repo=expected_repo,
+        expected_base_sha40=base_sha_norm,
+        expected_head_sha40=head_sha_norm,
+        verify_opa_lock_digest=True,
+    )
+
+    if mode == "proposal-check":
+        return rc, {
+            "exit_code": rc,
+            "verdict": "PROPOSAL_SIMULATION_PASS_NOT_PRODUCTION_ALLOW" if rc == 0 else "PROPOSAL_SIMULATION_DENY",
+            "admission_authorized": False,
+            "mode": mode,
+            "expected_repo": expected_repo,
+            "expected_base_sha": base_sha_norm,
+            "expected_head_sha": head_sha_norm,
+            "tcb_manifest_sha256": man_res.manifest_sha256,
+            "opa_binary_sha256": opa_sha_or_err,
+            "surface_collectors": bundle.get("surface_collectors", {}),
+            "errors": errs,
+        }
+
+    return rc, {
+        "exit_code": rc,
+        "verdict": "ADMISSION_ALLOW" if rc == 0 else "ADMISSION_DENY",
+        "admission_authorized": (rc == 0),
+        "mode": mode,
+        "expected_repo": expected_repo,
+        "expected_base_sha": base_sha_norm,
+        "expected_head_sha": head_sha_norm,
+        "tcb_manifest_sha256": man_res.manifest_sha256,
+        "opa_binary_sha256": opa_sha_or_err,
+        "surface_collectors": bundle.get("surface_collectors", {}),
+        "errors": errs,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -1854,6 +2148,12 @@ def audit_worktree_hygiene(
                 if blob_raw is None:
                     git_errors.append(f"ERR_GIT_BLOB_UNREADABLE: {rel_posix} ({oid})")
                     continue
+                if pathlib.PurePosixPath(rel_posix).name == ".gitkeep" and len(blob_raw) != 0:
+                    mode_and_symlink_violations.append({
+                        "source": rel_posix,
+                        "kind": "ERR_NON_EMPTY_GITKEEP",
+                        "detail": f"{len(blob_raw)} bytes",
+                    })
                 if _scan_single_blob_bytes(
                     blob_raw,
                     f"{commit_ref}:{rel_posix}",
@@ -1901,6 +2201,49 @@ def audit_worktree_hygiene(
                 staged_entries[rel_posix] = (mode, oid)
                 enumerated_paths.add(rel_posix)
 
+            # Also inspect committed HEAD blobs when HEAD exists (catches unstaged/index-masked HEAD anomalies)
+            p_head_chk = subprocess.run(
+                ["git", "-C", str(root_real), "rev-parse", "--verify", "HEAD^{commit}"],
+                capture_output=True, text=True, encoding="utf-8", check=False,
+            )
+            if p_head_chk.returncode == 0:
+                p_head_ls = subprocess.run(
+                    ["git", "-C", str(root_real), "-c", "core.quotePath=false", "ls-tree", "-r", "-z", "HEAD"],
+                    capture_output=True, check=False,
+                )
+                if p_head_ls.returncode == 0:
+                    for rec_h in p_head_ls.stdout.split(b"\x00"):
+                        if not rec_h or b"\t" not in rec_h:
+                            continue
+                        m_hb, p_hb = rec_h.split(b"\t", 1)
+                        try:
+                            rel_h = p_hb.decode("utf-8").replace("\\", "/")
+                            mh_parts = m_hb.decode("ascii").split()
+                            mode_h, oid_h = mh_parts[0], mh_parts[2]
+                        except Exception:
+                            continue
+                        if mode_h in {"120000", "160000"}:
+                            mode_and_symlink_violations.append({
+                                "source": f"HEAD:{rel_h}",
+                                "kind": "ERR_FORBIDDEN_GIT_MODE",
+                                "mode": mode_h,
+                            })
+                            continue
+                        if rel_h not in staged_entries or staged_entries[rel_h][1] != oid_h:
+                            h_bytes = _read_git_blob(root_real, oid_h)
+                            if h_bytes is not None:
+                                _scan_single_blob_bytes(
+                                    h_bytes,
+                                    f"HEAD:{rel_h}",
+                                    rel_h,
+                                    self_scanner_rel=self_scanner_rel,
+                                    trojan=trojan,
+                                    secrets_hit=secrets_hit,
+                                    ext_paths=ext_paths,
+                                    bom_manifests=bom_manifests,
+                                    encoding_violations=encoding_violations,
+                                )
+
             untracked_paths: list[str] = []
             for path_b in p_other.stdout.split(b"\x00"):
                 if not path_b:
@@ -1931,6 +2274,12 @@ def audit_worktree_hygiene(
                 if staged_bytes is None:
                     git_errors.append(f"ERR_GIT_BLOB_UNREADABLE: {rel_posix} ({oid})")
                 else:
+                    if pathlib.PurePosixPath(rel_posix).name == ".gitkeep" and len(staged_bytes) != 0:
+                        mode_and_symlink_violations.append({
+                            "source": f"index:{rel_posix}",
+                            "kind": "ERR_NON_EMPTY_GITKEEP",
+                            "detail": f"{len(staged_bytes)} bytes",
+                        })
                     if _scan_single_blob_bytes(
                         staged_bytes,
                         f"index:{rel_posix}",
@@ -1972,6 +2321,12 @@ def audit_worktree_hygiene(
                         })
                         continue
                     disk_bytes = cursor.read_bytes()
+                    if pathlib.PurePosixPath(rel_posix).name == ".gitkeep" and len(disk_bytes) != 0:
+                        mode_and_symlink_violations.append({
+                            "source": rel_posix,
+                            "kind": "ERR_NON_EMPTY_GITKEEP",
+                            "detail": f"{len(disk_bytes)} bytes",
+                        })
                     if staged_bytes is None or disk_bytes != staged_bytes:
                         if _scan_single_blob_bytes(
                             disk_bytes,
@@ -2016,6 +2371,12 @@ def audit_worktree_hygiene(
                     })
                     continue
                 disk_bytes = cursor.read_bytes()
+                if pathlib.PurePosixPath(rel_posix).name == ".gitkeep" and len(disk_bytes) != 0:
+                    mode_and_symlink_violations.append({
+                        "source": rel_posix,
+                        "kind": "ERR_NON_EMPTY_GITKEEP",
+                        "detail": f"{len(disk_bytes)} bytes",
+                    })
                 if _scan_single_blob_bytes(
                     disk_bytes,
                     rel_posix,
@@ -2028,6 +2389,37 @@ def audit_worktree_hygiene(
                     encoding_violations=encoding_violations,
                 ):
                     analyzed_paths.add(rel_posix)
+
+    # NTFS casefold leaf-vs-leaf and leaf-vs-directory collision check across enumerated paths
+    seen_cf_files: dict[str, str] = {}
+    seen_cf_dirs: dict[str, str] = {}
+    for rel_p in sorted(enumerated_paths):
+        parts_cf = [_fold_unicode_rego_compatible(s).rstrip(" .") for s in rel_p.split("/") if s]
+        if not parts_cf:
+            continue
+        full_cf = "/".join(parts_cf)
+        if full_cf in seen_cf_files and seen_cf_files[full_cf] != rel_p:
+            mode_and_symlink_violations.append({
+                "source": rel_p,
+                "kind": "ERR_NTFS_CASE_OR_PREFIX_COLLISION",
+                "detail": f"collides with {seen_cf_files[full_cf]}",
+            })
+        if full_cf in seen_cf_dirs:
+            mode_and_symlink_violations.append({
+                "source": rel_p,
+                "kind": "ERR_NTFS_CASE_OR_PREFIX_COLLISION",
+                "detail": f"leaf collides with directory of {seen_cf_dirs[full_cf]}",
+            })
+        for depth in range(1, len(parts_cf)):
+            d_cf = "/".join(parts_cf[:depth])
+            if d_cf in seen_cf_files:
+                mode_and_symlink_violations.append({
+                    "source": rel_p,
+                    "kind": "ERR_NTFS_CASE_OR_PREFIX_COLLISION",
+                    "detail": f"directory '{d_cf}' collides with leaf {seen_cf_files[d_cf]}",
+                })
+            seen_cf_dirs.setdefault(d_cf, rel_p)
+        seen_cf_files[full_cf] = rel_p
 
     ok = not (
         git_errors
@@ -2062,8 +2454,22 @@ def main(argv: list[str] | None = None) -> int:
     p_wt.add_argument("--root", type=pathlib.Path, default=WORKTREE_ROOT)
     p_wt.add_argument("--commit", type=str, default=None, help="Audit immutable blobs of exact candidate Git commit/tree")
 
-    p_bd = sub.add_parser("verify-bundle", help="Verify PR evidence bundle via Wire Guard + Schema + Sole OPA Engine")
+    p_ap = sub.add_parser("admit-pr", help="Authenticated end-to-end PR admission pipeline (base/HEAD -> TCB -> collectors -> OPA)")
+    p_ap.add_argument("--trusted-root", type=pathlib.Path, required=True)
+    p_ap.add_argument("--candidate-repo", type=pathlib.Path, required=True)
+    p_ap.add_argument("--expected-repo", type=str, required=True)
+    p_ap.add_argument("--expected-base-sha", type=str, required=True)
+    p_ap.add_argument("--expected-head-sha", type=str, required=True)
+    p_ap.add_argument("--mode", choices=["production", "proposal-check"], default="production")
+    p_ap.add_argument("--dsse-attestation", type=pathlib.Path, default=None)
+    p_ap.add_argument("--ratification-sig", type=pathlib.Path, default=None)
+    p_ap.add_argument("--root-policy-sig", type=pathlib.Path, default=None)
+    p_ap.add_argument("--opa-bin", type=pathlib.Path, default=None)
+    p_ap.add_argument("--out-bundle", type=pathlib.Path, default=None)
+
+    p_bd = sub.add_parser("verify-bundle", help="Offline policy fixture evaluator (requires --policy-fixture-only; never authorizes PR admission)")
     p_bd.add_argument("bundle_json", type=pathlib.Path)
+    p_bd.add_argument("--policy-fixture-only", action="store_true", help="Acknowledge offline policy fixture evaluation (admission_authorized=false)")
     p_bd.add_argument("--trusted-root", type=pathlib.Path, default=WORKTREE_ROOT)
     p_bd.add_argument("--opa-bin", type=pathlib.Path, default=None)
     p_bd.add_argument("--repo", type=pathlib.Path, default=None, help="Live Git repository to cross-verify commits/diff")
@@ -2077,11 +2483,42 @@ def main(argv: list[str] | None = None) -> int:
         rc, rep = audit_worktree_hygiene(args.root, commit_ref=args.commit)
         print(json.dumps(rep, ensure_ascii=False, indent=2))
         return rc
+    if args.cmd == "admit-pr":
+        rc, rep = admit_pr(
+            trusted_root=args.trusted_root,
+            candidate_repo=args.candidate_repo,
+            expected_repo=args.expected_repo,
+            expected_base_sha=args.expected_base_sha,
+            expected_head_sha=args.expected_head_sha,
+            mode=args.mode,
+            dsse_attestation_path=args.dsse_attestation,
+            ratification_sig_path=args.ratification_sig,
+            root_policy_sig_path=args.root_policy_sig,
+            opa_bin=args.opa_bin,
+            out_bundle_path=args.out_bundle,
+        )
+        print(json.dumps(rep, ensure_ascii=False, indent=2))
+        return rc
     if args.cmd == "verify-bundle":
+        if not args.policy_fixture_only:
+            print(
+                json.dumps(
+                    {
+                        "exit_code": 2,
+                        "verdict": "DENY",
+                        "admission_authorized": False,
+                        "errors": [
+                            "ERR_UNAUTHENTICATED_BUNDLE_CLI_FORBIDDEN: Raw JSON bundle CLI cannot authorize PR admission; use 'admit-pr' or pass '--policy-fixture-only' for offline policy unit tests."
+                        ],
+                    },
+                    indent=2,
+                )
+            )
+            return 2
         try:
             raw_bytes = args.bundle_json.read_bytes()
         except OSError as exc:
-            print(json.dumps({"exit_code": 1, "verdict": "DENY", "errors": [f"ERR_BUNDLE_IO: {exc}"]}, indent=2))
+            print(json.dumps({"exit_code": 1, "verdict": "DENY", "admission_authorized": False, "errors": [f"ERR_BUNDLE_IO: {exc}"]}, indent=2))
             return 1
         rc, errs = verify_bundle_with_opa(
             raw_bytes,
@@ -2090,7 +2527,18 @@ def main(argv: list[str] | None = None) -> int:
             repo_root=args.repo.resolve() if args.repo else None,
             base_ref=args.base_ref,
         )
-        print(json.dumps({"exit_code": rc, "verdict": "ALLOW" if rc == 0 else "DENY", "errors": errs}, ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {
+                    "exit_code": rc,
+                    "verdict": "POLICY_FIXTURE_ALLOW" if rc == 0 else "DENY",
+                    "admission_authorized": False,
+                    "errors": errs,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return rc
     if args.cmd == "digest":
         out = {str(f): exact_file_digest(f) for f in args.files}

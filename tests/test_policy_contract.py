@@ -1,6 +1,6 @@
 """
 Single-Decision-Engine OPA v1.23.0, Self-Contained Draft 2020-12 Schema,
-34-Builtin Hermetic Capabilities, and Rational Coverage Contract Suite (tests/test_policy_contract.py).
+33-Builtin Hermetic Capabilities, and Rational Coverage Contract Suite (tests/test_policy_contract.py).
 """
 from __future__ import annotations
 
@@ -30,7 +30,20 @@ def _valid_rational_bundle() -> dict:
             "candidate_tree_sha40": "3" * 40,
             "policy_manifest_sha256": "4" * 64,
             "trusted_verifier_origin": "protected_base_branch",
-            "builder_identity": "smard_trusted_ci_collector_v1",
+            "builder_identity": "smard_trusted_ci_collector_v2",
+        },
+        "surface_collectors": {
+            "python_ast_and_layers": {"status": "executed_clean", "reason": "python_ast_and_layer_scan_passed"},
+            "untrusted_sinks": {"status": "executed_clean", "reason": "python_untrusted_sink_scan_passed"},
+            "powershell_ast_and_lock": {"status": "not_applicable", "reason": "surface_not_present_or_modified"},
+            "gha_workflows_and_actions": {"status": "not_applicable", "reason": "surface_not_present_or_modified"},
+            "dependency_lockfiles_osv": {"status": "not_applicable", "reason": "surface_not_present_or_modified"},
+            "contracts_openapi_ffi_schemas": {"status": "not_applicable", "reason": "surface_not_present_or_modified"},
+            "doc_derivation_bridge": {"status": "not_applicable", "reason": "surface_not_present_or_modified"},
+            "codeowners_governance": {"status": "executed_clean", "reason": "codeowners_ownership_verified"},
+            "worktree_self_containment": {"status": "executed_clean", "reason": "candidate_tree_self_contained"},
+            "trojan_unicode": {"status": "executed_clean", "reason": "candidate_tree_unicode_clean"},
+            "secrets_hygiene": {"status": "executed_clean", "reason": "candidate_tree_secrets_clean"},
         },
         "requires_ratification": True,
         "human_ratification": {
@@ -126,13 +139,15 @@ def test_integer_float_bool_and_safe_int_bounds_matrix() -> None:
         assert rc == 1 and len(errs) >= 1, f"Wire pipeline accepted {raw_lit}"
 
 
-def test_34_builtin_capabilities_blocks_host_timezone_and_nondeterministic_builtins(tmp_path: pathlib.Path) -> None:
+def test_33_builtin_capabilities_blocks_host_timezone_and_nondeterministic_builtins(tmp_path: pathlib.Path) -> None:
     opa_bin = gk.resolve_opa_binary()
     assert opa_bin is not None
     caps_path = PROTOCOL_DIR / "policy/capabilities.hermetic.json"
     rego_path = PROTOCOL_DIR / "policy/smard_pr_gate.rego"
+    caps_obj = json.loads(caps_path.read_text(encoding="utf-8"))
+    assert len(caps_obj["builtins"]) == 33
 
-    # Policy compiles cleanly under strict mode + 34-builtin capabilities
+    # Policy compiles cleanly under strict mode + 33-builtin capabilities
     p_ok = subprocess.run(
         [str(opa_bin), "check", "--strict", "--capabilities", str(caps_path), str(rego_path)],
         capture_output=True,

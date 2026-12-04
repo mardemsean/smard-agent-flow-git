@@ -46,6 +46,7 @@ is_sha64(s) if {
 
 mandatory_root_keys := [
     "bundle_provenance",
+    "surface_collectors",
     "requires_ratification",
     "human_ratification",
     "changed_files",
@@ -72,6 +73,7 @@ mandatory_root_keys := [
 
 allowed_root_keys := {
     "bundle_provenance",
+    "surface_collectors",
     "requires_ratification",
     "human_ratification",
     "llm_review",
@@ -109,6 +111,49 @@ violation_list_keys := [
     "trojan_unicode_findings",
     "config_spec_mismatches",
     "untrusted_sink_violations",
+]
+
+required_collector_keys := [
+    "python_ast_and_layers",
+    "untrusted_sinks",
+    "powershell_ast_and_lock",
+    "gha_workflows_and_actions",
+    "dependency_lockfiles_osv",
+    "contracts_openapi_ffi_schemas",
+    "doc_derivation_bridge",
+    "codeowners_governance",
+    "worktree_self_containment",
+    "trojan_unicode",
+    "secrets_hygiene",
+]
+
+always_applicable_collectors := {
+    "codeowners_governance",
+    "worktree_self_containment",
+    "trojan_unicode",
+    "secrets_hygiene",
+}
+
+allowed_collector_statuses := {
+    "executed_clean",
+    "executed_with_findings",
+    "not_applicable",
+    "not_executed_or_failed",
+}
+
+code_target_exts := [
+    ".py",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".cts",
+    ".mts",
+    ".rs",
+    ".ps1",
+    ".psm1",
+    ".psd1",
 ]
 
 # 0. Closed structural schema enforcement & bundle provenance binding
@@ -184,6 +229,122 @@ deny contains msg if {
     valid_provenance
     input.bundle_provenance.base_commit_sha40 == input.bundle_provenance.candidate_commit_sha40
     msg := "ERR_EMPTY_PR_RANGE: base_commit_sha40 e identico a candidate_commit_sha40."
+}
+
+# 0b. Mandatory surface_collectors provenance & fail-closed status verification (A2)
+valid_surface_collectors if {
+    is_object(input.surface_collectors)
+    sc := input.surface_collectors
+    every ck in required_collector_keys {
+        has_key(sc, ck)
+        is_object(sc[ck])
+        has_key(sc[ck], "status")
+        has_key(sc[ck], "reason")
+        every ek, _ in sc[ck] {
+            ek in {"status", "reason"}
+        }
+        is_string(sc[ck].status)
+        sc[ck].status in allowed_collector_statuses
+        is_string(sc[ck].reason)
+        trim_space(sc[ck].reason) != ""
+    }
+    every k, _ in sc {
+        k in {rk | some rk in required_collector_keys}
+    }
+}
+
+deny contains msg if {
+    has_key(input, "surface_collectors")
+    not valid_surface_collectors
+    msg := "ERR_MALFORMED_SURFACE_COLLECTORS: surface_collectors ausente, incompleto ou malformado."
+}
+
+deny contains msg if {
+    valid_surface_collectors
+    some ck in required_collector_keys
+    input.surface_collectors[ck].status == "not_executed_or_failed"
+    msg := sprintf(
+        "ERR_COLLECTOR_NOT_EXECUTED_OR_FAILED: Coletor obrigatorio '%v' falhou ou nao executou (%v).",
+        [ck, input.surface_collectors[ck].reason],
+    )
+}
+
+deny contains msg if {
+    valid_surface_collectors
+    some ck in always_applicable_collectors
+    input.surface_collectors[ck].status == "not_applicable"
+    msg := sprintf("ERR_MANDATORY_COLLECTOR_MARKED_NOT_APPLICABLE: Coletor global '%v' nao pode declarar not_applicable.", [ck])
+}
+
+collector_finding_count("python_ast_and_layers") := count(input.layer_violations) + count(input.dynamic_import_violations) if {
+    is_array(input.layer_violations)
+    is_array(input.dynamic_import_violations)
+}
+
+collector_finding_count("untrusted_sinks") := count(input.untrusted_sink_violations) if {
+    is_array(input.untrusted_sink_violations)
+}
+
+collector_finding_count("powershell_ast_and_lock") := count(input.ast_anchor_drifts) if {
+    is_array(input.ast_anchor_drifts)
+}
+
+collector_finding_count("gha_workflows_and_actions") := count(input.workflow_security_findings) if {
+    is_array(input.workflow_security_findings)
+}
+
+collector_finding_count("dependency_lockfiles_osv") := count(input.new_lockfile_vulnerabilities) if {
+    is_array(input.new_lockfile_vulnerabilities)
+}
+
+collector_finding_count("contracts_openapi_ffi_schemas") := count(input.config_spec_mismatches) if {
+    is_array(input.config_spec_mismatches)
+}
+
+collector_finding_count("doc_derivation_bridge") := count(input.doc_derivation_drifts) if {
+    is_array(input.doc_derivation_drifts)
+}
+
+collector_finding_count("codeowners_governance") := count(input.unowned_files) if {
+    is_array(input.unowned_files)
+}
+
+collector_finding_count("worktree_self_containment") := count(input.self_containment_violations) if {
+    is_array(input.self_containment_violations)
+}
+
+collector_finding_count("trojan_unicode") := count(input.trojan_unicode_findings) if {
+    is_array(input.trojan_unicode_findings)
+}
+
+collector_finding_count("secrets_hygiene") := input.secrets_leaked if {
+    is_strict_int_field("secrets_leaked", input.secrets_leaked)
+}
+
+deny contains msg if {
+    valid_surface_collectors
+    some ck in required_collector_keys
+    fc := collector_finding_count(ck)
+    fc > 0
+    input.surface_collectors[ck].status in {"executed_clean", "not_applicable"}
+    msg := sprintf(
+        "ERR_INCONSISTENT_COLLECTOR_STATUS: Coletor '%v' declarou '%v' apesar de %v violacao(oes).",
+        [ck, input.surface_collectors[ck].status, fc],
+    )
+}
+
+deny contains msg if {
+    valid_surface_collectors
+    some ck in required_collector_keys
+    fc := collector_finding_count(ck)
+    fc == 0
+    is_array(input.scanner_errors)
+    count(input.scanner_errors) == 0
+    input.surface_collectors[ck].status == "executed_with_findings"
+    msg := sprintf(
+        "ERR_INCONSISTENT_COLLECTOR_STATUS: Coletor '%v' declarou 'executed_with_findings' com 0 violacoes.",
+        [ck],
+    )
 }
 
 deny contains msg if {
@@ -513,6 +674,16 @@ is_protected_governance_path(p) if {
     startswith(fname, ".dependency-cruiser.")
 }
 
+is_normative_ratification_path(p) if {
+    is_protected_governance_path(p)
+}
+
+is_normative_ratification_path(p) if {
+    c := canonical_rel_path(p)
+    some pref in ["docs/requirements/", "docs/adr/", "docs/decisions/"]
+    startswith(c, pref)
+}
+
 deny contains msg if {
     is_valid_changed_files_array(input.changed_files)
     some f in input.changed_files
@@ -536,6 +707,126 @@ deny contains msg if {
     is_protected_governance_path(f)
     not input.root_policy_key_signed == true
     msg := sprintf("ERR_PROTECTED_POLICY_PATH: Caminho protegido '%v' modificado sem chave Root segregada.", [f])
+}
+
+deny contains msg if {
+    is_valid_changed_files_array(input.changed_files)
+    some f in input.changed_files
+    not is_suspicious_or_invalid_path(f)
+    is_normative_ratification_path(f)
+    input.requires_ratification == false
+    msg := sprintf("ERR_RATIFICATION_DOWNGRADE_FORBIDDEN: Caminho protegido/normativo '%v' nao pode desativar requires_ratification.", [f])
+}
+
+# Diff-triggered collector applicability cross-checks (A2)
+deny contains msg if {
+    valid_surface_collectors
+    is_valid_changed_files_array(input.changed_files)
+    some f in input.changed_files
+    not is_suspicious_or_invalid_path(f)
+    endswith(canonical_rel_path(f), ".py")
+    input.surface_collectors.python_ast_and_layers.status == "not_applicable"
+    msg := sprintf("ERR_SKIPPED_APPLICABLE_COLLECTOR: python_ast_and_layers marcou not_applicable apesar de '%v'.", [f])
+}
+
+deny contains msg if {
+    valid_surface_collectors
+    is_valid_changed_files_array(input.changed_files)
+    some f in input.changed_files
+    not is_suspicious_or_invalid_path(f)
+    c := canonical_rel_path(f)
+    some ext in [".ps1", ".psm1", ".psd1"]
+    endswith(c, ext)
+    input.surface_collectors.powershell_ast_and_lock.status == "not_applicable"
+    msg := sprintf("ERR_SKIPPED_APPLICABLE_COLLECTOR: powershell_ast_and_lock marcou not_applicable apesar de '%v'.", [f])
+}
+
+is_gha_surface_path(c) if {
+    startswith(c, ".github/workflows/")
+    some ext in [".yml", ".yaml"]
+    endswith(c, ext)
+}
+
+is_gha_surface_path(c) if {
+    startswith(c, ".github/actions/")
+    some ext in [".yml", ".yaml"]
+    endswith(c, ext)
+}
+
+is_gha_surface_path(c) if {
+    parts := split(c, "/")
+    parts[count(parts) - 1] in {"action.yml", "action.yaml"}
+}
+
+deny contains msg if {
+    valid_surface_collectors
+    is_valid_changed_files_array(input.changed_files)
+    some f in input.changed_files
+    not is_suspicious_or_invalid_path(f)
+    is_gha_surface_path(canonical_rel_path(f))
+    input.surface_collectors.gha_workflows_and_actions.status == "not_applicable"
+    msg := sprintf("ERR_SKIPPED_APPLICABLE_COLLECTOR: gha_workflows_and_actions marcou not_applicable apesar de '%v'.", [f])
+}
+
+is_lockfile_or_manifest_path(c) if {
+    parts := split(c, "/")
+    fname := parts[count(parts) - 1]
+    fname in {
+        "package-lock.json",
+        "pnpm-lock.yaml",
+        "poetry.lock",
+        "uv.lock",
+        "cargo.lock",
+        "package.json",
+        "pyproject.toml",
+        "cargo.toml",
+    }
+}
+
+is_lockfile_or_manifest_path(c) if {
+    parts := split(c, "/")
+    fname := parts[count(parts) - 1]
+    endswith(fname, ".txt")
+    some pref in ["requirements", "constraints"]
+    startswith(fname, pref)
+}
+
+deny contains msg if {
+    valid_surface_collectors
+    is_valid_changed_files_array(input.changed_files)
+    some f in input.changed_files
+    not is_suspicious_or_invalid_path(f)
+    is_lockfile_or_manifest_path(canonical_rel_path(f))
+    input.surface_collectors.dependency_lockfiles_osv.status == "not_applicable"
+    msg := sprintf("ERR_SKIPPED_APPLICABLE_COLLECTOR: dependency_lockfiles_osv marcou not_applicable apesar de '%v'.", [f])
+}
+
+is_contract_surface_path(c) if {
+    some ext in [".rs", ".pyi", ".ts", ".tsx", ".js", ".mjs", ".cjs", ".cts", ".mts", ".schema.json"]
+    endswith(c, ext)
+}
+
+is_contract_surface_path(c) if {
+    parts := split(c, "/")
+    fname := parts[count(parts) - 1]
+    startswith(fname, "openapi")
+    some ext in [".yml", ".yaml", ".json"]
+    endswith(fname, ext)
+}
+
+is_contract_surface_path(c) if {
+    startswith(c, "protocol/")
+    endswith(c, ".json")
+}
+
+deny contains msg if {
+    valid_surface_collectors
+    is_valid_changed_files_array(input.changed_files)
+    some f in input.changed_files
+    not is_suspicious_or_invalid_path(f)
+    is_contract_surface_path(canonical_rel_path(f))
+    input.surface_collectors.contracts_openapi_ffi_schemas.status == "not_applicable"
+    msg := sprintf("ERR_SKIPPED_APPLICABLE_COLLECTOR: contracts_openapi_ffi_schemas marcou not_applicable apesar de '%v'.", [f])
 }
 
 # 3. Scanner telemetry & scanner execution error propagation (fail-closed)
@@ -565,7 +856,7 @@ has_modified_code_file if {
     some f in input.changed_files
     not is_suspicious_or_invalid_path(f)
     c := canonical_rel_path(f)
-    some ext in [".py", ".ts", ".tsx", ".js", ".mjs", ".rs", ".ps1", ".psm1", ".psd1"]
+    some ext in code_target_exts
     endswith(c, ext)
 }
 
@@ -575,7 +866,7 @@ all_trivial_init_only if {
         some f in input.changed_files
         not is_suspicious_or_invalid_path(f)
         c := canonical_rel_path(f)
-        some ext in [".py", ".ts", ".tsx", ".js", ".mjs", ".rs", ".ps1", ".psm1", ".psd1"]
+        some ext in code_target_exts
         endswith(c, ext)
     ]
     count(code_files) > 0
@@ -653,7 +944,7 @@ deny contains msg if {
     )
 }
 
-# 4. Isolated CI test attestation bound to commit AND candidate tree
+# 4. Isolated Zone-2 CI test attestation bound to commit AND candidate tree
 valid_cand_sha if {
     has_key(input, "candidate_tree_commit_sha40")
     is_sha40(input.candidate_tree_commit_sha40)
@@ -709,8 +1000,8 @@ deny contains msg if {
     is_object(input.test_attestation)
     input.test_attestation.verified == true
     has_key(input.test_attestation, "signer_zone")
-    input.test_attestation.signer_zone != "ephemeral_ci_oidc"
-    msg := sprintf("ERR_FORGED_ATTESTATION_SIGNER: Recibo assinado na zona '%v'; exige runner OIDC isolado.", [input.test_attestation.signer_zone])
+    not input.test_attestation.signer_zone in {"ephemeral_ci_oidc", "zone2_pinned_ci_key"}
+    msg := sprintf("ERR_FORGED_ATTESTATION_SIGNER: Recibo assinado na zona '%v'; exige runner Zona-2 isolado.", [input.test_attestation.signer_zone])
 }
 
 deny contains msg if {
@@ -846,6 +1137,28 @@ deny contains msg if {
     msg := "ERR_MALFORMED_BUNDLE: diff_coverage.covered_executable_lines cannot exceed executable_lines_modified."
 }
 
+has_non_test_nontrivial_python_change if {
+    is_valid_changed_files_array(input.changed_files)
+    some f in input.changed_files
+    not is_suspicious_or_invalid_path(f)
+    c := canonical_rel_path(f)
+    endswith(c, ".py")
+    not startswith(c, "tests/")
+    parts := split(c, "/")
+    parts[count(parts) - 1] != "__init__.py"
+}
+
+deny contains msg if {
+    has_non_test_nontrivial_python_change
+    not all_trivial_init_only
+    is_object(input.diff_coverage)
+    has_key(input.diff_coverage, "executable_lines_modified")
+    valid_line_count("executable_lines_modified", input.diff_coverage.executable_lines_modified)
+    input.diff_coverage.executable_lines_modified == 0
+    not input.root_policy_key_signed == true
+    msg := "ERR_ZERO_DIFF_COVERAGE_ON_CODE_PR: executable_lines_modified=0 em mudanca de codigo Python de producao exige chave Root ou linhas executaveis medidas."
+}
+
 deny contains msg if {
     has_key(input, "policy_thresholds")
     not is_object(input.policy_thresholds)
@@ -963,6 +1276,7 @@ valid_bundle_schema if {
         k in allowed_root_keys
     }
     valid_provenance
+    valid_surface_collectors
     is_strict_bool(input.requires_ratification)
     is_strict_bool(input.root_policy_key_signed)
     is_object(input.human_ratification)

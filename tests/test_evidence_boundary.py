@@ -10,8 +10,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import pathlib
 import shutil
+import stat
 import subprocess
 import sys
 
@@ -25,6 +27,18 @@ if str(PROTOCOL_DIR) not in sys.path:
 import build_evidence_bundle as beb  # noqa: E402
 import smard_gatekeeper as gk  # noqa: E402
 import verify_attestation as va  # noqa: E402
+
+
+def _make_writable_tree(root: pathlib.Path) -> None:
+    for dirpath, dirnames, filenames in os.walk(root):
+        dp = pathlib.Path(dirpath)
+        dp.chmod(dp.stat().st_mode | stat.S_IWUSR | stat.S_IRUSR | stat.S_IXUSR)
+        for d in dirnames:
+            p = dp / d
+            p.chmod(p.stat().st_mode | stat.S_IWUSR | stat.S_IRUSR | stat.S_IXUSR)
+        for f in filenames:
+            p = dp / f
+            p.chmod(p.stat().st_mode | stat.S_IWUSR | stat.S_IRUSR)
 
 
 def _make_dsse_envelope(
@@ -153,45 +167,51 @@ def test_authenticated_bundle_assembler_and_git_cross_verification_closes_f01(tm
     opa_bin = gk.resolve_opa_binary()
     assert opa_bin is not None, "OPA v1.23.0 binary required via SMARD_OPA_BIN or PATH"
 
-    # Set up isolated trusted-root copy with synthetic CI key & synthetic sovereign key for boundary testing
+    # Set up isolated trusted-root copy with synthetic CI key & segregated synthetic sovereign/root keys
     trusted = tmp_path / "trusted_base"
     shutil.copytree(REPO_ROOT / "protocol", trusted / "protocol")
     shutil.copytree(REPO_ROOT / ".github", trusted / ".github")
+    trusted.mkdir(parents=True, exist_ok=True)
     shutil.copy2(REPO_ROOT / ".gitattributes", trusted / ".gitattributes")
     shutil.copytree(REPO_ROOT / "tests", trusted / "tests")
+    _make_writable_tree(trusted)
 
     synth_op_priv, synth_op_pub = _generate_synthetic_openssh_ed25519_keypair(tmp_path, "synth_sovereign")
+    synth_root_priv, synth_root_pub = _generate_synthetic_openssh_ed25519_keypair(tmp_path, "synth_root_pol")
     ci_priv = Ed25519PrivateKey.generate()
     ci_pub_hex = ci_priv.public_key().public_bytes_raw().hex()
 
     tp_path = trusted / "protocol/trust/trust-policy.json"
     tp_obj = json.loads(tp_path.read_text(encoding="utf-8"))
     tp_obj["trust_zones"]["zone_3_operator_sovereign"]["authorized_public_keys_openssh"] = [synth_op_pub]
+    tp_obj["trust_zones"]["zone_3_operator_sovereign"]["authorized_root_policy_keys_openssh"] = [synth_root_pub]
+    tp_obj["trust_zones"]["zone_2_ephemeral_ci"]["require_oidc_jwt"] = False
     tp_obj["trust_zones"]["zone_2_ephemeral_ci"]["authorized_ci_ed25519_public_keys_hex"] = [ci_pub_hex]
-    tp_path.write_text(json.dumps(tp_obj, indent=2) + "\n", encoding="utf-8")
+    tp_path.write_bytes((json.dumps(tp_obj, indent=2) + "\n").encode("utf-8"))
 
     # Re-sync synthetic trusted_base manifest so TCB manifest verification passes
     man_path = trusted / "protocol/release-manifest.json"
     man_obj = json.loads(man_path.read_text(encoding="utf-8"))
     man_obj["tcb_files"]["protocol/trust/trust-policy.json"] = va.compute_exact_file_record(tp_path)
-    man_path.write_text(json.dumps(man_obj, indent=2) + "\n", encoding="utf-8")
+    man_path.write_bytes((json.dumps(man_obj, indent=2) + "\n").encode("utf-8"))
+    man_sha = hashlib.sha256(man_path.read_bytes()).hexdigest()
 
     # Build isolated candidate Git repository with base commit and PR commit
     cand_repo = tmp_path / "cand_repo"
     cand_repo.mkdir()
     subprocess.run(["git", "-C", str(cand_repo), "init", "-b", "main"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(cand_repo), "config", "core.autocrlf", "false"], check=True)
     subprocess.run(["git", "-C", str(cand_repo), "config", "user.email", "dev@example.org"], check=True)
     subprocess.run(["git", "-C", str(cand_repo), "config", "user.name", "Dev"], check=True)
     (cand_repo / "src").mkdir()
-    (cand_repo / "src/calc.py").write_text("def add(a: int, b: int) -> int:\n    return a + b\n", encoding="utf-8")
+    (cand_repo / "src/calc.py").write_bytes(b"def add(a: int, b: int) -> int:\n    return a + b\n")
     subprocess.run(["git", "-C", str(cand_repo), "add", "."], check=True)
     subprocess.run(["git", "-C", str(cand_repo), "commit", "-m", "base"], check=True, capture_output=True)
     base_sha = subprocess.run(["git", "-C", str(cand_repo), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
 
     subprocess.run(["git", "-C", str(cand_repo), "checkout", "-b", "feat/mul"], check=True, capture_output=True)
-    (cand_repo / "src/calc.py").write_text(
-        "def add(a: int, b: int) -> int:\n    return a + b\n\ndef mul(a: int, b: int) -> int:\n    return a * b\n",
-        encoding="utf-8",
+    (cand_repo / "src/calc.py").write_bytes(
+        b"def add(a: int, b: int) -> int:\n    return a + b\n\ndef mul(a: int, b: int) -> int:\n    return a * b\n"
     )
     subprocess.run(["git", "-C", str(cand_repo), "add", "."], check=True)
     subprocess.run(["git", "-C", str(cand_repo), "commit", "-m", "add mul"], check=True, capture_output=True)
@@ -199,7 +219,20 @@ def test_authenticated_bundle_assembler_and_git_cross_verification_closes_f01(tm
     cand_tree = subprocess.run(["git", "-C", str(cand_repo), "rev-parse", "HEAD^{tree}"], check=True, capture_output=True, text=True).stdout.strip()
 
     dsse_file = tmp_path / "pytest.intoto.json"
-    dsse_file.write_bytes(_make_dsse_envelope(ci_priv, cand_sha, cand_tree, exit_code=0))
+    dsse_file.write_bytes(
+        va.create_dsse_ci_test_attestation(
+            ci_private_key=ci_priv,
+            repository="org/cand",
+            base_commit_sha40=base_sha,
+            git_commit_sha40=cand_sha,
+            git_tree_sha40=cand_tree,
+            policy_manifest_sha256=man_sha,
+            exit_code=0,
+            covered_executable_lines=2,
+            executable_lines_modified=2,
+            signer_zone="ephemeral_ci_oidc",
+        )
+    )
 
     # 1. Assemble authenticated bundle for non-protected code PR -> ALLOW (exit 0)
     bundle_ok = beb.assemble_authenticated_pr_bundle(
@@ -209,8 +242,6 @@ def test_authenticated_bundle_assembler_and_git_cross_verification_closes_f01(tm
         base_ref=base_sha,
         candidate_ref=cand_sha,
         dsse_attestation_path=dsse_file,
-        covered_executable_lines=2,
-        executable_lines_modified=2,
     )
     rc_ok, errs_ok = gk.verify_bundle_with_opa(
         json.dumps(bundle_ok).encode("utf-8"),
@@ -219,7 +250,7 @@ def test_authenticated_bundle_assembler_and_git_cross_verification_closes_f01(tm
         repo_root=cand_repo,
         base_ref=base_sha,
     )
-    assert rc_ok == 0 and errs_ok == []
+    assert rc_ok == 0 and errs_ok == [], f"Unexpected errors: {errs_ok}"
 
     # 2. Forged F01 self-declared bundle targeting nonexistent `deadbeef...` commit -> DENY!
     forged = dict(bundle_ok)
@@ -242,18 +273,30 @@ def test_authenticated_bundle_assembler_and_git_cross_verification_closes_f01(tm
     assert rc_forged == 1
     assert any("ERR_UNKNOWN_GIT_COMMIT" in e for e in errs_forged)
 
-    # 3. Protected path modification without detached root signature -> DENY; with detached signature -> ALLOW
+    # 3. Protected path modification without detached root signature -> DENY; replay -> DENY; purpose-separated -> ALLOW
     (cand_repo / ".github/workflows").mkdir(parents=True)
-    (cand_repo / ".github/workflows/check.yml").write_text(
-        "name: ci\non: push\npermissions:\n  contents: read\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ok\n",
-        encoding="utf-8",
+    (cand_repo / ".github/workflows/check.yml").write_bytes(
+        b"name: ci\non: push\npermissions:\n  contents: read\njobs:\n  t:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - run: echo ok\n"
     )
     subprocess.run(["git", "-C", str(cand_repo), "add", "."], check=True)
     subprocess.run(["git", "-C", str(cand_repo), "commit", "-m", "touch workflow"], check=True, capture_output=True)
     prot_sha = subprocess.run(["git", "-C", str(cand_repo), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
     prot_tree = subprocess.run(["git", "-C", str(cand_repo), "rev-parse", "HEAD^{tree}"], check=True, capture_output=True, text=True).stdout.strip()
     dsse_prot = tmp_path / "prot.intoto.json"
-    dsse_prot.write_bytes(_make_dsse_envelope(ci_priv, prot_sha, prot_tree, exit_code=0))
+    dsse_prot.write_bytes(
+        va.create_dsse_ci_test_attestation(
+            ci_private_key=ci_priv,
+            repository="org/cand",
+            base_commit_sha40=base_sha,
+            git_commit_sha40=prot_sha,
+            git_tree_sha40=prot_tree,
+            policy_manifest_sha256=man_sha,
+            exit_code=0,
+            covered_executable_lines=2,
+            executable_lines_modified=2,
+            signer_zone="ephemeral_ci_oidc",
+        )
+    )
 
     bundle_unsigned_prot = beb.assemble_authenticated_pr_bundle(
         repo_root=cand_repo,
@@ -262,8 +305,6 @@ def test_authenticated_bundle_assembler_and_git_cross_verification_closes_f01(tm
         base_ref=base_sha,
         candidate_ref=prot_sha,
         dsse_attestation_path=dsse_prot,
-        covered_executable_lines=2,
-        executable_lines_modified=2,
     )
     rc_up, errs_up = gk.verify_bundle_with_opa(
         json.dumps(bundle_unsigned_prot).encode("utf-8"),
@@ -276,23 +317,45 @@ def test_authenticated_bundle_assembler_and_git_cross_verification_closes_f01(tm
     assert any("ERR_PROTECTED_POLICY_PATH" in e for e in errs_up)
     assert any("ERR_MISSING_HUMAN_RATIFICATION" in e for e in errs_up)
 
-    # Sign exact binding message with synthetic sovereign key -> ALLOW
-    man_sha = hashlib.sha256(man_path.read_bytes()).hexdigest()
-    binding_msg = json.dumps(
-        {
-            "protocol": "SMARD-DETERMINISTIC-PROTOCOL-v1.0",
-            "repository": "org/cand",
-            "base_commit_sha40": base_sha,
-            "candidate_commit_sha40": prot_sha,
-            "candidate_tree_sha40": prot_tree,
-            "policy_manifest_sha256": man_sha,
-        },
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("utf-8")
-    sig_txt = _sign_openssh_detached(synth_op_priv, "smard-protocol-ratification-v1", binding_msg, tmp_path)
-    sig_file = tmp_path / "rat.sig"
-    sig_file.write_text(sig_txt, encoding="utf-8")
+    # Sign purpose-bound PR ratification message (`smard-pr-ratification-v1`)
+    rat_msg = beb.build_sovereign_binding_message(
+        purpose=beb.PR_RATIFICATION_PURPOSE,
+        repository_slug="org/cand",
+        base_sha40=base_sha,
+        cand_sha40=prot_sha,
+        cand_tree_sha40=prot_tree,
+        policy_manifest_sha256=man_sha,
+    )
+    rat_sig_txt = _sign_openssh_detached(synth_op_priv, "smard-pr-ratification-v1", rat_msg, tmp_path)
+    rat_sig_file = tmp_path / "rat.sig"
+    rat_sig_file.write_text(rat_sig_txt, encoding="utf-8")
+
+    # Negative replay check: replaying PR ratification signature as root-policy override MUST FAIL!
+    bundle_replayed = beb.assemble_authenticated_pr_bundle(
+        repo_root=cand_repo,
+        trusted_root=trusted,
+        repository_slug="org/cand",
+        base_ref=base_sha,
+        candidate_ref=prot_sha,
+        dsse_attestation_path=dsse_prot,
+        ratification_sig_path=rat_sig_file,
+        root_policy_sig_path=rat_sig_file,
+    )
+    assert bundle_replayed["root_policy_key_signed"] is False
+    assert any("ERR_SSHSIG_NAMESPACE_MISMATCH" in e for e in bundle_replayed["scanner_errors"])
+
+    # Positive control: distinct purpose + namespace + segregated root policy key -> ALLOW
+    root_msg = beb.build_sovereign_binding_message(
+        purpose=beb.ROOT_POLICY_OVERRIDE_PURPOSE,
+        repository_slug="org/cand",
+        base_sha40=base_sha,
+        cand_sha40=prot_sha,
+        cand_tree_sha40=prot_tree,
+        policy_manifest_sha256=man_sha,
+    )
+    root_sig_txt = _sign_openssh_detached(synth_root_priv, "smard-root-policy-override-v1", root_msg, tmp_path)
+    root_sig_file = tmp_path / "root_pol.sig"
+    root_sig_file.write_text(root_sig_txt, encoding="utf-8")
 
     bundle_signed_prot = beb.assemble_authenticated_pr_bundle(
         repo_root=cand_repo,
@@ -301,10 +364,8 @@ def test_authenticated_bundle_assembler_and_git_cross_verification_closes_f01(tm
         base_ref=base_sha,
         candidate_ref=prot_sha,
         dsse_attestation_path=dsse_prot,
-        ratification_sig_path=sig_file,
-        root_policy_sig_path=sig_file,
-        covered_executable_lines=2,
-        executable_lines_modified=2,
+        ratification_sig_path=rat_sig_file,
+        root_policy_sig_path=root_sig_file,
     )
     rc_sp, errs_sp = gk.verify_bundle_with_opa(
         json.dumps(bundle_signed_prot).encode("utf-8"),
@@ -313,4 +374,4 @@ def test_authenticated_bundle_assembler_and_git_cross_verification_closes_f01(tm
         repo_root=cand_repo,
         base_ref=base_sha,
     )
-    assert rc_sp == 0 and errs_sp == []
+    assert rc_sp == 0 and errs_sp == [], f"Unexpected errors: {errs_sp} | scanner_errors={bundle_signed_prot.get('scanner_errors')}"
