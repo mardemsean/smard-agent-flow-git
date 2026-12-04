@@ -253,6 +253,10 @@ NSIS PROJECT. **NSIS: Nullsoft Scriptable Install System**. 2026. Software or do
 
 The release build invokes makensis to create the Windows setup.
 
+OPEN POLICY AGENT CONTRIBUTORS. **Open Policy Agent**. 1.23.0. 2026. Software or documentation repository. Available at: <https://github.com/open-policy-agent/opa/tree/7c0ba9de299900febb624e46c8255fdf97847b12>. Accessed on: 4 Dec 2026.
+
+Proposed in the controlled remediation of SMARD-DETERMINISTIC-PROTOCOL-v1.0 as the single normative Rego v1 policy decision engine, pinned by SHA-256 in the CI gate and toolchain lockfile pending human ratification.
+
 PYTHON SOFTWARE FOUNDATION. **Python**. 2026. Software or documentation repository. Available at: <https://github.com/python/cpython/tree/cd023a788362ce81e268f512e7a05a263a209bf3>. Accessed on: 2 Dec 2026.
 
 The repository calls Python 3 for the handoff prose audit. The exact interpreter build used by each operator is not recorded.
@@ -278,6 +282,10 @@ WINE PROJECT. **Wine**. 2026. Software or documentation repository. Available at
 The release documentation records verification under Wine. The cited mirror identifies the project.
 
 ### Install targets and alternatives considered
+
+CEDAR POLICY CONTRIBUTORS. **Cedar**. 2026. Software or documentation repository. Available at: <https://github.com/cedar-policy/cedar>. Accessed on: 4 Dec 2026.
+
+Removed from blocking co-enforcement to eliminate split-brain policy authority and preserved under docs/explorations/cedar-comparator as a non-blocking research comparator awaiting operator architectural decision.
 
 GGML CONTRIBUTORS. **llama.cpp**. 2026. Software or documentation repository. Available at: <https://github.com/ggml-org/llama.cpp/tree/01d577473735b0c34839bf3b15cceaf50323366a>. Accessed on: 2 Dec 2026.
 
