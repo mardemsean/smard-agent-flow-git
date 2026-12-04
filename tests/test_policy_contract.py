@@ -90,6 +90,42 @@ def test_schema_is_100pct_self_contained_with_naked_draft202012_validator() -> N
     assert errors == []
 
 
+def test_integer_float_bool_and_safe_int_bounds_matrix() -> None:
+    schema_path = PROTOCOL_DIR / "policy/smard_pr_bundle_2020_12.schema.json"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    naked_validator = jsonschema.Draft202012Validator(schema)
+    strict_validator = gk.build_strict_schema_validator(schema_path)
+    opa_bin = gk.resolve_opa_binary()
+    assert opa_bin is not None
+
+    # 1. Naked Draft202012Validator rejects bool and >2^53-1 / 64-bit overflow via explicit $defs minimum/maximum
+    for out_of_range_or_bool in (True, False, 9007199254740992, 9007199254740993, 9223372036854775808, -9223372036854775809):
+        b_bad = copy.deepcopy(_valid_rational_bundle())
+        b_bad["test_attestation"]["exit_code"] = out_of_range_or_bool
+        assert naked_validator.is_valid(b_bad) is False, f"Naked validator accepted {out_of_range_or_bool!r}"
+        assert strict_validator.is_valid(b_bad) is False, f"Strict validator accepted {out_of_range_or_bool!r}"
+
+    # 2. StrictValidatorCls (`type(x) is int`) ALSO rejects in-memory floats (`1.0`, `0.0`, `100000.0`)
+    for float_val in (0.0, 1.0, 100000.0):
+        b_flt = copy.deepcopy(_valid_rational_bundle())
+        b_flt["test_attestation"]["exit_code"] = float_val
+        assert strict_validator.is_valid(b_flt) is False, f"Strict validator accepted float {float_val!r}"
+
+    # 3. Positive control: strict int `0` and `1` pass schema validation
+    for ok_int in (0, 1):
+        b_int = copy.deepcopy(_valid_rational_bundle())
+        b_int["test_attestation"]["exit_code"] = ok_int
+        assert naked_validator.is_valid(b_int) is True
+        assert strict_validator.is_valid(b_int) is True
+
+    # 4. Full wire pipeline (`strict_loads_json_bytes` + `StrictValidatorCls` + `OPA`) rejects all non-int / overflow tokens
+    base_json = json.dumps(_valid_rational_bundle())
+    for raw_lit in ("0.0", "1.0", "100000.0", "1e2", "true", "false", "9007199254740992", "9007199254740993", "9223372036854775808", "-9223372036854775809"):
+        mutated_wire = base_json.replace('"exit_code": 0', f'"exit_code": {raw_lit}').encode("utf-8")
+        rc, errs = gk.verify_bundle_with_opa(mutated_wire, opa_bin=opa_bin)
+        assert rc == 1 and len(errs) >= 1, f"Wire pipeline accepted {raw_lit}"
+
+
 def test_34_builtin_capabilities_blocks_host_timezone_and_nondeterministic_builtins(tmp_path: pathlib.Path) -> None:
     opa_bin = gk.resolve_opa_binary()
     assert opa_bin is not None

@@ -1303,8 +1303,9 @@ def strict_loads_json_bytes(raw_bytes: bytes) -> Any:
     return parsed
 
 
-def _build_strict_schema_validator(schema_path: pathlib.Path) -> Any:
-    schema_obj = json.loads(schema_path.read_text(encoding="utf-8"))
+def build_strict_schema_validator(schema_path: pathlib.Path | None = None) -> Any:
+    resolved_schema = schema_path or (PROTOCOL_ROOT / "policy/smard_pr_bundle_2020_12.schema.json")
+    schema_obj = json.loads(resolved_schema.read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator.check_schema(schema_obj)
 
     def _is_strict_int(_checker: Any, instance: Any) -> bool:
@@ -1323,6 +1324,9 @@ def _build_strict_schema_validator(schema_path: pathlib.Path) -> Any:
 
     offline_registry = referencing.Registry(retrieve=_forbid_remote_ref)
     return StrictValidatorCls(schema_obj, registry=offline_registry)
+
+
+_build_strict_schema_validator = build_strict_schema_validator
 
 
 def resolve_opa_binary(explicit_opa: pathlib.Path | None = None) -> pathlib.Path | None:

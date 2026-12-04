@@ -1,0 +1,110 @@
+{
+  "suite": "SMARD-DETERMINISTIC-PROTOCOL-v1.0-OOD",
+  "mode": "full_polyglot",
+  "environment": {
+    "os_name": "nt",
+    "sys_platform": "win32",
+    "platform_release": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.14.7"
+  },
+  "tool_fingerprints": {
+    "opa": {
+      "version": "Version: 1.23.0",
+      "sha256": "ceac79fc9f9ee73a27429e8f291f8841d6638768db2e93be2bab277f5fdfaf1c"
+    },
+    "pwsh": {
+      "version": "PowerShell 7.6.10"
+    },
+    "git": {
+      "version": "git version 2.55.0.windows.4"
+    },
+    "openssh": {
+      "version": "OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2"
+    },
+    "osv_scanner": {
+      "version": "osv-scanner version: 2.0.2",
+      "sha256": "f9765a35b5776494fde22adfef9a17f9d4bd71ee5f61e6756a5e0bb3c695ce27"
+    },
+    "oasdiff": {
+      "version": "oasdiff version 1.41.0",
+      "sha256": "51c08378ab6c37f0fc6299c55d94091261a491b4083a6c8e921ce2733d5bf97a"
+    },
+    "weave": {
+      "version": "weave 0.7.1",
+      "sha256": "47a6af8a0aa9391d2a60d38bdefae763610afe43d0accd03fc5ce3d7b0c25400"
+    },
+    "pyrefly": {
+      "version": "pyrefly 1.5.2"
+    },
+    "ty": {
+      "version": "ty 1.1.0 (bcbb5d295 2026-12-03)"
+    }
+  },
+  "duration_seconds": 8.343,
+  "total_ood_probes": 10,
+  "passed": 10,
+  "probes": [
+    {
+      "id": "OOD-01",
+      "surface": "PowerShell 7 AST clean{} vs end{} block identity",
+      "passed": true,
+      "clean_sha12": "f53eaf109034",
+      "end_sha12": "16c7e1d0ca6a",
+      "comment_crlf_invariant": true
+    },
+    {
+      "id": "OOD-02",
+      "surface": "GHA YAML folded-scalar expression injection & tag ref",
+      "passed": true,
+      "findings": [
+        ".github/workflows/comment.yml:job:reply:step[0]:checkout-persist-credentials-not-false",
+        ".github/workflows/comment.yml:job:reply:step[0]:unpinned-action-uses:actions/checkout@v4",
+        ".github/workflows/comment.yml:job:reply:step[1]:template-injection-untrusted-expr"
+      ]
+    },
+    {
+      "id": "OOD-03",
+      "surface": "3-parent Git octopus merge + Turkish U+0130 + .cedarschema",
+      "passed": true,
+      "violations_count": 2
+    },
+    {
+      "id": "OOD-04",
+      "surface": "Live osv-scanner lockfile CVE detection & corrupt TOML fail-closed",
+      "passed": true,
+      "cves_detected_count": 5
+    },
+    {
+      "id": "OOD-05",
+      "surface": "Live oasdiff breaking/non-breaking + pyrefly FFI consumer mismatch & positive control",
+      "passed": true
+    },
+    {
+      "id": "OOD-06",
+      "surface": "Semantic merge queue (driver=weave) + **kwargs keyword-rename skew",
+      "passed": true,
+      "driver_used": "weave"
+    },
+    {
+      "id": "OOD-07",
+      "surface": "Live ty + pyrefly --preset strict catching sys.platform=='linux' type bug",
+      "passed": true
+    },
+    {
+      "id": "OOD-08",
+      "surface": "LongPath (>300B) ALLOW + ntfs_junction escape DENY + Greek final sigma collision DENY",
+      "passed": true,
+      "reparse_tested": "ntfs_junction"
+    },
+    {
+      "id": "OOD-09",
+      "surface": "OPA rational 9999-bps boundary & root_policy_key_signed threshold guard",
+      "passed": true
+    },
+    {
+      "id": "OOD-10",
+      "surface": "Live MCP _meta.tenuo bridge + >1MiB DoS block + ping extra-arg block",
+      "passed": true
+    }
+  ]
+}

@@ -24,8 +24,8 @@
       "eol": "LF"
     },
     ".github/workflows/smard-gate.yml": {
-      "sha256": "270b288bda1868d1f31903b76aeb1875a105fea3f5dbb56794e1ab35b98c5774",
-      "bytes": 3540,
+      "sha256": "f56f3e1f83c542c7bd5bf91ffc6ff9e007dc7d45f320d2ab7c40d4b3004cbb03",
+      "bytes": 4616,
       "encoding": "UTF-8",
       "eol": "LF"
     },
@@ -114,8 +114,8 @@
       "eol": "LF"
     },
     "protocol/smard_gatekeeper.py": {
-      "sha256": "dd52a6d7c54bc4fb220650de86464ead718b65f85342e8589e3222f08d5f761a",
-      "bytes": 97981,
+      "sha256": "28c5fd9d63af1858208f1380fcc63b13f965025d800a9416ed2f3b9e4d4a6e86",
+      "bytes": 98163,
       "encoding": "UTF-8",
       "eol": "LF"
     },
@@ -137,6 +137,12 @@
       "encoding": "UTF-8",
       "eol": "LF"
     },
+    "tests/ood/run_ood_validation.py": {
+      "sha256": "c6e5f2c88b8a5ee0876a9952fa2e697eba917b85b53051c230880e3e5b3beda4",
+      "bytes": 35848,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
     "tests/test_defective_guards_remediated.py": {
       "sha256": "8ea466853e2a95f9cd671649fe125605df0a6e728ee65119b302fb43ea72cce4",
       "bytes": 23807,
@@ -150,8 +156,8 @@
       "eol": "LF"
     },
     "tests/test_policy_contract.py": {
-      "sha256": "e3f96c5761ecd0d41d690f515bc493cfbaaf0d96f614c4189a60b283749cbb7e",
-      "bytes": 8423,
+      "sha256": "b2ee4bdc893d8b91315ab5f35b27c64014d7e2a15c5dd42645b508b4ec5ae260",
+      "bytes": 10710,
       "encoding": "UTF-8",
       "eol": "LF"
     },

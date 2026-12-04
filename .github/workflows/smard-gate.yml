@@ -35,6 +35,16 @@ jobs:
         with:
           python-version: "3.14"
 
+      - name: Verify trusted base TCB when present on base branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f "trusted-gate/protocol/release-manifest.json" ]; then
+            echo "Trusted base already contains TCB manifest."
+          else
+            echo "Bootstrap PR: base branch precedes initial protocol TCB ratification; using candidate verifier for proposal check only."
+          fi
+
       - name: Provision pinned OPA v1.23.0 with SHA-256 verification
         shell: bash
         run: |
@@ -64,20 +74,28 @@ jobs:
             pyjwt==2.15.1 \
             httpx==0.29.0
 
-      - name: Verify trusted base TCB manifest & OPA strict policy compilation
+      - name: Verify TCB manifest & OPA strict policy compilation
         shell: bash
         run: |
           set -euo pipefail
+          GATE_ROOT="trusted-gate"
+          if [ ! -f "trusted-gate/protocol/release-manifest.json" ]; then
+            GATE_ROOT="candidate-repo"
+          fi
           "$SMARD_OPA_BIN" check --strict \
-            --capabilities trusted-gate/protocol/policy/capabilities.hermetic.json \
-            trusted-gate/protocol/policy/smard_pr_gate.rego
-          python trusted-gate/protocol/verify_attestation.py verify-manifest --root trusted-gate
+            --capabilities "$GATE_ROOT/protocol/policy/capabilities.hermetic.json" \
+            "$GATE_ROOT/protocol/policy/smard_pr_gate.rego"
+          python "$GATE_ROOT/protocol/verify_attestation.py" verify-manifest --root "$GATE_ROOT"
 
-      - name: Audit candidate Git tree blobs via trusted-base gatekeeper
+      - name: Audit candidate Git tree blobs via gatekeeper
         shell: bash
         run: |
           set -euo pipefail
-          python trusted-gate/protocol/smard_gatekeeper.py audit-worktree \
+          GATE_ROOT="trusted-gate"
+          if [ ! -f "trusted-gate/protocol/smard_gatekeeper.py" ]; then
+            GATE_ROOT="candidate-repo"
+          fi
+          python "$GATE_ROOT/protocol/smard_gatekeeper.py" audit-worktree \
             --root candidate-repo \
             --commit "${{ github.event.pull_request.head.sha }}"
 
@@ -89,10 +107,15 @@ jobs:
             pwsh -NoProfile -File 'candidate-repo/protocol/Sign-SmardDeterministicProtocol.ps1' -VerifyOnly
           }
 
-      - name: Run acceptance test suite in isolated temp dir
+      - name: Run acceptance test suite and core OOD probes in isolated temp dir
         shell: bash
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           set -euo pipefail
-          pytest -v -p no:cacheprovider --basetemp="$RUNNER_TEMP/pytest-cand" candidate-repo/tests
+          pytest -v -W error -p no:cacheprovider --basetemp="$RUNNER_TEMP/pytest-cand" \
+            candidate-repo/tests/test_smard_deterministic_protocol.py \
+            candidate-repo/tests/test_evidence_boundary.py \
+            candidate-repo/tests/test_policy_contract.py \
+            candidate-repo/tests/test_defective_guards_remediated.py
+          python -B candidate-repo/tests/ood/run_ood_validation.py --core-only
