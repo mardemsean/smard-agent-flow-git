@@ -1,5 +1,5 @@
 ---
-doc_id: "TPL-22"
+doc_id: "TPL-25"
 doc_type: "session-handoff"
 record_id: "{{RECORD_ID}}"
 title: "{{PROJECT_NAME}} — Session Continuity Handoff & Verify Block"
@@ -17,7 +17,7 @@ agent_collaborator: "{{HARNESS_AND_MODEL}}"
 ratification_receipt: "pending"
 applies_to: ["**"]
 upstream_refs: []
-prev_doc: "21-COORDINATE-SITUATION.md"
+prev_doc: "24-COORDINATE-SITUATION.md"
 next_doc: "01-INTENT.md"
 refresh_cadence: "on_trigger"
 tags: ["smard-agent-flow", "v0.7.0", "session-handoff"]
@@ -64,7 +64,7 @@ tags: ["smard-agent-flow", "v0.7.0", "session-handoff"]
 
 <!-- smard-doc-chain:start -->
 **Documentary Chain Navigation (`SMard-Agent-Flow v0.7.0`):**
-- **Previous Document (`prev_doc`):** [<- TPL-21 Coordinate Situation](21-COORDINATE-SITUATION.md)
-- **Current Template (`doc_id`):** `TPL-22` — `22-PASSAGE-HANDOFF.md`
+- **Previous Document (`prev_doc`):** [<- TPL-24 Coordinate Situation](24-COORDINATE-SITUATION.md)
+- **Current Template (`doc_id`):** `TPL-25` — `25-PASSAGE-HANDOFF.md`
 - **Next Document (`next_doc`):** [TPL-01 Intent Ledger (Cycle Origin) ->](01-INTENT.md)
 <!-- smard-doc-chain:end -->

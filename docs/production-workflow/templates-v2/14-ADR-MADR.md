@@ -2,7 +2,7 @@
 doc_id: "TPL-14"
 doc_type: "architectural-decision"
 record_id: "{{RECORD_ID}}"
-title: "{{PROJECT_NAME}} — MADR Architectural Decision Record (`Mneme` + `SpecGovernor` Compatible)"
+title: "{{PROJECT_NAME}} — Atomic MADR Architectural Decision Record (`Mneme` + `SpecGovernor` Compatible)"
 project: "{{PROJECT_SLUG}}"
 state: "draft"
 version: "0.7.0"
@@ -30,10 +30,11 @@ Date: `{{YYYY-MM-DD}}`
 Owner: Professor Sean Mardem, PhD
 Related work: `{{INTENT_REQ_SPEC_IDS}}`
 
-## 1. Context and Evaluated Options
+## 1. Jurisdictional Gate (Rule vs. Case) & Context
 
-- **Forces & Constraints:** `[Technical, cost, hardware, and epistemic boundaries]`
-- **Option A / Option B Comparison:**
+- **Strict Decision Atomicity (`R12`):** Exactly **one** distinct architectural or directorial decision per `ADR-00X-<slug>.md` file. Bundling two different decisions into one ADR is forbidden.
+- **Normative-Level Axiom (Mined ASR):** An ADR is valid **only** for a *Rule-Level / Constitutional Judgment* (creating, revoking, or replacing a governing rule $R \mapsto R'$ for an entire class of future instances). An *Instance-Level Conformance Failure* (e.g., a crooked vector, broken link, or defective frame violating an already-ratified rule) belongs strictly in `CONFORMANCE-CHECKUP-R0X.md` -> `BUG-TRIAGE-LEDGER.md` and **never** generates an ADR.
+- **Forces & Evaluated Options:**
 
 | Option | Upstream / Mechanism | Key Gain | Key Trade-Off | Verdict |
 | :--- | :--- | :--- | :--- | :--- |
@@ -51,7 +52,7 @@ stateDiagram-v2
 
 ## 2. Decision
 
-`[Clear imperative statement of what was chosen and why.]`
+`[Clear imperative statement in authentic human prose of the single rule chosen and why.]`
 
 ## 3. Consequences and Reconsider Triggers
 

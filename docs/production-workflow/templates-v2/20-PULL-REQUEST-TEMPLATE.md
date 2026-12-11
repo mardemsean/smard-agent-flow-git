@@ -1,8 +1,8 @@
 ---
-doc_id: "TPL-19"
+doc_id: "TPL-20"
 doc_type: "pull-request-gate"
 record_id: "{{RECORD_ID}}"
-title: "{{PROJECT_NAME}} — GitHub Pull Request Template (`DEL` & Traceability Block)"
+title: "{{PROJECT_NAME}} — GitHub Pull Request Template (`DEL`, Round Versioning & Traceability Block)"
 project: "{{PROJECT_SLUG}}"
 state: "draft"
 version: "0.7.0"
@@ -17,20 +17,20 @@ agent_collaborator: "{{HARNESS_AND_MODEL}}"
 ratification_receipt: "pending"
 applies_to: ["**"]
 upstream_refs: []
-prev_doc: "18-DETERMINISTIC-GUARDRAILS.md"
-next_doc: "20-LEARNING-DELIVERY.md"
+prev_doc: "19-DETERMINISTIC-GUARDRAILS.md"
+next_doc: "21-LEARNING-DELIVERY.md"
 refresh_cadence: "on_trigger"
 tags: ["smard-agent-flow", "v0.7.0", "pull-request-gate"]
 ---
 
 # Pull Request — `{{PR_TITLE}}`
 
-## 1. Traceability Chain (`INTENT -> REQ -> ADR -> SPEC`)
+## 1. Traceability Chain (`INTENT -> REQUIREMENT -> ADR -> SPEC`)
 
-- **Intent Entry:** `INTENT-NNN` (`INTENT.md`)
-- **Requirement:** `requirement-NNNN` (`requirements/`)
+- **Intent & Gap Record:** `INTENT-NNN` (`INTENT.md`) · `REQUIREMENT.md` (Spec-to-Intent delta)
 - **Specification:** `specs/NNN-.../spec.md`
-- **Applicable ADRs:** `docs/decisions/ADR-NNN` (verified via `spec_governor/resolve.py`)
+- **Applicable Atomic ADRs:** `docs/decisions/ADR-00X-*.md` (1 decision per file)
+- **Immediate Working-Round Versioning Policy:** Working rounds (including imperfect iterations and instructive errors) are committed on dedicated feature branches and pushed to remote PRs immediately upon round completion (`0` production asset mutations, `0` secret leaks, no force-push), preserving evolutionary engineering memory.
 
 ## 2. Deterministic Gate Checklist (Mandatory Before Merge)
 
@@ -43,7 +43,7 @@ tags: ["smard-agent-flow", "v0.7.0", "pull-request-gate"]
 
 ## 3. Delivery (`DEL`) Summary & Residual Risks
 
-- **Effective Behavioral Change & Limits:** `[Plain words; do not equate task checklist with verified criteria]`
+- **Effective Behavioral Change & Limits:** `[Human prose; do not equate task checklist with verified criteria]`
 - **Chat Disclosure Reference:** `[Exact link/date where full delta was presented]`
 - **What Merge Does Not Authorize:** `[Production deploy / visibility change / unratified scope]`
 
@@ -51,7 +51,7 @@ tags: ["smard-agent-flow", "v0.7.0", "pull-request-gate"]
 
 <!-- smard-doc-chain:start -->
 **Documentary Chain Navigation (`SMard-Agent-Flow v0.7.0`):**
-- **Previous Document (`prev_doc`):** [<- TPL-18 Deterministic Gates](18-DETERMINISTIC-GUARDRAILS.md)
-- **Current Template (`doc_id`):** `TPL-19` — `19-PULL-REQUEST-TEMPLATE.md`
-- **Next Document (`next_doc`):** [TPL-20 Learning & Delivery ->](20-LEARNING-DELIVERY.md)
+- **Previous Document (`prev_doc`):** [<- TPL-19 Deterministic Gates](19-DETERMINISTIC-GUARDRAILS.md)
+- **Current Template (`doc_id`):** `TPL-20` — `20-PULL-REQUEST-TEMPLATE.md`
+- **Next Document (`next_doc`):** [TPL-21 Learning & Delivery ->](21-LEARNING-DELIVERY.md)
 <!-- smard-doc-chain:end -->

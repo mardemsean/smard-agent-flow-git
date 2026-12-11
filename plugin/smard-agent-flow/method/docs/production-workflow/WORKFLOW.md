@@ -238,8 +238,14 @@ and a new ratification. Do not rewrite the past to feign continuity.
 **Chain:** intent → requirement and its revision → decision, when necessary →
 spec criterion → task → PR/check → release → observation.
 One relation may have several destinations. Fixing a bug that restores an
-existing contract requires no new numbered requirement; changing the contract
-does.
+existing contract requires no new numbered requirement and **zero new ADR** (`R12`):
+instance-level non-conformances captured in a round's `CONFORMANCE-CHECKUP-R0X.md`
+append directly to the centralized *append-only* `BUG-TRIAGE-LEDGER.md` (under the
+5-axis causal ontology with `CONGENITAL`, `CARRYOVER`/`REOPENED`, economic gate
+`SKIP:DIRECT-FIX-CHEAPER` on Axis 5, and continuous-evaluation oracle on closure)
+and return straight to tasks; only a rule-level change generates an atomic
+`ADR-00X-<slug>.md`, and `REQUIREMENT.md` records the remaining delta between
+the latest approved `SPEC` and `INTENT.md` (`R11`).
 
 Use stable local IDs for criteria and tasks. Avoid duplicating the native content
 of Spec Kit or OpenSpec: keep references and a coverage map. The choice of

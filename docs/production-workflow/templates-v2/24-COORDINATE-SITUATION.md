@@ -1,5 +1,5 @@
 ---
-doc_id: "TPL-21"
+doc_id: "TPL-24"
 doc_type: "multi-session-coordination"
 record_id: "{{RECORD_ID}}"
 title: "{{PROJECT_NAME}} — Multi-Session Coordination & Adversarial Retake Gate"
@@ -17,8 +17,8 @@ agent_collaborator: "{{HARNESS_AND_MODEL}}"
 ratification_receipt: "pending"
 applies_to: ["**"]
 upstream_refs: []
-prev_doc: "20-LEARNING-DELIVERY.md"
-next_doc: "22-PASSAGE-HANDOFF.md"
+prev_doc: "23-BUG-TRIAGE-LEDGER.md"
+next_doc: "25-PASSAGE-HANDOFF.md"
 refresh_cadence: "on_trigger"
 tags: ["smard-agent-flow", "v0.7.0", "multi-session-coordination"]
 ---
@@ -62,7 +62,7 @@ flowchart TB
 
 <!-- smard-doc-chain:start -->
 **Documentary Chain Navigation (`SMard-Agent-Flow v0.7.0`):**
-- **Previous Document (`prev_doc`):** [<- TPL-20 Learning & Delivery](20-LEARNING-DELIVERY.md)
-- **Current Template (`doc_id`):** `TPL-21` — `21-COORDINATE-SITUATION.md`
-- **Next Document (`next_doc`):** [TPL-22 Passage & Handoff ->](22-PASSAGE-HANDOFF.md)
+- **Previous Document (`prev_doc`):** [<- TPL-23 Bug-Triage Ledger](23-BUG-TRIAGE-LEDGER.md)
+- **Current Template (`doc_id`):** `TPL-24` — `24-COORDINATE-SITUATION.md`
+- **Next Document (`next_doc`):** [TPL-25 Passage & Handoff ->](25-PASSAGE-HANDOFF.md)
 <!-- smard-doc-chain:end -->

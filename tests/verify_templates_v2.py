@@ -1,4 +1,4 @@
-"""Deterministic test suite verifying all 22 SMard-Agent-Flow v0.7.0 templates."""
+"""Deterministic test suite verifying all 25 SMard-Agent-Flow v0.7.0 templates and interactive conformance tick-form."""
 
 from __future__ import annotations
 
@@ -48,12 +48,28 @@ def _parse_frontmatter(text: str) -> dict[str, str]:
 
 
 class TestTemplatesV2(unittest.TestCase):
-    def test_exact_22_markdown_templates_zero_txt(self) -> None:
+    def test_exact_25_markdown_templates_and_html_tick_form_zero_txt(self) -> None:
         self.assertTrue(TPL_DIR.is_dir(), f"Missing templates-v2 dir: {TPL_DIR}")
         md_files = sorted(p for p in TPL_DIR.iterdir() if p.is_file() and p.suffix == ".md")
-        txt_files = [p for p in TPL_DIR.iterdir() if p.is_file() and p.suffix.lower() == ".txt"]
+        txt_files = [p for p in TPL_DIR.rglob("*") if p.is_file() and p.suffix.lower() == ".txt"]
         self.assertEqual(len(txt_files), 0, f"Forbidden .txt files: {txt_files}")
-        self.assertEqual(len(md_files), 22, f"Expected 22 .md templates, got {len(md_files)}")
+        self.assertEqual(len(md_files), 25, f"Expected 25 .md templates, got {len(md_files)}")
+
+        html_form = TPL_DIR / "assets" / "conformance-checkup-tick-form.html"
+        self.assertTrue(html_form.is_file(), f"Missing interactive conformance HTML tick-form: {html_form}")
+        html_text = html_form.read_text(encoding="utf-8")
+        for required_token in (
+            "font-size: 19px",
+            "BREACH",
+            "UNDERSPECIFIED",
+            "PHASE-DEFERRED",
+            "CONGENITAL",
+            "CARRYOVER",
+            "REOPENED",
+            "SKIP:DIRECT-FIX-CHEAPER",
+            "BUG-TRIAGE-LEDGER.md",
+        ):
+            self.assertIn(required_token, html_text, f"HTML tick-form missing '{required_token}'")
 
     def test_yaml_headers_blocks_2_to_5_and_hamiltonian_chain(self) -> None:
         md_files = sorted(p for p in TPL_DIR.iterdir() if p.is_file() and p.suffix == ".md")
@@ -84,14 +100,14 @@ class TestTemplatesV2(unittest.TestCase):
             self.assertIn(f"({next_doc})", body, f"{p.name} footer missing hyperlink to next_doc {next_doc}")
             next_map[p.name] = next_doc
 
-        # Verify complete Hamiltonian cycle of length 22 starting at 01-INTENT.md
+        # Verify complete Hamiltonian cycle of length 25 starting at 01-INTENT.md
         visited: list[str] = []
         cur = "01-INTENT.md"
-        for _ in range(22):
+        for _ in range(25):
             self.assertNotIn(cur, visited, f"Cycle closed early at {cur}: {visited}")
             visited.append(cur)
             cur = next_map[cur]
-        self.assertEqual(len(visited), 22)
+        self.assertEqual(len(visited), 25)
         self.assertEqual(cur, "01-INTENT.md", f"Chain did not close back to 01-INTENT.md, ended at {cur}")
 
     def test_at_least_15_diagrams_and_accessibility_limits(self) -> None:
@@ -112,8 +128,8 @@ class TestTemplatesV2(unittest.TestCase):
                         self.assertLessEqual(len(lbl), 22, f"{p.name} node label > 22 chars: '{lbl}' ({len(lbl)})")
                         self.assertNotIn("<", lbl, f"{p.name} node label contains HTML tag: '{lbl}'")
 
-        self.assertGreaterEqual(diagram_files, 15, f"Expected >= 15 templates with diagrams, got {diagram_files}")
-        self.assertEqual(diagram_files, 16, f"Expected exact 16 templates with diagrams, got {diagram_files}")
+        self.assertGreaterEqual(diagram_files, 18, f"Expected >= 18 templates with diagrams, got {diagram_files}")
+        self.assertEqual(diagram_files, 19, f"Expected exact 19 templates with diagrams, got {diagram_files}")
 
 
 if __name__ == "__main__":

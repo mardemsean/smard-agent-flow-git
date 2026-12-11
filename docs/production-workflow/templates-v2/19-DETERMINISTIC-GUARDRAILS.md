@@ -1,5 +1,5 @@
 ---
-doc_id: "TPL-18"
+doc_id: "TPL-19"
 doc_type: "deterministic-gates"
 record_id: "{{RECORD_ID}}"
 title: "{{PROJECT_NAME}} — Deterministic Pre-Commit & PR Gate Contract"
@@ -17,8 +17,8 @@ agent_collaborator: "{{HARNESS_AND_MODEL}}"
 ratification_receipt: "pending"
 applies_to: ["**"]
 upstream_refs: []
-prev_doc: "17-SPECS-TASKS-BRIDGE.md"
-next_doc: "19-PULL-REQUEST-TEMPLATE.md"
+prev_doc: "18-SPECS-TASKS-BRIDGE.md"
+next_doc: "20-PULL-REQUEST-TEMPLATE.md"
 refresh_cadence: "on_trigger"
 tags: ["smard-agent-flow", "v0.7.0", "deterministic-gates"]
 ---
@@ -58,7 +58,7 @@ flowchart TB
 
 <!-- smard-doc-chain:start -->
 **Documentary Chain Navigation (`SMard-Agent-Flow v0.7.0`):**
-- **Previous Document (`prev_doc`):** [<- TPL-17 Specs-Tasks Bridge](17-SPECS-TASKS-BRIDGE.md)
-- **Current Template (`doc_id`):** `TPL-18` — `18-DETERMINISTIC-GUARDRAILS.md`
-- **Next Document (`next_doc`):** [TPL-19 Pull Request Template ->](19-PULL-REQUEST-TEMPLATE.md)
+- **Previous Document (`prev_doc`):** [<- TPL-18 Specs-Tasks Bridge](18-SPECS-TASKS-BRIDGE.md)
+- **Current Template (`doc_id`):** `TPL-19` — `19-DETERMINISTIC-GUARDRAILS.md`
+- **Next Document (`next_doc`):** [TPL-20 Pull Request Template ->](20-PULL-REQUEST-TEMPLATE.md)
 <!-- smard-doc-chain:end -->

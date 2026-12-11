@@ -1,5 +1,5 @@
 ---
-doc_id: "TPL-20"
+doc_id: "TPL-21"
 doc_type: "delivery-learning"
 record_id: "{{RECORD_ID}}"
 title: "{{PROJECT_NAME}} — Delivery, Controlled Release & Empirical Learning (`DEL`)"
@@ -17,8 +17,8 @@ agent_collaborator: "{{HARNESS_AND_MODEL}}"
 ratification_receipt: "pending"
 applies_to: ["**"]
 upstream_refs: []
-prev_doc: "19-PULL-REQUEST-TEMPLATE.md"
-next_doc: "21-COORDINATE-SITUATION.md"
+prev_doc: "20-PULL-REQUEST-TEMPLATE.md"
+next_doc: "22-CONFORMANCE-CHECKUP.md"
 refresh_cadence: "on_trigger"
 tags: ["smard-agent-flow", "v0.7.0", "delivery-learning"]
 ---
@@ -68,7 +68,7 @@ sequenceDiagram
 
 <!-- smard-doc-chain:start -->
 **Documentary Chain Navigation (`SMard-Agent-Flow v0.7.0`):**
-- **Previous Document (`prev_doc`):** [<- TPL-19 Pull Request Template](19-PULL-REQUEST-TEMPLATE.md)
-- **Current Template (`doc_id`):** `TPL-20` — `20-LEARNING-DELIVERY.md`
-- **Next Document (`next_doc`):** [TPL-21 Coordinate Situation ->](21-COORDINATE-SITUATION.md)
+- **Previous Document (`prev_doc`):** [<- TPL-20 Pull Request Template](20-PULL-REQUEST-TEMPLATE.md)
+- **Current Template (`doc_id`):** `TPL-21` — `21-LEARNING-DELIVERY.md`
+- **Next Document (`next_doc`):** [TPL-22 Conformance Checkup ->](22-CONFORMANCE-CHECKUP.md)
 <!-- smard-doc-chain:end -->

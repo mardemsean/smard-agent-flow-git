@@ -1,7 +1,8 @@
 ﻿<#
 .SYNOPSIS
-Idempotent bootstrapper deploying SMard-Agent-Flow v0.7.0 governance, 22 chained templates,
-spec_governor FTS5 reference injector, and deterministic Git/PR gates into a target repository.
+Idempotent bootstrapper deploying SMard-Agent-Flow v0.7.0 governance, 25 chained templates,
+conformance tick-form & append-only bug-triage ledger, spec_governor FTS5 reference injector,
+and deterministic Git/PR gates into a target repository.
 .PARAMETER TargetRepo
 Target repository path. Defaults to current working directory.
 .PARAMETER ProjectSlug
@@ -33,7 +34,8 @@ $dirs = @(
     "docs\specs",
     "docs\deliveries",
     "docs\plans",
-    "TEMPLATES\v0.7.0",
+    "TEMPLATES\v0.7.0\assets",
+    "work",
     "spec_governor",
     ".githooks",
     ".github\workflows",
@@ -49,16 +51,24 @@ foreach ($d in $dirs) {
     }
 }
 
-# 1. Copy the 22 chained templates into TEMPLATES/v0.7.0/ (idempotent update)
+# 1. Copy the 25 chained templates + HTML conformance tick-form into TEMPLATES/v0.7.0/ (idempotent update)
 $tplDest = Join-Path $TargetRepo "TEMPLATES\v0.7.0"
 Copy-Item -Path (Join-Path $TplSrc "*.md") -Destination $tplDest -Force
+$tplAssetsSrc = Join-Path $TplSrc "assets"
+if (Test-Path $tplAssetsSrc) {
+    Copy-Item -Path (Join-Path $tplAssetsSrc "*") -Destination (Join-Path $tplDest "assets") -Force
+}
 $tplCount = (Get-ChildItem $tplDest -Filter "*.md").Count
 
-# 2. Copy deterministic guardrail scripts & GitHub PR template if missing (never clobber customized product files)
+# 2. Copy deterministic guardrail scripts, conformance/triage starters & GitHub PR template if missing (never clobber customized product files)
 $starterFiles = @(
     @{ Src = "docs\production-workflow\templates-v2\14-ADR-MADR.md"; Dst = "docs\decisions\ADR-TEMPLATE.md" },
     @{ Src = "docs\production-workflow\templates-v2\16-SPEC-NATIVE.md"; Dst = "docs\specs\SPEC-TEMPLATE.md" },
-    @{ Src = "docs\production-workflow\templates-v2\19-PULL-REQUEST-TEMPLATE.md"; Dst = ".github\PULL_REQUEST_TEMPLATE.md" }
+    @{ Src = "docs\production-workflow\templates-v2\17-REQUIREMENT-GAP.md"; Dst = "REQUIREMENT.md" },
+    @{ Src = "docs\production-workflow\templates-v2\20-PULL-REQUEST-TEMPLATE.md"; Dst = ".github\PULL_REQUEST_TEMPLATE.md" },
+    @{ Src = "docs\production-workflow\templates-v2\22-CONFORMANCE-CHECKUP.md"; Dst = "CONFORMANCE-CHECKUP-R01.md" },
+    @{ Src = "docs\production-workflow\templates-v2\23-BUG-TRIAGE-LEDGER.md"; Dst = "BUG-TRIAGE-LEDGER.md" },
+    @{ Src = "docs\production-workflow\templates-v2\assets\conformance-checkup-tick-form.html"; Dst = "work\conformance-checkup-tick-form.html" }
 )
 foreach ($item in $starterFiles) {
     $s = Join-Path $FlowRoot $item.Src

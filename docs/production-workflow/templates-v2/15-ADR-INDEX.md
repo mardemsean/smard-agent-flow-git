@@ -31,7 +31,7 @@ tags: ["smard-agent-flow", "v0.7.0", "decision-index"]
 
 | ADR | Title | Status | Date | `Applies To` Globs | Supersedes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [ADR-001](ADR-001.md) | `[Short title]` | `Accepted` | `YYYY-MM-DD` | `**` | `None` |
+| [ADR-001](14-ADR-MADR.md) | `[Short single-decision title]` | `Accepted` | `YYYY-MM-DD` | `**` | `None` |
 
 ## 2. Supersession & `Mneme` Synchronization Ledger
 

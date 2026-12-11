@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONFORMANCE CHECKUP · SMARD-AGENT-FLOW v0.7.0</title>
+<style>
+  :root {
+    --bg: #020e31; --panel: #07090e; --card: #0d1321; --bg-elevated: #0e162a;
+    --text: #2cd00b; --text-strong: #b2b517; --muted: #f52e7d; --muted-strong: #09aed7;
+    --accent: #0aaeab; --accent-hover: #d36cf9; --ring: #5bfb66; --border-strong: #3f3f46;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 19px; line-height: 1.55; margin: 0; padding: 1.5rem 2rem 5rem; }
+  main { max-width: 76rem; margin: 0 auto; }
+  h1, h2 { color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--muted); padding-bottom: 0.3rem; }
+  h2 { color: var(--muted-strong); border-color: var(--muted-strong); font-size: 1.2rem; }
+  .hud, .scene-card { background: var(--panel); border: 2px solid var(--border-strong); padding: 1rem 1.2rem; margin-bottom: 1rem; }
+  .scene-card.active { border-color: var(--muted); background: var(--card); }
+  .legend { background: var(--card); border: 1px solid var(--border-strong); padding: 0.9rem 1.1rem; margin-bottom: 1.2rem; font-size: 18px; }
+  .scene-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.2rem; margin-bottom: 0.65rem; }
+  .scene-head label { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: 700; color: var(--text-strong); font-size: 20px; }
+  input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--muted); cursor: pointer; }
+  .complaint-input, textarea, .meta-input { width: 100%; background: #040711; color: #5bfb66; border: 2px solid var(--border-strong); padding: 0.6rem 0.8rem; font-family: inherit; font-size: 19px; margin-bottom: 0.65rem; }
+  .complaint-input:focus, textarea:focus, .meta-input:focus { outline: 2px solid var(--ring); border-color: var(--ring); }
+  .axes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.65rem; }
+  .axis-box { background: var(--bg-elevated); border: 1px solid var(--border-strong); padding: 0.55rem 0.75rem; }
+  .axis-title { color: var(--muted-strong); font-size: 17px; font-weight: 700; display: block; margin-bottom: 0.35rem; }
+  .tick-row { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; }
+  .tick-opt { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-size: 18px; }
+  .toolbar { position: sticky; bottom: 0; background: var(--panel); border: 2px solid var(--muted); padding: 0.85rem 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+  button { background: var(--card); color: var(--text-strong); border: 2px solid var(--accent); padding: 0.6rem 1.1rem; font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+  button:hover { border-color: var(--accent-hover); color: #fff; }
+  .btn-primary { border-color: var(--ring); color: var(--ring); }
+</style>
+</head>
+<body>
+<main>
+  <h1>CONFORMANCE CHECKUP · ROUND EVALUATION FORM</h1>
+  <div class="hud">
+    <input id="target-meta" class="meta-input" placeholder="Deliverable path, Round ID & SHA-256 (e.g., R02 · outputs/artifact.mp4 · sha256=...)">
+    <div style="font-size:18px"><strong>DESTINATION:</strong> BUG-TRIAGE-LEDGER.md (append-only; zero ADR for instance defects)</div>
+  </div>
+  <div class="legend">
+    <div><strong style="color:var(--muted-strong)">AXIS 1 (VARIANCE):</strong> BREACH · UNDERSPECIFIED · PHASE-DEFERRED</div>
+    <div><strong style="color:var(--muted-strong)">AXIS 2 (GENEALOGY):</strong> UNIMPLEMENTED/MISSED · CONGENITAL · REGRESSION · EMERGENT</div>
+    <div><strong style="color:var(--muted-strong)">AXIS 3 (PERSISTENCE):</strong> FIRST-SEEN · CARRYOVER · REOPENED</div>
+    <div style="color:var(--accent)">Axis 4 (Phenomenal Domain) & Axis 5 (Causal Locus under SKIP:DIRECT-FIX-CHEAPER economic gate) are filled by the agent during triage.</div>
+  </div>
+  <div id="units-root"></div>
+  <button type="button" id="btn-add-unit" style="margin-bottom:1.2rem">+ ADD SCENE / COMPONENT ROW</button>
+  <h2>GLOBAL OBSERVATIONS</h2>
+  <textarea id="general-notes" rows="3" placeholder="Free-form authorial notes..."></textarea>
+  <div class="toolbar">
+    <button type="button" class="btn-primary" id="btn-copy">COPY CHECKUP MARKDOWN</button>
+    <button type="button" id="btn-download">DOWNLOAD CONFORMANCE-CHECKUP.md</button>
+    <span id="status-msg" style="color:var(--text-strong)">Ready</span>
+  </div>
+</main>
+<script>
+const E1 = ["BREACH", "UNDERSPECIFIED", "PHASE-DEFERRED"];
+const E2 = ["UNIMPLEMENTED/MISSED", "CONGENITAL", "REGRESSION", "EMERGENT"];
+const E3 = ["FIRST-SEEN", "CARRYOVER", "REOPENED"];
+const KEY = "smard_flow_v070_conformance_form";
+let st = { meta: "", general: "", items: [{ unit: "ITEM-01", flagged: false, note: "", e1: [], e2: [], e3: [] }] };
+try { const r = localStorage.getItem(KEY); if (r) st = JSON.parse(r); } catch (_) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} }
+function mkAxis(title, opts, arr, onMod) {
+  const b = document.createElement("div"); b.className = "axis-box";
+  const t = document.createElement("span"); t.className = "axis-title"; t.textContent = title; b.appendChild(t);
+  const r = document.createElement("div"); r.className = "tick-row";
+  opts.forEach(o => {
+    const l = document.createElement("label"); l.className = "tick-opt";
+    const c = document.createElement("input"); c.type = "checkbox"; c.checked = arr.includes(o);
+    c.onchange = () => { const i = arr.indexOf(o); if (c.checked && i < 0) arr.push(o); if (!c.checked && i >= 0) arr.splice(i, 1); onMod(); save(); };
+    l.append(c, document.createTextNode(o)); r.appendChild(l);
+  });
+  b.appendChild(r); return b;
+}
+function render() {
+  document.getElementById("target-meta").value = st.meta || "";
+  document.getElementById("target-meta").oninput = e => { st.meta = e.target.value; save(); };
+  document.getElementById("general-notes").value = st.general || "";
+  document.getElementById("general-notes").oninput = e => { st.general = e.target.value; save(); };
+  const root = document.getElementById("units-root"); root.innerHTML = "";
+  st.items.forEach((it) => {
+    const card = document.createElement("div"); card.className = "scene-card" + (it.flagged || it.note.trim() ? " active" : "");
+    const head = document.createElement("div"); head.className = "scene-head";
+    const lbl = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!it.flagged;
+    const uInp = document.createElement("input"); uInp.type = "text"; uInp.value = it.unit; uInp.className = "meta-input"; uInp.style.width = "260px"; uInp.style.marginBottom = "0";
+    uInp.oninput = () => { it.unit = uInp.value; save(); };
+    lbl.append(cb, uInp); head.appendChild(lbl); card.appendChild(head);
+    const inp = document.createElement("input"); inp.type = "text"; inp.className = "complaint-input"; inp.placeholder = "Quick 1-line complaint description..."; inp.value = it.note || "";
+    const activate = () => { if (!it.flagged) { it.flagged = true; cb.checked = true; } card.classList.add("active"); };
+    cb.onchange = () => { it.flagged = cb.checked; card.classList.toggle("active", !!(it.flagged || it.note.trim())); save(); };
+    inp.oninput = () => { it.note = inp.value; if (it.note.trim()) activate(); save(); };
+    card.appendChild(inp);
+    const g = document.createElement("div"); g.className = "axes-grid";
+    g.append(mkAxis("AXIS 1 · VARIANCE", E1, it.e1, activate), mkAxis("AXIS 2 · GENEALOGY", E2, it.e2, activate), mkAxis("AXIS 3 · PERSISTENCE", E3, it.e3, activate));
+    card.appendChild(g); root.appendChild(card);
+  });
+}
+function toMd() {
+  const out = ["# Conformance Checkup Report", "", "- **Target:** " + (st.meta || "(unspecified)"), "- **Destination:** `BUG-TRIAGE-LEDGER.md` (*append-only*)", "", "## Non-Conformances", ""];
+  st.items.filter(i => i.flagged || i.note.trim() || i.e1.length || i.e2.length || i.e3.length).forEach(i => {
+    out.push("### `" + i.unit + "`", "- **Quick complaint:** " + (i.note.trim() || "(flagged)"),
+      "- **Axis 1 (Variance):** " + (i.e1.length ? i.e1.map(x => "`" + x + "`").join(", ") : "*(agent triage)*"),
+      "- **Axis 2 (Genealogy):** " + (i.e2.length ? i.e2.map(x => "`" + x + "`").join(", ") : "*(agent triage)*"),
+      "- **Axis 3 (Persistence):** " + (i.e3.length ? i.e3.map(x => "`" + x + "`").join(", ") : "*(agent triage)*"),
+      "- **Axis 4 (Domain — Agent):** `[pending]`", "- **Axis 5 (Causal Locus — Gated):** `[SKIP:DIRECT-FIX-CHEAPER unless CARRYOVER/REOPENED/REGRESSION/ADR]`", "");
+  });
+  if (st.general.trim()) out.push("## Global Observations", "", st.general.trim(), "");
+  return out.join("\n");
+}
+document.getElementById("btn-add-unit").onclick = () => { st.items.push({ unit: "ITEM-" + String(st.items.length + 1).padStart(2, "0"), flagged: true, note: "", e1: [], e2: [], e3: [] }); save(); render(); };
+document.getElementById("btn-copy").onclick = async () => { await navigator.clipboard.writeText(toMd()); document.getElementById("status-msg").textContent = "Copied Markdown to clipboard!"; };
+document.getElementById("btn-download").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([toMd()], { type: "text/markdown" })); a.download = "CONFORMANCE-CHECKUP.md"; a.click(); };
+render();
+</script>
+</body>
+</html>

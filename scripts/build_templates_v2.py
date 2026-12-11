@@ -1,4 +1,4 @@
-"""Deterministic generator for the 22 SMard-Agent-Flow v0.7.0 chained templates."""
+"""Deterministic generator for the 25 SMard-Agent-Flow v0.7.0 chained templates and interactive conformance tick-form."""
 
 from __future__ import annotations
 
@@ -62,19 +62,20 @@ TEMPLATES: list[tuple[str, str, str, str, str, str, str, str, str]] = [
         "TPL-01",
         "intent-ledger",
         "Clinical Append-Only Intent Ledger",
-        "22-PASSAGE-HANDOFF.md",
-        "TPL-22 Passage & Handoff",
+        "25-PASSAGE-HANDOFF.md",
+        "TPL-25 Passage & Handoff",
         "02-EXPLORATION.md",
         "TPL-02 Exploration",
         """# INTENT — Clinical Append-Only Ledger of Human Intent
 
 > Software is a social and institutional construction born from concrete human discomfort before it ever crystallizes into specs or code.
 
-## 1. Ledger Invariants and Voice Demarcation
+## 1. Ledger Invariants, Human Co-Enunciator Voice & Demarcation
 
-1. **Append-Only Immutability:** Prior entries (`INTENT-001`, `INTENT-002`, ...) are never rewritten or deleted; pivots or scope expansions are appended chronologically with explicit provenance.
-2. **Tripartite Demarcation:** Every entry separates *(a) Human Discomfort & Originating Voice*, *(b) Empirical Trigger*, and *(c) Contractual Acceptance Boundary* for `converge` and `analyze` audits.
-3. **Downstream Precedence:** `REQUIREMENT-ZERO`, `SPECS`, `ADRs`, and PRs derive legitimacy from this ledger and may never silently contradict an active entry.
+1. **Human Co-Enunciator Prose (`R11`):** Every natural-language document in the repository is written as a human writes for a human co-enunciator/reader — with lucid reasoning, sobriety, and zero mechanical "for-agents-only" boilerplate.
+2. **Append-Only Immutability:** Prior entries (`INTENT-001`, `INTENT-002`, ...) are never rewritten or deleted; pivots or scope expansions are appended chronologically with explicit provenance.
+3. **Tripartite Demarcation:** Every entry separates *(a) Human Discomfort & Originating Voice*, *(b) Empirical Trigger*, and *(c) Contractual Acceptance Boundary*, while `REQUIREMENT.md` (`17-REQUIREMENT-GAP.md`) tracks what still separates the latest approved `SPEC.md` from this ledger.
+4. **Downstream Precedence:** `REQUIREMENT-ZERO`, `SPECS`, atomic `ADRs`, and PRs derive legitimacy from this ledger and may never silently contradict an active entry.
 
 ```mermaid
 %%{init: {'themeVariables':{'fontSize':'26px'}}}%%
@@ -619,7 +620,7 @@ xychart-beta
         "14-ADR-MADR.md",
         "TPL-14",
         "architectural-decision",
-        "MADR Architectural Decision Record (`Mneme` + `SpecGovernor` Compatible)",
+        "Atomic MADR Architectural Decision Record (`Mneme` + `SpecGovernor` Compatible)",
         "13-PREFLIGHT.md",
         "TPL-13 Preflight",
         "15-ADR-INDEX.md",
@@ -631,10 +632,11 @@ Date: `{{YYYY-MM-DD}}`
 Owner: Professor Sean Mardem, PhD
 Related work: `{{INTENT_REQ_SPEC_IDS}}`
 
-## 1. Context and Evaluated Options
+## 1. Jurisdictional Gate (Rule vs. Case) & Context
 
-- **Forces & Constraints:** `[Technical, cost, hardware, and epistemic boundaries]`
-- **Option A / Option B Comparison:**
+- **Strict Decision Atomicity (`R12`):** Exactly **one** distinct architectural or directorial decision per `ADR-00X-<slug>.md` file. Bundling two different decisions into one ADR is forbidden.
+- **Normative-Level Axiom (Mined ASR):** An ADR is valid **only** for a *Rule-Level / Constitutional Judgment* (creating, revoking, or replacing a governing rule $R \\mapsto R'$ for an entire class of future instances). An *Instance-Level Conformance Failure* (e.g., a crooked vector, broken link, or defective frame violating an already-ratified rule) belongs strictly in `CONFORMANCE-CHECKUP-R0X.md` -> `BUG-TRIAGE-LEDGER.md` and **never** generates an ADR.
+- **Forces & Evaluated Options:**
 
 | Option | Upstream / Mechanism | Key Gain | Key Trade-Off | Verdict |
 | :--- | :--- | :--- | :--- | :--- |
@@ -652,7 +654,7 @@ stateDiagram-v2
 
 ## 2. Decision
 
-`[Clear imperative statement of what was chosen and why.]`
+`[Clear imperative statement in authentic human prose of the single rule chosen and why.]`
 
 ## 3. Consequences and Reconsider Triggers
 
@@ -684,7 +686,7 @@ None""",
 
 | ADR | Title | Status | Date | `Applies To` Globs | Supersedes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [ADR-001](ADR-001.md) | `[Short title]` | `Accepted` | `YYYY-MM-DD` | `**` | `None` |
+| [ADR-001](14-ADR-MADR.md) | `[Short single-decision title]` | `Accepted` | `YYYY-MM-DD` | `**` | `None` |
 
 ## 2. Supersession & `Mneme` Synchronization Ledger
 
@@ -698,8 +700,8 @@ None""",
         "Feature Specification (Spec-Kit + ADR Bound)",
         "15-ADR-INDEX.md",
         "TPL-15 ADR Index",
-        "17-SPECS-TASKS-BRIDGE.md",
-        "TPL-17 Specs-Tasks Bridge",
+        "17-REQUIREMENT-GAP.md",
+        "TPL-17 Spec-to-Intent Gap",
         """# Spec `{{NNN}}`: `{{FEATURE_NAME}}`
 
 Status: Draft | Approved | Implemented
@@ -743,14 +745,58 @@ flowchart TB
 | `YYYY-MM-DD` | `[Initial spec]` | `[Baseline]` | `[branch]` | `ADR-NNN` |""",
     ),
     (
-        "17-SPECS-TASKS-BRIDGE.md",
+        "17-REQUIREMENT-GAP.md",
         "TPL-17",
-        "execution-bridge",
-        "Specs-Tasks Execution Bridge & Bounded Mandate",
+        "spec-to-intent-gap",
+        "REQUIREMENT.md — Explicit Gap Between Approved SPEC and Human INTENT",
         "16-SPEC-NATIVE.md",
         "TPL-16 Feature Spec",
-        "18-DETERMINISTIC-GUARDRAILS.md",
-        "TPL-18 Deterministic Gates",
+        "18-SPECS-TASKS-BRIDGE.md",
+        "TPL-18 Specs-Tasks Bridge",
+        """# REQUIREMENT.md — What Remains Between Approved `SPEC` and Human `INTENT`
+
+> Prevents teams and agents from mistaking green partial checks for completion by stating, in plain human prose, the exact distance still separating the latest approved `SPEC` from the deliverable envisioned in `INTENT.md`.
+
+## 1. Epistemic Purpose & Baseline Anchors
+
+- **Departure Baseline (`As-Specified`):** `[Latest approved SPEC.md revision and commit SHA]`
+- **Arrival Horizon (`As-Intended`):** `[Active entries in INTENT.md]`
+- **Anti-Illusion Principle:** Passing unit/E2E checks on an intermediate slice proves slice stability, never fulfillment of the full human work.
+
+```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
+flowchart TB
+    N1["1. Ratified INTENT"] --> N3["3. Measure Delta"]
+    N2["2. Approved SPEC"] --> N3
+    N3 --> N4["4. REQUIREMENT.md"]
+    N4 --> N5["5. Next Spec / PR"]
+```
+
+## 2. Unbridged Workfronts (`SPEC` -> `INTENT` Delta Matrix)
+
+| Workfront | State in Latest Approved `SPEC` | Progress Reached in Latest Round | What Still Remains Until `INTENT.md` |
+| :--- | :--- | :--- | :--- |
+| `[Core Runtime / Interactive Route]` | `[...]` | `[...]` | `[Concrete unbuilt or unported capability]` |
+| `[Architecture / Sensory Quality]` | `[...]` | `[...]` | `[Prototype or production gap]` |
+
+## 3. Phase-Deferred Commitments (`PHASE-DEFERRED`)
+
+- **Explicitly Deferred to Later Phase:** `[Items intentionally excluded from current round checkups so reviewers focus on phase-relevant criteria]`
+
+## 4. Closure Criteria & Ratification Trail
+
+- **Condition to Shrink Each Row:** `[Verifiable runtime/artifact proof + human ratification]`
+- **Chat Disclosure & Ratification Stamp:** `[Date UTC-03:00, revision SHA, and human authority]`""",
+    ),
+    (
+        "18-SPECS-TASKS-BRIDGE.md",
+        "TPL-18",
+        "execution-bridge",
+        "Specs-Tasks Execution Bridge & Bounded Mandate",
+        "17-REQUIREMENT-GAP.md",
+        "TPL-17 Spec-to-Intent Gap",
+        "19-DETERMINISTIC-GUARDRAILS.md",
+        "TPL-19 Deterministic Gates",
         """# Execution Bridge — `{{INITIATIVE_NAME}}`
 
 > Maps ratified requirements to executor specs/tasks without duplicating specs, and binds a bounded autonomy mandate.
@@ -786,14 +832,14 @@ flowchart TB
 - **Discovery -> Impact -> Treatment:** `[local_fix | spec_revision | new_ADR | reopen_ZERO]`""",
     ),
     (
-        "18-DETERMINISTIC-GUARDRAILS.md",
-        "TPL-18",
+        "19-DETERMINISTIC-GUARDRAILS.md",
+        "TPL-19",
         "deterministic-gates",
         "Deterministic Pre-Commit & PR Gate Contract",
-        "17-SPECS-TASKS-BRIDGE.md",
-        "TPL-17 Specs-Tasks Bridge",
-        "19-PULL-REQUEST-TEMPLATE.md",
-        "TPL-19 Pull Request Template",
+        "18-SPECS-TASKS-BRIDGE.md",
+        "TPL-18 Specs-Tasks Bridge",
+        "20-PULL-REQUEST-TEMPLATE.md",
+        "TPL-20 Pull Request Template",
         """# Deterministic Guardrails & PR Automation Contract
 
 > Eliminates manual babysitting across 100+ sessions by enforcing fail-closed AST, path, format, and secret gates locally and in GitHub CI.
@@ -826,22 +872,22 @@ flowchart TB
 - Agents are strictly forbidden from disabling hooks (`--no-verify`), mutating hook scripts to pass a check, or relaxing test assertions.""",
     ),
     (
-        "19-PULL-REQUEST-TEMPLATE.md",
-        "TPL-19",
+        "20-PULL-REQUEST-TEMPLATE.md",
+        "TPL-20",
         "pull-request-gate",
-        "GitHub Pull Request Template (`DEL` & Traceability Block)",
-        "18-DETERMINISTIC-GUARDRAILS.md",
-        "TPL-18 Deterministic Gates",
-        "20-LEARNING-DELIVERY.md",
-        "TPL-20 Learning & Delivery",
+        "GitHub Pull Request Template (`DEL`, Round Versioning & Traceability Block)",
+        "19-DETERMINISTIC-GUARDRAILS.md",
+        "TPL-19 Deterministic Gates",
+        "21-LEARNING-DELIVERY.md",
+        "TPL-21 Learning & Delivery",
         """# Pull Request — `{{PR_TITLE}}`
 
-## 1. Traceability Chain (`INTENT -> REQ -> ADR -> SPEC`)
+## 1. Traceability Chain (`INTENT -> REQUIREMENT -> ADR -> SPEC`)
 
-- **Intent Entry:** `INTENT-NNN` (`INTENT.md`)
-- **Requirement:** `requirement-NNNN` (`requirements/`)
+- **Intent & Gap Record:** `INTENT-NNN` (`INTENT.md`) · `REQUIREMENT.md` (Spec-to-Intent delta)
 - **Specification:** `specs/NNN-.../spec.md`
-- **Applicable ADRs:** `docs/decisions/ADR-NNN` (verified via `spec_governor/resolve.py`)
+- **Applicable Atomic ADRs:** `docs/decisions/ADR-00X-*.md` (1 decision per file)
+- **Immediate Working-Round Versioning Policy:** Working rounds (including imperfect iterations and instructive errors) are committed on dedicated feature branches and pushed to remote PRs immediately upon round completion (`0` production asset mutations, `0` secret leaks, no force-push), preserving evolutionary engineering memory.
 
 ## 2. Deterministic Gate Checklist (Mandatory Before Merge)
 
@@ -854,19 +900,19 @@ flowchart TB
 
 ## 3. Delivery (`DEL`) Summary & Residual Risks
 
-- **Effective Behavioral Change & Limits:** `[Plain words; do not equate task checklist with verified criteria]`
+- **Effective Behavioral Change & Limits:** `[Human prose; do not equate task checklist with verified criteria]`
 - **Chat Disclosure Reference:** `[Exact link/date where full delta was presented]`
 - **What Merge Does Not Authorize:** `[Production deploy / visibility change / unratified scope]`""",
     ),
     (
-        "20-LEARNING-DELIVERY.md",
-        "TPL-20",
+        "21-LEARNING-DELIVERY.md",
+        "TPL-21",
         "delivery-learning",
         "Delivery, Controlled Release & Empirical Learning (`DEL`)",
-        "19-PULL-REQUEST-TEMPLATE.md",
-        "TPL-19 Pull Request Template",
-        "21-COORDINATE-SITUATION.md",
-        "TPL-21 Coordinate Situation",
+        "20-PULL-REQUEST-TEMPLATE.md",
+        "TPL-20 Pull Request Template",
+        "22-CONFORMANCE-CHECKUP.md",
+        "TPL-22 Conformance Checkup",
         """# `DEL-{{NNNN}}` — Delivery & Empirical Learning
 
 > Separates integration (`merge`), `release`, and `observed outcome` (`R8`). A green merge never proves production benefit.
@@ -909,14 +955,113 @@ sequenceDiagram
 - **Scheduled Review Trigger / Owner:** `[Date or event]`""",
     ),
     (
-        "21-COORDINATE-SITUATION.md",
-        "TPL-21",
+        "22-CONFORMANCE-CHECKUP.md",
+        "TPL-22",
+        "conformance-checkup",
+        "Synchronous Round Conformance Checkup & Pre-Carved Tick-Form",
+        "21-LEARNING-DELIVERY.md",
+        "TPL-21 Learning & Delivery",
+        "23-BUG-TRIAGE-LEDGER.md",
+        "TPL-23 Bug-Triage Ledger",
+        """# Conformance Checkup — Round `{{R0X}}` (`{{DELIVERABLE_ARTIFACT}}`)
+
+> Synchronous per-round evaluation sheet returning execution complaints directly to the production line (`BUG-TRIAGE-LEDGER.md`) without polluting architectural ADRs (`R12`). Paired with the interactive `19px` HTML tick-form `assets/conformance-checkup-tick-form.html`.
+
+## 1. Inspected Artifact & Phase Maturity Scope
+
+- **Deliverable & Exact `SHA-256`:** `{{ARTIFACT_PATH}}` (`{{SHA256}}` · Branch/Commit: `{{GIT_BRANCH}}@{{GIT_HEAD_SHA}}`)
+- **In Full Judgment This Round:** `[Components/scenes actively evaluated at current maturity]`
+- **Explicitly Deferred (`PHASE-DEFERRED` in `REQUIREMENT.md`):** `[Components excluded from nitpicking in this round]`
+
+```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
+flowchart TB
+    N1["1. Round Artifact"] --> N2["2. Human Tick-Form"]
+    N2 --> N3{"3. Rule or Case?"}
+    N3 -- "Case Defect" --> N4["4. Append Ledger"]
+    N4 --> N6["6. Production Fix"]
+    N3 -- "Flawed Rule" --> N5["5. New Atomic ADR"]
+```
+
+## 2. Five-Axis Ontology Guide (3 Optional Human Axes + 2 Agentic Axes)
+
+- **Axis 1 — Contractual Variance (Oracle Fairness):** `BREACH` (violated explicit rule) · `UNDERSPECIFIED` (prior rule vague/silent; no execution blame) · `PHASE-DEFERRED` (scheduled for later phase)
+- **Axis 2 — Genealogy:** `UNIMPLEMENTED/MISSED` · `CONGENITAL` (first delivery born defective) · `REGRESSION` (worked previously, broken now) · `EMERGENT` (only perceptible once materialized)
+- **Axis 3 — Persistence:** `FIRST-SEEN` · `CARRYOVER` (persisted across round boundary) · `REOPENED` (recurred after prior closure)
+- **Axis 4 — Phenomenal Domain *(Agent-Filled)*:** `FUNCTIONAL-DEFECT` · `KINEMATIC-TEMPORAL` · `OPTICAL-GEOMETRIC` · `CHROMATIC-SEMIOTIC` · `RUNTIME-BUDGET`
+- **Axis 5 — Causal Locus *(Agent-Filled under Economic Trigger)*:** `SKIP:DIRECT-FIX-CHEAPER` by default for simple `FIRST-SEEN` items; forensic attribution (`CAUSE:NORM` | `HANDOFF-SCOPE` | `ALGORITHM-MATH` | `COUPLING` | `BLIND-ORACLE` | `SUBSTRATE`) mandatory only on `CARRYOVER`/`REOPENED`, systemic `REGRESSION`, or `UNDERSPECIFIED` ADR boundaries.
+
+## 3. Pre-Carved Evaluation Form (Tick Boxes & Quick Complaint Line)
+
+### Unit / Scene `{{UNIT_01}}` — `{{UNIT_DESCRIPTION}}`
+- [ ] **Non-conformance observed** — **Quick complaint:** ``
+  - **Axis 1 (Variance):** - [ ] `BREACH` · - [ ] `UNDERSPECIFIED` · - [ ] `PHASE-DEFERRED`
+  - **Axis 2 (Genealogy):** - [ ] `UNIMPLEMENTED/MISSED` · - [ ] `CONGENITAL` · - [ ] `REGRESSION` · - [ ] `EMERGENT`
+  - **Axis 3 (Persistence):** - [ ] `FIRST-SEEN` · - [ ] `CARRYOVER` · - [ ] `REOPENED`
+  - *Agentic triage:* `Axis 4: —` · `Axis 5: —` · `Ledger ID: —`
+
+## 4. Global Rhythm, Integration & Authorial Notes
+
+- **Free-form author notes:** ``""",
+    ),
+    (
+        "23-BUG-TRIAGE-LEDGER.md",
+        "TPL-23",
+        "bug-triage-ledger",
+        "Centralized Append-Only Bug-Triage & Continuous Evaluation Ledger",
+        "22-CONFORMANCE-CHECKUP.md",
+        "TPL-22 Conformance Checkup",
+        "24-COORDINATE-SITUATION.md",
+        "TPL-24 Coordinate Situation",
+        """# Bug-Triage & Continuous Evaluation Ledger (*Append-Only*)
+
+> Benthamian diachronic book-keeping + Red Hat Real-World Conformance Ledger: immutable chronological events exposing carryover/recidivism while turning every significant fix into a permanent evaluation oracle.
+
+## 1. Ledger Invariants & Anti-Witch-Hunt Economic Law
+
+1. **Strict Append-Only Immutability:** Historical rows (`EV-0001`, `EV-0002`, ...) are never deleted or overwritten; state transitions append as new chronological events under the same `DEF-NNN` (eliminating any noisy separate "age" column).
+2. **Economic Proportionality on Axis 5 (`SKIP:DIRECT-FIX-CHEAPER`):** Forensic root-cause hunting is prohibited when direct repair + verification costs less than investigation. Full causal attribution (`CAUSE:*`) triggers **only** on `CARRYOVER`, `REOPENED`, systemic `REGRESSION`, or `UNDERSPECIFIED` rules candidate for a new `ADR-00X`.
+3. **Continuous Evaluation Closure Clause:** No `CARRYOVER`, `REOPENED`, or `REGRESSION` defect may transition to `CLOSED` without depositing an executable probe, assertion, or inspection rubric.
+
+```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
+flowchart TB
+    N1["1. Round Checkup"] --> N2["2. 5-Axis Triage"]
+    N2 --> N3["3. Append Event"]
+    N3 --> N4["4. Economic Gate"]
+    N4 --> N5["5. Fix + Oracle"]
+    N5 --> N6["6. Closed Event"]
+```
+
+## 2. Five-Axis Reference Vocabulary
+
+| Axis | Allowed Categorical Values | Filled By |
+| :--- | :--- | :--- |
+| **1. Variance** | `BREACH` · `UNDERSPECIFIED` · `PHASE-DEFERRED` | Human or Agent |
+| **2. Genealogy** | `UNIMPLEMENTED/MISSED` · `CONGENITAL` · `REGRESSION` · `EMERGENT` | Human or Agent |
+| **3. Persistence** | `FIRST-SEEN` · `CARRYOVER` · `REOPENED` | Human or Agent |
+| **4. Domain** | `FUNCTIONAL-DEFECT` · `KINEMATIC-TEMPORAL` · `OPTICAL-GEOMETRIC` · `CHROMATIC-SEMIOTIC` · `RUNTIME-BUDGET` | Agent Only |
+| **5. Causal Locus** | `SKIP:DIRECT-FIX-CHEAPER` · `CAUSE:NORM` · `CAUSE:HANDOFF-SCOPE` · `CAUSE:ALGORITHM-MATH` · `CAUSE:COUPLING` · `CAUSE:BLIND-ORACLE` · `CAUSE:SUBSTRATE` | Agent (Gated) |
+
+## 3. Chronological Event Ledger (*Append-Only*)
+
+| Event / Date (`UTC-03:00`) | Defect ID | Round / Target | Non-Conformance Summary | Axis 1 | Axis 2 | Axis 3 | Axis 4 (Agent) | Axis 5 (Gated) | State & Continuous Evaluation Oracle |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `EV-0001` · `YYYY-MM-DD` | `DEF-001` | `R01` (`target`) | `[Concise factual summary]` | `BREACH` | `CONGENITAL` | `FIRST-SEEN` | `FUNCTIONAL-DEFECT` | `SKIP:DIRECT-FIX-CHEAPER` | `OPEN` -> `[probe required on close]` |
+
+## 4. Active Continuous Evaluation Oracles Graduated From Past Defects
+
+- `ORACLE-001` (from `DEF-001`): `[Exact script, assertion, or deterministic rubric enforced in future rounds]`""",
+    ),
+    (
+        "24-COORDINATE-SITUATION.md",
+        "TPL-24",
         "multi-session-coordination",
         "Multi-Session Coordination & Adversarial Retake Gate",
-        "20-LEARNING-DELIVERY.md",
-        "TPL-20 Learning & Delivery",
-        "22-PASSAGE-HANDOFF.md",
-        "TPL-22 Passage & Handoff",
+        "23-BUG-TRIAGE-LEDGER.md",
+        "TPL-23 Bug-Triage Ledger",
+        "25-PASSAGE-HANDOFF.md",
+        "TPL-25 Passage & Handoff",
         """# Coordinate Situation Report & Retake Plan — `{{PROJECT_NAME}}`
 
 > Prevents multi-session drift and documentation stalls across concurrent harnesses by surveying live git/board state before acting.
@@ -953,12 +1098,12 @@ flowchart TB
 - **Retake Verdict:** `[approve | revise | split | halt]`""",
     ),
     (
-        "22-PASSAGE-HANDOFF.md",
-        "TPL-22",
+        "25-PASSAGE-HANDOFF.md",
+        "TPL-25",
         "session-handoff",
         "Session Continuity Handoff & Verify Block",
-        "21-COORDINATE-SITUATION.md",
-        "TPL-21 Coordinate Situation",
+        "24-COORDINATE-SITUATION.md",
+        "TPL-24 Coordinate Situation",
         "01-INTENT.md",
         "TPL-01 Intent Ledger (Cycle Origin)",
         """# Handoff & Continuity Record — `{{PROJECT_SLUG}}`
@@ -1001,14 +1146,145 @@ flowchart TB
 ]
 
 
+HTML_TICK_FORM = """<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONFORMANCE CHECKUP · SMARD-AGENT-FLOW v0.7.0</title>
+<style>
+  :root {
+    --bg: #020e31; --panel: #07090e; --card: #0d1321; --bg-elevated: #0e162a;
+    --text: #2cd00b; --text-strong: #b2b517; --muted: #f52e7d; --muted-strong: #09aed7;
+    --accent: #0aaeab; --accent-hover: #d36cf9; --ring: #5bfb66; --border-strong: #3f3f46;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 19px; line-height: 1.55; margin: 0; padding: 1.5rem 2rem 5rem; }
+  main { max-width: 76rem; margin: 0 auto; }
+  h1, h2 { color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--muted); padding-bottom: 0.3rem; }
+  h2 { color: var(--muted-strong); border-color: var(--muted-strong); font-size: 1.2rem; }
+  .hud, .scene-card { background: var(--panel); border: 2px solid var(--border-strong); padding: 1rem 1.2rem; margin-bottom: 1rem; }
+  .scene-card.active { border-color: var(--muted); background: var(--card); }
+  .legend { background: var(--card); border: 1px solid var(--border-strong); padding: 0.9rem 1.1rem; margin-bottom: 1.2rem; font-size: 18px; }
+  .scene-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.2rem; margin-bottom: 0.65rem; }
+  .scene-head label { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: 700; color: var(--text-strong); font-size: 20px; }
+  input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--muted); cursor: pointer; }
+  .complaint-input, textarea, .meta-input { width: 100%; background: #040711; color: #5bfb66; border: 2px solid var(--border-strong); padding: 0.6rem 0.8rem; font-family: inherit; font-size: 19px; margin-bottom: 0.65rem; }
+  .complaint-input:focus, textarea:focus, .meta-input:focus { outline: 2px solid var(--ring); border-color: var(--ring); }
+  .axes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.65rem; }
+  .axis-box { background: var(--bg-elevated); border: 1px solid var(--border-strong); padding: 0.55rem 0.75rem; }
+  .axis-title { color: var(--muted-strong); font-size: 17px; font-weight: 700; display: block; margin-bottom: 0.35rem; }
+  .tick-row { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; }
+  .tick-opt { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-size: 18px; }
+  .toolbar { position: sticky; bottom: 0; background: var(--panel); border: 2px solid var(--muted); padding: 0.85rem 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+  button { background: var(--card); color: var(--text-strong); border: 2px solid var(--accent); padding: 0.6rem 1.1rem; font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+  button:hover { border-color: var(--accent-hover); color: #fff; }
+  .btn-primary { border-color: var(--ring); color: var(--ring); }
+</style>
+</head>
+<body>
+<main>
+  <h1>CONFORMANCE CHECKUP · ROUND EVALUATION FORM</h1>
+  <div class="hud">
+    <input id="target-meta" class="meta-input" placeholder="Deliverable path, Round ID & SHA-256 (e.g., R02 · outputs/artifact.mp4 · sha256=...)">
+    <div style="font-size:18px"><strong>DESTINATION:</strong> BUG-TRIAGE-LEDGER.md (append-only; zero ADR for instance defects)</div>
+  </div>
+  <div class="legend">
+    <div><strong style="color:var(--muted-strong)">AXIS 1 (VARIANCE):</strong> BREACH · UNDERSPECIFIED · PHASE-DEFERRED</div>
+    <div><strong style="color:var(--muted-strong)">AXIS 2 (GENEALOGY):</strong> UNIMPLEMENTED/MISSED · CONGENITAL · REGRESSION · EMERGENT</div>
+    <div><strong style="color:var(--muted-strong)">AXIS 3 (PERSISTENCE):</strong> FIRST-SEEN · CARRYOVER · REOPENED</div>
+    <div style="color:var(--accent)">Axis 4 (Phenomenal Domain) & Axis 5 (Causal Locus under SKIP:DIRECT-FIX-CHEAPER economic gate) are filled by the agent during triage.</div>
+  </div>
+  <div id="units-root"></div>
+  <button type="button" id="btn-add-unit" style="margin-bottom:1.2rem">+ ADD SCENE / COMPONENT ROW</button>
+  <h2>GLOBAL OBSERVATIONS</h2>
+  <textarea id="general-notes" rows="3" placeholder="Free-form authorial notes..."></textarea>
+  <div class="toolbar">
+    <button type="button" class="btn-primary" id="btn-copy">COPY CHECKUP MARKDOWN</button>
+    <button type="button" id="btn-download">DOWNLOAD CONFORMANCE-CHECKUP.md</button>
+    <span id="status-msg" style="color:var(--text-strong)">Ready</span>
+  </div>
+</main>
+<script>
+const E1 = ["BREACH", "UNDERSPECIFIED", "PHASE-DEFERRED"];
+const E2 = ["UNIMPLEMENTED/MISSED", "CONGENITAL", "REGRESSION", "EMERGENT"];
+const E3 = ["FIRST-SEEN", "CARRYOVER", "REOPENED"];
+const KEY = "smard_flow_v070_conformance_form";
+let st = { meta: "", general: "", items: [{ unit: "ITEM-01", flagged: false, note: "", e1: [], e2: [], e3: [] }] };
+try { const r = localStorage.getItem(KEY); if (r) st = JSON.parse(r); } catch (_) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} }
+function mkAxis(title, opts, arr, onMod) {
+  const b = document.createElement("div"); b.className = "axis-box";
+  const t = document.createElement("span"); t.className = "axis-title"; t.textContent = title; b.appendChild(t);
+  const r = document.createElement("div"); r.className = "tick-row";
+  opts.forEach(o => {
+    const l = document.createElement("label"); l.className = "tick-opt";
+    const c = document.createElement("input"); c.type = "checkbox"; c.checked = arr.includes(o);
+    c.onchange = () => { const i = arr.indexOf(o); if (c.checked && i < 0) arr.push(o); if (!c.checked && i >= 0) arr.splice(i, 1); onMod(); save(); };
+    l.append(c, document.createTextNode(o)); r.appendChild(l);
+  });
+  b.appendChild(r); return b;
+}
+function render() {
+  document.getElementById("target-meta").value = st.meta || "";
+  document.getElementById("target-meta").oninput = e => { st.meta = e.target.value; save(); };
+  document.getElementById("general-notes").value = st.general || "";
+  document.getElementById("general-notes").oninput = e => { st.general = e.target.value; save(); };
+  const root = document.getElementById("units-root"); root.innerHTML = "";
+  st.items.forEach((it) => {
+    const card = document.createElement("div"); card.className = "scene-card" + (it.flagged || it.note.trim() ? " active" : "");
+    const head = document.createElement("div"); head.className = "scene-head";
+    const lbl = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!it.flagged;
+    const uInp = document.createElement("input"); uInp.type = "text"; uInp.value = it.unit; uInp.className = "meta-input"; uInp.style.width = "260px"; uInp.style.marginBottom = "0";
+    uInp.oninput = () => { it.unit = uInp.value; save(); };
+    lbl.append(cb, uInp); head.appendChild(lbl); card.appendChild(head);
+    const inp = document.createElement("input"); inp.type = "text"; inp.className = "complaint-input"; inp.placeholder = "Quick 1-line complaint description..."; inp.value = it.note || "";
+    const activate = () => { if (!it.flagged) { it.flagged = true; cb.checked = true; } card.classList.add("active"); };
+    cb.onchange = () => { it.flagged = cb.checked; card.classList.toggle("active", !!(it.flagged || it.note.trim())); save(); };
+    inp.oninput = () => { it.note = inp.value; if (it.note.trim()) activate(); save(); };
+    card.appendChild(inp);
+    const g = document.createElement("div"); g.className = "axes-grid";
+    g.append(mkAxis("AXIS 1 · VARIANCE", E1, it.e1, activate), mkAxis("AXIS 2 · GENEALOGY", E2, it.e2, activate), mkAxis("AXIS 3 · PERSISTENCE", E3, it.e3, activate));
+    card.appendChild(g); root.appendChild(card);
+  });
+}
+function toMd() {
+  const out = ["# Conformance Checkup Report", "", "- **Target:** " + (st.meta || "(unspecified)"), "- **Destination:** `BUG-TRIAGE-LEDGER.md` (*append-only*)", "", "## Non-Conformances", ""];
+  st.items.filter(i => i.flagged || i.note.trim() || i.e1.length || i.e2.length || i.e3.length).forEach(i => {
+    out.push("### `" + i.unit + "`", "- **Quick complaint:** " + (i.note.trim() || "(flagged)"),
+      "- **Axis 1 (Variance):** " + (i.e1.length ? i.e1.map(x => "`" + x + "`").join(", ") : "*(agent triage)*"),
+      "- **Axis 2 (Genealogy):** " + (i.e2.length ? i.e2.map(x => "`" + x + "`").join(", ") : "*(agent triage)*"),
+      "- **Axis 3 (Persistence):** " + (i.e3.length ? i.e3.map(x => "`" + x + "`").join(", ") : "*(agent triage)*"),
+      "- **Axis 4 (Domain — Agent):** `[pending]`", "- **Axis 5 (Causal Locus — Gated):** `[SKIP:DIRECT-FIX-CHEAPER unless CARRYOVER/REOPENED/REGRESSION/ADR]`", "");
+  });
+  if (st.general.trim()) out.push("## Global Observations", "", st.general.trim(), "");
+  return out.join("\\n");
+}
+document.getElementById("btn-add-unit").onclick = () => { st.items.push({ unit: "ITEM-" + String(st.items.length + 1).padStart(2, "0"), flagged: true, note: "", e1: [], e2: [], e3: [] }); save(); render(); };
+document.getElementById("btn-copy").onclick = async () => { await navigator.clipboard.writeText(toMd()); document.getElementById("status-msg").textContent = "Copied Markdown to clipboard!"; };
+document.getElementById("btn-download").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([toMd()], { type: "text/markdown" })); a.download = "CONFORMANCE-CHECKUP.md"; a.click(); };
+render();
+</script>
+</body>
+</html>
+"""
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for old_md in OUT_DIR.glob("*.md"):
+        old_md.unlink()
     for fname, doc_id, doc_type, title_suffix, prev_doc, prev_lbl, next_doc, next_lbl, body in TEMPLATES:
         fm = _fm(doc_id, doc_type, title_suffix, prev_doc, next_doc, doc_type)
         ftr = _footer(doc_id, fname, prev_doc, prev_lbl, next_doc, next_lbl)
         full = f"{fm}\n\n{body.strip()}\n{ftr}"
         (OUT_DIR / fname).write_text(full, encoding="utf-8", newline="\n")
-    print(f"Generated {len(TEMPLATES)} v0.7.0 templates in {OUT_DIR}")
+    assets_dir = OUT_DIR / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    (assets_dir / "conformance-checkup-tick-form.html").write_text(
+        HTML_TICK_FORM, encoding="utf-8", newline="\n"
+    )
+    print(f"Generated {len(TEMPLATES)} v0.7.0 templates + HTML tick-form in {OUT_DIR}")
 
 
 if __name__ == "__main__":

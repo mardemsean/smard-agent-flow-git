@@ -18,7 +18,7 @@ ratification_receipt: "pending"
 applies_to: ["**"]
 upstream_refs: []
 prev_doc: "15-ADR-INDEX.md"
-next_doc: "17-SPECS-TASKS-BRIDGE.md"
+next_doc: "17-REQUIREMENT-GAP.md"
 refresh_cadence: "on_trigger"
 tags: ["smard-agent-flow", "v0.7.0", "feature-specification"]
 ---
@@ -71,5 +71,5 @@ flowchart TB
 **Documentary Chain Navigation (`SMard-Agent-Flow v0.7.0`):**
 - **Previous Document (`prev_doc`):** [<- TPL-15 ADR Index](15-ADR-INDEX.md)
 - **Current Template (`doc_id`):** `TPL-16` — `16-SPEC-NATIVE.md`
-- **Next Document (`next_doc`):** [TPL-17 Specs-Tasks Bridge ->](17-SPECS-TASKS-BRIDGE.md)
+- **Next Document (`next_doc`):** [TPL-17 Spec-to-Intent Gap ->](17-REQUIREMENT-GAP.md)
 <!-- smard-doc-chain:end -->

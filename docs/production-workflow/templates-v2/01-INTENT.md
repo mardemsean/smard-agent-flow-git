@@ -17,7 +17,7 @@ agent_collaborator: "{{HARNESS_AND_MODEL}}"
 ratification_receipt: "pending"
 applies_to: ["**"]
 upstream_refs: []
-prev_doc: "22-PASSAGE-HANDOFF.md"
+prev_doc: "25-PASSAGE-HANDOFF.md"
 next_doc: "02-EXPLORATION.md"
 refresh_cadence: "on_trigger"
 tags: ["smard-agent-flow", "v0.7.0", "intent-ledger"]
@@ -27,11 +27,12 @@ tags: ["smard-agent-flow", "v0.7.0", "intent-ledger"]
 
 > Software is a social and institutional construction born from concrete human discomfort before it ever crystallizes into specs or code.
 
-## 1. Ledger Invariants and Voice Demarcation
+## 1. Ledger Invariants, Human Co-Enunciator Voice & Demarcation
 
-1. **Append-Only Immutability:** Prior entries (`INTENT-001`, `INTENT-002`, ...) are never rewritten or deleted; pivots or scope expansions are appended chronologically with explicit provenance.
-2. **Tripartite Demarcation:** Every entry separates *(a) Human Discomfort & Originating Voice*, *(b) Empirical Trigger*, and *(c) Contractual Acceptance Boundary* for `converge` and `analyze` audits.
-3. **Downstream Precedence:** `REQUIREMENT-ZERO`, `SPECS`, `ADRs`, and PRs derive legitimacy from this ledger and may never silently contradict an active entry.
+1. **Human Co-Enunciator Prose (`R11`):** Every natural-language document in the repository is written as a human writes for a human co-enunciator/reader — with lucid reasoning, sobriety, and zero mechanical "for-agents-only" boilerplate.
+2. **Append-Only Immutability:** Prior entries (`INTENT-001`, `INTENT-002`, ...) are never rewritten or deleted; pivots or scope expansions are appended chronologically with explicit provenance.
+3. **Tripartite Demarcation:** Every entry separates *(a) Human Discomfort & Originating Voice*, *(b) Empirical Trigger*, and *(c) Contractual Acceptance Boundary*, while `REQUIREMENT.md` (`17-REQUIREMENT-GAP.md`) tracks what still separates the latest approved `SPEC.md` from this ledger.
+4. **Downstream Precedence:** `REQUIREMENT-ZERO`, `SPECS`, atomic `ADRs`, and PRs derive legitimacy from this ledger and may never silently contradict an active entry.
 
 ```mermaid
 %%{init: {'themeVariables':{'fontSize':'26px'}}}%%
@@ -58,7 +59,7 @@ flowchart TB
 
 <!-- smard-doc-chain:start -->
 **Documentary Chain Navigation (`SMard-Agent-Flow v0.7.0`):**
-- **Previous Document (`prev_doc`):** [<- TPL-22 Passage & Handoff](22-PASSAGE-HANDOFF.md)
+- **Previous Document (`prev_doc`):** [<- TPL-25 Passage & Handoff](25-PASSAGE-HANDOFF.md)
 - **Current Template (`doc_id`):** `TPL-01` — `01-INTENT.md`
 - **Next Document (`next_doc`):** [TPL-02 Exploration ->](02-EXPLORATION.md)
 <!-- smard-doc-chain:end -->

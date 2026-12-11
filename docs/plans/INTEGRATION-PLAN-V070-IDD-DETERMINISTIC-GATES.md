@@ -1,12 +1,12 @@
 ---
 doc_id: "PLAN-V070"
 doc_type: "integration-plan"
-title: "SMard-Agent-Flow v0.7.0 — Integration Plan: IDD, MADR, Spec Governor FTS5, Deterministic PR Gates, and 22 Chained Templates"
+title: "SMard-Agent-Flow v0.7.0 — Integration Plan: IDD, Atomic MADR, Spec-to-Intent Gap, Benthamian 5-Axis Conformance Ledger, Spec Governor FTS5, Deterministic PR Gates, and 25 Chained Templates"
 project: "smard-agent-flow"
 version: "0.7.0"
 state: "proposed"
 created_at: "2026-12-01T03:10:00-03:00"
-updated_at: "2026-12-01T03:10:00-03:00"
+updated_at: "2026-12-11T12:48:00-03:00"
 human_authority: "Professor Sean Mardem, PhD"
 ---
 
@@ -28,6 +28,8 @@ Replicating Intent-Driven Development (`INTENT.md`), MADR architectural decision
 - **Structural Gate Pass vs. Human Ratification (`R3`):** Passing `.githooks/pre-commit`, `pr-deterministic-gate.yml`, or `spec_governor/resolve.py` never implies human consent.
 - **Epistemic Provenance:** Every empirical or analytical assertion carries explicit provenance (`dsp`, `symbolic_music21`, `neural_model`, `metadata_graph`, `llm`).
 - **Pre-Code Context Injection (`spec_governor/`):** Replaces fragile prompt memory with deterministic SQLite FTS5 resolution of active `Accepted` ADRs and approved upstreams before editing code.
+- **Human Co-Enunciator Voice & Explicit `SPEC -> INTENT` Gap (`R11`, `17-REQUIREMENT-GAP.md`):** Natural-language documents are authored in authentic human prose for a human co-enunciator/reader (never mechanical "for-agents-only" boilerplate), with `REQUIREMENT.md` tracking the exact unbridged delta between the latest approved `SPEC` and `INTENT.md`.
+- **Constitutional Rule vs. Instance Conformance & 5-Axis Append-Only Triage (`R12`, `22-CONFORMANCE-CHECKUP.md`, `23-BUG-TRIAGE-LEDGER.md`):** Strict single-decision atomicity (`ADR-00X-<slug>.md`) is reserved for rule-level choices; deliverable complaints flow through pre-carved tick-forms (`MD` + `19px` Cyber-Brutalist `HTML`) into a centralized *append-only* 5-axis causal ledger (`Variance: BREACH/UNDERSPECIFIED/PHASE-DEFERRED`; `Genealogy: UNIMPLEMENTED-MISSED/CONGENITAL/REGRESSION/EMERGENT`; `Persistence: FIRST-SEEN/CARRYOVER/REOPENED`; `Agentic Domain`; `Economic-Gated Causal Locus: SKIP:DIRECT-FIX-CHEAPER` by default) requiring a continuous-evaluation oracle on closure, paired with immediate working-round branch/PR versioning.
 
 ### 2.3 Macro-Workflow Evolution
 ```mermaid
@@ -42,12 +44,12 @@ flowchart TB
     N7 --> N8["8. Handoff -> INTENT"]
 ```
 
-## 3. Twenty-Two Chained Templates (`docs/production-workflow/templates-v2/`)
-All 22 templates enforce:
+## 3. Twenty-Five Chained Templates (`docs/production-workflow/templates-v2/`)
+All 25 templates (plus `assets/conformance-checkup-tick-form.html`) enforce:
 1. Searchable & updatable Git/YAML frontmatter (`22` keys).
-2. Strictly `2..5` cohesive `##` sections.
-3. Exact `16` accessible Mermaid diagrams (`<= 12` nodes, `<= 22` char labels, `26px` font) + `6` lean table-only templates (`03`, `07`, `11`, `15`, `19`, `22`).
-4. Bidirectional footer (`<!-- smard-doc-chain:start -->`) forming a closed cycle `01-INTENT.md -> ... -> 22-PASSAGE-HANDOFF.md -> 01-INTENT.md`.
+2. Strictly `2..5` cohesive `##` sections written for a human co-enunciator.
+3. Exact `19` accessible Mermaid diagrams (`<= 12` nodes, `<= 22` char labels, `26px` font) + `6` lean table-only templates (`03`, `07`, `11`, `15`, `20`, `25`).
+4. Bidirectional footer (`<!-- smard-doc-chain:start -->`) forming a closed cycle `01-INTENT.md -> ... -> 25-PASSAGE-HANDOFF.md -> 01-INTENT.md`.
 
 Verified automatically by [verify_templates_v2.py](../../tests/verify_templates_v2.py).
 

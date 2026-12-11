@@ -89,3 +89,56 @@ replaces checking the real state. Follow
 not guarantee preservation and recovery, declare the limitation. Do not publish
 local memory, nor claim a hook is active merely because its contract was
 documented.
+
+## R11. Write for a human co-enunciator, never "for agents to parse"
+
+Every document written in natural language in a repository must be written as a
+human author writes for a human co-enunciator and reader — with direct reasoning,
+conceptual precision, stylistic sobriety, and respect for human reading interest.
+Mechanical "for-agents-only" boilerplate, acronym dumps, and artificial filler are
+prohibited. Separate explicitly:
+
+1. **`INTENT.md`** — the human's living authorial vision and aesthetic/functional
+   boundaries (*append-only* clinical ledger).
+2. **`SPECS.md` / `specs/`** — verifiable contracts already stabilized.
+3. **`REQUIREMENT.md`** — the candid, human-written delta recording everything
+   that still separates the latest approved `SPEC` from the deliverable intended
+   in `INTENT.md`, preventing green intermediate tests from feigning product
+   completion.
+
+## R12. Separate constitutional decisions (atomic ADRs) from instance conformance (round checkups, append-only triage ledger, and immediate round PRs)
+
+1. **Strict Decision Atomicity & Normative-Level Axiom:** Every distinct
+   architectural or directorial decision generates its own separate
+   `ADR-00X-<slug>.md` file (never bundle two decisions in one ADR). An ADR belongs
+   strictly to **Rule-Level / Constitutional Judgment** (creating, revoking, or
+   replacing a rule across all future instances). When an individual artifact
+   deviates from an already-valid rule (**Instance-Level Conformance**), it
+   **never** generates an ADR.
+2. **Benthamian Two-File Conformance Apparatus & Five-Axis Causal Ontology:**
+   Deliverable reviews enter a synchronous **`CONFORMANCE-CHECKUP-R0X.md`** (with
+   pre-carved tick boxes and quick complaint lines, paired with the `>= 18px`
+   interactive HTML tick-form) and append chronologically to a centralized,
+   strictly *append-only* **`BUG-TRIAGE-LEDGER.md`** across five axes:
+   - *Axis 1 (Contractual Variance / Oracle Fairness):* `BREACH`,
+     `UNDERSPECIFIED` (rule was silent/vague — no execution fault imputed), or
+     `PHASE-DEFERRED`.
+   - *Axis 2 (Genealogy):* `UNIMPLEMENTED/MISSED`, `CONGENITAL` (first delivery
+     born defective), `REGRESSION`, or `EMERGENT`.
+   - *Axis 3 (Persistence):* `FIRST-SEEN`, `CARRYOVER`, or `REOPENED` (no separate
+     noisy age column).
+   - *Axis 4 (Phenomenal Domain — Agent-Filled):* `FUNCTIONAL-DEFECT`,
+     `KINEMATIC-TEMPORAL`, `OPTICAL-GEOMETRIC`, `CHROMATIC-SEMIOTIC`, or
+     `RUNTIME-BUDGET`.
+   - *Axis 5 (Causal Locus — Agent-Filled under Anti-Witch-Hunt Economic Gate):*
+     defaults to `SKIP:DIRECT-FIX-CHEAPER` whenever direct repair + verification
+     costs less than forensic investigation; escalates to mandatory causal
+     attribution (`CAUSE:NORM` | `HANDOFF-SCOPE` | `ALGORITHM-MATH` | `COUPLING` |
+     `BLIND-ORACLE` | `SUBSTRATE`) **only** on `CARRYOVER`/`REOPENED`, systemic
+     `REGRESSION`, or `UNDERSPECIFIED` boundaries requiring an `ADR` ruling.
+3. **Continuous Evaluation Oracle Closure & Immediate Round Versioning:** No
+   `CARRYOVER`, `REOPENED`, or `REGRESSION` item closes without depositing a
+   reusable verification oracle. Working rounds (including imperfect iterations
+   and instructive errors) are versioned immediately on dedicated branches and
+   remote Pull Requests when authorized, without mutating production surfaces or
+   implying merge/deploy.

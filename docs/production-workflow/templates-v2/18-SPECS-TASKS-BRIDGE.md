@@ -1,5 +1,5 @@
 ---
-doc_id: "TPL-17"
+doc_id: "TPL-18"
 doc_type: "execution-bridge"
 record_id: "{{RECORD_ID}}"
 title: "{{PROJECT_NAME}} — Specs-Tasks Execution Bridge & Bounded Mandate"
@@ -17,8 +17,8 @@ agent_collaborator: "{{HARNESS_AND_MODEL}}"
 ratification_receipt: "pending"
 applies_to: ["**"]
 upstream_refs: []
-prev_doc: "16-SPEC-NATIVE.md"
-next_doc: "18-DETERMINISTIC-GUARDRAILS.md"
+prev_doc: "17-REQUIREMENT-GAP.md"
+next_doc: "19-DETERMINISTIC-GUARDRAILS.md"
 refresh_cadence: "on_trigger"
 tags: ["smard-agent-flow", "v0.7.0", "execution-bridge"]
 ---
@@ -61,7 +61,7 @@ flowchart TB
 
 <!-- smard-doc-chain:start -->
 **Documentary Chain Navigation (`SMard-Agent-Flow v0.7.0`):**
-- **Previous Document (`prev_doc`):** [<- TPL-16 Feature Spec](16-SPEC-NATIVE.md)
-- **Current Template (`doc_id`):** `TPL-17` — `17-SPECS-TASKS-BRIDGE.md`
-- **Next Document (`next_doc`):** [TPL-18 Deterministic Gates ->](18-DETERMINISTIC-GUARDRAILS.md)
+- **Previous Document (`prev_doc`):** [<- TPL-17 Spec-to-Intent Gap](17-REQUIREMENT-GAP.md)
+- **Current Template (`doc_id`):** `TPL-18` — `18-SPECS-TASKS-BRIDGE.md`
+- **Next Document (`next_doc`):** [TPL-19 Deterministic Gates ->](19-DETERMINISTIC-GUARDRAILS.md)
 <!-- smard-doc-chain:end -->
