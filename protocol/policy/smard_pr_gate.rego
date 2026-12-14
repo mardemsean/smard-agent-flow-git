@@ -354,6 +354,15 @@ all_trivial_init_only if {
     input.scanner_telemetry.all_changed_code_files_trivial_init == true
 }
 
+valid_analyzed_units if {
+    input.scanner_telemetry.analyzed_code_units > 0
+}
+
+valid_analyzed_units if {
+    input.scanner_telemetry.analyzed_code_units == 0
+    all_trivial_init_only
+}
+
 deny contains msg if {
     has_key(input, "scanner_telemetry")
     input.scanner_telemetry != null
@@ -377,7 +386,6 @@ deny contains msg if {
 deny contains msg if {
     is_object(input.scanner_telemetry)
     has_modified_code_file
-    not all_trivial_init_only
     not has_key(input.scanner_telemetry, "analyzed_code_units")
     msg := "ERR_ZERO_UNITS_ANALYZED: analyzed_code_units ausente em scanner_telemetry."
 }
@@ -385,7 +393,6 @@ deny contains msg if {
 deny contains msg if {
     is_object(input.scanner_telemetry)
     has_modified_code_file
-    not all_trivial_init_only
     has_key(input.scanner_telemetry, "analyzed_code_units")
     not is_strict_int_field("analyzed_code_units", input.scanner_telemetry.analyzed_code_units)
     msg := "ERR_MALFORMED_BUNDLE: scanner_telemetry.analyzed_code_units must be a strict safe integer (|x| <= 2^53-1)."
@@ -394,10 +401,9 @@ deny contains msg if {
 deny contains msg if {
     is_object(input.scanner_telemetry)
     has_modified_code_file
-    not all_trivial_init_only
     has_key(input.scanner_telemetry, "analyzed_code_units")
     is_strict_int_field("analyzed_code_units", input.scanner_telemetry.analyzed_code_units)
-    input.scanner_telemetry.analyzed_code_units <= 0
+    not valid_analyzed_units
     msg := sprintf("ERR_ZERO_UNITS_ANALYZED: Scanner reportou '%v' unidades analisadas.", [input.scanner_telemetry.analyzed_code_units])
 }
 

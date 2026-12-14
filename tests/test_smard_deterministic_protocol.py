@@ -252,7 +252,7 @@ def test_verify_bridge_coverage_5_surfaces_fail_closed() -> None:
     assert len(info_fail["stale_revision_tags"]) == 1
 
 
-def test_opa_strict_builtin_errors_and_cedar_schema_live() -> None:
+def test_opa_strict_builtin_errors_live() -> None:
     opa_exe = BENCH_TOOLS_DIR / "s07" / "opa.exe"
     if opa_exe.exists():
         b_json = json.dumps(_valid_bundle())
@@ -274,7 +274,11 @@ def test_opa_strict_builtin_errors_and_cedar_schema_live() -> None:
         assert p_opa.returncode == 0, f"OPA strict eval failed: {p_opa.stderr}"
         parsed = json.loads(p_opa.stdout)
         assert parsed["result"][0]["expressions"][0]["value"] is True
+    else:
+        pytest.skip("OPA CLI is not installed in the benchmark tool directory")
 
+
+def test_cedar_schema_live() -> None:
     cedar_exe = BENCH_TOOLS_DIR / "r01" / "bin" / "cedar.exe"
     if cedar_exe.exists():
         p_cedar = subprocess.run(
@@ -291,6 +295,8 @@ def test_opa_strict_builtin_errors_and_cedar_schema_live() -> None:
             encoding="utf-8",
         )
         assert p_cedar.returncode == 0, f"Cedar validate failed: {p_cedar.stderr}"
+    else:
+        pytest.skip("Cedar CLI is not installed in the benchmark tool directory")
 
 
 def test_signing_ceremony_verify_only_passes_and_blocks_agent_auto_sign() -> None:
@@ -319,3 +325,154 @@ def test_signing_ceremony_verify_only_passes_and_blocks_agent_auto_sign() -> Non
     )
     assert p_rogue.returncode == 2
     assert "ERR_NON_INTERACTIVE_AGENT_BLOCKED" in p_rogue.stderr
+
+
+def test_published_schema_resolves_without_benchmark_registry() -> None:
+    import jsonschema
+
+    schema = json.loads((PROTOCOL_DIR / "policy" / "smard_pr_bundle_2020_12.schema.json").read_text(encoding="utf-8"))
+    jsonschema.Draft202012Validator.check_schema(schema)
+    validator = jsonschema.Draft202012Validator(schema)
+    assert list(validator.iter_errors(_valid_bundle())) == []
+    for key in gk.MANDATORY_ROOT_KEYS:
+        bundle = _valid_bundle()
+        del bundle[key]
+        assert not validator.is_valid(bundle), f"Missing evidence field accepted: {key}"
+
+
+@pytest.mark.parametrize("value", [2**53, -(2**53)])
+def test_json_wire_rejects_unsafe_integers_in_nested_metadata(value: int) -> None:
+    with pytest.raises(ValueError, match="ERR_UNSAFE_JSON_INTEGER"):
+        gk.strict_loads_json_bytes(json.dumps({"metadata": [value]}).encode())
+    assert gk.strict_loads_json_bytes(json.dumps({"metadata": [gk.MAX_SAFE_INT]}).encode()) == {"metadata": [gk.MAX_SAFE_INT]}
+
+
+def _init_hygiene_repo(path: pathlib.Path) -> pathlib.Path:
+    path.mkdir()
+    subprocess.run(["git", "init", "--quiet", str(path)], check=True, capture_output=True)
+    return path
+
+
+def test_worktree_audit_blocks_non_repository(tmp_path: pathlib.Path) -> None:
+    rc, report = gk.audit_worktree_hygiene(tmp_path)
+    assert rc == 1 and report["verdict"] == "BLOCKED"
+    assert report["scan_errors"]
+
+
+@pytest.mark.parametrize("name", ["café.py", " spaced.py"])
+def test_worktree_audit_scans_exact_git_filenames(tmp_path: pathlib.Path, name: str) -> None:
+    root = _init_hygiene_repo(tmp_path / "repo")
+    (root / name).write_text("token = '" + "ghp" + "_" + "Z" * 36 + "'\n", encoding="utf-8")
+    rc, report = gk.audit_worktree_hygiene(root)
+    assert rc == 1 and report["verdict"] == "BLOCKED"
+    assert any(f["source"] == name for f in report["secret_findings"])
+
+
+@pytest.mark.parametrize("encoding", ["utf-16", "utf-32"])
+def test_worktree_audit_scans_bom_encoded_sources(tmp_path: pathlib.Path, encoding: str) -> None:
+    root = _init_hygiene_repo(tmp_path / "repo")
+    (root / "script.ps1").write_bytes(("$token = '" + "ghp" + "_" + "Q" * 36 + "'\n").encode(encoding))
+    rc, report = gk.audit_worktree_hygiene(root)
+    assert rc == 1 and report["secret_findings"]
+
+
+def test_worktree_audit_reports_unreadable_text(tmp_path: pathlib.Path) -> None:
+    root = _init_hygiene_repo(tmp_path / "repo")
+    (root / "script.py").write_bytes(b"\x80\xffinvalid utf8")
+    rc, report = gk.audit_worktree_hygiene(root)
+    assert rc == 1 and report["scan_errors"]
+
+
+def test_worktree_audit_accepts_clean_unicode_filename(tmp_path: pathlib.Path) -> None:
+    root = _init_hygiene_repo(tmp_path / "repo")
+    (root / "café.py").write_text("value = 42\n", encoding="utf-8")
+    rc, report = gk.audit_worktree_hygiene(root)
+    assert rc == 0 and report["scanned_files"] == 1
+
+
+def test_worktree_audit_blocks_utf32_big_endian_manifest(tmp_path: pathlib.Path) -> None:
+    root = _init_hygiene_repo(tmp_path / "repo")
+    (root / "package.json").write_bytes(b"\x00\x00\xfe\xff" + '{}'.encode("utf-32-be"))
+    rc, report = gk.audit_worktree_hygiene(root)
+    assert rc == 1 and report["bom_manifest_violations"]
+
+
+@pytest.mark.parametrize("units", [None, -1, True, "0", 0.0, 2**53])
+def test_trivial_initializer_does_not_exempt_invalid_telemetry(units: object) -> None:
+    bundle = _valid_bundle()
+    bundle["changed_files"] = ["src/__init__.py"]
+    bundle["scanner_telemetry"] = {"all_changed_code_files_trivial_init": True}
+    if units is not None:
+        bundle["scanner_telemetry"]["analyzed_code_units"] = units
+    assert gk.evaluate_pr_bundle(bundle)[0] == 1
+
+
+@pytest.mark.parametrize("units, expected", [(None, False), (-1, False), (True, False), ("0", False), (0.0, False), (2**53, False), (0, True), (1, True)])
+def test_opa_trivial_initializer_telemetry(units: object, expected: bool) -> None:
+    opa = BENCH_TOOLS_DIR / "s07" / "opa.exe"
+    if not opa.is_file():
+        pytest.skip("OPA CLI is not installed in the benchmark tool directory")
+    bundle = _valid_bundle()
+    bundle["changed_files"] = ["src/__init__.py"]
+    bundle["scanner_telemetry"] = {"all_changed_code_files_trivial_init": True}
+    if units is not None:
+        bundle["scanner_telemetry"]["analyzed_code_units"] = units
+    result = subprocess.run([str(opa), "eval", "--strict-builtin-errors", "-d", str(PROTOCOL_DIR / "policy" / "smard_pr_gate.rego"), "-I", "data.smard.protocol.v1.allow"], input=json.dumps(bundle), capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["result"][0]["expressions"][0]["value"] is expected
+    assert (gk.evaluate_pr_bundle(bundle)[0] == 0) is expected
+
+
+@pytest.mark.parametrize("policy_file", ["smard_pr_gate.cedar", "smard_pr_gate.cedarschema", "smard_pr_bundle_2020_12.schema.json"])
+def test_receipt_requires_every_published_policy(tmp_path: pathlib.Path, policy_file: str) -> None:
+    protocol = tmp_path / "protocol"
+    shutil.copytree(PROTOCOL_DIR, protocol, ignore=shutil.ignore_patterns("__pycache__"))
+    receipt = protocol / "RATIFICATION-RECEIPT-PROTOCOL-v1.0.md"
+    lines = receipt.read_text(encoding="utf-8").splitlines(keepends=True)
+    receipt.write_text("".join(line for line in lines if not line.startswith(f"| `protocol/policy/{policy_file}` |")), encoding="utf-8", newline="")
+    result = subprocess.run([shutil.which("pwsh"), "-NoProfile", "-File", str(protocol / "Sign-SmardDeterministicProtocol.ps1"), "-VerifyOnly"], capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "ERR_MISSING_RECEIPT_ROW" in result.stderr
+
+
+def _cedar_decision(bundle: dict, tmp_path: pathlib.Path, *, floor: int = 100) -> str:
+    cedar = BENCH_TOOLS_DIR / "r01" / "bin" / "cedar.exe"
+    if not cedar.is_file():
+        found = shutil.which("cedar")
+        if not found:
+            pytest.skip("Cedar CLI is not installed")
+        cedar = pathlib.Path(found)
+    decimal = lambda value: {"__extn": {"fn": "decimal", "arg": f"{value:.4f}"}}
+    context = {key: value for key, value in bundle.items() if key not in {"changed_files", "llm_review", "diff_coverage", "policy_thresholds"}}
+    context["diff_coverage"] = dict(bundle["diff_coverage"], percent=decimal(bundle["diff_coverage"]["percent"]))
+    context["policy_thresholds"] = {"min_diff_coverage_percent": decimal(bundle["policy_thresholds"]["min_diff_coverage_percent"]), "unprivileged_floor_percent": decimal(floor)}
+    context["path_audit"] = {"changed_files_count": len(bundle["changed_files"]), "has_suspicious_or_invalid_path": False, "has_protected_governance_path": False, "has_modified_code_file": True, "all_code_files_init_py": all(p.endswith("/__init__.py") for p in bundle["changed_files"])}
+    request = {"principal": 'SmardGate::PRAuthor::"review"', "action": 'SmardGate::Action::"merge"', "resource": 'SmardGate::Repo::"review"', "context": context}
+    request_path = tmp_path / "request.json"
+    request_path.write_text(json.dumps(request), encoding="utf-8")
+    entities = tmp_path / "entities.json"
+    entities.write_text("[]", encoding="utf-8")
+    result = subprocess.run([str(cedar), "authorize", "--request-json", str(request_path), "--entities", str(entities), "--policies", str(PROTOCOL_DIR / "policy" / "smard_pr_gate.cedar"), "--schema", str(PROTOCOL_DIR / "policy" / "smard_pr_gate.cedarschema")], capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert result.returncode in (0, 2), result.stdout + result.stderr
+    assert result.stdout.strip() in {"ALLOW", "DENY"}, result.stdout + result.stderr
+    return result.stdout.strip()
+
+
+@pytest.mark.parametrize("root_signed, expected", [(False, "DENY"), (True, "ALLOW")])
+def test_cedar_coverage_floor_cannot_be_lowered_by_request(tmp_path: pathlib.Path, root_signed: bool, expected: str) -> None:
+    bundle = _valid_bundle()
+    bundle["root_policy_key_signed"] = root_signed
+    bundle["diff_coverage"]["percent"] = 0
+    bundle["policy_thresholds"]["min_diff_coverage_percent"] = 0
+    assert _cedar_decision(bundle, tmp_path, floor=0) == expected
+
+
+def test_cedar_zero_units_requires_explicit_trivial_init_evidence(tmp_path: pathlib.Path) -> None:
+    bundle = _valid_bundle()
+    bundle["changed_files"] = ["src/__init__.py"]
+    bundle["diff_coverage"]["executable_lines_modified"] = 0
+    bundle["scanner_telemetry"]["analyzed_code_units"] = 0
+    assert gk.evaluate_pr_bundle(bundle)[0] == 1
+    assert _cedar_decision(bundle, tmp_path) == "DENY"
+    bundle["scanner_telemetry"]["all_changed_code_files_trivial_init"] = True
+    assert _cedar_decision(bundle, tmp_path) == "ALLOW"

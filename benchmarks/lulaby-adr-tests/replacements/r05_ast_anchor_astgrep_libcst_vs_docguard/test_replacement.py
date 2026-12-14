@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import importlib.metadata as importlib_meta
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -142,7 +143,11 @@ ensure_r05_tools()
 from ast_grep_py import SgNode, SgRoot  # noqa: E402
 import libcst as cst  # noqa: E402
 import smard_gatekeeper as gk  # noqa: E402
-import test_adversarial as adv04  # noqa: E402
+_adv04_spec = importlib.util.spec_from_file_location("r05_adv04_vectors", ADV04_DIR / "test_adversarial.py")
+assert _adv04_spec is not None and _adv04_spec.loader is not None
+adv04 = importlib.util.module_from_spec(_adv04_spec)
+sys.modules[_adv04_spec.name] = adv04
+_adv04_spec.loader.exec_module(adv04)
 import yaml  # noqa: E402
 
 

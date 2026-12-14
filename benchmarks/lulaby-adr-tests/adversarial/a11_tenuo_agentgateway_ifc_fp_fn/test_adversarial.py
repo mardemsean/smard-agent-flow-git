@@ -1065,7 +1065,7 @@ def test_d_ifc_taint_and_gatekeeper_sink_vectors(
             input_desc = f"symbol={hostile_symbol!r}"
             env = gk.seal_external_evidence_envelope(
                 raw_content="benign",
-                repository="https://github.com/example/repo",
+                repository="https://example.invalid/repo",
                 revision_sha40="a" * 40,
                 path="README.md",
                 symbol=hostile_symbol,

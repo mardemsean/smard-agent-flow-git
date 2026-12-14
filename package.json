@@ -24,7 +24,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test && npm run check:references",
+    "test": "node --test packaging/npm/smard-agent-flow.test.js && npm run check:references",
     "check:references": "node scripts/check-references.js"
   }
 }

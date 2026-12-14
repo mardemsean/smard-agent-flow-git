@@ -16,6 +16,7 @@ Proves `FP = 0` and `FN = 0` with 100% deterministic parity across:
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
 import os
 import platform
@@ -38,7 +39,11 @@ for _p in (CONV_DIR, ADV09_DIR):
         sys.path.insert(0, str(_p))
 
 import smard_contract_guard as guard  # noqa: E402
-import test_adversarial as adv09  # noqa: E402
+_adv09_spec = importlib.util.spec_from_file_location("c09_adv09_vectors", ADV09_DIR / "test_adversarial.py")
+assert _adv09_spec is not None and _adv09_spec.loader is not None
+adv09 = importlib.util.module_from_spec(_adv09_spec)
+sys.modules[_adv09_spec.name] = adv09
+_adv09_spec.loader.exec_module(adv09)
 
 UTF8_BOM = guard.UTF8_BOM
 TMP_TEST_ROOT = BENCH_ROOT / ".tmp_runs" / "c09_pytest"

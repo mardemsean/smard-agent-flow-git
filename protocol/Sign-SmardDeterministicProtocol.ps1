@@ -5,7 +5,7 @@
 .DESCRIPTION
     Implementa estritamente RULES.md (R3) e DOCUMENTARY-RATIFICATION.md com todas as blindagens adversariais (Adv12 + Conv12):
     1. Normaliza prefixos estendidos Win32 (\\?\) em $PSScriptRoot e $PSCommandPath (elimina FP-02).
-    2. Verifica os 4 arquivos obrigatórios do lote — INCLUINDO o próprio $PSCommandPath — e quaisquer artefatos extras
+    2. Verifies all 7 mandatory batch files, including $PSCommandPath, plus extra artifacts
        de política (`protocol/policy/*`) listados na tabela da Seção 1 (elimina FN-01 e FN-05).
     3. Remove todos os comentários HTML (<!-- ... -->) antes de analisar a tabela Markdown da Seção 1 (elimina FN-02a).
     4. Faz parsing estruturado linha a linha vinculando exatamente (RelPath, Sha256 de 64 hex, Encoding, Eol) com
@@ -111,6 +111,9 @@ foreach ($m in $rowMatches) {
 $mandatoryTargets = @(
     @{ Rel = 'protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md';  Full = $CharterPath },
     @{ Rel = 'protocol/policy/smard_pr_gate.rego';            Full = $RegoPath },
+    @{ Rel = 'protocol/policy/smard_pr_gate.cedar';           Full = (Join-Path $ProtocolDir 'policy/smard_pr_gate.cedar') },
+    @{ Rel = 'protocol/policy/smard_pr_gate.cedarschema';     Full = (Join-Path $ProtocolDir 'policy/smard_pr_gate.cedarschema') },
+    @{ Rel = 'protocol/policy/smard_pr_bundle_2020_12.schema.json'; Full = (Join-Path $ProtocolDir 'policy/smard_pr_bundle_2020_12.schema.json') },
     @{ Rel = 'protocol/smard_gatekeeper.py';                  Full = $GatePath },
     @{ Rel = 'protocol/Sign-SmardDeterministicProtocol.ps1';  Full = $SelfPath }
 )
@@ -146,6 +149,10 @@ foreach ($t in $allTargets) {
         exit 1
     }
     $expected = $parsedTable[$rel]
+    if (-not (Test-Path -LiteralPath $t.Full -PathType Leaf)) {
+        [Console]::Error.WriteLine("ERR_MISSING_PROTOCOL_FILE: $($t.Full)")
+        exit 1
+    }
     $actual = Get-ExactFileMetadata -FilePath $t.Full
 
     if (-not [string]::Equals($actual.Sha256, $expected.Sha256, [System.StringComparison]::OrdinalIgnoreCase)) {

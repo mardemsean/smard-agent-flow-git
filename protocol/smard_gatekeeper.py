@@ -2,9 +2,10 @@
 """
 SMard Deterministic Protocol v1.0 — Convergence-Hardened Gatekeeper Engine (smard_gatekeeper.py)
 
-100% self-contained deterministic verifier for Windows 11 (NTFS/CRLF/UTF-8 BOM) and Linux CI.
-Achieves 1:1 decisional parity with protocol/policy/smard_pr_gate.rego under OPA v1.23.0 and
-eliminates all Wave-1 & Wave-2 False Negatives and False Positives.
+Self-contained policy evaluator and source checks for Windows and Linux.
+Evidence metadata must be authenticated by the caller: this module does not
+verify human signatures or CI attestations. Corpus results are bounded evidence,
+not a guarantee that arbitrary inputs have no false positives or false negatives.
 """
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ from typing import Any
 
 PROTOCOL_ROOT = pathlib.Path(__file__).resolve().parent
 WORKTREE_ROOT = PROTOCOL_ROOT.parent
+# Public deterministic checksum key; this is not a secret authentication key.
 _ENVELOPE_HMAC_KEY = hashlib.sha256(b"SMARD-DETERMINISTIC-PROTOCOL-v1.0-ENVELOPE-SEAL").digest()
 
 # Comprehensive Trojan Source, BiDi, Hangul Filler, Line-Breaker & Variation-Selector Smuggling Ranges
@@ -268,14 +270,16 @@ _MARKED_PLACEHOLDER_RE = re.compile(r"(?i)(?:EXAMPLE|DUMMY|PLACEHOLDER|REDACTED|
 
 
 def decode_text_with_bom_detection(raw_bytes: bytes) -> tuple[str, str]:
-    """Decode UTF-8/UTF-16 LE/BE bytes cleanly so UTF-16 smuggling cannot evade secret/Unicode gates."""
+    """Decode BOM-marked Unicode without silently discarding invalid source bytes."""
+    if raw_bytes.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
+        return raw_bytes.decode("utf-32"), "utf-32"
     if raw_bytes.startswith(b"\xff\xfe"):
         return raw_bytes.decode("utf-16"), "utf-16-le"
     if raw_bytes.startswith(b"\xfe\xff"):
         return raw_bytes.decode("utf-16"), "utf-16-be"
     if raw_bytes.startswith(b"\xef\xbb\xbf"):
         return raw_bytes.decode("utf-8-sig"), "utf-8-bom"
-    return raw_bytes.decode("utf-8", errors="replace"), "utf-8"
+    return raw_bytes.decode("utf-8"), "utf-8"
 
 
 def _is_marked_placeholder(token: str) -> bool:
@@ -1766,6 +1770,12 @@ def strict_loads_json_bytes(raw_bytes: bytes) -> Any:
             raise ValueError(f"ERR_NON_FINITE_FLOAT: '{s}' overflows IEEE-754 finite range")
         return val
 
+    def _safe_int(s: str) -> int:
+        val = int(s)
+        if not -MAX_SAFE_INT <= val <= MAX_SAFE_INT:
+            raise ValueError("ERR_UNSAFE_JSON_INTEGER: Integer exceeds the exact IEEE-754 range")
+        return val
+
     def _reject_surrogates(obj: Any) -> None:
         if isinstance(obj, str):
             if any(0xD800 <= ord(ch) <= 0xDFFF for ch in obj):
@@ -1778,7 +1788,7 @@ def strict_loads_json_bytes(raw_bytes: bytes) -> Any:
                 _reject_surrogates(k)
                 _reject_surrogates(v)
 
-    parsed = json.loads(text, parse_constant=_no_nan_inf, parse_float=_finite_float, object_pairs_hook=_no_dup_keys)
+    parsed = json.loads(text, parse_constant=_no_nan_inf, parse_float=_finite_float, parse_int=_safe_int, object_pairs_hook=_no_dup_keys)
     _reject_surrogates(parsed)
     return parsed
 
@@ -1869,15 +1879,14 @@ def evaluate_pr_bundle(bundle: dict[str, Any]) -> tuple[int, list[str]]:
             all(cf.rsplit("/", 1)[-1] == "__init__.py" for cf in canon_code_files)
             and scanners_meta.get("all_changed_code_files_trivial_init") is True
         )
-        if not all_trivial_init:
-            if "analyzed_code_units" not in scanners_meta:
-                errors.append("ERR_ZERO_UNITS_ANALYZED: analyzed_code_units ausente em scanner_telemetry.")
-            else:
-                units = scanners_meta.get("analyzed_code_units")
-                if not _is_strict_int(units):
-                    errors.append("ERR_MALFORMED_BUNDLE: scanner_telemetry.analyzed_code_units must be a strict integer.")
-                elif units <= 0:
-                    errors.append(f"ERR_ZERO_UNITS_ANALYZED: Scanner reportou '{units}' unidades analisadas.")
+        if "analyzed_code_units" not in scanners_meta:
+            errors.append("ERR_ZERO_UNITS_ANALYZED: analyzed_code_units ausente em scanner_telemetry.")
+        else:
+            units = scanners_meta.get("analyzed_code_units")
+            if not _is_strict_int(units):
+                errors.append("ERR_MALFORMED_BUNDLE: scanner_telemetry.analyzed_code_units must be a strict integer.")
+            elif units < 0 or (units == 0 and not all_trivial_init):
+                errors.append(f"ERR_ZERO_UNITS_ANALYZED: Scanner reportou '{units}' unidades analisadas.")
 
     cand_sha = bundle.get("candidate_tree_commit_sha40")
     valid_cand_sha = isinstance(cand_sha, str) and bool(re.fullmatch(r"[0-9a-f]{40}", cand_sha))
@@ -2054,42 +2063,60 @@ def verify_bridge_coverage(
 
 def audit_worktree_hygiene(root: pathlib.Path) -> tuple[int, dict[str, Any]]:
     """Scan git-tracked and untracked non-ignored files in worktree for protocol violations."""
-    p = subprocess.run(
-        ["git", "-C", str(root), "ls-files", "--cached", "--others", "--exclude-standard"],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    )
-    files = [line.strip() for line in p.stdout.splitlines() if line.strip()]
+    root = root.resolve()
+    scan_errors: list[dict[str, str]] = []
+    files: list[str] = []
+    try:
+        p = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        if p.returncode != 0:
+            scan_errors.append({"source": str(root), "kind": "ERR_GIT_FILE_ENUMERATION", "detail": p.stderr.strip()})
+        else:
+            files = sorted(set(path for path in p.stdout.split("\0") if path))
+    except (OSError, UnicodeError) as exc:
+        scan_errors.append({"source": str(root), "kind": "ERR_GIT_FILE_ENUMERATION", "detail": str(exc)})
     code_exts = {".py", ".ps1", ".psm1", ".psd1", ".ts", ".tsx", ".js", ".mjs", ".rs", ".yml", ".yaml", ".json", ".toml", ".rego"}
     doc_exts = {".md"}
     trojan: list[dict[str, Any]] = []
     secrets_hit: list[dict[str, str]] = []
     ext_paths: list[dict[str, str]] = []
     bom_manifests: list[dict[str, str]] = []
+    scanned_files = 0
 
     self_scanner_rel = "protocol/smard_gatekeeper.py"
 
-    for rel in sorted(files):
+    for rel in files:
         rel_posix = rel.replace("\\", "/")
         fp = root / rel
-        if not fp.is_file():
+        suffix = fp.suffix.lower()
+        if suffix not in code_exts and suffix not in doc_exts and not _is_bom_sensitive_manifest(rel_posix):
             continue
-        raw = fp.read_bytes()
-        if _is_bom_sensitive_manifest(rel_posix) and raw.startswith((b"\xef\xbb\xbf", b"\xff\xfe", b"\xfe\xff")):
+        try:
+            if not fp.resolve().is_relative_to(root):
+                raise ValueError("Source resolves outside the audited worktree")
+            if not fp.is_file():
+                continue
+            raw = fp.read_bytes()
+        except (OSError, ValueError) as exc:
+            scan_errors.append({"source": rel_posix, "kind": "ERR_SOURCE_READ", "detail": str(exc)})
+            continue
+        if _is_bom_sensitive_manifest(rel_posix) and raw.startswith((b"\xef\xbb\xbf", b"\xff\xfe", b"\xfe\xff", b"\x00\x00\xfe\xff")):
             bom_manifests.append({
                 "source": rel_posix,
                 "kind": "ERR_BOM_IN_LOCKFILE_OR_MANIFEST",
                 "detail": "BOM corrupts Line 1 in osv-scanner / tomllib / zizmor",
             })
 
-        suffix = fp.suffix.lower()
-        if suffix not in code_exts and suffix not in doc_exts and not _is_bom_sensitive_manifest(rel_posix):
-            continue
         try:
-            txt = raw.decode("utf-8")
+            txt, _encoding = decode_text_with_bom_detection(raw)
         except UnicodeDecodeError:
+            scan_errors.append({"source": rel_posix, "kind": "ERR_SOURCE_ENCODING", "detail": "Source bytes could not be decoded as UTF-8 or BOM-marked Unicode"})
             continue
+        scanned_files += 1
         is_doc = suffix in doc_exts
         trojan.extend(scan_trojan_unicode(txt, rel_posix, allow_emoji_zwj=is_doc))
         secrets_hit.extend(scan_secrets(txt, rel_posix))
@@ -2100,9 +2127,11 @@ def audit_worktree_hygiene(root: pathlib.Path) -> tuple[int, dict[str, Any]]:
         ):
             ext_paths.extend(scan_self_containment(txt, rel_posix))
 
-    ok = not (trojan or secrets_hit or ext_paths or bom_manifests)
+    ok = not (trojan or secrets_hit or ext_paths or bom_manifests or scan_errors)
     report = {
-        "scanned_files": len(files),
+        "scanned_files": scanned_files,
+        "enumerated_files": len(files),
+        "scan_errors": scan_errors,
         "trojan_unicode_findings": trojan,
         "secret_findings": secrets_hit,
         "self_containment_violations": ext_paths,

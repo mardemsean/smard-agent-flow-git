@@ -307,6 +307,40 @@ OPENCODE. **OpenCode**. 2026. Software or documentation repository. Available at
 
 The installer inventory names this harness and its destination. That mapping is the evidence for this relation.
 
+### Deterministic protocol benchmark provenance
+
+ATARAXY LABS CONTRIBUTORS. **Weave**. 2026. Software or documentation repository. Available at: <https://github.com/Ataraxy-Labs/weave>. Accessed on: 14 Dec 2026.
+
+Identified as a merge-driver candidate in the stored experiment. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.
+
+GITHUB DESKTOP CONTRIBUTORS. **GitHub Desktop**. 2026. Software or documentation repository. Available at: <https://github.com/desktop/desktop>. Accessed on: 14 Dec 2026.
+
+Its repository URL is a benign fixture for the Desktop-path false-positive test; no Desktop implementation is incorporated. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.
+
+GOOGLE; RE2 CONTRIBUTORS. **RE2**. 2026. Software or documentation repository. Available at: <https://github.com/google/re2>. Accessed on: 14 Dec 2026.
+
+Referenced by the checked-in OPA capabilities description for regular-expression semantics. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.
+
+JUJUTSU CONTRIBUTORS. **Jujutsu**. 2026. Software or documentation repository. Available at: <https://github.com/jj-vcs/jj>. Accessed on: 14 Dec 2026.
+
+Identified as a candidate in the stored merge-tool comparison. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.
+
+OPEN POLICY AGENT CONTRIBUTORS. **Open Policy Agent**. 2026. Software or documentation repository. Available at: <https://github.com/open-policy-agent/opa>. Accessed on: 14 Dec 2026.
+
+Used as the policy-engine oracle in the checked-in adversarial experiment. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.
+
+RUST PROJECT CONTRIBUTORS. **crates.io registry index**. 2026. Software or documentation repository. Available at: <https://github.com/rust-lang/crates.io-index>. Accessed on: 14 Dec 2026.
+
+The registry URL occurs in generated Cargo lockfile fixtures; it is a dependency source identifier. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.
+
+TYPESCRIPT-ESLINT CONTRIBUTORS. **typescript-eslint**. 2026. Software or documentation repository. Available at: <https://github.com/typescript-eslint/typescript-eslint>. Accessed on: 14 Dec 2026.
+
+The recorded diagnostic links to upstream TypeScript compatibility tracking; it is evidence of that captured run. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.
+
+ZIZMOR CONTRIBUTORS. **zizmor**. 2026. Software or documentation repository. Available at: <https://github.com/zizmorcore/zizmor>. Accessed on: 14 Dec 2026.
+
+Identified in the stored GitHub Actions analyzer comparison. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.
+
 ### Open questions of attribution and use
 
 **Elephant-Goldfish Model (EGM).** Considered in the README contribution of 2026-12-02. No canonical project or responsible author was identified in that contribution. Preserve this record until a primary source resolves the attribution.

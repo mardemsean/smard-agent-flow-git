@@ -15,15 +15,22 @@
 
 ## 1. Candidate content
 
+**Review amendment (2026-12-14, PR #6):** the candidate byte digests below include
+repairs to schema resolution, Cedar policy decisions, source enumeration and
+decoding, strict integer loading, and verification of all seven receipt targets.
+The earlier presentation describes the historical submission; it does not
+ratify these amended bytes. See [implementation and evidence limits](README.md).
+Human response remains pending, and this review grants no deployment authority.
+
 | Document | Recoverable snapshot / revision | `SHA-256` digest (exact bytes written, no normalization) | Encoding and line ending (`UTF-8`, `LF` or `CRLF`) | Source/provenance |
 | --- | --- | --- | --- | --- |
 | `protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md` | branch `smard-agent-flow-lulaby-adr-tests` (base `a2f7595`) | `44f2b5f4811ccba9668df8a04a4913201da337995ec73a290bc522270c881935` | `UTF-8, LF` | Normative protocol charter (`Art. 1º`–`Art. 10º`, consolidado pós-48 suítes e 16 Revisores Leaders `A`–`P`) |
-| `protocol/policy/smard_pr_gate.rego` | branch `smard-agent-flow-lulaby-adr-tests` (base `a2f7595`) | `89a970101cd987ff0f61fac112cfbda33bf4152371d80088e46da7d81a78748c` | `UTF-8, LF` | Declarative OPA/Conftest Rego v3 co-verifier (`0` crashes sob `--strict-builtin-errors`) |
-| `protocol/policy/smard_pr_gate.cedar` | branch `smard-agent-flow-lulaby-adr-tests` (base `a2f7595`) | `bc8862ba7f55aea9d8912f8e60449728d2240a49119403220af7a77203ef719b` | `UTF-8, LF` | Formally verified Lean-4 Cedar primary PR gate policy (`0,99 ms`, `Rep01`) |
+| `protocol/policy/smard_pr_gate.rego` | branch `smard-agent-flow-lulaby-adr-tests` (base `a2f7595`) | `ec12038a6cc2abeae3be732e6d2359c2b687ee314e05273ea5c40a1357cbf0a9` | `UTF-8, LF` | Declarative OPA/Conftest Rego v3 co-verifier (`0` crashes sob `--strict-builtin-errors`) |
+| `protocol/policy/smard_pr_gate.cedar` | branch `smard-agent-flow-lulaby-adr-tests` (base `a2f7595`) | `bb741093413732f80fb2a41639d5ad982e193ad9104bbc331ed5360cfa565100` | `UTF-8, LF` | Formally verified Lean-4 Cedar primary PR gate policy (`0,99 ms`, `Rep01`) |
 | `protocol/policy/smard_pr_gate.cedarschema` | branch `smard-agent-flow-lulaby-adr-tests` (base `a2f7595`) | `f6b8d56d3b198dc86ca7a223dc4740730f9e1c263e7ec5ab1c050f09ec6ce612` | `UTF-8, LF` | Static Cedar schema for PR bundle entities and actions (`Rep01`) |
-| `protocol/policy/smard_pr_bundle_2020_12.schema.json` | branch `smard-agent-flow-lulaby-adr-tests` (base `a2f7595`) | `deb234a410475f9809c41016bff49df02e06bf1f510373d20d3b05897bd037a1` | `UTF-8, LF` | Strict JSON Schema Draft 2020-12 structural guard (`Rep01`) |
-| `protocol/smard_gatekeeper.py` | branch `smard-agent-flow-lulaby-adr-tests` (base `a2f7595`) | `2d2b4d8588eed29ad43f6b39a6118f83391f2082f723a72b1bde4d0b2131fead` | `UTF-8, LF` | Reference self-contained Python 3.14 v3 verifier (`Conv01`–`Conv12` + `Rep01`–`Rep12`) |
-| `protocol/Sign-SmardDeterministicProtocol.ps1` | branch `smard-agent-flow-lulaby-adr-tests` (base `a2f7595`) | `2b7b4b063a1c00ece3dd1ecd4c04952b11f9511bca914d409527804a48dc86d7` | `UTF-8-BOM, LF` | Interactive-only PowerShell 7 v1.2 signing ceremony (`exit 2` on agent pipe) |
+| `protocol/policy/smard_pr_bundle_2020_12.schema.json` | branch `smard-agent-flow-lulaby-adr-tests` (base `a2f7595`) | `fd135e9caf2794d67ed1f05dd869aceb95dc1562a47e5dee04a4130df7a7d967` | `UTF-8, LF` | Strict JSON Schema Draft 2020-12 structural guard (`Rep01`) |
+| `protocol/smard_gatekeeper.py` | branch `smard-agent-flow-lulaby-adr-tests` (base `a2f7595`) | `5df5eaf8fe2b7fb4abc43a89958ebea64d7ede3274aa3d9d60984e661433a783` | `UTF-8, LF` | Reference self-contained Python 3.14 v3 verifier (`Conv01`–`Conv12` + `Rep01`–`Rep12`) |
+| `protocol/Sign-SmardDeterministicProtocol.ps1` | branch `smard-agent-flow-lulaby-adr-tests` (base `a2f7595`) | `c9468ae22df3c82c3a88a013e97dcb528328fc98a73c851499fa82d5e2f690d3` | `UTF-8-BOM, LF` | Interactive-only PowerShell 7 v1.2 signing ceremony (`exit 2` on agent pipe) |
 
 **Git context, if any:** Repository `mardemsean/smard-agent-flow-git`, branch `smard-agent-flow-lulaby-adr-tests`, branched from `origin/main` (`a2f7595ae4e314c27903638939b290a6af8186c8`).
 **Scope of the proposal and exclusions:** Establishes the official deterministic verification chain (3 trust zones, 3 deployment waves) for Python 3.12–3.14, TypeScript ESM, Rust, PowerShell 7, and GitHub Actions without modifying ratified root `RULES.md` or `METHODOLOGY.md`.

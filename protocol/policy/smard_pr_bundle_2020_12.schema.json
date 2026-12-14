@@ -12,7 +12,18 @@
     "test_attestation",
     "diff_coverage",
     "policy_thresholds",
-    "secrets_leaked"
+    "secrets_leaked",
+    "layer_violations",
+    "dynamic_import_violations",
+    "ast_anchor_drifts",
+    "doc_derivation_drifts",
+    "workflow_security_findings",
+    "new_lockfile_vulnerabilities",
+    "unowned_files",
+    "self_containment_violations",
+    "trojan_unicode_findings",
+    "config_spec_mismatches",
+    "untrusted_sink_violations"
   ],
   "properties": {
     "requires_ratification": {
@@ -23,62 +34,208 @@
     },
     "human_ratification": {
       "oneOf": [
-        { "type": "null" },
-        { "$ref": "urn:smard:protocol:v1:common-defs#/$defs/humanRatificationObj" }
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/humanRatificationObj"
+        }
       ]
     },
     "llm_review": {
       "oneOf": [
-        { "type": "null" },
-        { "$ref": "urn:smard:protocol:v1:common-defs#/$defs/llmReviewObj" }
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/llmReviewObj"
+        }
       ]
     },
     "changed_files": {
       "type": "array",
       "items": {
-        "$ref": "urn:smard:protocol:v1:common-defs#/$defs/nonEmptyString"
+        "$ref": "#/$defs/nonEmptyString"
       }
     },
     "scanner_telemetry": {
-      "$ref": "urn:smard:protocol:v1:common-defs#/$defs/scannerTelemetryObj"
+      "$ref": "#/$defs/scannerTelemetryObj"
     },
     "candidate_tree_commit_sha40": {
-      "$ref": "urn:smard:protocol:v1:common-defs#/$defs/sha40Hex"
+      "$ref": "#/$defs/sha40Hex"
     },
     "test_attestation": {
-      "$ref": "urn:smard:protocol:v1:common-defs#/$defs/testAttestationObj"
+      "$ref": "#/$defs/testAttestationObj"
     },
     "diff_coverage": {
-      "$ref": "urn:smard:protocol:v1:common-defs#/$defs/diffCoverageObj"
+      "$ref": "#/$defs/diffCoverageObj"
     },
     "policy_thresholds": {
-      "$ref": "urn:smard:protocol:v1:common-defs#/$defs/policyThresholdsObj"
+      "$ref": "#/$defs/policyThresholdsObj"
     },
-    "layer_violations": { "type": "array" },
-    "dynamic_import_violations": { "type": "array" },
-    "ast_anchor_drifts": { "type": "array" },
-    "doc_derivation_drifts": { "type": "array" },
-    "workflow_security_findings": { "type": "array" },
-    "new_lockfile_vulnerabilities": { "type": "array" },
-    "unowned_files": { "type": "array" },
-    "self_containment_violations": { "type": "array" },
-    "trojan_unicode_findings": { "type": "array" },
-    "config_spec_mismatches": { "type": "array" },
-    "untrusted_sink_violations": { "type": "array" },
+    "layer_violations": {
+      "type": "array"
+    },
+    "dynamic_import_violations": {
+      "type": "array"
+    },
+    "ast_anchor_drifts": {
+      "type": "array"
+    },
+    "doc_derivation_drifts": {
+      "type": "array"
+    },
+    "workflow_security_findings": {
+      "type": "array"
+    },
+    "new_lockfile_vulnerabilities": {
+      "type": "array"
+    },
+    "unowned_files": {
+      "type": "array"
+    },
+    "self_containment_violations": {
+      "type": "array"
+    },
+    "trojan_unicode_findings": {
+      "type": "array"
+    },
+    "config_spec_mismatches": {
+      "type": "array"
+    },
+    "untrusted_sink_violations": {
+      "type": "array"
+    },
     "secrets_leaked": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 9007199254740991
     }
   },
   "if": {
     "properties": {
-      "requires_ratification": { "const": true }
+      "requires_ratification": {
+        "const": true
+      }
     },
-    "required": ["requires_ratification"]
+    "required": [
+      "requires_ratification"
+    ]
   },
   "then": {
     "properties": {
-      "human_ratification": { "type": "object" }
+      "human_ratification": {
+        "type": "object"
+      }
+    }
+  },
+  "$comment": "Definitions adapted from benchmarks/lulaby-adr-tests/replacements/r01_policy_cedar_vs_opa/test_replacement.py, COMMON_DEFS_SCHEMA. Integer token types and finite numbers also require the strict wire loader and gatekeeper.",
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "sha40Hex": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 40,
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "humanRatificationObj": {
+      "type": "object",
+      "required": [
+        "verified"
+      ],
+      "properties": {
+        "verified": {
+          "type": "boolean"
+        },
+        "signer_role": {
+          "type": "string"
+        }
+      }
+    },
+    "llmReviewObj": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string"
+        },
+        "treated_as_approval": {
+          "type": "boolean"
+        }
+      }
+    },
+    "scannerTelemetryObj": {
+      "type": "object",
+      "properties": {
+        "analyzed_code_units": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "all_changed_code_files_trivial_init": {
+          "type": "boolean"
+        }
+      }
+    },
+    "testAttestationObj": {
+      "type": "object",
+      "required": [
+        "verified",
+        "signer_zone",
+        "git_commit_sha40",
+        "exit_code"
+      ],
+      "properties": {
+        "verified": {
+          "type": "boolean"
+        },
+        "signer_zone": {
+          "type": "string"
+        },
+        "git_commit_sha40": {
+          "$ref": "#/$defs/sha40Hex"
+        },
+        "exit_code": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "diffCoverageObj": {
+      "type": "object",
+      "required": [
+        "executable_lines_modified",
+        "percent"
+      ],
+      "properties": {
+        "executable_lines_modified": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "policyThresholdsObj": {
+      "type": "object",
+      "required": [
+        "min_diff_coverage_percent"
+      ],
+      "properties": {
+        "min_diff_coverage_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
     }
   }
 }

@@ -94,15 +94,9 @@ when {
   context.path_audit.has_modified_code_file &&
   !(
     context.path_audit.all_code_files_init_py &&
-    (
-      context.diff_coverage.executable_lines_modified == 0 ||
-      (
-        context has scanner_telemetry &&
-        context.scanner_telemetry has all_changed_code_files_trivial_init &&
-        context.scanner_telemetry.all_changed_code_files_trivial_init
-      )
-    ) &&
     context has scanner_telemetry &&
+    context.scanner_telemetry has all_changed_code_files_trivial_init &&
+    context.scanner_telemetry.all_changed_code_files_trivial_init &&
     context.scanner_telemetry has analyzed_code_units &&
     context.scanner_telemetry.analyzed_code_units >= 0
   ) &&
@@ -122,7 +116,7 @@ forbid(
 when {
   !context.root_policy_key_signed &&
   context.policy_thresholds.min_diff_coverage_percent.lessThan(
-    context.policy_thresholds.unprivileged_floor_percent
+    decimal("100.0000")
   )
 };
 
