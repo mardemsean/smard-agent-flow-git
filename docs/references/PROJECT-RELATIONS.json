@@ -697,6 +697,150 @@
           "recorded_on": "2026-12-02"
         }
       ]
+    },
+    {
+      "title": "Open Policy Agent",
+      "author": "OPEN POLICY AGENT CONTRIBUTORS",
+      "group": "Deterministic protocol benchmark provenance",
+      "url": "https://github.com/open-policy-agent/opa",
+      "year": "2026",
+      "accessed": "2026-12-14",
+      "relations": [
+        {
+          "activity": "identified in existing benchmark evidence",
+          "account": "Used as the policy-engine oracle in the checked-in adversarial experiment. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.",
+          "evidence": [
+            "benchmarks/lulaby-adr-tests/adversarial/a02_json_coercion_nan_opa_parity/test_adversarial.py"
+          ],
+          "recorded_on": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "title": "GitHub Desktop",
+      "author": "GITHUB DESKTOP CONTRIBUTORS",
+      "group": "Deterministic protocol benchmark provenance",
+      "url": "https://github.com/desktop/desktop",
+      "year": "2026",
+      "accessed": "2026-12-14",
+      "relations": [
+        {
+          "activity": "identified in existing benchmark evidence",
+          "account": "Its repository URL is a benign fixture for the Desktop-path false-positive test; no Desktop implementation is incorporated. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.",
+          "evidence": [
+            "benchmarks/lulaby-adr-tests/adversarial/a05_pwsh7_ast_gate_fp_fn_stress/test_adversarial.py"
+          ],
+          "recorded_on": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "title": "crates.io registry index",
+      "author": "RUST PROJECT CONTRIBUTORS",
+      "group": "Deterministic protocol benchmark provenance",
+      "url": "https://github.com/rust-lang/crates.io-index",
+      "year": "2026",
+      "accessed": "2026-12-14",
+      "relations": [
+        {
+          "activity": "identified in existing benchmark evidence",
+          "account": "The registry URL occurs in generated Cargo lockfile fixtures; it is a dependency source identifier. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.",
+          "evidence": [
+            "benchmarks/lulaby-adr-tests/adversarial/a09_contracts_openapi_ffi_config_fp_fn/test_adversarial.py"
+          ],
+          "recorded_on": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "title": "zizmor",
+      "author": "ZIZMOR CONTRIBUTORS",
+      "group": "Deterministic protocol benchmark provenance",
+      "url": "https://github.com/zizmorcore/zizmor",
+      "year": "2026",
+      "accessed": "2026-12-14",
+      "relations": [
+        {
+          "activity": "identified in existing benchmark evidence",
+          "account": "Identified in the stored GitHub Actions analyzer comparison. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.",
+          "evidence": [
+            "benchmarks/lulaby-adr-tests/metrics/04-zizmor-and-jactionlint.json"
+          ],
+          "recorded_on": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "title": "typescript-eslint",
+      "author": "TYPESCRIPT-ESLINT CONTRIBUTORS",
+      "group": "Deterministic protocol benchmark provenance",
+      "url": "https://github.com/typescript-eslint/typescript-eslint",
+      "year": "2026",
+      "accessed": "2026-12-14",
+      "relations": [
+        {
+          "activity": "identified in existing benchmark evidence",
+          "account": "The recorded diagnostic links to upstream TypeScript compatibility tracking; it is evidence of that captured run. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.",
+          "evidence": [
+            "benchmarks/lulaby-adr-tests/metrics/rep-08-boundaries-shootout.json"
+          ],
+          "recorded_on": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "title": "Jujutsu",
+      "author": "JUJUTSU CONTRIBUTORS",
+      "group": "Deterministic protocol benchmark provenance",
+      "url": "https://github.com/jj-vcs/jj",
+      "year": "2026",
+      "accessed": "2026-12-14",
+      "relations": [
+        {
+          "activity": "identified in existing benchmark evidence",
+          "account": "Identified as a candidate in the stored merge-tool comparison. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.",
+          "evidence": [
+            "benchmarks/lulaby-adr-tests/replacements/r12_merge_mergiraf_jj_vs_mergetree/test_replacement.py"
+          ],
+          "recorded_on": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "title": "Weave",
+      "author": "ATARAXY LABS CONTRIBUTORS",
+      "group": "Deterministic protocol benchmark provenance",
+      "url": "https://github.com/Ataraxy-Labs/weave",
+      "year": "2026",
+      "accessed": "2026-12-14",
+      "relations": [
+        {
+          "activity": "identified in existing benchmark evidence",
+          "account": "Identified as a merge-driver candidate in the stored experiment. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.",
+          "evidence": [
+            "benchmarks/lulaby-adr-tests/replacements/r12_merge_mergiraf_jj_vs_mergetree/test_replacement.py"
+          ],
+          "recorded_on": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "title": "RE2",
+      "author": "GOOGLE; RE2 CONTRIBUTORS",
+      "group": "Deterministic protocol benchmark provenance",
+      "url": "https://github.com/google/re2",
+      "year": "2026",
+      "accessed": "2026-12-14",
+      "relations": [
+        {
+          "activity": "identified in existing benchmark evidence",
+          "account": "Referenced by the checked-in OPA capabilities description for regular-expression semantics. Repository identity was checked through GitHub metadata on 2026-12-14; this registration does not assert a new upstream code audit or repeat the historical experiment.",
+          "evidence": [
+            "benchmarks/lulaby-adr-tests/suites/s07_pr_policy_opa_conftest_diffcover_osv/capabilities_hermetic.json"
+          ],
+          "recorded_on": "2026-12-14"
+        }
+      ]
     }
   ],
   "open_attributions": [

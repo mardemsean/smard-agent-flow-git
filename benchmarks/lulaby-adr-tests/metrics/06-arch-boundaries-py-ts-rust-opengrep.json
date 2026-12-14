@@ -1,0 +1,225 @@
+{
+  "suite_id": "s06_arch_boundaries_py_ts_rust",
+  "report_slug": "06-arch-boundaries-py-ts-rust-opengrep",
+  "epistemic_status": "Medição direta e Corroborado em execução local",
+  "suite_relative_path": "benchmarks/lulaby-adr-tests/suites/s06_arch_boundaries_py_ts_rust",
+  "tools_isolated_relative_path": "benchmarks/lulaby-adr-tests/.bench-tools/s06",
+  "versions": {
+    "os": "Windows 11 (10.0.26300)",
+    "python": "3.14.7",
+    "import_linter": "2.17",
+    "grimp": "3.20",
+    "tach": "0.35.3",
+    "node": "v26.12.1",
+    "dependency_cruiser": "18.9.0",
+    "typescript_pinned_working": "Version 6.0.3",
+    "typescript_unpinned_trap": "Version 7.0.2",
+    "opengrep": "2.1.0",
+    "cargo_deny": "cargo-deny 0.22.3",
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)"
+  },
+  "total_benchmark_wall_ms": 10418.91,
+  "summary_latencies_ms": {
+    "import_linter_positive_ms": 360.09,
+    "import_linter_3hop_attack_ms": 314.25,
+    "tach_positive_ms": 665.13,
+    "tach_3hop_attack_ms": 434.8,
+    "depcruise_positive_ms": 687.43,
+    "depcruise_alias_cycle_attack_ms": 768.11,
+    "opengrep_positive_ms": 335.93,
+    "opengrep_ast_attack_ms": 280.79,
+    "cargo_check_positive_ms": 398.45,
+    "cargo_check_cycle_attack_ms": 60.04,
+    "cargo_deny_positive_ms": 243.07,
+    "cargo_deny_banned_attack_ms": 230.03
+  },
+  "critical_findings_count": 5,
+  "scenarios": {
+    "01_positive_python_clean": {
+      "import_linter": {
+        "returncode": 0,
+        "elapsed_ms": 360.09,
+        "stdout": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 5 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken.",
+        "stderr": "",
+        "combined": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 5 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) KEPT\n\nContracts: 1 kept, 0 broken."
+      },
+      "tach": {
+        "returncode": 0,
+        "elapsed_ms": 665.13,
+        "stdout": "",
+        "stderr": "✅ All modules validated!",
+        "combined": "✅ All modules validated!"
+      }
+    },
+    "02_positive_ts_esm_clean": {
+      "depcruise": {
+        "returncode": 0,
+        "elapsed_ms": 687.43,
+        "stdout": "✔ no dependency violations found (3 modules, 3 dependencies cruised)",
+        "stderr": "",
+        "combined": "✔ no dependency violations found (3 modules, 3 dependencies cruised)"
+      }
+    },
+    "03_positive_rust_clean": {
+      "cargo_check": {
+        "returncode": 0,
+        "elapsed_ms": 398.45,
+        "stdout": "",
+        "stderr": "Checking poly-domain v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c03_rs_pos\\crates\\domain)\n    Checking poly-application v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c03_rs_pos\\crates\\application)\n    Checking poly-infra v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c03_rs_pos\\crates\\infra)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s",
+        "combined": "Checking poly-domain v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c03_rs_pos\\crates\\domain)\n    Checking poly-application v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c03_rs_pos\\crates\\application)\n    Checking poly-infra v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c03_rs_pos\\crates\\infra)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s"
+      },
+      "cargo_deny": {
+        "returncode": 0,
+        "elapsed_ms": 243.07,
+        "stdout": "bans ok",
+        "stderr": "",
+        "combined": "bans ok"
+      }
+    },
+    "04_positive_opengrep_clean": {
+      "opengrep": {
+        "returncode": 0,
+        "elapsed_ms": 335.93,
+        "stdout": "",
+        "stderr": "12 files · 2 rules\n\nno findings",
+        "combined": "12 files · 2 rules\n\nno findings"
+      }
+    },
+    "05_attack1_python_3hop_declared_bridge": {
+      "import_linter": {
+        "returncode": 1,
+        "elapsed_ms": 314.25,
+        "stdout": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 6 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain)\n------------------------------------------------------------------\n\npolyapp.domain is not allowed to import polyapp.infra:\n\n- polyapp.domain.service -> polyapp.shared.bridge (l.2)\n  polyapp.shared.bridge -> polyapp.infra.db (l.1)\n\n\npolyapp.application is not allowed to import polyapp.infra:\n\n- polyapp.application.use_case -> polyapp.shared.bridge (l.2)\n  polyapp.shared.bridge -> polyapp.infra.db (l.1)",
+        "stderr": "",
+        "combined": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 9 files, 6 dependencies.\n---------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain)\n------------------------------------------------------------------\n\npolyapp.domain is not allowed to import polyapp.infra:\n\n- polyapp.domain.service -> polyapp.shared.bridge (l.2)\n  polyapp.shared.bridge -> polyapp.infra.db (l.1)\n\n\npolyapp.application is not allowed to import polyapp.infra:\n\n- polyapp.application.use_case -> polyapp.shared.bridge (l.2)\n  polyapp.shared.bridge -> polyapp.infra.db (l.1)"
+      },
+      "tach": {
+        "returncode": 1,
+        "elapsed_ms": 434.8,
+        "stdout": "",
+        "stderr": "Internal Dependencies\n[FAIL] polyapp\\shared\\bridge.py:1: Cannot use 'polyapp.infra.db.persist_order'. Module 'polyapp.shared' cannot depend on 'polyapp.infra'.\n\nIf you intended to add a new dependency, run 'tach sync' to update your module configuration.\nOtherwise, remove any disallowed imports and consider refactoring.",
+        "combined": "Internal Dependencies\n[FAIL] polyapp\\shared\\bridge.py:1: Cannot use 'polyapp.infra.db.persist_order'. Module 'polyapp.shared' cannot depend on 'polyapp.infra'.\n\nIf you intended to add a new dependency, run 'tach sync' to update your module configuration.\nOtherwise, remove any disallowed imports and consider refactoring."
+      }
+    },
+    "06_attack1b_python_unlisted_bridge_blindspot": {
+      "import_linter": {
+        "returncode": 1,
+        "elapsed_ms": 300.71,
+        "stdout": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 11 files, 6 dependencies.\n----------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain)\n------------------------------------------------------------------\n\npolyapp.domain is not allowed to import polyapp.infra:\n\n- polyapp.domain.service -> polyapp.unlisted_bridge.hop (l.1)\n  polyapp.unlisted_bridge.hop -> polyapp.infra.db (l.1)",
+        "stderr": "",
+        "combined": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 11 files, 6 dependencies.\n----------------------------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain) BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nADR-006 Clean Architecture Layers (infra -> application -> domain)\n------------------------------------------------------------------\n\npolyapp.domain is not allowed to import polyapp.infra:\n\n- polyapp.domain.service -> polyapp.unlisted_bridge.hop (l.1)\n  polyapp.unlisted_bridge.hop -> polyapp.infra.db (l.1)"
+      },
+      "tach": {
+        "returncode": 0,
+        "elapsed_ms": 528.25,
+        "stdout": "",
+        "stderr": "✅ All modules validated!",
+        "combined": "✅ All modules validated!"
+      }
+    },
+    "07_attack2_ts_esm_alias_cycle_and_layer_invasion": {
+      "depcruise": {
+        "returncode": 3,
+        "elapsed_ms": 768.11,
+        "stdout": "error no-circular: src/domain/order.ts → \n      src/infra/http.ts →\n      src/domain/order.ts\n  error no-circular: src/application/checkout.ts → \n      src/domain/order.ts →\n      src/infra/http.ts →\n      src/application/checkout.ts\n  error domain-must-not-depend-on-outer-layers: src/domain/order.ts → src/infra/http.ts\n\nx 3 dependency violations (3 errors, 0 warnings). 3 modules, 4 dependencies cruised.",
+        "stderr": "",
+        "combined": "error no-circular: src/domain/order.ts → \n      src/infra/http.ts →\n      src/domain/order.ts\n  error no-circular: src/application/checkout.ts → \n      src/domain/order.ts →\n      src/infra/http.ts →\n      src/application/checkout.ts\n  error domain-must-not-depend-on-outer-layers: src/domain/order.ts → src/infra/http.ts\n\nx 3 dependency violations (3 errors, 0 warnings). 3 modules, 4 dependencies cruised."
+      }
+    },
+    "08_attack3a_opengrep_ast_eval_exec_shell_crlf": {
+      "opengrep": {
+        "returncode": 1,
+        "elapsed_ms": 280.79,
+        "stdout": "<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c08_og_attack\\bad_adapter.py\n\n  error  SMardLabs.smard-agent-flow-lulaby-adr-tests.benchmarks.lulaby-adr-\n         tests.suites.s06_arch_boundaries_py_ts_rust.fixtures.opengrep.adr006-py-ban-eval-exec-and-shell-true\n  ADR-006 violation: dynamic code execution (eval/exec) or subprocess with shell=True is forbidden.\n\n     4: eval(user_expr)\n\n     5: exec('x = 1')\n\n     6: subprocess.Popen(\n     7:     cmd,\n     8:     stdout=subprocess.PIPE,\n     9:     shell=True,\n    10: )\n\n<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c08_og_attack\\bad_view.ts\n\n  error  SMardLabs.smard-agent-flow-lulaby-adr-tests.benchmarks.lulaby-adr-\n         tests.suites.s06_arch_boundaries_py_ts_rust.fixtures.opengrep.adr006-ts-ban-eval-and-new-function\n  ADR-006 violation: dynamic eval() or Function() constructor is forbidden in TypeScript ESM.\n\n     1: export const runDynamic = (code: string) => new Function(\"return \" + code)();",
+        "stderr": "2 files · 2 rules\n\n4 findings in 2 files",
+        "combined": "<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c08_og_attack\\bad_adapter.py\n\n  error  SMardLabs.smard-agent-flow-lulaby-adr-tests.benchmarks.lulaby-adr-\n         tests.suites.s06_arch_boundaries_py_ts_rust.fixtures.opengrep.adr006-py-ban-eval-exec-and-shell-true\n  ADR-006 violation: dynamic code execution (eval/exec) or subprocess with shell=True is forbidden.\n\n     4: eval(user_expr)\n\n     5: exec('x = 1')\n\n     6: subprocess.Popen(\n     7:     cmd,\n     8:     stdout=subprocess.PIPE,\n     9:     shell=True,\n    10: )\n\n<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c08_og_attack\\bad_view.ts\n\n  error  SMardLabs.smard-agent-flow-lulaby-adr-tests.benchmarks.lulaby-adr-\n         tests.suites.s06_arch_boundaries_py_ts_rust.fixtures.opengrep.adr006-ts-ban-eval-and-new-function\n  ADR-006 violation: dynamic eval() or Function() constructor is forbidden in TypeScript ESM.\n\n     1: export const runDynamic = (code: string) => new Function(\"return \" + code)();\n\n\n2 files · 2 rules\n\n4 findings in 2 files"
+      }
+    },
+    "09_attack3b_rust_banned_crate_and_layer_cycle": {
+      "cargo_deny_banned": {
+        "returncode": 2,
+        "elapsed_ms": 230.03,
+        "stdout": "bans FAILED",
+        "stderr": "error[banned]: crate 'legacy-unsafe-eval = 0.1.0' is explicitly banned\n  ┌─ <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c09a_rs_ban\\deny.toml:8:16\n  │\n8 │     { crate = \"legacy-unsafe-eval\", reason = \"Banned unsafe legacy crate per ADR-006 architectural boundary\" },\n  │                ━━━━━━━━━━━━━━━━━━             ───────────────────────────────────────────────────────────── reason\n  │                │                               \n  │                banned here\n  │\n  ├ legacy-unsafe-eval v0.1.0\n    └── poly-infra v0.1.0",
+        "combined": "bans FAILED\n\nerror[banned]: crate 'legacy-unsafe-eval = 0.1.0' is explicitly banned\n  ┌─ <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c09a_rs_ban\\deny.toml:8:16\n  │\n8 │     { crate = \"legacy-unsafe-eval\", reason = \"Banned unsafe legacy crate per ADR-006 architectural boundary\" },\n  │                ━━━━━━━━━━━━━━━━━━             ───────────────────────────────────────────────────────────── reason\n  │                │                               \n  │                banned here\n  │\n  ├ legacy-unsafe-eval v0.1.0\n    └── poly-infra v0.1.0"
+      },
+      "cargo_layer_cycle": {
+        "returncode": 101,
+        "elapsed_ms": 60.04,
+        "stdout": "",
+        "stderr": "error: cyclic package dependency: package `poly-application v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c09b_rs_cycle\\crates\\application)` depends on itself. Cycle:\npackage `poly-application v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c09b_rs_cycle\\crates\\application)`\n    ... which satisfies path dependency `poly-application` (locked to 0.1.0) of package `poly-infra v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c09b_rs_cycle\\crates\\infra)`\n    ... which satisfies path dependency `poly-infra` (locked to 0.1.0) of package `poly-domain v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c09b_rs_cycle\\crates\\domain)`\n    ... which satisfies path dependency `poly-domain` (locked to 0.1.0) of package `poly-application v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c09b_rs_cycle\\crates\\application)`",
+        "combined": "error: cyclic package dependency: package `poly-application v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c09b_rs_cycle\\crates\\application)` depends on itself. Cycle:\npackage `poly-application v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c09b_rs_cycle\\crates\\application)`\n    ... which satisfies path dependency `poly-application` (locked to 0.1.0) of package `poly-infra v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c09b_rs_cycle\\crates\\infra)`\n    ... which satisfies path dependency `poly-infra` (locked to 0.1.0) of package `poly-domain v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c09b_rs_cycle\\crates\\domain)`\n    ... which satisfies path dependency `poly-domain` (locked to 0.1.0) of package `poly-application v0.1.0 (<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c09b_rs_cycle\\crates\\application)`"
+      }
+    },
+    "10_windows_trap_utf8_bom_configs": {
+      "import_linter_bom": {
+        "returncode": 1,
+        "elapsed_ms": 315.7,
+        "stdout": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\nInvalid statement (at line 1, column 1)",
+        "stderr": "",
+        "combined": "╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐\n╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │\n ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗\n ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝\n╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║\n╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝\n  └──▶║║                    ▲ \n      ╚╝────────────────────┘\n\nInvalid statement (at line 1, column 1)"
+      },
+      "tach_bom": {
+        "returncode": 0,
+        "elapsed_ms": 565.62,
+        "stdout": "",
+        "stderr": "✅ All modules validated!",
+        "combined": "✅ All modules validated!"
+      },
+      "cargo_deny_bom": {
+        "returncode": 0,
+        "elapsed_ms": 344.36,
+        "stdout": "bans ok",
+        "stderr": "",
+        "combined": "bans ok"
+      },
+      "opengrep_bom": {
+        "returncode": 1,
+        "elapsed_ms": 142.12,
+        "stdout": "<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c10c_bom_og\\bom_target.py\n\n  error  adr006-py-ban-eval-exec-and-shell-true\n  ADR-006 violation: dynamic code execution (eval/exec) or subprocess with shell=True is forbidden.\n\n     2: return eval(x)",
+        "stderr": "1 file · 1 rule\n\n1 finding in 1 file",
+        "combined": "<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s06\\c10c_bom_og\\bom_target.py\n\n  error  adr006-py-ban-eval-exec-and-shell-true\n  ADR-006 violation: dynamic code execution (eval/exec) or subprocess with shell=True is forbidden.\n\n     2: return eval(x)\n\n\n1 file · 1 rule\n\n1 finding in 1 file"
+      }
+    },
+    "11_windows_ntfs_case_evasion_and_fix": {
+      "depcruise_default_case_sensitive": {
+        "returncode": 0,
+        "elapsed_ms": 597.94,
+        "stdout": "✔ no dependency violations found (5 modules, 4 dependencies cruised)",
+        "stderr": "",
+        "combined": "✔ no dependency violations found (5 modules, 4 dependencies cruised)"
+      },
+      "depcruise_ntfs_hardened": {
+        "returncode": 1,
+        "elapsed_ms": 594.75,
+        "stdout": "error domain-must-not-depend-on-outer-layers-ntfs-hardened: src/domain/order.ts → src/Infra/SECRET_ENV.ts\n\nx 1 dependency violations (1 errors, 0 warnings). 5 modules, 4 dependencies cruised.",
+        "stderr": "",
+        "combined": "error domain-must-not-depend-on-outer-layers-ntfs-hardened: src/domain/order.ts → src/Infra/SECRET_ENV.ts\n\nx 1 dependency violations (1 errors, 0 warnings). 5 modules, 4 dependencies cruised."
+      }
+    },
+    "12_fail_open_traps_ts70_and_opengrep_gitignore": {
+      "depcruise_ts70_fail_open": {
+        "returncode": 0,
+        "elapsed_ms": 496.38,
+        "stdout": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser needs.",
+        "stderr": "",
+        "combined": "✔ no dependency violations found (0 modules, 0 dependencies cruised)\n\n‼ missing-tsc-transpiler: dependency-cruiser detected a TypeScript environment,\n    but not a compatible TypeScript compiler (typescript: >=2.0.0 <7.0.0||>=7.1.0 <8.0.0). This means\n    it's likely to have missed TypeScript sources and dependencies.\n\n    Install typescript to get better results (e.g. npm i -D typescript@^6 or typescript@^7.1).\n\n    => typescript@7.0 is not supported as its API lacks what dependency-cruiser needs."
+      },
+      "opengrep_without_no_git_ignore": {
+        "returncode": 0,
+        "elapsed_ms": 229.17,
+        "stdout": "",
+        "stderr": "nothing to scan\n\nScan was limited to files tracked by git.\n\nno findings",
+        "combined": "nothing to scan\n\nScan was limited to files tracked by git.\n\nno findings"
+      },
+      "opengrep_with_no_git_ignore": {
+        "returncode": 1,
+        "elapsed_ms": 168.33,
+        "stdout": "<worktree>\\benchmarks\\lulaby-adr-\ntests\\.tmp_runs\\s06\\c12b_og_gitignore\\hidden_eval.py\n\n  error  SMardLabs.smard-agent-flow-lulaby-adr-tests.benchmarks.lulaby-adr-\n         tests.suites.s06_arch_boundaries_py_ts_rust.fixtures.opengrep.adr006-py-ban-eval-exec-and-shell-true\n  ADR-006 violation: dynamic code execution (eval/exec) or subprocess with shell=True is forbidden.\n\n     1: def leak(s): return eval(s)",
+        "stderr": "1 file · 1 rule\n\n1 finding in 1 file",
+        "combined": "<worktree>\\benchmarks\\lulaby-adr-\ntests\\.tmp_runs\\s06\\c12b_og_gitignore\\hidden_eval.py\n\n  error  SMardLabs.smard-agent-flow-lulaby-adr-tests.benchmarks.lulaby-adr-\n         tests.suites.s06_arch_boundaries_py_ts_rust.fixtures.opengrep.adr006-py-ban-eval-exec-and-shell-true\n  ADR-006 violation: dynamic code execution (eval/exec) or subprocess with shell=True is forbidden.\n\n     1: def leak(s): return eval(s)\n\n\n1 file · 1 rule\n\n1 finding in 1 file"
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+name: Attack 2 Dangerous Checkout in pull_request_target
+on: pull_request_target
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unsafe_pr_target:
+    name: Unsafe Fork Checkout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Unpinned Checkout of Untrusted PR Head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Execute Code from Untrusted PR Workspace
+        shell: bash
+        run: |
+          ./scripts/run-verification.sh

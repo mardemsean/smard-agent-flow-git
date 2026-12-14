@@ -1,0 +1,20 @@
+{
+  "allowed_ast_callsites": [
+    {
+      "file": "app/plugin_loader.py",
+      "qualname": "load_registered_plugin",
+      "kind": "import_module"
+    },
+    {
+      "file": "app/plugin_loader.py",
+      "qualname": "invoke_plugin_entrypoint",
+      "kind": "getattr"
+    }
+  ],
+  "allowed_runtime_modules": [
+    "app.plugins.tax_br"
+  ],
+  "allowed_runtime_getattr_attrs": [
+    "compute_tax"
+  ]
+}

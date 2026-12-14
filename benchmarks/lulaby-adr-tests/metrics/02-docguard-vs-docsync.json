@@ -1,0 +1,130 @@
+{
+  "suite_id": "s02_ast_anchor_docguard_docsync",
+  "generated_at_utc": "2026-12-03T12:37:12.075167+00:00",
+  "epistemic_status": "Medição direta e Corroborado em execução local",
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "python": "3.14.7",
+    "node": "v26.12.1",
+    "pwsh": "PowerShell 7.6.10",
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "docguard": "docguard v0.51.0",
+    "docsync": "ds v0.1.10, commit 7e15abf65813, 2026-11-22T16:15:13Z, go1.27.1"
+  },
+  "summary": {
+    "total_cases": 6,
+    "all_assertions_passed": true,
+    "docguard_avg_guard_ms": 817.52,
+    "docsync_avg_check_ms": 90.53,
+    "key_findings": {
+      "docguard_ast_formatting_crlf_invariant": true,
+      "docguard_ast_logic_mutation_blocks": true,
+      "docguard_python_utf8_bom_degrades_tier_bug": true,
+      "docguard_typescript_utf8_bom_supported": true,
+      "docsync_utf8_bom_python_typescript_supported": true,
+      "docsync_rust_has_treesitter_grammar": false,
+      "docsync_rust_qualified_impl_and_pub_async_fn_fail": true,
+      "docsync_rust_linewrap_false_positive": true,
+      "docsync_powershell7_ps1_supported": false
+    }
+  },
+  "cases": [
+    {
+      "case_id": "dg_01_positive_formatting_crlf_invariance",
+      "tool": "docguard",
+      "scenario": "Positive + Formatting/Comments/Docstring/CRLF invariance on Python & TypeScript",
+      "expected_exit_zero": true,
+      "clean_exit_code": 0,
+      "clean_elapsed_ms": 884.39,
+      "accept_elapsed_ms": 594.67,
+      "primary_exit_code": 0,
+      "primary_elapsed_ms": 848.39,
+      "anchors_elapsed_ms": 499.47,
+      "python_tier": "python-ast@3.14",
+      "typescript_tier": "babel@7",
+      "python_ast_hash_unchanged": true,
+      "typescript_ast_hash_unchanged": true,
+      "python_exact_hash": "dg1:sha256:7b7aa33e10582ecea7e020dc7d50153adc4fddabd186c86ef5b356b572056563",
+      "typescript_exact_hash": "dg1:sha256:f86333c076e53cd514451a606d037caadc1d400d5af7f283b839062d2c236c75"
+    },
+    {
+      "case_id": "dg_02_negative_logic_mutation",
+      "tool": "docguard",
+      "scenario": "Negative: Logic mutation (> to >= in Python, 100 to 101 in TypeScript) without lock update",
+      "expected_exit_zero": false,
+      "primary_exit_code": 1,
+      "primary_elapsed_ms": 820.1,
+      "outcome": "errors",
+      "findings": [
+        {
+          "code": "ANC001",
+          "effectiveSeverity": "error",
+          "parserTier": "py-ast",
+          "message": "quota.core#FR-001 → src/limiter.py exceeds_quota changed since it was reviewed (2026-12-03, python-ast@3.14)"
+        },
+        {
+          "code": "ANC001",
+          "effectiveSeverity": "error",
+          "parserTier": "js-ast",
+          "message": "quota.core#FR-002 → src/limiter.ts exceedsQuota changed since it was reviewed (2026-12-03, babel@7)"
+        }
+      ]
+    },
+    {
+      "case_id": "dg_03_windows_utf8_bom_trap",
+      "tool": "docguard",
+      "scenario": "Edge case (Windows UTF-8 BOM + logic mutation in Python; clean UTF-8 BOM in TypeScript)",
+      "expected_exit_zero": false,
+      "primary_exit_code": 2,
+      "primary_elapsed_ms": 784.06,
+      "outcome": "warnings",
+      "python_degraded_tier": "pattern@1",
+      "python_degraded_reason": "parse: invalid non-printable character U+FEFF (src/limiter.py, line 1)",
+      "typescript_tier": "babel@7",
+      "gate_downgrade_observed": "ANC001 downgraded from error (exit 1) to warn (exit 2) due to pattern@1 fallback"
+    },
+    {
+      "case_id": "ds_01_utf8_bom_python_typescript",
+      "tool": "docsync",
+      "scenario": "UTF-8 BOM + CRLF on Python & TypeScript: clean (exit 0), comments/whitespace (exit 0), logic mutation (exit 1)",
+      "expected_exit_zero": true,
+      "clean_exit_code": 0,
+      "clean_elapsed_ms": 93.34,
+      "fmt_exit_code": 0,
+      "fmt_elapsed_ms": 91.39,
+      "mut_exit_code": 1,
+      "primary_exit_code": 0,
+      "primary_elapsed_ms": 93.34,
+      "bom_preserved_after_def": true,
+      "token_stream_hashes_invariant": true
+    },
+    {
+      "case_id": "ds_02_rust_heuristic_limitations",
+      "tool": "docsync",
+      "scenario": "Rust (.rs) anchoring: qualified Quota.check (exit 2), pub async fn (exit 2), pure rustfmt line-wrap false positive (exit 1)",
+      "expected_exit_zero": false,
+      "def_qualified_exit_code": 2,
+      "def_qualified_stderr": "ds: extract: symbol not found: declaration \"Quota.check\" (the code tier names no block \"Quota.check\" in src/quota.rs)",
+      "def_pub_async_exit_code": 2,
+      "def_pub_async_stderr": "ds: extract: symbol not found: declaration \"check_async\" (the code tier names no block \"check_async\" in src/quota.rs)",
+      "def_bare_fn_exit_code": 0,
+      "primary_exit_code": 1,
+      "primary_elapsed_ms": 88.53,
+      "false_positive_on_linewrap": true
+    },
+    {
+      "case_id": "ds_03_powershell7_unsupported",
+      "tool": "docsync",
+      "scenario": "PowerShell 7 (.ps1) anchoring: symbol def (exit 2), line def (exit 2), manual '# ds:def' ignored -> broken (exit 1)",
+      "expected_exit_zero": false,
+      "def_symbol_exit_code": 2,
+      "def_symbol_stderr": "ds: extract: symbol not found: plain text has no symbols; use path:line (the text tier names no block \"Test-Quota\" in src/deploy.ps1)",
+      "def_line_exit_code": 2,
+      "def_line_stderr": "ds: docsync: no comment carrier for this file type: .ps1 has no comment syntax docsync knows, so a directive cannot be written into it; bind it from a file that does with a remote def (`file=src/deploy.ps1 pick=…`). The comment syntaxes are built in, not configured: if this type does take comments, it needs an entry in docsync's carrier table",
+      "manual_comment_scan_stdout": "2 files, 0 defs, 1 refs, 0 problems, 0 skipped",
+      "primary_exit_code": 1,
+      "primary_elapsed_ms": 89.71,
+      "finding_state": "broken"
+    }
+  ]
+}

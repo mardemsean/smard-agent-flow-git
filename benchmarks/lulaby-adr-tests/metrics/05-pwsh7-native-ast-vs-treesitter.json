@@ -1,0 +1,429 @@
+{
+  "suiteId": "s05_pwsh7_ast_gate",
+  "epistemicStatus": "Medicao direta e Corroborado em execucao local",
+  "environment": {
+    "os": "Windows 11 NTFS (Win32NT)",
+    "pwshVersion": "7.6.10",
+    "psScriptAnalyzerVersion": "1.25.0",
+    "pythonVersion": "3.14.7",
+    "treeSitterVersion": "0.27.0",
+    "treeSitterPowershellVersion": "0.26.4",
+    "gateScript": "benchmarks/lulaby-adr-tests/suites/s05_pwsh7_ast_gate/Invoke-SmardPwshAstGate.ps1",
+    "testSuite": "benchmarks/lulaby-adr-tests/suites/s05_pwsh7_ast_gate/test_suite.py"
+  },
+  "gateScenarios": [
+    {
+      "case": "self_hosting_dogfood",
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "passedExpectation": true,
+      "processWallMs": 1258.567,
+      "gateTotalMs": 945.047,
+      "parseElapsedMs": 8.15,
+      "astWalkElapsedMs": 638.705,
+      "pssaElapsedMs": 92.055,
+      "violationCount": 0,
+      "violationRules": [],
+      "fileMetadata": {
+        "file": "benchmarks/lulaby-adr-tests/suites/s05_pwsh7_ast_gate/Invoke-SmardPwshAstGate.ps1",
+        "byteLength": 29690,
+        "hasUtf8Bom": false,
+        "lineEndingStyle": "LF",
+        "tokenCount": 4671,
+        "parseErrorCount": 0,
+        "functionCount": 7,
+        "functions": {
+          "ConvertTo-RelativeDisplayPath": "a57140b373df56cf03247add395f6d10162187ef6c3893914b73584110f629d8",
+          "Read-SourceFileWithEncodingMetadata": "a012f703402298036b7e62a1ba666f8b7e476b5849376dbbfd9a78e8299d158a",
+          "Get-ExpandableStringTemplate": "7aae2090985ce000170083e7a1c4ce65866b419e2aaf167172da18b6adda9628",
+          "ConvertTo-CanonicalAstRepresentation": "5a342d46902493140524261524bf3953a323d84907e2c42c9956422f307e5f4b",
+          "Get-Sha256Hex": "0267cc998d2e3bbbc9a46f1e8846d92081be0ccf563ff0aec34b9f80cdedac0d",
+          "Test-CandidatePathInsideWorktree": "2faaa1a5d397885dca229064c88548228f889b1f324bdd48a8870432b09bc999",
+          "Invoke-SecurityAstAudit": "0424c23fe6eff7ceec5a19e391b6103ede121b9d18307bbb7a954bb31ffda3d1"
+        }
+      }
+    },
+    {
+      "case": "positive_baseline_lf_nobom_lock",
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "passedExpectation": true,
+      "processWallMs": 757.751,
+      "gateTotalMs": 469.293,
+      "parseElapsedMs": 5.85,
+      "astWalkElapsedMs": 198.499,
+      "pssaElapsedMs": 60.111,
+      "violationCount": 0,
+      "violationRules": [],
+      "fileMetadata": {
+        "file": "benchmarks/lulaby-adr-tests/.tmp_runs/s05_pwsh7_ast_gate/metrics_harvest/lf_nobom.ps1",
+        "byteLength": 696,
+        "hasUtf8Bom": false,
+        "lineEndingStyle": "LF",
+        "tokenCount": 140,
+        "parseErrorCount": 0,
+        "functionCount": 2,
+        "functions": {
+          "Resolve-LocalSuiteArtifact": "7c1e35cf12abccac6d50b6657605b3284d092600e3d5fe318eafc3d027c8d889",
+          "Measure-StepWindow": "d2157744abfd478eb7f670e6cb5af1bf940bffe34510c4a167b6d58f14e1a390"
+        }
+      }
+    },
+    {
+      "case": "positive_crlf_utf8bom_comments_invariance",
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "passedExpectation": true,
+      "processWallMs": 739.148,
+      "gateTotalMs": 446.746,
+      "parseElapsedMs": 4.58,
+      "astWalkElapsedMs": 182.785,
+      "pssaElapsedMs": 59.541,
+      "violationCount": 0,
+      "violationRules": [],
+      "fileMetadata": {
+        "file": "benchmarks/lulaby-adr-tests/.tmp_runs/s05_pwsh7_ast_gate/metrics_harvest/crlf_bom_comments.ps1",
+        "byteLength": 1199,
+        "hasUtf8Bom": true,
+        "lineEndingStyle": "CRLF",
+        "tokenCount": 158,
+        "parseErrorCount": 0,
+        "functionCount": 2,
+        "functions": {
+          "Resolve-LocalSuiteArtifact": "7c1e35cf12abccac6d50b6657605b3284d092600e3d5fe318eafc3d027c8d889",
+          "Measure-StepWindow": "d2157744abfd478eb7f670e6cb5af1bf940bffe34510c4a167b6d58f14e1a390"
+        }
+      }
+    },
+    {
+      "case": "negative_operator_ast_drift",
+      "expectedExitCode": 1,
+      "actualExitCode": 1,
+      "passedExpectation": true,
+      "processWallMs": 754.123,
+      "gateTotalMs": 455.246,
+      "parseElapsedMs": 4.694,
+      "astWalkElapsedMs": 185.025,
+      "pssaElapsedMs": 60.449,
+      "violationCount": 1,
+      "violationRules": [
+        "SYMBOL_AST_DRIFT"
+      ],
+      "fileMetadata": {
+        "file": "benchmarks/lulaby-adr-tests/.tmp_runs/s05_pwsh7_ast_gate/metrics_harvest/drift_operator.ps1",
+        "byteLength": 731,
+        "hasUtf8Bom": true,
+        "lineEndingStyle": "CRLF",
+        "tokenCount": 140,
+        "parseErrorCount": 0,
+        "functionCount": 2,
+        "functions": {
+          "Resolve-LocalSuiteArtifact": "7c1e35cf12abccac6d50b6657605b3284d092600e3d5fe318eafc3d027c8d889",
+          "Measure-StepWindow": "72ca1abaee95ffcf56f59c648fd0da603100cb1a36a9a1946fe4c6d735348b39"
+        }
+      }
+    },
+    {
+      "case": "negative_external_drive_outside_worktree",
+      "expectedExitCode": 1,
+      "actualExitCode": 1,
+      "passedExpectation": true,
+      "processWallMs": 667.867,
+      "gateTotalMs": 375.582,
+      "parseElapsedMs": 5.281,
+      "astWalkElapsedMs": 113.144,
+      "pssaElapsedMs": 55.874,
+      "violationCount": 1,
+      "violationRules": [
+        "EXTERNAL_PATH_OUTSIDE_WORKTREE"
+      ],
+      "fileMetadata": {
+        "file": "benchmarks/lulaby-adr-tests/.tmp_runs/s05_pwsh7_ast_gate/metrics_harvest/ext_drive.ps1",
+        "byteLength": 57,
+        "hasUtf8Bom": false,
+        "lineEndingStyle": "CRLF",
+        "tokenCount": 8,
+        "parseErrorCount": 0,
+        "functionCount": 1,
+        "functions": {
+          "Bad-Ext": "ccc0cdc5be1a06637629fe8910b215d58bbedb09c2056eb843a3032a028b146e"
+        }
+      }
+    },
+    {
+      "case": "negative_specialfolder_desktop",
+      "expectedExitCode": 1,
+      "actualExitCode": 1,
+      "passedExpectation": true,
+      "processWallMs": 653.746,
+      "gateTotalMs": 357.795,
+      "parseElapsedMs": 5.968,
+      "astWalkElapsedMs": 105.031,
+      "pssaElapsedMs": 54.461,
+      "violationCount": 1,
+      "violationRules": [
+        "ANTI_DESKTOP_SPECIALFOLDER"
+      ],
+      "fileMetadata": {
+        "file": "benchmarks/lulaby-adr-tests/.tmp_runs/s05_pwsh7_ast_gate/metrics_harvest/desktop_enum.ps1",
+        "byteLength": 74,
+        "hasUtf8Bom": false,
+        "lineEndingStyle": "CRLF",
+        "tokenCount": 12,
+        "parseErrorCount": 0,
+        "functionCount": 1,
+        "functions": {
+          "Bad-Desk": "0fee6e72f4697084da5fc323149b71ee1f38132e5c5a0c8395e59ece9ca4c064"
+        }
+      }
+    },
+    {
+      "case": "negative_iex_dynamic_sink",
+      "expectedExitCode": 1,
+      "actualExitCode": 1,
+      "passedExpectation": true,
+      "processWallMs": 674.722,
+      "gateTotalMs": 377.512,
+      "parseElapsedMs": 5.146,
+      "astWalkElapsedMs": 104.17,
+      "pssaElapsedMs": 59.628,
+      "violationCount": 1,
+      "violationRules": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "fileMetadata": {
+        "file": "benchmarks/lulaby-adr-tests/.tmp_runs/s05_pwsh7_ast_gate/metrics_harvest/dynamic_iex.ps1",
+        "byteLength": 38,
+        "hasUtf8Bom": false,
+        "lineEndingStyle": "LF",
+        "tokenCount": 12,
+        "parseErrorCount": 0,
+        "functionCount": 1,
+        "functions": {
+          "Bad-Iex": "8b56e966088a4fcc7c34f34518f0e55e07b358a17587023716365377b96ec581"
+        }
+      }
+    }
+  ],
+  "canonicalAstHashProof": {
+    "lfNoBomHashes": {
+      "Resolve-LocalSuiteArtifact": "7c1e35cf12abccac6d50b6657605b3284d092600e3d5fe318eafc3d027c8d889",
+      "Measure-StepWindow": "d2157744abfd478eb7f670e6cb5af1bf940bffe34510c4a167b6d58f14e1a390"
+    },
+    "crlfUtf8BomCommentsHashes": {
+      "Resolve-LocalSuiteArtifact": "7c1e35cf12abccac6d50b6657605b3284d092600e3d5fe318eafc3d027c8d889",
+      "Measure-StepWindow": "d2157744abfd478eb7f670e6cb5af1bf940bffe34510c4a167b6d58f14e1a390"
+    },
+    "exactSha256Match": true,
+    "operatorMutatedHashes": {
+      "Resolve-LocalSuiteArtifact": "7c1e35cf12abccac6d50b6657605b3284d092600e3d5fe318eafc3d027c8d889",
+      "Measure-StepWindow": "72ca1abaee95ffcf56f59c648fd0da603100cb1a36a9a1946fe4c6d735348b39"
+    }
+  },
+  "parserBenchmarkPwsh7VsTreeSitter": {
+    "versions": {
+      "pwsh": "7.6.10",
+      "python": "3.14.7",
+      "treeSitter": "0.27.0",
+      "treeSitterPowershell": "0.26.4"
+    },
+    "summary": {
+      "validCommandCount": 12,
+      "pwshFalsePositiveCount": 0,
+      "pwshFalsePositiveRatePct": 0.0,
+      "treeSitterFalsePositiveCount": 9,
+      "treeSitterFalsePositiveRatePct": 75.0,
+      "invalidCommandCount": 4,
+      "pwshTruePositiveCount": 4,
+      "pwshTruePositiveRatePct": 100.0,
+      "treeSitterTruePositiveCount": 4,
+      "treeSitterTruePositiveRatePct": 100.0,
+      "pwshMeanParseMs": 0.3401,
+      "treeSitterMeanParseMs": 0.0337
+    },
+    "validComparisons": [
+      {
+        "id": "cmd_01_npm_double_dash_grep",
+        "category": "double_dash_passthrough",
+        "command": "npm run test -- --grep \"foo\"",
+        "pwshHasError": false,
+        "pwshElapsedMs": 2.825,
+        "pwshTokenCount": 7,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.1058,
+        "treeSitterSexpPreview": "(ERROR (command_name) (command_argument_sep) (generic_token) (command_argument_sep) (generic_token) (command_argument_sep) (simple_name) (simple_name))"
+      },
+      {
+        "id": "cmd_02_git_diff_pathspec",
+        "category": "double_dash_passthrough",
+        "command": "git diff -- src/",
+        "pwshHasError": false,
+        "pwshElapsedMs": 0.1387,
+        "pwshTokenCount": 5,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.0187,
+        "treeSitterSexpPreview": "(ERROR (command_name) (command_argument_sep) (generic_token) (command_argument_sep) (simple_name))"
+      },
+      {
+        "id": "cmd_03_dotnet_nested_enum_desktop",
+        "category": "dotnet_nested_type_plus",
+        "command": "[System.Environment+SpecialFolder]::Desktop",
+        "pwshHasError": false,
+        "pwshElapsedMs": 0.452,
+        "pwshTokenCount": 6,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.0537,
+        "treeSitterSexpPreview": "(program (statement_list (pipeline (pipeline_chain (logical_expression (bitwise_expression (comparison_expression (additive_expression (multiplicative_expression (format_expression (range_expression (array_literal_expres"
+      },
+      {
+        "id": "cmd_04_gnu_long_flag_equals",
+        "category": "gnu_flag_equals_value",
+        "command": "node cli.js --flag=value",
+        "pwshHasError": false,
+        "pwshElapsedMs": 0.1092,
+        "pwshTokenCount": 4,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.0274,
+        "treeSitterSexpPreview": "(ERROR (pipeline (pipeline_chain (command command_name: (command_name) command_elements: (command_elements (command_argument_sep) (generic_token) (command_argument_sep) (command_parameter))))) (simple_name))"
+      },
+      {
+        "id": "cmd_05_cargo_test_nocapture",
+        "category": "double_dash_passthrough",
+        "command": "cargo test -- --nocapture",
+        "pwshHasError": false,
+        "pwshElapsedMs": 0.0719,
+        "pwshTokenCount": 5,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.0217,
+        "treeSitterSexpPreview": "(ERROR (command_name) (command_argument_sep) (generic_token) (command_argument_sep) (simple_name))"
+      },
+      {
+        "id": "cmd_06_uv_pytest_double_dash_maxfail",
+        "category": "double_dash_and_gnu_equals",
+        "command": "uv run pytest -k \"test_ast\" -- --maxfail=1",
+        "pwshHasError": false,
+        "pwshElapsedMs": 0.0591,
+        "pwshTokenCount": 8,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.044,
+        "treeSitterSexpPreview": "(program (statement_list (pipeline (pipeline_chain (command command_name: (command_name) command_elements: (command_elements (command_argument_sep) (generic_token) (command_argument_sep) (generic_token) (command_argument"
+      },
+      {
+        "id": "cmd_07_dotnet_test_filter_equals",
+        "category": "double_dash_and_equals",
+        "command": "dotnet test --filter Category=Unit -- logger:trx",
+        "pwshHasError": false,
+        "pwshElapsedMs": 0.0531,
+        "pwshTokenCount": 7,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.0236,
+        "treeSitterSexpPreview": "(program (statement_list (pipeline (pipeline_chain (command command_name: (command_name) command_elements: (command_elements (command_argument_sep) (generic_token) (command_argument_sep) (command_parameter) (command_argu"
+      },
+      {
+        "id": "cmd_08_chained_env_and_npm_lint",
+        "category": "statement_chain_double_dash",
+        "command": "$env:CI = \"true\"; npm --prefix ./app run lint -- --fix",
+        "pwshHasError": false,
+        "pwshElapsedMs": 0.0761,
+        "pwshTokenCount": 12,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.0419,
+        "treeSitterSexpPreview": "(program (statement_list (pipeline (assignment_expression (left_assignment_expression (logical_expression (bitwise_expression (comparison_expression (additive_expression (multiplicative_expression (format_expression (ran"
+      },
+      {
+        "id": "cmd_09_git_checkout_double_dash",
+        "category": "double_dash_passthrough",
+        "command": "git checkout HEAD -- benchmarks/",
+        "pwshHasError": false,
+        "pwshElapsedMs": 0.0567,
+        "pwshTokenCount": 6,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.012,
+        "treeSitterSexpPreview": "(ERROR (command_name) (command_argument_sep) (generic_token) (command_argument_sep) (generic_token) (command_argument_sep) (simple_name))"
+      },
+      {
+        "id": "cmd_10_pwsh_noprofile_file",
+        "category": "pwsh_cmdlet_invocation",
+        "command": "pwsh -NoProfile -File ./Invoke-SmardPwshAstGate.ps1",
+        "pwshHasError": false,
+        "pwshElapsedMs": 0.0509,
+        "pwshTokenCount": 5,
+        "treeSitterHasError": false,
+        "treeSitterElapsedMs": 0.0076,
+        "treeSitterSexpPreview": "(program (statement_list (pipeline (pipeline_chain (command command_name: (command_name) command_elements: (command_elements (command_argument_sep) (command_parameter) (command_argument_sep) (command_parameter) (command_"
+      },
+      {
+        "id": "cmd_11_pipeline_get_childitem",
+        "category": "pwsh_pipeline",
+        "command": "Get-ChildItem -Path ./suites -Filter *.ps1 | Select-Object -First 5",
+        "pwshHasError": false,
+        "pwshElapsedMs": 0.0671,
+        "pwshTokenCount": 10,
+        "treeSitterHasError": false,
+        "treeSitterElapsedMs": 0.0214,
+        "treeSitterSexpPreview": "(program (statement_list (pipeline (pipeline_chain (command command_name: (command_name) command_elements: (command_elements (command_argument_sep) (command_parameter) (command_argument_sep) (generic_token) (command_argu"
+      },
+      {
+        "id": "cmd_12_dotnet_static_path_combine",
+        "category": "dotnet_static_method",
+        "command": "[System.IO.Path]::Combine($PSScriptRoot, \"suites\")",
+        "pwshHasError": false,
+        "pwshElapsedMs": 0.1217,
+        "pwshTokenCount": 11,
+        "treeSitterHasError": false,
+        "treeSitterElapsedMs": 0.0263,
+        "treeSitterSexpPreview": "(program (statement_list (pipeline (pipeline_chain (logical_expression (bitwise_expression (comparison_expression (additive_expression (multiplicative_expression (format_expression (range_expression (array_literal_expres"
+      }
+    ],
+    "invalidComparisons": [
+      {
+        "id": "err_01_unclosed_brace",
+        "command": "function Broken-Func { param($x) return ($x + 1)",
+        "pwshHasError": true,
+        "pwshErrorCount": 1,
+        "pwshErrors": [
+          "MissingEndCurlyBrace: Missing closing '}' in statement block or type definition."
+        ],
+        "pwshElapsedMs": 0.4227,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.0685
+      },
+      {
+        "id": "err_02_unterminated_string",
+        "command": "Write-Output 'unterminated string literal",
+        "pwshHasError": true,
+        "pwshErrorCount": 1,
+        "pwshErrors": [
+          "TerminatorExpectedAtEndOfString: The string is missing the terminator: '."
+        ],
+        "pwshElapsedMs": 0.1503,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.0342
+      },
+      {
+        "id": "err_03_double_binary_operator",
+        "command": "$result = 10 + * 20",
+        "pwshHasError": true,
+        "pwshErrorCount": 1,
+        "pwshErrors": [
+          "ExpectedValueExpression: You must provide a value expression following the '+' operator."
+        ],
+        "pwshElapsedMs": 0.1791,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.0164
+      },
+      {
+        "id": "err_04_malformed_param_block",
+        "command": "function Bad-Param { param([int]$a = ) }",
+        "pwshHasError": true,
+        "pwshErrorCount": 1,
+        "pwshErrors": [
+          "MissingExpressionAfterToken: Missing expression after '='."
+        ],
+        "pwshElapsedMs": 0.2723,
+        "treeSitterHasError": true,
+        "treeSitterElapsedMs": 0.0227
+      }
+    ]
+  }
+}

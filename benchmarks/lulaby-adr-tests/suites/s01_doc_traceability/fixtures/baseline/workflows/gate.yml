@@ -1,0 +1,16 @@
+# r[impl gov.yaml.pipeline]
+# r[verify gov.yaml.pipeline]
+name: traceability-gate
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - name: Run doc-lattice and tracey gates
+        run: |
+          doc-lattice check
+          doc-lattice lint
+          doc-lattice links
+          tracey query validate

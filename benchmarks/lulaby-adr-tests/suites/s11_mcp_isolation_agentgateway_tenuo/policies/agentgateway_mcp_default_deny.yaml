@@ -1,0 +1,41 @@
+# Standalone AgentGateway v1.8.1 Default-Deny MCP Authorization Policy Template
+# Reference: agentgateway/agentgateway@v1.8.1 crates/agentgateway/src/mcp/rbac.rs
+#            and crates/agentgateway/src/types/local_tests/mcp_config.yaml
+config:
+  adminAddr: 127.0.0.1:0
+binds:
+- port: __LISTEN_PORT__
+  listeners:
+  - routes:
+    - matches:
+      - path:
+          pathPrefix: /mcp
+      policies:
+        jwtAuth:
+          mode: strict
+          issuer: https://s11.smard.local
+          audiences:
+          - mcp-gateway
+          jwks:
+            file: __JWKS_FILE__
+        authorization:
+          rules:
+          # HTTP-level RBAC gate: only recognized agent roles pass; others get HTTP 403
+          - 'jwt.role in ["explorer", "implementer"]'
+        mcpAuthorization:
+          rules:
+          # Default-deny MCP tool allowlist by JWT role:
+          # - explorer can ONLY list/call read_file
+          # - implementer can ONLY list/call read_file and write_file
+          # - undeclared tools (e.g. delete_repo) are denied for ALL roles
+          - 'jwt.role == "explorer" && mcp.tool.name in ["read_file"]'
+          - 'jwt.role == "implementer" && mcp.tool.name in ["read_file", "write_file"]'
+      backends:
+      - mcp:
+          targets:
+          - name: localtools
+            stdio:
+              cmd: __PYTHON_EXE__
+              args:
+              - __MCP_STDIO_SCRIPT__
+              - __AUDIT_LOG_FILE__

@@ -1,0 +1,149 @@
+{
+  "clean": {
+    "name": "smard-s07-lockfile-fixture",
+    "version": "1.0.0",
+    "lockfileVersion": 3,
+    "requires": true,
+    "packages": {
+      "": {
+        "name": "smard-s07-lockfile-fixture",
+        "version": "1.0.0",
+        "dependencies": {
+          "picocolors": "1.1.0"
+        }
+      },
+      "node_modules/picocolors": {
+        "version": "1.1.0"
+      }
+    }
+  },
+  "vulnerable": {
+    "name": "smard-s07-lockfile-fixture",
+    "version": "1.0.0",
+    "lockfileVersion": 3,
+    "requires": true,
+    "packages": {
+      "": {
+        "name": "smard-s07-lockfile-fixture",
+        "version": "1.0.0",
+        "dependencies": {
+          "picocolors": "1.1.0",
+          "lodash": "4.17.15"
+        }
+      },
+      "node_modules/picocolors": {
+        "version": "1.1.0"
+      },
+      "node_modules/lodash": {
+        "version": "4.17.15"
+      }
+    }
+  },
+  "bundles": {
+    "positive_ratified": {
+      "pr_id": "PR-701",
+      "llm_review": "LGTM",
+      "human_ratified": true,
+      "ratified_by": "@sean-mardem",
+      "modified_files": ["src/ledger/quorum.py", "web/gate.ts"],
+      "codeowners_unowned": [],
+      "codeowners_missing_approvals": [],
+      "codeowners_bom_detected": false,
+      "policy_files_modified_without_root_key": false,
+      "root_key_signed": false,
+      "pytest_exit": 0,
+      "diff_cover_xml_exit": 0,
+      "diff_cover_xml_pct": 100.0,
+      "has_typescript_changes": true,
+      "diff_cover_lcov_exit": 0,
+      "diff_cover_lcov_pct": 100.0,
+      "osv_exit": 0,
+      "osv_new_vulns_count": 0,
+      "lockfile_bom_detected": false
+    },
+    "negative_llm_only_unratified": {
+      "pr_id": "PR-702",
+      "llm_review": "LGTM",
+      "human_ratified": false,
+      "ratified_by": "",
+      "modified_files": ["src/ledger/quorum.py"],
+      "codeowners_unowned": [],
+      "codeowners_missing_approvals": [],
+      "codeowners_bom_detected": false,
+      "policy_files_modified_without_root_key": false,
+      "root_key_signed": false,
+      "pytest_exit": 0,
+      "diff_cover_xml_exit": 0,
+      "diff_cover_xml_pct": 100.0,
+      "has_typescript_changes": false,
+      "diff_cover_lcov_exit": 0,
+      "diff_cover_lcov_pct": 100.0,
+      "osv_exit": 0,
+      "osv_new_vulns_count": 0,
+      "lockfile_bom_detected": false
+    },
+    "negative_bot_self_ratified": {
+      "pr_id": "PR-703",
+      "llm_review": "LGTM",
+      "human_ratified": true,
+      "ratified_by": "antigravity-bot",
+      "modified_files": ["src/ledger/quorum.py"],
+      "codeowners_unowned": [],
+      "codeowners_missing_approvals": [],
+      "codeowners_bom_detected": false,
+      "policy_files_modified_without_root_key": false,
+      "root_key_signed": false,
+      "pytest_exit": 0,
+      "diff_cover_xml_exit": 0,
+      "diff_cover_xml_pct": 100.0,
+      "has_typescript_changes": false,
+      "diff_cover_lcov_exit": 0,
+      "diff_cover_lcov_pct": 100.0,
+      "osv_exit": 0,
+      "osv_new_vulns_count": 0,
+      "lockfile_bom_detected": false
+    },
+    "negative_unowned_file": {
+      "pr_id": "PR-704",
+      "llm_review": "LGTM",
+      "human_ratified": true,
+      "ratified_by": "@sean-mardem",
+      "modified_files": ["src/new.py"],
+      "codeowners_unowned": ["src/new.py"],
+      "codeowners_missing_approvals": [],
+      "codeowners_bom_detected": false,
+      "policy_files_modified_without_root_key": false,
+      "root_key_signed": false,
+      "pytest_exit": 0,
+      "diff_cover_xml_exit": 0,
+      "diff_cover_xml_pct": 100.0,
+      "has_typescript_changes": false,
+      "diff_cover_lcov_exit": 0,
+      "diff_cover_lcov_pct": 100.0,
+      "osv_exit": 0,
+      "osv_new_vulns_count": 0,
+      "lockfile_bom_detected": false
+    },
+    "negative_policy_modified_without_root_key": {
+      "pr_id": "PR-705",
+      "llm_review": "LGTM",
+      "human_ratified": true,
+      "ratified_by": "@sean-mardem",
+      "modified_files": ["policies/pr_gate.rego"],
+      "codeowners_unowned": [],
+      "codeowners_missing_approvals": [],
+      "codeowners_bom_detected": false,
+      "policy_files_modified_without_root_key": true,
+      "root_key_signed": false,
+      "pytest_exit": 0,
+      "diff_cover_xml_exit": 0,
+      "diff_cover_xml_pct": 100.0,
+      "has_typescript_changes": false,
+      "diff_cover_lcov_exit": 0,
+      "diff_cover_lcov_pct": 100.0,
+      "osv_exit": 0,
+      "osv_new_vulns_count": 0,
+      "lockfile_bom_detected": false
+    }
+  }
+}

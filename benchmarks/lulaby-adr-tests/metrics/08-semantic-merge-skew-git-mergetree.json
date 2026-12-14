@@ -1,0 +1,459 @@
+{
+  "suite_id": "s08_merge_skew_git_mergetree",
+  "suite_slug": "08-semantic-merge-skew-git-mergetree",
+  "timestamp_utc": "2026-12-03T12:01:18.599092+00:00",
+  "epistemic_status": "Medição direta e Corroborado em execução local",
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "machine": "AMD64",
+    "python_version": "3.14.7",
+    "git_version": "git version 2.55.0.windows.4",
+    "pytest_version": "pytest 9.2.0",
+    "openssh_version": "OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2",
+    "suite_relative_dir": "benchmarks/lulaby-adr-tests/suites/s08_merge_skew_git_mergetree"
+  },
+  "summary": {
+    "total_scenarios_executed": 8,
+    "positive_scenarios_passed": 2,
+    "negative_and_edge_scenarios_blocked_as_expected": 6,
+    "total_benchmark_wall_ms": 27248.892,
+    "structural_conflict_merge_tree_ms": 58.857,
+    "semantic_skew_merge_tree_ms": 37.302,
+    "semantic_skew_combined_suite_ms": 538.792,
+    "semantic_skew_total_gate_ms": 936.959,
+    "ntfs_case_collision_raw_merge_tree_rc": 0,
+    "ntfs_case_collision_gate_rc": 11,
+    "ssh_signature_verified_post_merge": true
+  },
+  "scenarios": {
+    "scenario_1_orthogonal_prs": {
+      "scenario": "scenario_1_orthogonal_prs",
+      "base_sha": "5778e3949ba27271f20acb1258897e58f90d11f8",
+      "pr_a_decision": {
+        "pr_ref": "pr-a",
+        "target_branch": "main",
+        "main_before_sha": "5778e3949ba27271f20acb1258897e58f90d11f8",
+        "main_after_sha": "f9cc58b355583605ad0a0f82c88eff1439a9b118",
+        "pr_tip_sha": "d29d3c9abc84817b93ba790f06ef961e4519e5fb",
+        "merged_tree_sha": "031a3cde2aab6615b5f30a294f77ad51ac252130",
+        "ephemeral_commit_sha": "a6c4843c660a5e8874a68be3bc389636dfca3eb0",
+        "status": "PROMOTED",
+        "exit_code": 0,
+        "conflict_details": "",
+        "case_collisions": [],
+        "suite_returncode": 0,
+        "suite_stdout": "..                                                                       [100%]\n2 passed in 0.01s",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "",
+        "worktree_dirty_after_gate": "",
+        "preserved_pr_commit_shas": [
+          "ddafee34230a3c61bb22c4cecec641614d0aba8c",
+          "d29d3c9abc84817b93ba790f06ef961e4519e5fb"
+        ],
+        "timings": {
+          "merge_tree_ms": 35.772,
+          "case_collision_check_ms": 36.722,
+          "worktree_materialize_ms": 169.801,
+          "verification_suite_ms": 687.285,
+          "promote_merge_ms": 159.864,
+          "cleanup_ms": 71.167,
+          "total_ms": 1425.999
+        }
+      },
+      "pr_b_decision": {
+        "pr_ref": "pr-b",
+        "target_branch": "main",
+        "main_before_sha": "f9cc58b355583605ad0a0f82c88eff1439a9b118",
+        "main_after_sha": "17182b4c63d6f0246a78ee893b70682715a4d635",
+        "pr_tip_sha": "1546ae8b0750bba992bafc450bb2536ef2731773",
+        "merged_tree_sha": "46a8e60e6a6f98e9759bb215d2fa5c4e72c21df0",
+        "ephemeral_commit_sha": "5b60852f227d96e2bcebcbe8fe38b7a4e8bcb63e",
+        "status": "PROMOTED",
+        "exit_code": 0,
+        "conflict_details": "",
+        "case_collisions": [],
+        "suite_returncode": 0,
+        "suite_stdout": "...                                                                      [100%]\n3 passed in 0.02s",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "",
+        "worktree_dirty_after_gate": "",
+        "preserved_pr_commit_shas": [
+          "1546ae8b0750bba992bafc450bb2536ef2731773"
+        ],
+        "timings": {
+          "merge_tree_ms": 36.169,
+          "case_collision_check_ms": 32.838,
+          "worktree_materialize_ms": 131.288,
+          "verification_suite_ms": 573.681,
+          "promote_merge_ms": 148.877,
+          "cleanup_ms": 68.653,
+          "total_ms": 1193.379
+        }
+      },
+      "post_merge_main_pytest_rc": 0,
+      "post_merge_main_pytest_ms": 479.362
+    },
+    "scenario_2_structural_conflict": {
+      "scenario": "scenario_2_structural_conflict",
+      "pr_usd_decision": {
+        "pr_ref": "pr-usd",
+        "target_branch": "main",
+        "main_before_sha": "867ff494dc0680deba6dfe61622ba5ca9435c0e2",
+        "main_after_sha": "c666b026a63415087f3ae8a2600cfa2bf552430c",
+        "pr_tip_sha": "4ada677b7408f7a796448259b883b4c4f98cfaf1",
+        "merged_tree_sha": "df9ef106693e314a6b1d980018e56283032dacce",
+        "ephemeral_commit_sha": "21c51ed954f8736f1661fdc2f2fb6347f4825c39",
+        "status": "PROMOTED",
+        "exit_code": 0,
+        "conflict_details": "",
+        "case_collisions": [],
+        "suite_returncode": 0,
+        "suite_stdout": ".                                                                        [100%]\n1 passed in 0.01s",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "",
+        "worktree_dirty_after_gate": "",
+        "preserved_pr_commit_shas": [
+          "4ada677b7408f7a796448259b883b4c4f98cfaf1"
+        ],
+        "timings": {
+          "merge_tree_ms": 34.158,
+          "case_collision_check_ms": 32.304,
+          "worktree_materialize_ms": 293.576,
+          "verification_suite_ms": 510.937,
+          "promote_merge_ms": 171.539,
+          "cleanup_ms": 64.305,
+          "total_ms": 1301.848
+        }
+      },
+      "pr_eur_decision": {
+        "pr_ref": "pr-eur",
+        "target_branch": "main",
+        "main_before_sha": "c666b026a63415087f3ae8a2600cfa2bf552430c",
+        "main_after_sha": "c666b026a63415087f3ae8a2600cfa2bf552430c",
+        "pr_tip_sha": "65ccf1c958d324ea44894def373147e612e1008b",
+        "merged_tree_sha": null,
+        "ephemeral_commit_sha": null,
+        "status": "CONFLICT_STRUCTURAL",
+        "exit_code": 10,
+        "conflict_details": "429f801e23405473c39dcc41c340eef4ab0a3c69\n100644 608c87d8894f82f37e3a73c2151f876ac1787ef9 1\tbilling.py\n100644 3c777f17aecda38c947cbbf15fcb434963228052 2\tbilling.py\n100644 763637b1608f3c29941aafa7e93a2884d6139eea 3\tbilling.py\n\nAuto-merging billing.py\nCONFLICT (content): Merge conflict in billing.py",
+        "case_collisions": [],
+        "suite_returncode": null,
+        "suite_stdout": "",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "",
+        "worktree_dirty_after_gate": "",
+        "preserved_pr_commit_shas": [],
+        "timings": {
+          "merge_tree_ms": 58.857,
+          "case_collision_check_ms": 0.0,
+          "worktree_materialize_ms": 0.0,
+          "verification_suite_ms": 0.0,
+          "promote_merge_ms": 0.0,
+          "cleanup_ms": 0.0,
+          "total_ms": 184.042
+        }
+      }
+    },
+    "scenario_3_semantic_merge_skew": {
+      "scenario": "scenario_3_semantic_merge_skew",
+      "pr_a_isolated_pytest": {
+        "returncode": 0,
+        "elapsed_ms": 425.257
+      },
+      "pr_b_isolated_pytest": {
+        "returncode": 0,
+        "elapsed_ms": 390.082
+      },
+      "pr_a_gate_decision": {
+        "pr_ref": "pr-rename-tax-rate",
+        "target_branch": "main",
+        "main_before_sha": "efbb11e681f1f0dd52d94525b3daaf9c669bc406",
+        "main_after_sha": "c445953474dc052b577747b73f7d48b717686056",
+        "pr_tip_sha": "bae54dcfae8145d2745b10cf0970b851655f2540",
+        "merged_tree_sha": "8eecd15478ff19fcaf94a70dfb503fefdfe9d761",
+        "ephemeral_commit_sha": "1c670f1e318d316eadcacc5bd50cd652bbe926e4",
+        "status": "PROMOTED",
+        "exit_code": 0,
+        "conflict_details": "",
+        "case_collisions": [],
+        "suite_returncode": 0,
+        "suite_stdout": ".                                                                        [100%]\n1 passed in 0.01s",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "",
+        "worktree_dirty_after_gate": "",
+        "preserved_pr_commit_shas": [
+          "bae54dcfae8145d2745b10cf0970b851655f2540"
+        ],
+        "timings": {
+          "merge_tree_ms": 33.371,
+          "case_collision_check_ms": 34.655,
+          "worktree_materialize_ms": 142.584,
+          "verification_suite_ms": 615.278,
+          "promote_merge_ms": 139.957,
+          "cleanup_ms": 64.502,
+          "total_ms": 1261.499
+        }
+      },
+      "pr_b_gate_decision": {
+        "pr_ref": "pr-checkout-caller",
+        "target_branch": "main",
+        "main_before_sha": "c445953474dc052b577747b73f7d48b717686056",
+        "main_after_sha": "c445953474dc052b577747b73f7d48b717686056",
+        "pr_tip_sha": "69bedb96c6211bd08e8184d65aae6f203220ab05",
+        "merged_tree_sha": "318fb96dbffc92514de405d007d738c6f8ff1ca0",
+        "ephemeral_commit_sha": "f39a80feabf7c6dcbfcf745a044961dd7a5204b6",
+        "status": "FAILED_VERIFICATION",
+        "exit_code": 1,
+        "conflict_details": "",
+        "case_collisions": [],
+        "suite_returncode": 1,
+        "suite_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n___________________________ test_finalize_checkout ____________________________\ntest_checkout.py:5: in test_finalize_checkout\n    assert finalize_checkout(100) == 110.0\n           ^^^^^^^^^^^^^^^^^^^^^^\ncheckout.py:5: in finalize_checkout\n    fee = calculate_fee(100, rate=0.10)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: calculate_fee() got an unexpected keyword argument 'rate'\n=========================== short test summary info ===========================\nFAILED test_checkout.py::test_finalize_checkout - TypeError: calculate_fee() ...\n1 failed, 1 passed in 0.05s",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "",
+        "worktree_dirty_after_gate": "",
+        "preserved_pr_commit_shas": [],
+        "timings": {
+          "merge_tree_ms": 37.302,
+          "case_collision_check_ms": 33.097,
+          "worktree_materialize_ms": 135.664,
+          "verification_suite_ms": 538.792,
+          "promote_merge_ms": 0.0,
+          "cleanup_ms": 67.984,
+          "total_ms": 936.959
+        }
+      },
+      "post_rejection_main_pytest": {
+        "returncode": 0,
+        "elapsed_ms": 423.483
+      }
+    },
+    "scenario_4_ssh_ed25519_signature": {
+      "scenario": "scenario_4_ssh_ed25519_signature",
+      "keygen_ms": 18.487,
+      "verify_signature_ms": 204.31,
+      "original_signed_sha": "d949b62e534a91da5fadaaf75a67a0012799d335",
+      "merged_second_parent_sha": "d949b62e534a91da5fadaaf75a67a0012799d335",
+      "verify_commit_returncode": 0,
+      "verify_commit_output": "Good \"git\" signature for signer@smardlabs.local with ED25519 key SHA256:h2WsFt9ZlG8N0DaD1ZcOLKN/IO5bUpW5pVK8nKvZtPg",
+      "gate_decision": {
+        "pr_ref": "pr-signed",
+        "target_branch": "main",
+        "main_before_sha": "cb774df5c4b563838ca867722497de84d653e0bc",
+        "main_after_sha": "10ef29474dfee959c1db5c4f07b0131b7c347f56",
+        "pr_tip_sha": "d949b62e534a91da5fadaaf75a67a0012799d335",
+        "merged_tree_sha": "dc3980ee99aac2445dde87ab751089211b9a69cd",
+        "ephemeral_commit_sha": "3c99b55ebfd0bc805d7503cf1dc4ddee0e13941b",
+        "status": "PROMOTED",
+        "exit_code": 0,
+        "conflict_details": "",
+        "case_collisions": [],
+        "suite_returncode": 0,
+        "suite_stdout": "..                                                                       [100%]\n2 passed in 0.02s",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "",
+        "worktree_dirty_after_gate": "",
+        "preserved_pr_commit_shas": [
+          "d949b62e534a91da5fadaaf75a67a0012799d335"
+        ],
+        "timings": {
+          "merge_tree_ms": 46.395,
+          "case_collision_check_ms": 30.888,
+          "worktree_materialize_ms": 308.319,
+          "verification_suite_ms": 516.271,
+          "promote_merge_ms": 151.909,
+          "cleanup_ms": 63.18,
+          "total_ms": 1315.501
+        }
+      }
+    },
+    "edge_5a_windows_crlf_conflict": {
+      "scenario": "edge_5a_windows_crlf_whole_file_conflict",
+      "gate_decision": {
+        "pr_ref": "pr-crlf",
+        "target_branch": "main",
+        "main_before_sha": "3b726a18ed95ed22b414febdf13668599f6a5dc3",
+        "main_after_sha": "3b726a18ed95ed22b414febdf13668599f6a5dc3",
+        "pr_tip_sha": "2c9854dcff8a5d9d4d6a782c10b0e6e74679cade",
+        "merged_tree_sha": null,
+        "ephemeral_commit_sha": null,
+        "status": "CONFLICT_STRUCTURAL",
+        "exit_code": 10,
+        "conflict_details": "75088a091f4dea4c359f255792084279a5e54d5a\n100644 608c87d8894f82f37e3a73c2151f876ac1787ef9 1\tbilling.py\n100644 9e1da651651d3992ea49f1387a6eef30110a11d0 2\tbilling.py\n100644 046e72da5669bd1cacfe1d29ad9c0e422168fa7c 3\tbilling.py\n\nAuto-merging billing.py\nCONFLICT (content): Merge conflict in billing.py",
+        "case_collisions": [],
+        "suite_returncode": null,
+        "suite_stdout": "",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "",
+        "worktree_dirty_after_gate": "",
+        "preserved_pr_commit_shas": [],
+        "timings": {
+          "merge_tree_ms": 49.532,
+          "case_collision_check_ms": 0.0,
+          "worktree_materialize_ms": 0.0,
+          "verification_suite_ms": 0.0,
+          "promote_merge_ms": 0.0,
+          "cleanup_ms": 0.0,
+          "total_ms": 219.803
+        }
+      }
+    },
+    "edge_5b_windows_utf8_bom_skew": {
+      "scenario": "edge_5b_windows_utf8_bom_semantic_skew",
+      "pr_strict_utf8_decision": {
+        "pr_ref": "pr-strict-utf8",
+        "target_branch": "main",
+        "main_before_sha": "875ed61843a9320b6044ea30212d30ce00bbe42b",
+        "main_after_sha": "912c9a260dca635515207565f8572349dc7b4439",
+        "pr_tip_sha": "6be302c8d569daf41ad4f8e968a8d31e40806a2c",
+        "merged_tree_sha": "91b62763d924bb310104eba39ac95493c7a82c3b",
+        "ephemeral_commit_sha": "635740e95326e830fff3e5967df7d82efd1de570",
+        "status": "PROMOTED",
+        "exit_code": 0,
+        "conflict_details": "",
+        "case_collisions": [],
+        "suite_returncode": 0,
+        "suite_stdout": "..                                                                       [100%]\n2 passed in 0.01s",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "",
+        "worktree_dirty_after_gate": "",
+        "preserved_pr_commit_shas": [
+          "6be302c8d569daf41ad4f8e968a8d31e40806a2c"
+        ],
+        "timings": {
+          "merge_tree_ms": 31.392,
+          "case_collision_check_ms": 33.489,
+          "worktree_materialize_ms": 123.733,
+          "verification_suite_ms": 509.075,
+          "promote_merge_ms": 149.025,
+          "cleanup_ms": 70.858,
+          "total_ms": 1106.91
+        }
+      },
+      "pr_bom_settings_decision": {
+        "pr_ref": "pr-bom-settings",
+        "target_branch": "main",
+        "main_before_sha": "912c9a260dca635515207565f8572349dc7b4439",
+        "main_after_sha": "912c9a260dca635515207565f8572349dc7b4439",
+        "pr_tip_sha": "3cf4d258d091b6439b5f9190cf883f87944e11f1",
+        "merged_tree_sha": "e7455aa77b9f6ce3762164c410a0b12d0706806e",
+        "ephemeral_commit_sha": "8cb9d73dffac3c8e502fbe17807001b1f9715e8e",
+        "status": "FAILED_VERIFICATION",
+        "exit_code": 1,
+        "conflict_details": "",
+        "case_collisions": [],
+        "suite_returncode": 1,
+        "suite_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n_____________________________ test_load_settings ______________________________\ntest_config.py:5: in test_load_settings\n    assert \"tax_mode\" in load_settings()\n                         ^^^^^^^^^^^^^^^\nconfig_loader.py:7: in load_settings\n    return json.loads(raw)\n           ^^^^^^^^^^^^^^^\n<python-stdlib>/Lib/json/__init__.py:341: in loads\n    raise JSONDecodeError(\"Unexpected UTF-8 BOM (decode using utf-8-sig)\",\nE   json.decoder.JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)\n=========================== short test summary info ===========================\nFAILED test_config.py::test_load_settings - json.decoder.JSONDecodeError: Une...\n1 failed, 1 passed in 0.06s",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "",
+        "worktree_dirty_after_gate": "",
+        "preserved_pr_commit_shas": [],
+        "timings": {
+          "merge_tree_ms": 34.467,
+          "case_collision_check_ms": 30.354,
+          "worktree_materialize_ms": 120.603,
+          "verification_suite_ms": 547.753,
+          "promote_merge_ms": 0.0,
+          "cleanup_ms": 60.258,
+          "total_ms": 1022.652
+        }
+      }
+    },
+    "edge_5c_ntfs_case_collision": {
+      "scenario": "edge_5c_ntfs_case_collision",
+      "raw_git_merge_tree_returncode": 0,
+      "gate_decision": {
+        "pr_ref": "pr-upper-case",
+        "target_branch": "main",
+        "main_before_sha": "508a5448716979f03bde0669e14532262dd28c5c",
+        "main_after_sha": "508a5448716979f03bde0669e14532262dd28c5c",
+        "pr_tip_sha": "46fce6292644dcc58960d6212ac24b223348208d",
+        "merged_tree_sha": "8b245dfa58dc246b73b73f3eda869f03ee7c2f64",
+        "ephemeral_commit_sha": null,
+        "status": "CONFLICT_NTFS_CASE",
+        "exit_code": 11,
+        "conflict_details": "Case-insensitive filesystem path collision detected: Tax_Rules.py <-> tax_rules.py",
+        "case_collisions": [
+          [
+            "Tax_Rules.py",
+            "tax_rules.py"
+          ]
+        ],
+        "suite_returncode": null,
+        "suite_stdout": "",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "",
+        "worktree_dirty_after_gate": "",
+        "preserved_pr_commit_shas": [],
+        "timings": {
+          "merge_tree_ms": 33.278,
+          "case_collision_check_ms": 30.801,
+          "worktree_materialize_ms": 0.0,
+          "verification_suite_ms": 0.0,
+          "promote_merge_ms": 0.0,
+          "cleanup_ms": 0.0,
+          "total_ms": 196.429
+        }
+      }
+    },
+    "edge_5d_isolation_and_lock_contention": {
+      "scenario": "edge_5d_isolation_and_lock_contention",
+      "dirty_isolation_decision": {
+        "pr_ref": "pr-broken",
+        "target_branch": "main",
+        "main_before_sha": "175df8e2f760426fdc3c1b0db93a3b9067eabd71",
+        "main_after_sha": "175df8e2f760426fdc3c1b0db93a3b9067eabd71",
+        "pr_tip_sha": "f973388ef367dd437cf92e3a2b350fc404b54bb4",
+        "merged_tree_sha": "52ebc4bb9f2d8fa4e8d97fe644c2948df9c3e0c6",
+        "ephemeral_commit_sha": "8c8c2278175b946b95ebe0a8d7248624ac06ce89",
+        "status": "FAILED_VERIFICATION",
+        "exit_code": 1,
+        "conflict_details": "",
+        "case_collisions": [],
+        "suite_returncode": 1,
+        "suite_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n_________________________________ test_broken _________________________________\ntest_broken.py:5: in test_broken\n    assert broken() == 1\n           ^^^^^^^^\nbroken.py:2: in broken\n    return 1 / 0\n           ^^^^^\nE   ZeroDivisionError: division by zero\n=========================== short test summary info ===========================\nFAILED test_broken.py::test_broken - ZeroDivisionError: division by zero\n1 failed, 1 passed in 0.05s",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "?? local_operator_note.md\n",
+        "worktree_dirty_after_gate": "?? local_operator_note.md\n",
+        "preserved_pr_commit_shas": [],
+        "timings": {
+          "merge_tree_ms": 38.013,
+          "case_collision_check_ms": 35.945,
+          "worktree_materialize_ms": 130.527,
+          "verification_suite_ms": 586.041,
+          "promote_merge_ms": 0.0,
+          "cleanup_ms": 71.41,
+          "total_ms": 1013.718
+        }
+      },
+      "lock_contention_decision": {
+        "pr_ref": "pr-broken",
+        "target_branch": "main",
+        "main_before_sha": "175df8e2f760426fdc3c1b0db93a3b9067eabd71",
+        "main_after_sha": "175df8e2f760426fdc3c1b0db93a3b9067eabd71",
+        "pr_tip_sha": "f973388ef367dd437cf92e3a2b350fc404b54bb4",
+        "merged_tree_sha": null,
+        "ephemeral_commit_sha": null,
+        "status": "LOCK_CONTENTION",
+        "exit_code": 12,
+        "conflict_details": "Timed out acquiring merge queue lock: merge-gate.queue.lock",
+        "case_collisions": [],
+        "suite_returncode": null,
+        "suite_stdout": "",
+        "suite_stderr": "",
+        "worktree_dirty_before_gate": "?? local_operator_note.md\n",
+        "worktree_dirty_after_gate": "?? local_operator_note.md\n",
+        "preserved_pr_commit_shas": [],
+        "timings": {
+          "merge_tree_ms": 0.0,
+          "case_collision_check_ms": 0.0,
+          "worktree_materialize_ms": 0.0,
+          "verification_suite_ms": 0.0,
+          "promote_merge_ms": 0.0,
+          "cleanup_ms": 0.0,
+          "total_ms": 199.229
+        }
+      },
+      "remaining_worktree_count": 1
+    }
+  }
+}

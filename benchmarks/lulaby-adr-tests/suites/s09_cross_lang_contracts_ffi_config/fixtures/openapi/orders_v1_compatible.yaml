@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: Lulaby Orders Contract API
+  version: 1.1.0
+paths:
+  /v1/orders:
+    post:
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+  /v1/orders/{orderId}:
+    get:
+      operationId: getOrder
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: include_receipt
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+components:
+  schemas:
+    CreateOrderRequest:
+      type: object
+      required:
+        - customer_id
+        - items_count
+      properties:
+        customer_id:
+          type: string
+        items_count:
+          type: integer
+          minimum: 1
+        coupon_code:
+          type: string
+    OrderResponse:
+      type: object
+      required:
+        - order_id
+        - total_cents
+        - status
+      properties:
+        order_id:
+          type: string
+        total_cents:
+          type: integer
+        status:
+          type: string
+          enum:
+            - pending
+            - paid
+            - cancelled
+        receipt_url:
+          type: string

@@ -1,0 +1,17 @@
+[project]
+name = "polyapp-s06"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.importlinter]
+root_package = "polyapp"
+include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "ADR-006 Clean Architecture Layers (infra -> application -> domain)"
+type = "layers"
+layers = [
+    "polyapp.infra",
+    "polyapp.application",
+    "polyapp.domain",
+]

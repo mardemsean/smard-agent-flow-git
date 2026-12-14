@@ -1,0 +1,16 @@
+rules:
+  - id: adr006-py-ban-eval-exec-and-shell-true
+    languages: [python]
+    severity: ERROR
+    message: "ADR-006 violation: dynamic code execution (eval/exec) or subprocess with shell=True is forbidden."
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+      - pattern: subprocess.$FUNC(..., shell=True, ...)
+  - id: adr006-ts-ban-eval-and-new-function
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "ADR-006 violation: dynamic eval() or Function() constructor is forbidden in TypeScript ESM."
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)

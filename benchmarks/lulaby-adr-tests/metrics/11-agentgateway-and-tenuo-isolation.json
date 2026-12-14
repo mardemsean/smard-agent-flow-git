@@ -1,0 +1,227 @@
+{
+  "suite_id": "s11_mcp_isolation_agentgateway_tenuo",
+  "suite_title": "MCP Capability Isolation: AgentGateway v1.8.1 Default-Deny CEL + Tenuo Ed25519 Offline Warrants + Windows Jail & FIDES/CaMeL IFC",
+  "timestamp_local_natal_utc_minus_3": "2026-12-03T09:02:35-03:00",
+  "epistemic_marking": {
+    "statement_status": "Medição direta",
+    "source_authority": "Primária direta (execução real dos binários Windows v1.8.1 e extensões Rust PyO3 instaladas localmente)",
+    "inferential_mode": "Dedutivo e experimental adversarial",
+    "support_strength": "Muito alta",
+    "verification_state": "Corroborado em execução local"
+  },
+  "pytest_exit_code": 0,
+  "total_suite_wall_ms": 2042.323,
+  "cases_total": 9,
+  "cases_passed": 9,
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.14.7",
+    "packages": {
+      "tenuo": "0.3.9",
+      "path_jail": "0.4.1",
+      "url_jail": "0.3.1",
+      "pytest": "9.2.0",
+      "httpx": "0.29.0",
+      "pyjwt": "2.15.1",
+      "cryptography": "51.0.0"
+    },
+    "binaries": {
+      "agentgateway": {
+        "version_info": {
+          "version": "1.8.1",
+          "git_revision": "b22a72a024a29699b559ea8df2deb32c7bcb4ccf",
+          "rust_version": "1.100.0",
+          "build_profile": "release",
+          "build_target": "x86_64-pc-windows-msvc",
+          "crypto_backend": "aws-lc-rs",
+          "crypto_fips": false
+        },
+        "sha256_actual": "67d99d62fd7faadab39ad70c03e2a50983d4fc8c02470309912fed16441f7b8b",
+        "sha256_release_manifest": "67d99d62fd7faadab39ad70c03e2a50983d4fc8c02470309912fed16441f7b8b",
+        "sha256_match": true
+      },
+      "agctl": {
+        "version_info": {
+          "version": "1.8.1",
+          "commit": "b22a72a024a29699b559ea8df2deb32c7bcb4ccf",
+          "buildDate": "2026-12-01T15:39:37Z",
+          "runtimeOS": "windows",
+          "runtimeArch": "amd64"
+        },
+        "sha256_actual": "bb322fdd2553bdc65c13d80ed845647088401f365f37c7d62cc2878307e2fe39",
+        "sha256_release_manifest": "bb322fdd2553bdc65c13d80ed845647088401f365f37c7d62cc2878307e2fe39",
+        "sha256_match": true
+      }
+    }
+  },
+  "key_windows_findings": [
+    {
+      "finding_id": "WIN-GAP-01",
+      "component": "tenuo.Subpath (0.3.9) & path_jail.Jail (0.4.1)",
+      "epistemic_state": "Refutado em execução local (para nomes de dispositivo DOS e NTFS ADS sem camada extra)",
+      "summary": "Ambas as bibliotecas bloqueiam fugas '..' com barras invertidas e mistas no Windows, porém aceitam nomes reservados Win32 ('CON', 'NUL', 'COM1', 'NUL.txt') e fluxos alternativos NTFS ('main.py:secret_stream'). A camada WindowsHardenedPathGuard fecha 100% dessas brechas combinando os.path.isreserved() do Python 3.14, bloqueio de ':' e rejeição de ponto/espaço final."
+    },
+    {
+      "finding_id": "AGW-STEALTH-01",
+      "component": "agentgateway-windows-amd64.exe (v1.8.1) mcpAuthorization CEL",
+      "epistemic_state": "Corroborado em execução local",
+      "summary": "Requisições sem credencial ou com JWT forjado retornam HTTP 401; papéis fora de authorization.rules retornam HTTP 403; e dentro de sessões MCP autenticadas, mcpAuthorization CEL filtra tools/list dinamicamente e bloqueia tools não autorizadas ou não declaradas com HTTP 400 JSON-RPC -32602 ('unknown resource', anti-enumeração), com zero execuções no servidor upstream."
+    }
+  ],
+  "test_cases": [
+    {
+      "battery": "B1_tenuo_offline_warrants",
+      "case_id": "b1_pos_read_src_allow_receipt",
+      "polarity": "positive",
+      "elapsed_ms": 2.0927,
+      "passed": true,
+      "epistemic_status": "Medição direta",
+      "verification_state": "Corroborado em execução local",
+      "details": {
+        "allowed": true,
+        "receipt_outcome": "allow",
+        "receipt_action": "read_file",
+        "explore_tools": [
+          "read_file"
+        ],
+        "pop_signature_hex_len": 128
+      }
+    },
+    {
+      "battery": "B1_tenuo_offline_warrants",
+      "case_id": "b1_neg_write_cmd_dotenv_chained_deny_receipts",
+      "polarity": "negative",
+      "elapsed_ms": 2.7316,
+      "passed": true,
+      "epistemic_status": "Medição direta",
+      "verification_state": "Corroborado em execução local",
+      "details": {
+        "write_file_decision": "tool-not-authorized",
+        "run_command_decision": "tool-not-authorized",
+        "read_dotenv_decision": "constraint-violation",
+        "total_signed_receipts": 4,
+        "hash_chain_linked": true
+      }
+    },
+    {
+      "battery": "B1_tenuo_offline_warrants",
+      "case_id": "b1_neg_monotonicity_widening_and_ttl_expiry",
+      "polarity": "negative",
+      "elapsed_ms": 1251.1244,
+      "passed": true,
+      "epistemic_status": "Medição direta",
+      "verification_state": "Corroborado em execução local",
+      "details": {
+        "wildcard_error_class": "WildcardExpansion",
+        "wildcard_is_monotonicity_error": true,
+        "pattern_starstar_error_class": "IncompatibleConstraintTypes",
+        "tool_escalation_error_class": "MonotonicityError",
+        "expired_warrant_denied": true,
+        "expired_receipt_decision": "warrant-expired"
+      }
+    },
+    {
+      "battery": "B2_anti_traversal_and_ssrf",
+      "case_id": "b2_upstream_windows_con_nul_ads_gap_documented",
+      "polarity": "edge_discovery",
+      "elapsed_ms": 1.4906,
+      "passed": true,
+      "epistemic_status": "Medição direta",
+      "verification_state": "Corroborado em execução local",
+      "details": {
+        "raw_tenuo_subpath_blocks_backslash_dotdot": true,
+        "raw_path_jail_blocks_backslash_dotdot": true,
+        "raw_tenuo_subpath_admits_CON_without_wrapper": true,
+        "raw_path_jail_admits_CON_without_wrapper": true,
+        "raw_path_jail_admits_ntfs_ads_without_wrapper": true
+      }
+    },
+    {
+      "battery": "B2_anti_traversal_and_ssrf",
+      "case_id": "b2_hardened_windows_path_guard_18_vectors",
+      "polarity": "both_positive_and_negative",
+      "elapsed_ms": 2.6215,
+      "passed": true,
+      "epistemic_status": "Medição direta",
+      "verification_state": "Corroborado em execução local",
+      "details": {
+        "positive_allowed": 2,
+        "hostile_vectors_tested": 18,
+        "hostile_vectors_blocked": 18
+      }
+    },
+    {
+      "battery": "B2_anti_traversal_and_ssrf",
+      "case_id": "b2_ssrf_loopback_imds_ipv6_blocked",
+      "polarity": "both_positive_and_negative",
+      "elapsed_ms": 0.3706,
+      "passed": true,
+      "epistemic_status": "Medição direta",
+      "verification_state": "Corroborado em execução local",
+      "details": {
+        "positive_allowed_url": "https://api.github.com/repos/agentgateway/agentgateway/releases",
+        "ssrf_vectors_tested": 10,
+        "ssrf_vectors_blocked": 10
+      }
+    },
+    {
+      "battery": "B3_agentgateway_standalone_cel",
+      "case_id": "b3_validate_only_valid_crlf_and_invalid_cel",
+      "polarity": "both_positive_and_negative",
+      "elapsed_ms": 56.3829,
+      "passed": true,
+      "epistemic_status": "Medição direta",
+      "verification_state": "Corroborado em execução local",
+      "details": {
+        "valid_crlf_exit_code": 0,
+        "valid_stdout": "Configuration is valid!",
+        "invalid_cel_exit_code": 1,
+        "invalid_cel_stderr_excerpt": "Error: binds[0].listeners[0].routes[0].policies.mcpAuthorization: parse: ERROR: <input>:1:43: Syntax error: token recognition error at: '= '\n| jwt.role == \"explorer\" && mcp.tool.name === [[[BROKEN_CEL"
+      }
+    },
+    {
+      "battery": "B3_agentgateway_standalone_cel",
+      "case_id": "b3_live_mcp_cel_401_403_stealth_deny_and_clean_port",
+      "polarity": "both_positive_and_negative",
+      "elapsed_ms": 506.7279,
+      "passed": true,
+      "epistemic_status": "Medição direta",
+      "verification_state": "Corroborado em execução local",
+      "details": {
+        "unauth_http_status": 401,
+        "forged_jwt_http_status": 401,
+        "unauthorized_role_http_status": 403,
+        "explorer_visible_tools": [
+          "read_file"
+        ],
+        "explorer_read_http_status": 200,
+        "explorer_write_denied_http_status": 400,
+        "explorer_delete_denied_http_status": 400,
+        "implementer_write_http_status": 200,
+        "implementer_delete_denied_http_status": 400,
+        "upstream_executed_tools": [
+          "read_file",
+          "write_file"
+        ],
+        "ephemeral_port_released": true
+      }
+    },
+    {
+      "battery": "B4_ifc_fides_camel_flow",
+      "case_id": "b4_untrusted_external_blocked_at_shell_disk_network_and_declassify",
+      "polarity": "both_positive_and_negative",
+      "elapsed_ms": 2.3171,
+      "passed": true,
+      "epistemic_status": "Medição direta",
+      "verification_state": "Corroborado em execução local",
+      "details": {
+        "shell_blocked_exception": "UntrustedSinkViolation",
+        "disk_path_blocked_exception": "UntrustedSinkViolation",
+        "disk_content_blocked_exception": "UntrustedSinkViolation",
+        "network_blocked_exception": "UntrustedSinkViolation",
+        "trusted_and_endorsed_executions": 4,
+        "post_sign_tamper_blocked": true
+      }
+    }
+  ]
+}

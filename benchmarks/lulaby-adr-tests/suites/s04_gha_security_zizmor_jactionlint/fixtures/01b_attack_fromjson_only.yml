@@ -1,0 +1,20 @@
+name: Attack 1B Pure fromJSON Evasion Only
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Pure fromJSON Indirection
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Expand Untrusted Title via fromJSON
+        shell: bash
+        run: |
+          echo "${{ fromJSON(toJSON(github.event.pull_request)).title }}"

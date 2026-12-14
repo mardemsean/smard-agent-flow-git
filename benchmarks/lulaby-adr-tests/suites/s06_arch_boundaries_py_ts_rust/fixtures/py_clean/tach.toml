@@ -1,0 +1,19 @@
+exclude = []
+source_roots = ["."]
+exact = false
+
+[[modules]]
+path = "polyapp.shared"
+depends_on = []
+
+[[modules]]
+path = "polyapp.domain"
+depends_on = ["polyapp.shared"]
+
+[[modules]]
+path = "polyapp.application"
+depends_on = ["polyapp.domain", "polyapp.shared"]
+
+[[modules]]
+path = "polyapp.infra"
+depends_on = ["polyapp.application", "polyapp.domain", "polyapp.shared"]

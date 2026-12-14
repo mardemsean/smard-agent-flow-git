@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LulabyGatewayConfig",
+  "type": "object",
+  "required": [
+    "APP_PORT",
+    "METRICS_PORT",
+    "API_TIMEOUT_SECONDS",
+    "BIND_HOST"
+  ],
+  "properties": {
+    "APP_PORT": {
+      "type": "integer",
+      "default": 8888,
+      "minimum": 1024,
+      "maximum": 65535
+    },
+    "METRICS_PORT": {
+      "type": "integer",
+      "default": 9090,
+      "minimum": 1024,
+      "maximum": 65535
+    },
+    "API_TIMEOUT_SECONDS": {
+      "type": "integer",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 300
+    },
+    "BIND_HOST": {
+      "type": "string",
+      "default": "0.0.0.0"
+    }
+  }
+}

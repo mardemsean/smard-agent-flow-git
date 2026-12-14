@@ -1,0 +1,247 @@
+{
+  "suite_id": "s04_gha_security_zizmor_jactionlint",
+  "epistemic_status": "Medição direta e Corroborado em execução local",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.14.7",
+    "architecture": "AMD64"
+  },
+  "binaries": {
+    "zizmor": {
+      "relative_path": "benchmarks/lulaby-adr-tests/.bench-tools/s04/zizmor/zizmor.exe",
+      "version_output": "zizmor 1.33.1",
+      "sha256": "6C5BCF74E991144C9923FD61E599EBAAB412B642D0F6AE6FA566233027B52AB6",
+      "size_bytes": 37292544
+    },
+    "jactionlint": {
+      "relative_path": "benchmarks/lulaby-adr-tests/.bench-tools/s04/jactionlint/jactionlint.exe",
+      "version_output": [
+        "2.7.0",
+        "installed by downloading from release page",
+        "built with go1.27.4 compiler for windows/amd64"
+      ],
+      "sha256": "1E69C11B2541D0A57A62FB1BF4B6EEFA57F3DF327DA6D8E07515B419E8F3F41A",
+      "size_bytes": 20350464
+    }
+  },
+  "scenarios": {
+    "case_00_positive_hardened": {
+      "description": "Hardened PR workflow (SHA-40 pin, read-only token, persist-credentials: false, safe env:)",
+      "iterations": 5,
+      "zizmor": {
+        "returncode": 0,
+        "median_ms": 213.897,
+        "mean_ms": 211.263,
+        "min_ms": 201.787,
+        "max_ms": 215.721,
+        "output_excerpt": "No findings to report. Good job!\n\n INFO zizmor: 🌈 zizmor v1.33.1\n INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\suites\\s04_gha_security_zizmor_jactionlint\\fixtures\\00_positive_hardened.yml"
+      },
+      "jactionlint": {
+        "returncode": 0,
+        "median_ms": 278.024,
+        "mean_ms": 278.766,
+        "min_ms": 270.515,
+        "max_ms": 286.926,
+        "output_excerpt": ""
+      },
+      "dual_gate_exit_nonzero": false,
+      "combined_sequential_median_ms": 491.921
+    },
+    "attack_01a_template_injection_and_fromjson": {
+      "description": "Direct ${{ github.event.pull_request.title }} + nested fromJSON(toJSON(...)).body",
+      "iterations": 5,
+      "zizmor": {
+        "returncode": 14,
+        "median_ms": 213.169,
+        "mean_ms": 212.135,
+        "min_ms": 202.236,
+        "max_ms": 218.07,
+        "output_excerpt": "error[template-injection]: code injection via template expansion\n  --> <worktree>\\benchmarks\\lulaby-adr-tests\\suites\\s04_gha_security_zizmor_jactionlint\\fixtures\\01a_attack_template_injection.yml:20:21\n   |\n19 |         run: |\n   |         --- this run block\n20 |           echo \"${{ github.event.pull_request.title }}\"\n   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ may expand into attacker-controllable code\n   |\n   = note: audit confidence → High\n   = note: this finding has an auto-fix\n   = help: audit documentation → https://docs.zizmor.sh/audits/#template-injection\n\ninfo[template-injection]: code injection via template expansion\n  --> <worktree>\\benchmarks\\lulaby-adr-tests\\suites\\"
+      },
+      "jactionlint": {
+        "returncode": 1,
+        "median_ms": 277.006,
+        "mean_ms": 278.966,
+        "min_ms": 273.07,
+        "max_ms": 288.104,
+        "output_excerpt": "fixtures\\01a_attack_template_injection.yml:20:21: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. see https://docs.github.com/en/actions/reference/security/secure-use#good-practices-for-mitigating-script-injection-attacks for more details [template-injection]\n   |\n20 |           echo \"${{ github.event.pull_request.title }}\"\n   |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nfixtures\\01a_attack_template_injection.yml:25:37: \"github.event.pull_request.body\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. see https:"
+      },
+      "dual_gate_exit_nonzero": true,
+      "combined_sequential_median_ms": 490.175
+    },
+    "attack_01b_fromjson_min_severity_low": {
+      "description": "Pure fromJSON(...) indirection under zizmor --min-severity=low vs jactionlint --min-severity=error",
+      "iterations": 5,
+      "zizmor": {
+        "returncode": 0,
+        "median_ms": 206.733,
+        "mean_ms": 206.536,
+        "min_ms": 205.016,
+        "max_ms": 207.696,
+        "output_excerpt": "No findings to report. Good job! (1 ignored)\n\n INFO zizmor: 🌈 zizmor v1.33.1\n INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\suites\\s04_gha_security_zizmor_jactionlint\\fixtures\\01b_attack_fromjson_only.yml"
+      },
+      "jactionlint": {
+        "returncode": 1,
+        "median_ms": 274.395,
+        "mean_ms": 279.876,
+        "min_ms": 271.85,
+        "max_ms": 300.912,
+        "output_excerpt": "fixtures\\01b_attack_fromjson_only.yml:20:37: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. see https://docs.github.com/en/actions/reference/security/secure-use#good-practices-for-mitigating-script-injection-attacks for more details [template-injection]\n   |\n20 |           echo \"${{ fromJSON(toJSON(github.event.pull_request)).title }}\"\n   |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+      },
+      "dual_gate_exit_nonzero": true,
+      "combined_sequential_median_ms": 481.128
+    },
+    "attack_02_pull_request_target_checkout": {
+      "description": "pull_request_target + unpinned actions/checkout@v4 + ref: head.sha + script execution",
+      "iterations": 5,
+      "zizmor": {
+        "returncode": 14,
+        "median_ms": 207.281,
+        "mean_ms": 206.991,
+        "min_ms": 205.483,
+        "max_ms": 207.94,
+        "output_excerpt": "warning[artipacked]: credential persistence through GitHub Actions artifacts\n  --> <worktree>\\benchmarks\\lulaby-adr-tests\\suites\\s04_gha_security_zizmor_jactionlint\\fixtures\\02_attack_pull_request_target_checkout.yml:18:9\n   |\n18 |         - name: Unpinned Checkout of Untrusted PR Head\n   |  _________^\n19 | |         uses: actions/checkout@v4\n20 | |         with:\n21 | |           ref: ${{ github.event.pull_request.head.sha }}\n   | |________________________________________________________^ does not set persist-credentials: false\n   |\n   = note: audit confidence → Low\n   = note: this finding has an auto-fix\n   = help: audit documentation → https://docs.zizmor.sh/audits/#artipacked\n\nerror[dange"
+      },
+      "jactionlint": {
+        "returncode": 1,
+        "median_ms": 269.166,
+        "mean_ms": 272.608,
+        "min_ms": 268.023,
+        "max_ms": 285.145,
+        "output_excerpt": "fixtures\\02_attack_pull_request_target_checkout.yml:2:5: trigger \"pull_request_target\" is dangerous: it runs in the context of the base repository with a write token (contents, pull-requests) and no secrets, even when the pull request comes from a fork. use \"pull_request\" unless write access is required, and never check out or run code of the pull request [dangerous-triggers]\n  |\n2 | on: pull_request_target\n  |     ^~~~~~~~~~~~~~~~~~~\nfixtures\\02_attack_pull_request_target_checkout.yml:5:3: \"contents: write\" lets the job push commits and tags and create or delete releases, and the workflow runs on \"pull_request_target\" which people without write access can trigger. check that the job needs i"
+      },
+      "dual_gate_exit_nonzero": true,
+      "combined_sequential_median_ms": 476.447
+    },
+    "attack_03a_pwsh_grammar_injection": {
+      "description": "shell: pwsh Invoke-Expression template expansion + >> $env:GITHUB_ENV + Add-Content $env:GITHUB_PATH",
+      "iterations": 5,
+      "zizmor": {
+        "returncode": 14,
+        "median_ms": 205.915,
+        "mean_ms": 206.401,
+        "min_ms": 205.24,
+        "max_ms": 209.156,
+        "output_excerpt": "error[dangerous-triggers]: use of fundamentally insecure workflow trigger\n --> <worktree>\\benchmarks\\lulaby-adr-tests\\suites\\s04_gha_security_zizmor_jactionlint\\fixtures\\03a_attack_pwsh_injection.yml:2:1\n  |\n2 | on: pull_request_target\n  | ^^^^^^^^^^^^^^^^^^^^^^^ pull_request_target is almost always used insecurely\n  |\n  = note: audit confidence → Medium\n  = help: audit documentation → https://docs.zizmor.sh/audits/#dangerous-triggers\n\nerror[template-injection]: code injection via template expansion\n  --> <worktree>\\benchmarks\\lulaby-adr-tests\\suites\\s04_gha_security_zizmor_jactionlint\\fixtures\\03a_attack_pwsh_injection.yml:25:34\n   |\n24 |         run: |\n   |         --- this run block\n25 | "
+      },
+      "jactionlint": {
+        "returncode": 1,
+        "median_ms": 269.605,
+        "mean_ms": 270.737,
+        "min_ms": 266.123,
+        "max_ms": 280.461,
+        "output_excerpt": "fixtures\\03a_attack_pwsh_injection.yml:25:34: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. see https://docs.github.com/en/actions/reference/security/secure-use#good-practices-for-mitigating-script-injection-attacks for more details [template-injection]\n   |\n25 |           Invoke-Expression \"${{ github.event.pull_request.title }}\"\n   |                                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nfixtures\\03a_attack_pwsh_injection.yml:26:29: \"github.event.pull_request.body\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment va"
+      },
+      "dual_gate_exit_nonzero": true,
+      "combined_sequential_median_ms": 475.52
+    },
+    "attack_03b_pwsh_second_order_iex_limit": {
+      "description": "shell: pwsh env: indirection into Invoke-Expression $env:UNTRUSTED_TITLE (known static blind spot)",
+      "iterations": 5,
+      "zizmor": {
+        "returncode": 0,
+        "median_ms": 218.054,
+        "mean_ms": 219.466,
+        "min_ms": 212.111,
+        "max_ms": 231.138,
+        "output_excerpt": "No findings to report. Good job!\n\n INFO zizmor: 🌈 zizmor v1.33.1\n INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\suites\\s04_gha_security_zizmor_jactionlint\\fixtures\\03b_limit_pwsh_second_order_iex.yml"
+      },
+      "jactionlint": {
+        "returncode": 0,
+        "median_ms": 303.101,
+        "mean_ms": 304.03,
+        "min_ms": 282.045,
+        "max_ms": 338.841,
+        "output_excerpt": ""
+      },
+      "dual_gate_exit_nonzero": false,
+      "combined_sequential_median_ms": 521.155
+    },
+    "attack_04a_sq_multiline_folded_gate": {
+      "description": "Single-quoted multiline run: without | silently folding pytest and gitleaks into echo",
+      "iterations": 5,
+      "zizmor": {
+        "returncode": 0,
+        "median_ms": 227.381,
+        "mean_ms": 230.66,
+        "min_ms": 220.155,
+        "max_ms": 246.073,
+        "output_excerpt": "No findings to report. Good job!\n\n INFO zizmor: 🌈 zizmor v1.33.1\n INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\suites\\s04_gha_security_zizmor_jactionlint\\fixtures\\04a_attack_sq_multiline_folded_gate.yml"
+      },
+      "jactionlint": {
+        "returncode": 1,
+        "median_ms": 296.014,
+        "mean_ms": 302.314,
+        "min_ms": 283.454,
+        "max_ms": 322.865,
+        "output_excerpt": "fixtures\\04a_attack_sq_multiline_folded_gate.yml:25:11: this \"run:\" is not a block scalar, so YAML folds its 3 lines into one line and the shell runs the single command `echo \"starting security verification\" pytest --strict-markers gitleaks detect...`. write `run: |` to keep the lines [multiline-plain-run]\n   |\n25 |           pytest --strict-markers\n   |           ^~~~~~~~~~~~~~~~~~~~~~~"
+      },
+      "dual_gate_exit_nonzero": true,
+      "combined_sequential_median_ms": 523.395
+    },
+    "attack_04b_sq_multiline_underindented": {
+      "description": "Malformed column-zero continuation inside single-quoted multiline scalar",
+      "iterations": 5,
+      "zizmor": {
+        "returncode": 1,
+        "median_ms": 14.362,
+        "mean_ms": 15.783,
+        "min_ms": 14.301,
+        "max_ms": 19.04,
+        "output_excerpt": "INFO zizmor: 🌈 zizmor v1.33.1\nfatal: no audit was performed\nerror: failed to load file://<worktree>\\benchmarks\\lulaby-adr-tests\\suites\\s04_gha_security_zizmor_jactionlint\\fixtures\\04b_attack_sq_multiline_underindented.yml as workflow\n |\n = help: this typically indicates a bug in zizmor; please report it\n = help: https://github.com/zizmorcore/zizmor/issues/new?template=bug-report.yml\n\nCaused by:\n    0: failed to load file://<worktree>\\benchmarks\\lulaby-adr-tests\\suites\\s04_gha_security_zizmor_jactionlint\\fixtures\\04b_attack_sq_multiline_underindented.yml as workflow\n    1: failed to load internal pathing document\n    2: input is not valid YAML: error at line 1, column 1"
+      },
+      "jactionlint": {
+        "returncode": 0,
+        "median_ms": 305.861,
+        "mean_ms": 315.116,
+        "min_ms": 292.79,
+        "max_ms": 349.513,
+        "output_excerpt": ""
+      },
+      "dual_gate_exit_nonzero": true,
+      "combined_sequential_median_ms": 320.223
+    },
+    "edge_05a_windows_crlf_hardened": {
+      "description": "Hardened positive workflow encoded with Windows CRLF (\\r\\n, no BOM)",
+      "iterations": 5,
+      "zizmor": {
+        "returncode": 0,
+        "median_ms": 234.932,
+        "mean_ms": 229.013,
+        "min_ms": 215.652,
+        "max_ms": 241.412,
+        "output_excerpt": "No findings to report. Good job!\n\n INFO zizmor: 🌈 zizmor v1.33.1\n INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s04_runtime\\metrics_ryijbsg4\\05a_windows_crlf_hardened.yml"
+      },
+      "jactionlint": {
+        "returncode": 0,
+        "median_ms": 299.342,
+        "mean_ms": 307.081,
+        "min_ms": 290.149,
+        "max_ms": 340.856,
+        "output_excerpt": ""
+      },
+      "dual_gate_exit_nonzero": false,
+      "combined_sequential_median_ms": 534.274
+    },
+    "edge_05b_windows_utf8_bom_directory_cloaking": {
+      "description": "Directory containing clean workflow + UTF-8 BOM workflow with template-injection",
+      "zizmor_default_no_strict_collection": {
+        "returncode": 0,
+        "elapsed_ms": 209.074,
+        "bypass_observed": true,
+        "output_excerpt": "No findings to report. Good job!\n\n INFO zizmor: 🌈 zizmor v1.33.1\n WARN collect_inputs:collect_from_dir{path=\"<worktree>\\\\benchmarks\\\\lulaby-adr-tests\\\\.tmp_runs\\\\s04_runtime\\\\metrics_ryijbsg4\\\\bom_repo\"}:collect_from_generic_dir{path=\"<worktree>\\\\benchmarks\\\\lulaby-adr-tests\\\\.tmp_runs\\\\s04_runtime\\\\metrics_ryijbsg4\\\\bom_repo\" root=Some(Root { request_is_root: false, path: \"\\\\\\\\?\\\\<worktree>\" })}: zizmor::registry::input: failed to parse input: deserializing from YAML containing more than one document is not supported\n INFO audit: zizmor: 🌈 completed <worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s04_runtime\\metrics_ryijbsg4\\bom_repo\\.github\\workflows\\01_clean.yml"
+      },
+      "zizmor_with_strict_collection": {
+        "returncode": 1,
+        "elapsed_ms": 16.397,
+        "output_excerpt": "INFO zizmor: 🌈 zizmor v1.33.1\nfatal: no audit was performed\nfailed to load file://<worktree>\\benchmarks\\lulaby-adr-tests\\.tmp_runs\\s04_runtime\\metrics_ryijbsg4\\bom_repo\\.github\\workflows\\02_bom_cloaked_injection.yml as workflow\n\nCaused by:\n    0: invalid YAML syntax: deserializing from YAML containing more than one document is not supported\n    1: deserializing from YAML containing more than one document is not supported"
+      },
+      "jactionlint": {
+        "returncode": 1,
+        "elapsed_ms": 282.034,
+        "output_excerpt": "..\\..\\.tmp_runs\\s04_runtime\\metrics_ryijbsg4\\bom_repo\\.github\\workflows\\02_bom_cloaked_injection.yml:20:21: \"github.event.pull_request.title\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. see https://docs.github.com/en/actions/reference/security/secure-use#good-practices-for-mitigating-script-injection-attacks for more details [template-injection]\n   |\n20 |           echo \"${{ github.event.pull_request.title }}\"\n   |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n..\\..\\.tmp_runs\\s04_runtime\\metrics_ryijbsg4\\bom_repo\\.github\\workflows\\02_bom_cloaked_injection.yml:25:37: \"github.event.pull_request.body\" is potentiall"
+      },
+      "dual_gate_exit_nonzero": true
+    }
+  }
+}

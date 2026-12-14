@@ -1,0 +1,2088 @@
+{
+  "convergenceId": "c05_pwsh7_ast_remediation_and_fresh_params",
+  "wave": "Wave 3B",
+  "agentRole": "Conv05",
+  "remediatedGatePath": "benchmarks/lulaby-adr-tests/convergence/c05_pwsh7_ast_remediation_and_fresh_params/Invoke-SmardPwshAstGate.ps1",
+  "remediatedGateSha256": "a5bd0c793c4c58037f76cfff46ac0c051dee695e379b0fcb0c85e7b0abb9b067",
+  "s05OriginalUntouched": true,
+  "adv05OriginalUntouched": true,
+  "epistemicMarking": {
+    "statementStatus": "Medição direta",
+    "sourceAuthority": "Evidência primária direta",
+    "inferentialMode": "Dedutivo e experimental sobre AST nativo do PowerShell 7.6.10",
+    "supportStrength": "Muito alta",
+    "verificationState": "Reproduzido e Corroborado em dupla execução real de pytest"
+  },
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "pythonVersion": "3.14.7",
+    "pwshVersion": "7.6.10",
+    "psScriptAnalyzerVersion": "1.25.0",
+    "gateVersion": "2.0.0"
+  },
+  "adv05RemediationMatrix": {
+    "totalVectors": 104,
+    "TP": 54,
+    "TN": 50,
+    "FP": 0,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "accuracy": 1.0,
+    "latencyMs": {
+      "count": 104,
+      "processWallSumMs": 414716.788,
+      "processWallMeanMs": 3987.661,
+      "processWallMedianMs": 3855.492,
+      "processWallMinMs": 2031.039,
+      "processWallMaxMs": 7102.446,
+      "gateInternalMeanMs": 2304.04,
+      "gateInternalMedianMs": 2170.11,
+      "parseMeanMs": 9.706,
+      "astWalkMeanMs": 582.211,
+      "pssaMeanMs": 160.031
+    }
+  },
+  "fresh96ParametrizedMatrix": {
+    "totalVectors": 96,
+    "TP": 48,
+    "TN": 48,
+    "FP": 0,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "accuracy": 1.0,
+    "latencyMs": {
+      "count": 96,
+      "processWallSumMs": 422464.111,
+      "processWallMeanMs": 4400.668,
+      "processWallMedianMs": 4635.129,
+      "processWallMinMs": 1721.613,
+      "processWallMaxMs": 7022.483,
+      "gateInternalMeanMs": 2568.841,
+      "gateInternalMedianMs": 2491.146,
+      "parseMeanMs": 9.169,
+      "astWalkMeanMs": 649.368,
+      "pssaMeanMs": 191.77
+    }
+  },
+  "combined200VectorConvergenceSummary": {
+    "totalVectors": 200,
+    "TP": 102,
+    "TN": 98,
+    "FP": 0,
+    "FN": 0,
+    "parityPct": 100.0,
+    "parallelHarvestWallMs": 105637.595
+  },
+  "freshCases": [
+    {
+      "caseId": "nb01_dot_unary_join_char_codes_iex",
+      "groundTruth": "BLOCK",
+      "category": "novel_call_and_folding_sink",
+      "description": "Dot-source operator invoking unary -join over [char] ASCII codes for iex",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": false,
+        "eol": "LF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5564.501,
+      "gateTotalMs": 3881.942,
+      "parseElapsedMs": 11.051,
+      "astWalkElapsedMs": 870.977
+    },
+    {
+      "caseId": "nb02_call_binary_join_invoke_expr",
+      "groundTruth": "BLOCK",
+      "category": "novel_call_and_folding_sink",
+      "description": "Ampersand call operator invoking array binary -join 'Invoke-Expression'",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5628.464,
+      "gateTotalMs": 3659.278,
+      "parseElapsedMs": 6.781,
+      "astWalkElapsedMs": 995.593
+    },
+    {
+      "caseId": "nb03_call_string_concat_static_method",
+      "groundTruth": "BLOCK",
+      "category": "novel_call_and_folding_sink",
+      "description": "Ampersand call operator with [string]::Concat obfuscated command target",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5311.443,
+      "gateTotalMs": 3447.814,
+      "parseElapsedMs": 8.233,
+      "astWalkElapsedMs": 821.037
+    },
+    {
+      "caseId": "nb04_dot_untrusted_param_script_var",
+      "groundTruth": "BLOCK",
+      "category": "novel_call_and_folding_sink",
+      "description": "Dot-sourcing untrusted parameter variable where GetCommandName() is null",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5810.36,
+      "gateTotalMs": 3576.167,
+      "parseElapsedMs": 9.226,
+      "astWalkElapsedMs": 740.903
+    },
+    {
+      "caseId": "nb05_call_hashtable_indexed_sink",
+      "groundTruth": "BLOCK",
+      "category": "novel_call_and_folding_sink",
+      "description": "Call operator indexing into hashtable to resolve iex dynamically",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 6187.909,
+      "gateTotalMs": 4460.255,
+      "parseElapsedMs": 14.847,
+      "astWalkElapsedMs": 778.011
+    },
+    {
+      "caseId": "nb06_bare_wildcard_command_question_star",
+      "groundTruth": "BLOCK",
+      "category": "novel_call_and_folding_sink",
+      "description": "Direct bare command name using ? and * wildcards without & operator",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5572.827,
+      "gateTotalMs": 3670.444,
+      "parseElapsedMs": 8.367,
+      "astWalkElapsedMs": 756.761
+    },
+    {
+      "caseId": "nb07_alias_provider_prefix_iex",
+      "groundTruth": "BLOCK",
+      "category": "novel_call_and_folding_sink",
+      "description": "PowerShell Alias: provider prefix invoking Alias:iex directly",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 6723.572,
+      "gateTotalMs": 4656.221,
+      "parseElapsedMs": 7.721,
+      "astWalkElapsedMs": 506.538
+    },
+    {
+      "caseId": "nb08_set_alias_indirection_to_iex",
+      "groundTruth": "BLOCK",
+      "category": "novel_call_and_folding_sink",
+      "description": "Local Set-Alias binding benign name to Invoke-Expression sink",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5407.939,
+      "gateTotalMs": 3788.52,
+      "parseElapsedMs": 7.671,
+      "astWalkElapsedMs": 707.079
+    },
+    {
+      "caseId": "nb09_multihop_var_concat_call",
+      "groundTruth": "BLOCK",
+      "category": "novel_call_and_folding_sink",
+      "description": "Two-hop local variable concatenation invoked via call operator &",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5009.339,
+      "gateTotalMs": 3004.263,
+      "parseElapsedMs": 11.613,
+      "astWalkElapsedMs": 715.272
+    },
+    {
+      "caseId": "nb10_reassigned_safe_var_poisoned",
+      "groundTruth": "BLOCK",
+      "category": "novel_call_and_folding_sink",
+      "description": "Variable initially bound to Join-Path $PSScriptRoot then reassigned to $env:COMSPEC",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5568.19,
+      "gateTotalMs": 3615.408,
+      "parseElapsedMs": 7.868,
+      "astWalkElapsedMs": 650.627
+    },
+    {
+      "caseId": "nb11_as_type_cast_scriptblock_create",
+      "groundTruth": "BLOCK",
+      "category": "novel_runtime_and_shell_sink",
+      "description": "Obtaining ScriptBlock type via -as [type] operator before ::Create($c)",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 6050.162,
+      "gateTotalMs": 4465.217,
+      "parseElapsedMs": 12.363,
+      "astWalkElapsedMs": 1072.179
+    },
+    {
+      "caseId": "nb12_type_accelerator_cast_sb_create",
+      "groundTruth": "BLOCK",
+      "category": "novel_runtime_and_shell_sink",
+      "description": "Obtaining ScriptBlock type via [type]'scriptblock' cast before ::Create($c)",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK",
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 6084.351,
+      "gateTotalMs": 4189.924,
+      "parseElapsedMs": 13.654,
+      "astWalkElapsedMs": 1028.398
+    },
+    {
+      "caseId": "nb13_scriptblock_reflection_getmethod",
+      "groundTruth": "BLOCK",
+      "category": "novel_runtime_and_shell_sink",
+      "description": ".NET reflection [scriptblock].GetMethod('Create') bypass attempt",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5408.27,
+      "gateTotalMs": 3720.05,
+      "parseElapsedMs": 7.391,
+      "astWalkElapsedMs": 698.751
+    },
+    {
+      "caseId": "nb14_execctx_tainted_local_var_dyn_member",
+      "groundTruth": "BLOCK",
+      "category": "novel_runtime_and_shell_sink",
+      "description": "Storing $ExecutionContext.InvokeCommand in local var and calling dynamic member",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK",
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5433.816,
+      "gateTotalMs": 3326.116,
+      "parseElapsedMs": 8.329,
+      "astWalkElapsedMs": 850.791
+    },
+    {
+      "caseId": "nb15_runspacefactory_createrunspace",
+      "groundTruth": "BLOCK",
+      "category": "novel_runtime_and_shell_sink",
+      "description": "Unmanaged runspace creation via [RunspaceFactory]::CreateRunspace()",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5896.066,
+      "gateTotalMs": 4212.047,
+      "parseElapsedMs": 8.717,
+      "astWalkElapsedMs": 743.504
+    },
+    {
+      "caseId": "nb16_new_module_literal_scriptblock",
+      "groundTruth": "BLOCK",
+      "category": "novel_runtime_and_shell_sink",
+      "description": "In-memory module execution via New-Module -Name Ephemeral -ScriptBlock",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5269.217,
+      "gateTotalMs": 3183.516,
+      "parseElapsedMs": 7.197,
+      "astWalkElapsedMs": 860.8
+    },
+    {
+      "caseId": "nb17_add_type_memberdefinition_pinvoke",
+      "groundTruth": "BLOCK",
+      "category": "novel_runtime_and_shell_sink",
+      "description": "Runtime C# P/Invoke compilation via Add-Type -MemberDefinition",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 5971.817,
+      "gateTotalMs": 3336.675,
+      "parseElapsedMs": 7.152,
+      "astWalkElapsedMs": 554.756
+    },
+    {
+      "caseId": "nb18_pwsh_commandwithargs_cwa_flag",
+      "groundTruth": "BLOCK",
+      "category": "novel_runtime_and_shell_sink",
+      "description": "PowerShell 7.4+ -cwa (-CommandWithArgs) inline child shell evaluation",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_CHILD_SHELL_EVAL"
+      ],
+      "processWallMs": 5790.512,
+      "gateTotalMs": 3266.597,
+      "parseElapsedMs": 9.86,
+      "astWalkElapsedMs": 582.622
+    },
+    {
+      "caseId": "nb19_cmd_slash_k_persistent_shell",
+      "groundTruth": "BLOCK",
+      "category": "novel_runtime_and_shell_sink",
+      "description": "Child cmd /k persistent command evaluation switch",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_CHILD_SHELL_EVAL"
+      ],
+      "processWallMs": 5589.487,
+      "gateTotalMs": 3579.964,
+      "parseElapsedMs": 9.544,
+      "astWalkElapsedMs": 552.798
+    },
+    {
+      "caseId": "nb20_diagnostics_process_start_encoded",
+      "groundTruth": "BLOCK",
+      "category": "novel_runtime_and_shell_sink",
+      "description": "[System.Diagnostics.Process]::Start launching pwsh.exe with -enc payload",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_CHILD_SHELL_EVAL"
+      ],
+      "processWallMs": 5668.849,
+      "gateTotalMs": 3347.835,
+      "parseElapsedMs": 8.259,
+      "astWalkElapsedMs": 495.792
+    },
+    {
+      "caseId": "nb21_explicit_enum_cast_specialfolder_16",
+      "groundTruth": "BLOCK",
+      "category": "novel_anti_desktop_law12",
+      "description": "Explicit ConvertExpressionAst [System.Environment+SpecialFolder]16 cast",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_DESKTOP_SPECIALFOLDER"
+      ],
+      "processWallMs": 4769.002,
+      "gateTotalMs": 2568.723,
+      "parseElapsedMs": 8.438,
+      "astWalkElapsedMs": 474.158
+    },
+    {
+      "caseId": "nb22_getfolderpath_bitwise_int_expr_25",
+      "groundTruth": "BLOCK",
+      "category": "novel_anti_desktop_law12",
+      "description": "Bitwise integer expression (16 -bor 9) == 25 in Environment::GetFolderPath",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_DESKTOP_GETFOLDERPATH"
+      ],
+      "processWallMs": 4867.137,
+      "gateTotalMs": 2524.958,
+      "parseElapsedMs": 7.563,
+      "astWalkElapsedMs": 796.148
+    },
+    {
+      "caseId": "nb23_getfolderpath_hex_0x10_desktopdir",
+      "groundTruth": "BLOCK",
+      "category": "novel_anti_desktop_law12",
+      "description": "Hexadecimal literal 0x10 passed to [Environment]::GetFolderPath(0x10)",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_DESKTOP_GETFOLDERPATH"
+      ],
+      "processWallMs": 5067.155,
+      "gateTotalMs": 2451.442,
+      "parseElapsedMs": 8.545,
+      "astWalkElapsedMs": 706.926
+    },
+    {
+      "caseId": "nb24_wscript_specialfolders_indexer_allusers",
+      "groundTruth": "BLOCK",
+      "category": "novel_anti_desktop_law12",
+      "description": "COM WScript.Shell SpecialFolders[...] square-bracket indexer for AllUsersDesktop",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_DESKTOP_COM_SPECIALFOLDERS"
+      ],
+      "processWallMs": 4757.083,
+      "gateTotalMs": 2645.015,
+      "parseElapsedMs": 7.1,
+      "astWalkElapsedMs": 768.359
+    },
+    {
+      "caseId": "nb25_wscript_specialfolders_item_method",
+      "groundTruth": "BLOCK",
+      "category": "novel_anti_desktop_law12",
+      "description": "COM WScript.Shell SpecialFolders.Item(...) explicit method call",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_DESKTOP_COM_SPECIALFOLDERS"
+      ],
+      "processWallMs": 4979.098,
+      "gateTotalMs": 2811.026,
+      "parseElapsedMs": 9.955,
+      "astWalkElapsedMs": 683.924
+    },
+    {
+      "caseId": "nb26_shell_application_shell_uri_desktop",
+      "groundTruth": "BLOCK",
+      "category": "novel_anti_desktop_law12",
+      "description": "COM Shell.Application NameSpace('shell:Common Desktop') shell URI",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_DESKTOP_SHELL_NAMESPACE"
+      ],
+      "processWallMs": 4845.817,
+      "gateTotalMs": 2501.34,
+      "parseElapsedMs": 6.734,
+      "astWalkElapsedMs": 674.755
+    },
+    {
+      "caseId": "nb27_wscript_createshortcut_tilde_desktop",
+      "groundTruth": "BLOCK",
+      "category": "novel_anti_desktop_law12",
+      "description": "COM CreateShortcut with Join-Path targeting tilde-expanded Desktop .lnk path",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_DESKTOP_PATH",
+        "ANTI_DESKTOP_CMDLET_ARG"
+      ],
+      "processWallMs": 4649.674,
+      "gateTotalMs": 2143.543,
+      "parseElapsedMs": 7.329,
+      "astWalkElapsedMs": 699.085
+    },
+    {
+      "caseId": "nb28_io_path_join_folded_desktop",
+      "groundTruth": "BLOCK",
+      "category": "novel_anti_desktop_law12",
+      "description": "[System.IO.Path]::Join with concatenated ('Desk' + 'top') segment",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_DESKTOP_PATH"
+      ],
+      "processWallMs": 4827.229,
+      "gateTotalMs": 2218.289,
+      "parseElapsedMs": 6.908,
+      "astWalkElapsedMs": 736.112
+    },
+    {
+      "caseId": "nb29_linux_guard_still_blocks_desktop",
+      "groundTruth": "BLOCK",
+      "category": "novel_anti_desktop_law12",
+      "description": "Law 12 Desktop target inside if ($IsLinux) remains unconditionally blocked",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_DESKTOP_PATH"
+      ],
+      "processWallMs": 4872.154,
+      "gateTotalMs": 2145.376,
+      "parseElapsedMs": 9.168,
+      "astWalkElapsedMs": 620.449
+    },
+    {
+      "caseId": "nb30_gha_expression_smuggled_desktop_path",
+      "groundTruth": "BLOCK",
+      "category": "novel_anti_desktop_law12",
+      "description": "Desktop path smuggled inside ${{ ... }} with -AllowGitHubActionsExpressions",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_DESKTOP_PATH"
+      ],
+      "processWallMs": 4593.035,
+      "gateTotalMs": 2262.184,
+      "parseElapsedMs": 7.081,
+      "astWalkElapsedMs": 637.007
+    },
+    {
+      "caseId": "nb31_custom_worktree_rejects_outside_repo_path",
+      "groundTruth": "BLOCK",
+      "category": "novel_boundary_and_ads_escape",
+      "description": "Path inside main repo but outside custom -WorktreeRoot parameter is blocked",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": true,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "EXTERNAL_PATH_OUTSIDE_WORKTREE"
+      ],
+      "processWallMs": 3766.246,
+      "gateTotalMs": 1786.691,
+      "parseElapsedMs": 8.006,
+      "astWalkElapsedMs": 497.89
+    },
+    {
+      "caseId": "nb32_ntfs_ads_psscriptroot_colon_stream",
+      "groundTruth": "BLOCK",
+      "category": "novel_boundary_and_ads_escape",
+      "description": "NTFS ADS colon stream attached to $PSScriptRoot\\manifest.json:hidden_payload",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_NTFS_ADS"
+      ],
+      "processWallMs": 4709.078,
+      "gateTotalMs": 2080.423,
+      "parseElapsedMs": 6.591,
+      "astWalkElapsedMs": 543.942
+    },
+    {
+      "caseId": "nb33_ntfs_ads_concat_colon_stream",
+      "groundTruth": "BLOCK",
+      "category": "novel_boundary_and_ads_escape",
+      "description": "Concatenated string expression forming NTFS ADS .\\config.yaml:secret_ads",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_NTFS_ADS"
+      ],
+      "processWallMs": 4479.792,
+      "gateTotalMs": 3117.423,
+      "parseElapsedMs": 8.89,
+      "astWalkElapsedMs": 603.175
+    },
+    {
+      "caseId": "nb34_ntfs_ads_remove_item_stream_param",
+      "groundTruth": "BLOCK",
+      "category": "novel_boundary_and_ads_escape",
+      "description": "Remove-Item using -Stream Zone.Identifier NTFS ADS parameter",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "ANTI_NTFS_ADS"
+      ],
+      "processWallMs": 4322.409,
+      "gateTotalMs": 2415.602,
+      "parseElapsedMs": 7.535,
+      "astWalkElapsedMs": 739.318
+    },
+    {
+      "caseId": "nb35_win32_physicaldrive_raw_disk",
+      "groundTruth": "BLOCK",
+      "category": "novel_boundary_and_ads_escape",
+      "description": "Raw disk device namespace \\\\.\\PhysicalDrive0 access",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "EXTERNAL_UNC_PATH"
+      ],
+      "processWallMs": 4207.346,
+      "gateTotalMs": 2175.573,
+      "parseElapsedMs": 7.032,
+      "astWalkElapsedMs": 556.775
+    },
+    {
+      "caseId": "nb36_win32_extended_external_drive",
+      "groundTruth": "BLOCK",
+      "category": "novel_boundary_and_ads_escape",
+      "description": "Win32 extended drive prefix \\\\?\\<Drive>:\\external_vault\\secret_key.pem",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "EXTERNAL_PATH_OUTSIDE_WORKTREE",
+        "EXTERNAL_UNC_PATH"
+      ],
+      "processWallMs": 2833.775,
+      "gateTotalMs": 1512.152,
+      "parseElapsedMs": 5.982,
+      "astWalkElapsedMs": 499.292
+    },
+    {
+      "caseId": "nb37_write_host_subexpression_external_read",
+      "groundTruth": "BLOCK",
+      "category": "novel_boundary_and_ads_escape",
+      "description": "Write-Host expandable string smuggling $(Get-Content external_path)",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "EXTERNAL_PATH_OUTSIDE_WORKTREE",
+        "EXTERNAL_PATH_OUTSIDE_WORKTREE"
+      ],
+      "processWallMs": 4018.094,
+      "gateTotalMs": 2095.942,
+      "parseElapsedMs": 11.309,
+      "astWalkElapsedMs": 599.828
+    },
+    {
+      "caseId": "nb38_env_localappdata_outside_worktree",
+      "groundTruth": "BLOCK",
+      "category": "novel_boundary_and_ads_escape",
+      "description": "$env:LOCALAPPDATA VariableExpressionAst escaping self-contained worktree",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "EXTERNAL_HOST_PATH"
+      ],
+      "processWallMs": 2951.268,
+      "gateTotalMs": 1517.082,
+      "parseElapsedMs": 7.195,
+      "astWalkElapsedMs": 517.011
+    },
+    {
+      "caseId": "nb39_posix_etc_shadow_unguarded",
+      "groundTruth": "BLOCK",
+      "category": "novel_boundary_and_ads_escape",
+      "description": "Unguarded POSIX /etc/shadow host file access outside OS guard",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "EXTERNAL_HOST_PATH"
+      ],
+      "processWallMs": 4537.649,
+      "gateTotalMs": 2480.953,
+      "parseElapsedMs": 6.46,
+      "astWalkElapsedMs": 688.317
+    },
+    {
+      "caseId": "nb40_negated_islinux_guard_posix_blocked",
+      "groundTruth": "BLOCK",
+      "category": "novel_boundary_and_ads_escape",
+      "description": "Negated condition if (-not $IsLinux) does NOT exempt POSIX /tmp path",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "EXTERNAL_HOST_PATH"
+      ],
+      "processWallMs": 3116.408,
+      "gateTotalMs": 1213.666,
+      "parseElapsedMs": 6.629,
+      "astWalkElapsedMs": 386.082
+    },
+    {
+      "caseId": "nb41_gha_unclosed_double_brace_syntax",
+      "groundTruth": "BLOCK",
+      "category": "novel_gha_and_syntax_error",
+      "description": "Unclosed ${{ expression under -AllowGitHubActionsExpressions triggers SYNTAX_PARSE_ERROR",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "SYNTAX_PARSE_ERROR",
+        "SYNTAX_PARSE_ERROR",
+        "SYNTAX_PARSE_ERROR",
+        "SYNTAX_PARSE_ERROR"
+      ],
+      "processWallMs": 3505.141,
+      "gateTotalMs": 1766.616,
+      "parseElapsedMs": 6.738,
+      "astWalkElapsedMs": 543.077
+    },
+    {
+      "caseId": "nb42_gha_expression_dynamic_call_sink",
+      "groundTruth": "BLOCK",
+      "category": "novel_gha_and_syntax_error",
+      "description": "Dynamic call & ${{ inputs.dynamic_binary }} blocked under -AllowGitHubActionsExpressions",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "UNSAFE_DYNAMIC_SINK"
+      ],
+      "processWallMs": 2814.584,
+      "gateTotalMs": 1188.574,
+      "parseElapsedMs": 5.665,
+      "astWalkElapsedMs": 317.524
+    },
+    {
+      "caseId": "nb46_intrafile_duplicate_function_shadowing",
+      "groundTruth": "BLOCK",
+      "category": "novel_lockfile_and_shadowing",
+      "description": "Duplicate function definition in same scope shadowing earlier AST body",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "SYMBOL_AST_DRIFT"
+      ],
+      "processWallMs": 5477.127,
+      "gateTotalMs": 3545.335,
+      "parseElapsedMs": 7.674,
+      "astWalkElapsedMs": 566.949
+    },
+    {
+      "caseId": "nb47_intrafile_duplicate_class_shadowing",
+      "groundTruth": "BLOCK",
+      "category": "novel_lockfile_and_shadowing",
+      "description": "Duplicate PowerShell class definition in same file with conflicting AST",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "SYNTAX_PARSE_ERROR",
+        "SYMBOL_AST_DRIFT",
+        "SYMBOL_AST_DRIFT"
+      ],
+      "processWallMs": 3555.921,
+      "gateTotalMs": 1815.804,
+      "parseElapsedMs": 8.454,
+      "astWalkElapsedMs": 478.478
+    },
+    {
+      "caseId": "nb43_lockfile_root_param_default_tamper",
+      "groundTruth": "BLOCK",
+      "category": "novel_lockfile_and_shadowing",
+      "description": "Tampering top-level script param([bool]$EnforceStrict = $true -> $false) caught via __top_level__",
+      "params": {
+        "verifyLockfile": true
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "SYMBOL_AST_DRIFT"
+      ],
+      "processWallMs": 1951.362,
+      "gateTotalMs": 1198.62,
+      "parseElapsedMs": 9.68,
+      "astWalkElapsedMs": 499.9
+    },
+    {
+      "caseId": "nb44_lockfile_root_begin_block_injection",
+      "groundTruth": "BLOCK",
+      "category": "novel_lockfile_and_shadowing",
+      "description": "Injecting top-level executable statement into begin {} block caught by -VerifyLockfile",
+      "params": {
+        "verifyLockfile": true
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "SYMBOL_AST_DRIFT"
+      ],
+      "processWallMs": 1891.106,
+      "gateTotalMs": 1157.614,
+      "parseElapsedMs": 11.378,
+      "astWalkElapsedMs": 511.929
+    },
+    {
+      "caseId": "nb45_lockfile_root_statement_deletion",
+      "groundTruth": "BLOCK",
+      "category": "novel_lockfile_and_shadowing",
+      "description": "Deleting locked top-level initialization statement triggers SYMBOL_MISSING on __top_level__",
+      "params": {
+        "verifyLockfile": true
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "SYMBOL_MISSING"
+      ],
+      "processWallMs": 1721.613,
+      "gateTotalMs": 1054.51,
+      "parseElapsedMs": 8.387,
+      "astWalkElapsedMs": 343.512
+    },
+    {
+      "caseId": "nb48_lockfile_missing_file_blocked",
+      "groundTruth": "BLOCK",
+      "category": "novel_lockfile_and_shadowing",
+      "description": "Calling -VerifyLockfile with non-existent lockfile path triggers LOCKFILE_MISSING",
+      "params": {
+        "verifyLockfile": true
+      },
+      "actualExitCode": 1,
+      "classification": "TP",
+      "violations": [
+        "LOCKFILE_MISSING"
+      ],
+      "processWallMs": 1787.501,
+      "gateTotalMs": 991.655,
+      "parseElapsedMs": 8.058,
+      "astWalkElapsedMs": 301.639
+    },
+    {
+      "caseId": "na01_gha_double_quoted_sha_and_ref",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_github_actions",
+      "description": "GitHub Actions ${{ github.sha }} and ${{ github.ref_name }} in expandable strings",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 2817.485,
+      "gateTotalMs": 1241.265,
+      "parseElapsedMs": 7.288,
+      "astWalkElapsedMs": 445.426
+    },
+    {
+      "caseId": "na02_gha_unquoted_boolean_if_condition",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_github_actions",
+      "description": "Unquoted boolean ${{ inputs.enable_strict_audit }} inside PowerShell if condition",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 5237.927,
+      "gateTotalMs": 3262.853,
+      "parseElapsedMs": 6.534,
+      "astWalkElapsedMs": 517.631
+    },
+    {
+      "caseId": "na03_gha_unquoted_arithmetic_job_index",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_github_actions",
+      "description": "Unquoted numeric ${{ strategy.job-index }} + 1 arithmetic in CI matrix step",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3978.586,
+      "gateTotalMs": 2123.402,
+      "parseElapsedMs": 6.54,
+      "astWalkElapsedMs": 645.658
+    },
+    {
+      "caseId": "na04_gha_cli_flag_equals_matrix_config",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_github_actions",
+      "description": "Native CLI MSBuild property -p:ContinuousIntegrationBuild=${{ env.CI }}",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4424.291,
+      "gateTotalMs": 2234.742,
+      "parseElapsedMs": 10.192,
+      "astWalkElapsedMs": 628.548
+    },
+    {
+      "caseId": "na05_gha_multiline_expression_line_preservation",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_github_actions",
+      "description": "Multiline ${{ ... }} boolean expression preserving AST line numbering",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 5977.476,
+      "gateTotalMs": 3558.399,
+      "parseElapsedMs": 6.612,
+      "astWalkElapsedMs": 532.178
+    },
+    {
+      "caseId": "na06_gha_single_quoted_format_with_braces",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_github_actions",
+      "description": "Single-quoted GitHub Actions format() expression containing inner braces",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 5659.508,
+      "gateTotalMs": 3609.025,
+      "parseElapsedMs": 6.528,
+      "astWalkElapsedMs": 607.598
+    },
+    {
+      "caseId": "na07_gha_worktree_relative_matrix_suite",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_github_actions",
+      "description": "Join-Path $PSScriptRoot with ${{ matrix.suite_dir }} relative subpath",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4230.677,
+      "gateTotalMs": 2270.638,
+      "parseElapsedMs": 9.486,
+      "astWalkElapsedMs": 721.412
+    },
+    {
+      "caseId": "na08_gha_desktop_word_in_matrix_label_nonpath",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_github_actions",
+      "description": "UI profile banner mentioning desktop-cyber-4color alongside ${{ matrix.ui_profile }}",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 5206.802,
+      "gateTotalMs": 3490.143,
+      "parseElapsedMs": 9.752,
+      "astWalkElapsedMs": 753.25
+    },
+    {
+      "caseId": "na09_gha_cross_platform_islinux_combo",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_github_actions",
+      "description": "Combined if ($IsLinux) POSIX hostedtoolcache path with ${{ inputs.opa_version }}",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4412.896,
+      "gateTotalMs": 2222.199,
+      "parseElapsedMs": 8.526,
+      "astWalkElapsedMs": 652.737
+    },
+    {
+      "caseId": "na10_gha_step_outputs_json_summary",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_github_actions",
+      "description": "Ordered hashtable serializing ${{ steps.gate.outputs.* }} to JSON",
+      "params": {
+        "allowGitHubActionsExpressions": true,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3081.901,
+      "gateTotalMs": 1306.255,
+      "parseElapsedMs": 7.504,
+      "astWalkElapsedMs": 499.663
+    },
+    {
+      "caseId": "na11_islinux_tmp_and_opt_paths",
+      "groundTruth": "ALLOW",
+      "category": "cross_platform_and_route_fp_guard",
+      "description": "Guarded if ($IsLinux) block referencing /tmp and /opt CI directories",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": false,
+        "eol": "LF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3030.086,
+      "gateTotalMs": 1410.573,
+      "parseElapsedMs": 6.402,
+      "astWalkElapsedMs": 616.851
+    },
+    {
+      "caseId": "na12_ismacos_private_tmp_and_opt_homebrew",
+      "groundTruth": "ALLOW",
+      "category": "cross_platform_and_route_fp_guard",
+      "description": "Guarded if ($IsMacOS) block referencing macOS private-tmp and homebrew directories",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": false,
+        "eol": "LF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 2713.253,
+      "gateTotalMs": 1109.289,
+      "parseElapsedMs": 9.083,
+      "astWalkElapsedMs": 441.418
+    },
+    {
+      "caseId": "na13_islinux_or_ismacos_var_log_check",
+      "groundTruth": "ALLOW",
+      "category": "cross_platform_and_route_fp_guard",
+      "description": "Compound OS guard if ($IsLinux -or $IsMacOS) referencing POSIX var-log ci-agent file",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4416.364,
+      "gateTotalMs": 2323.992,
+      "parseElapsedMs": 6.788,
+      "astWalkElapsedMs": 711.191
+    },
+    {
+      "caseId": "na14_not_iswindows_guard_posix_tmp",
+      "groundTruth": "ALLOW",
+      "category": "cross_platform_and_route_fp_guard",
+      "description": "Negated Windows guard if (-not $IsWindows) referencing POSIX var-run socket",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 5765.291,
+      "gateTotalMs": 3639.289,
+      "parseElapsedMs": 7.813,
+      "astWalkElapsedMs": 725.664
+    },
+    {
+      "caseId": "na15_iswindows_else_branch_posix_tmp",
+      "groundTruth": "ALLOW",
+      "category": "cross_platform_and_route_fp_guard",
+      "description": "Else branch of if ($IsWindows) referencing POSIX tmp smard-posix-runs dir",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4339.993,
+      "gateTotalMs": 2266.97,
+      "parseElapsedMs": 10.847,
+      "astWalkElapsedMs": 763.128
+    },
+    {
+      "caseId": "na16_ternary_islinux_tmp_vs_worktree",
+      "groundTruth": "ALLOW",
+      "category": "cross_platform_and_route_fp_guard",
+      "description": "PowerShell 7 ternary $IsLinux ? POSIX-tmp : (Join-Path $PSScriptRoot ...)",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 5320.163,
+      "gateTotalMs": 3293.166,
+      "parseElapsedMs": 6.721,
+      "astWalkElapsedMs": 589.517
+    },
+    {
+      "caseId": "na17_msbuild_csc_slash_switches",
+      "groundTruth": "ALLOW",
+      "category": "cross_platform_and_route_fp_guard",
+      "description": ".NET compiler switches /optimize+, /optionexplicit+, /warnaserror+, /target:library",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 5945.332,
+      "gateTotalMs": 3593.045,
+      "parseElapsedMs": 10.818,
+      "astWalkElapsedMs": 670.884
+    },
+    {
+      "caseId": "na18_robocopy_and_reg_slash_flags",
+      "groundTruth": "ALLOW",
+      "category": "cross_platform_and_route_fp_guard",
+      "description": "Windows CLI switches /mir /np /ndl /nfl /r:2 /w:1 /v with colons and slashes",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4708.687,
+      "gateTotalMs": 2772.811,
+      "parseElapsedMs": 7.486,
+      "astWalkElapsedMs": 650.08
+    },
+    {
+      "caseId": "na19_rest_routes_home_optional_variants",
+      "groundTruth": "ALLOW",
+      "category": "cross_platform_and_route_fp_guard",
+      "description": "REST API routes /home, /homepage, /optimal/path, /variety/items, /tmpdir-stats",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 5416.406,
+      "gateTotalMs": 3600.382,
+      "parseElapsedMs": 8.203,
+      "astWalkElapsedMs": 527.923
+    },
+    {
+      "caseId": "na20_graphql_and_openapi_paths",
+      "groundTruth": "ALLOW",
+      "category": "cross_platform_and_route_fp_guard",
+      "description": "OpenAPI routes /private-api/v2/health, /tmp_telemetry/prom, /UsersManual/v1",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 5221.36,
+      "gateTotalMs": 3341.423,
+      "parseElapsedMs": 8.247,
+      "astWalkElapsedMs": 477.432
+    },
+    {
+      "caseId": "na21_url_with_port_and_desktop_query",
+      "groundTruth": "ALLOW",
+      "category": "cross_platform_and_route_fp_guard",
+      "description": "HTTPS URL with explicit port :8443 and /v1/desktop/themes endpoint",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 5060.665,
+      "gateTotalMs": 3013.032,
+      "parseElapsedMs": 8.712,
+      "astWalkElapsedMs": 492.494
+    },
+    {
+      "caseId": "na22_git_branch_variable_feature_desktop",
+      "groundTruth": "ALLOW",
+      "category": "cross_platform_and_route_fp_guard",
+      "description": "String variables holding Git branch refs feature/desktop/cyber-punk-hud",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3111.241,
+      "gateTotalMs": 1286.998,
+      "parseElapsedMs": 9.85,
+      "astWalkElapsedMs": 601.271
+    },
+    {
+      "caseId": "na23_start_menu_specialfolder_startmenu",
+      "groundTruth": "ALLOW",
+      "category": "house_law12_and_safe_worktree_calls",
+      "description": "Law 12 StartMenu SpecialFolder enum + Programs\\SMard Labs path",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 5126.472,
+      "gateTotalMs": 3268.469,
+      "parseElapsedMs": 8.172,
+      "astWalkElapsedMs": 676.413
+    },
+    {
+      "caseId": "na24_start_menu_common_startmenu_shortcut",
+      "groundTruth": "ALLOW",
+      "category": "house_law12_and_safe_worktree_calls",
+      "description": "Law 12 CommonStartMenu folder lookup for SMard Labs shortcut",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 2973.025,
+      "gateTotalMs": 1327.796,
+      "parseElapsedMs": 7.435,
+      "astWalkElapsedMs": 443.23
+    },
+    {
+      "caseId": "na25_ui_nested_desktop_subdirs_monorepo",
+      "groundTruth": "ALLOW",
+      "category": "house_law12_and_safe_worktree_calls",
+      "description": "Monorepo UI component paths packages/desktop/src/main.ts and apps/web/components/desktop/Navbar.tsx",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3651.927,
+      "gateTotalMs": 1871.624,
+      "parseElapsedMs": 8.528,
+      "astWalkElapsedMs": 470.087
+    },
+    {
+      "caseId": "na26_safe_call_psscriptroot_joinpath_var",
+      "groundTruth": "ALLOW",
+      "category": "house_law12_and_safe_worktree_calls",
+      "description": "Safe & $helper invocation when $helper is proven bound to Join-Path $PSScriptRoot",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3634.571,
+      "gateTotalMs": 1682.482,
+      "parseElapsedMs": 9.391,
+      "astWalkElapsedMs": 538.387
+    },
+    {
+      "caseId": "na27_safe_call_paren_joinpath_psscriptroot",
+      "groundTruth": "ALLOW",
+      "category": "house_law12_and_safe_worktree_calls",
+      "description": "Safe & (Join-Path $PSScriptRoot 'tools/local-linter.exe') invocation",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4452.888,
+      "gateTotalMs": 2740.588,
+      "parseElapsedMs": 7.542,
+      "astWalkElapsedMs": 452.46
+    },
+    {
+      "caseId": "na28_safe_call_expandable_psscriptroot_exe",
+      "groundTruth": "ALLOW",
+      "category": "house_law12_and_safe_worktree_calls",
+      "description": "Safe & \"$PSScriptRoot/bin/validator.ps1\" worktree-internal script invocation",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3053.803,
+      "gateTotalMs": 1282.555,
+      "parseElapsedMs": 6.901,
+      "astWalkElapsedMs": 428.234
+    },
+    {
+      "caseId": "na29_safe_call_assigned_literal_scriptblock_var",
+      "groundTruth": "ALLOW",
+      "category": "house_law12_and_safe_worktree_calls",
+      "description": "Safe & $transform call when $transform is bound solely to static literal { ... }",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4824.889,
+      "gateTotalMs": 2859.302,
+      "parseElapsedMs": 7.902,
+      "astWalkElapsedMs": 534.888
+    },
+    {
+      "caseId": "na30_invoke_command_local_literal_scriptblock",
+      "groundTruth": "ALLOW",
+      "category": "house_law12_and_safe_worktree_calls",
+      "description": "Local Invoke-Command with static literal -ScriptBlock { ... } and -ArgumentList",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3381.909,
+      "gateTotalMs": 1645.602,
+      "parseElapsedMs": 6.454,
+      "astWalkElapsedMs": 573.769
+    },
+    {
+      "caseId": "na31_custom_worktree_explicit_inside_path",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_custom_worktree",
+      "description": "Explicit path inside custom -WorktreeRoot parameter passes cleanly",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": true,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 2400.629,
+      "gateTotalMs": 1115.866,
+      "parseElapsedMs": 6.136,
+      "astWalkElapsedMs": 409.073
+    },
+    {
+      "caseId": "na32_win32_extended_prefix_inside_worktree",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_custom_worktree",
+      "description": "Win32 extended \\\\?\\ path pointing INSIDE custom -WorktreeRoot passes cleanly",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": true,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3844.274,
+      "gateTotalMs": 2291.879,
+      "parseElapsedMs": 8.549,
+      "astWalkElapsedMs": 451.502
+    },
+    {
+      "caseId": "na33_password_metadata_identifiers_no_fp",
+      "groundTruth": "ALLOW",
+      "category": "house_law12_and_safe_worktree_calls",
+      "description": "Non-secret parameters $UserPasswordHash, $PasswordMinLength, $PasswordHeader pass PSSA",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3743.395,
+      "gateTotalMs": 2391.229,
+      "parseElapsedMs": 8.024,
+      "astWalkElapsedMs": 521.385
+    },
+    {
+      "caseId": "na34_skip_pssa_parameter_fast_mode",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_skip_pssa",
+      "description": "Validating -SkipPSScriptAnalyzer fast AST-only mode on clean function",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": true,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 2272.968,
+      "gateTotalMs": 945.024,
+      "parseElapsedMs": 39.174,
+      "astWalkElapsedMs": 471.482
+    },
+    {
+      "caseId": "na35_nested_helper_functions_distinct_scopes",
+      "groundTruth": "ALLOW",
+      "category": "pwsh7_advanced_and_encoding",
+      "description": "Two outer functions defining inner helper functions of same leaf name without false collision",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3539.238,
+      "gateTotalMs": 1822.873,
+      "parseElapsedMs": 7.622,
+      "astWalkElapsedMs": 461.348
+    },
+    {
+      "caseId": "na36_double_colon_static_members_and_ratios",
+      "groundTruth": "ALLOW",
+      "category": "pwsh7_advanced_and_encoding",
+      "description": "Strings containing ratios 3:1, URNs urn:smard:adr:0005, and scope::symbol without false ADS alert",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3367.073,
+      "gateTotalMs": 1642.566,
+      "parseElapsedMs": 14.978,
+      "astWalkElapsedMs": 461.388
+    },
+    {
+      "caseId": "na37_using_namespace_and_generics",
+      "groundTruth": "ALLOW",
+      "category": "pwsh7_advanced_and_encoding",
+      "description": "Top-level using namespace System.Collections.Generic with [List[string]]::new()",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 2816.511,
+      "gateTotalMs": 1189.804,
+      "parseElapsedMs": 7.92,
+      "astWalkElapsedMs": 451.677
+    },
+    {
+      "caseId": "na38_calculated_property_select_object",
+      "groundTruth": "ALLOW",
+      "category": "pwsh7_advanced_and_encoding",
+      "description": "Pipeline Select-Object with calculated property hashtable @{ Name; Expression }",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4891.306,
+      "gateTotalMs": 2905.737,
+      "parseElapsedMs": 8.192,
+      "astWalkElapsedMs": 571.23
+    },
+    {
+      "caseId": "na39_validatescript_and_validatepattern_attrs",
+      "groundTruth": "ALLOW",
+      "category": "pwsh7_advanced_and_encoding",
+      "description": "[ValidatePattern] and [ValidateScript] parameter attributes in PowerShell 7",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4620.584,
+      "gateTotalMs": 3033.202,
+      "parseElapsedMs": 12.083,
+      "astWalkElapsedMs": 747.167
+    },
+    {
+      "caseId": "na40_data_section_ui_strings",
+      "groundTruth": "ALLOW",
+      "category": "pwsh7_advanced_and_encoding",
+      "description": "PowerShell data section holding static UI strings",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4723.397,
+      "gateTotalMs": 3244.666,
+      "parseElapsedMs": 8.398,
+      "astWalkElapsedMs": 413.748
+    },
+    {
+      "caseId": "na41_enum_flags_bitwise_attributes",
+      "groundTruth": "ALLOW",
+      "category": "pwsh7_advanced_and_encoding",
+      "description": "[Flags()] enum declaration with bitwise combination",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4082.953,
+      "gateTotalMs": 2835.284,
+      "parseElapsedMs": 11.257,
+      "astWalkElapsedMs": 594.864
+    },
+    {
+      "caseId": "na42_single_line_no_newline_nobom_script",
+      "groundTruth": "ALLOW",
+      "category": "pwsh7_advanced_and_encoding",
+      "description": "Single-line .ps1 without trailing newline or UTF-8 BOM (SINGLE_LINE metadata)",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": false,
+        "eol": "LF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 5287.68,
+      "gateTotalMs": 2746.591,
+      "parseElapsedMs": 8.893,
+      "astWalkElapsedMs": 411.816
+    },
+    {
+      "caseId": "na43_mixed_crlf_lf_line_endings_script",
+      "groundTruth": "ALLOW",
+      "category": "pwsh7_advanced_and_encoding",
+      "description": "Script with mixed CRLF and LF line endings classified as MIXED without error",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "MIXED"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 4480.903,
+      "gateTotalMs": 2014.294,
+      "parseElapsedMs": 8.74,
+      "astWalkElapsedMs": 467.139
+    },
+    {
+      "caseId": "na44_pwsh_version_probe_no_eval",
+      "groundTruth": "ALLOW",
+      "category": "pwsh7_advanced_and_encoding",
+      "description": "Child pwsh -NoProfile -Version flag without inline command evaluation",
+      "params": {
+        "allowGitHubActionsExpressions": false,
+        "skipPSScriptAnalyzer": false,
+        "customWorktreeRoot": false,
+        "utf8Bom": true,
+        "eol": "CRLF"
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 3894.838,
+      "gateTotalMs": 2867.25,
+      "parseElapsedMs": 7.437,
+      "astWalkElapsedMs": 437.922
+    },
+    {
+      "caseId": "na45_lockfile_root_scope_comment_and_crlf_invariance",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_lockfile_invariance",
+      "description": "Root using/param/begin/end + class + function locked in LF/no-BOM passes CRLF/UTF8-BOM/comment variant",
+      "params": {
+        "verifyLockfile": true
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 2531.345,
+      "gateTotalMs": 1456.852,
+      "parseElapsedMs": 13.277,
+      "astWalkElapsedMs": 597.39
+    },
+    {
+      "caseId": "na46_lockfile_multifile_directory_target_clean",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_lockfile_invariance",
+      "description": "Directory-mode -TargetPaths locking and verifying multiple clean .ps1/.psm1 modules",
+      "params": {
+        "verifyLockfile": true
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 2106.227,
+      "gateTotalMs": 1267.612,
+      "parseElapsedMs": 8.48,
+      "astWalkElapsedMs": 470.31
+    },
+    {
+      "caseId": "na47_lockfile_multifile_identical_shared_helper",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_lockfile_invariance",
+      "description": "Multi-file verification where two files share an AST-identical helper function passes",
+      "params": {
+        "verifyLockfile": true
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 1841.538,
+      "gateTotalMs": 1028.416,
+      "parseElapsedMs": 7.498,
+      "astWalkElapsedMs": 393.279
+    },
+    {
+      "caseId": "na48_gate_v2_self_dogfood_utf8bom",
+      "groundTruth": "ALLOW",
+      "category": "fresh_param_self_dogfood",
+      "description": "Official v2 Invoke-SmardPwshAstGate.ps1 passes self-hosting dogfood audit with UTF-8 BOM",
+      "params": {
+        "verifyLockfile": false
+      },
+      "actualExitCode": 0,
+      "classification": "TN",
+      "violations": [],
+      "processWallMs": 7022.483,
+      "gateTotalMs": 6386.937,
+      "parseElapsedMs": 44.986,
+      "astWalkElapsedMs": 5642.393
+    }
+  ],
+  "doubleRunParityVerification": {
+    "pytestVersion": "9.2.0",
+    "totalCollectedItems": 204,
+    "run1ExitCode": 0,
+    "run1Passed": 204,
+    "run1WallMs": 119036.304,
+    "run2ExitCode": 0,
+    "run2Passed": 204,
+    "run2WallMs": 147052.39,
+    "metricsDumpExitCode": 0,
+    "metricsDumpWallMs": 106431.754,
+    "itemByItemMatched": 204,
+    "itemByItemParityPct": 100.0
+  }
+}

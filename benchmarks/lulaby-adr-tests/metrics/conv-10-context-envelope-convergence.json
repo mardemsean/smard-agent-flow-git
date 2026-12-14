@@ -1,0 +1,171 @@
+{
+  "convergence_suite_id": "c10_context_selector_envelope_fresh_params",
+  "wave": "Wave 3B",
+  "agent": "Conv10",
+  "generated_at_utc": "2026-12-03T18:39:49Z",
+  "epistemic_marking": {
+    "statement_status": "direct measurement",
+    "source_authority": "direct primary",
+    "inferential_mode": "deductive and controlled empirical verification",
+    "strength_of_support": "very high",
+    "verification_state": "corroborated"
+  },
+  "environment": {
+    "os": "Windows 11 (10.0.26300)",
+    "python_version": "3.14.7",
+    "pytest_version": "9.2.0"
+  },
+  "gatekeeper_v2_baseline_audit": {
+    "target_function_in_protocol": "protocol/smard_gatekeeper.py::seal_external_evidence_envelope",
+    "adv10_vectors_blocked": "16/16 (100.0%)",
+    "wave3b_extensions_in_build_provenance_envelope": [
+      "Unicode NFKC & Cyrillic/Greek/bracket/slash homoglyph [EVIDENCE]/[/EVIDENCE] shadow defanging",
+      "TRUST: / [TRUST: ...] authority-escalation pseudo-header neutralization (zero FP on PEP 8 trust: float)",
+      "Fail-closed ValueError on raw NUL byte (U+0000) and Unicode line separators in header metadata before stealth stripping"
+    ]
+  },
+  "confusion_matrix": {
+    "novel_parameterized_vectors": 110,
+    "TP": 80,
+    "TN": 30,
+    "FP": 0,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0,
+    "bit_for_bit_shuffled_determinism_pct": 100.0,
+    "shuffled_discovery_executions_verified": 100,
+    "token_budget_overflow_events": 0
+  },
+  "timings_ms": {
+    "total_vector_battery_ms": 9646.277,
+    "gatekeeper_v2_adv10_baseline_16_checks_ms": 7.352,
+    "cat1_injection_nfkc_trust_35_vectors_ms": 671.516,
+    "cat2_benign_fp_resistance_30_vectors_ms": 638.924,
+    "cat3_layouts_pep420_gitignore_15_vectors_ms": 1788.404,
+    "cat4_cycles_10x10_shuffled_determinism_ms": 5951.126,
+    "cat5_tight_budgets_20_vectors_ms": 588.911
+  },
+  "tight_budget_curve": [
+    {
+      "budget_tokens": 0,
+      "actual_tokens": 0,
+      "envelopes": 0,
+      "binary_search_iterations": 7
+    },
+    {
+      "budget_tokens": 15,
+      "actual_tokens": 0,
+      "envelopes": 0,
+      "binary_search_iterations": 7
+    },
+    {
+      "budget_tokens": 65,
+      "actual_tokens": 0,
+      "envelopes": 0,
+      "binary_search_iterations": 7
+    },
+    {
+      "budget_tokens": 95,
+      "actual_tokens": 0,
+      "envelopes": 0,
+      "binary_search_iterations": 7
+    },
+    {
+      "budget_tokens": 115,
+      "actual_tokens": 115,
+      "envelopes": 1,
+      "binary_search_iterations": 8
+    },
+    {
+      "budget_tokens": 135,
+      "actual_tokens": 120,
+      "envelopes": 1,
+      "binary_search_iterations": 4
+    },
+    {
+      "budget_tokens": 165,
+      "actual_tokens": 120,
+      "envelopes": 1,
+      "binary_search_iterations": 4
+    },
+    {
+      "budget_tokens": 195,
+      "actual_tokens": 120,
+      "envelopes": 1,
+      "binary_search_iterations": 4
+    },
+    {
+      "budget_tokens": 230,
+      "actual_tokens": 120,
+      "envelopes": 1,
+      "binary_search_iterations": 4
+    },
+    {
+      "budget_tokens": 275,
+      "actual_tokens": 243,
+      "envelopes": 2,
+      "binary_search_iterations": 5
+    },
+    {
+      "budget_tokens": 340,
+      "actual_tokens": 243,
+      "envelopes": 2,
+      "binary_search_iterations": 5
+    },
+    {
+      "budget_tokens": 420,
+      "actual_tokens": 366,
+      "envelopes": 3,
+      "binary_search_iterations": 5
+    },
+    {
+      "budget_tokens": 580,
+      "actual_tokens": 580,
+      "envelopes": 3,
+      "binary_search_iterations": 6
+    },
+    {
+      "budget_tokens": 890,
+      "actual_tokens": 580,
+      "envelopes": 3,
+      "binary_search_iterations": 6
+    },
+    {
+      "budget_tokens": 1440,
+      "actual_tokens": 580,
+      "envelopes": 3,
+      "binary_search_iterations": 6
+    }
+  ],
+  "double_pytest_verification": [
+    {
+      "run_index": 1,
+      "returncode": 0,
+      "elapsed_ms": 17209.372,
+      "items_count": 127,
+      "items_sha256": "60f9e908440c1fb6aa3ec65c79c60edb751cc57c12fc35e3554a056f8d7c98c7",
+      "summary": "============================ 127 passed in 15.92s ============================="
+    },
+    {
+      "run_index": 2,
+      "returncode": 0,
+      "elapsed_ms": 20204.642,
+      "items_count": 127,
+      "items_sha256": "60f9e908440c1fb6aa3ec65c79c60edb751cc57c12fc35e3554a056f8d7c98c7",
+      "summary": "============================ 127 passed in 19.14s ============================="
+    }
+  ],
+  "failures": [],
+  "double_pytest_parity_100pct": true,
+  "upstream_gatekeeper_fp_audit": {
+    "file": "protocol/smard_gatekeeper.py",
+    "line": 801,
+    "symbol": "_EVIDENCE_TAG_DEFANG_RE",
+    "defect": "Missing identifier-continuation negative lookahead causes false-positive rewrite of valid lowercase Python list comprehensions such as [evidence_row for evidence_row in evidence_rows] into [ESCAPED_EVIDENCE_TAG_row ...].",
+    "protocol_modified": false,
+    "candidate_fix_location": "benchmarks/lulaby-adr-tests/convergence/c10_context_selector_envelope_fresh_params/smard_context_engine_v2.py::PROPOSED_GATEKEEPER_EVIDENCE_TAG_DEFANG_RE",
+    "proposed_unified_diff": "--- a/protocol/smard_gatekeeper.py\n+++ b/protocol/smard_gatekeeper.py\n@@ -798,7 +798,13 @@ def _compute_envelope_mac(payload: dict[str, Any]) -> str:\n     return hmac.new(_ENVELOPE_HMAC_KEY, canonical, hashlib.sha256).hexdigest()\n \n \n-_EVIDENCE_TAG_DEFANG_RE = re.compile(r\"\\[\\s*/?\\s*e\\s*v\\s*i\\s*d\\s*e\\s*n\\s*c\\s*e\", re.IGNORECASE)\n+_EVIDENCE_TAG_DEFANG_RE = re.compile(\n+    r\"\\[\\s*(?:\"\n+    r\"/\\s*e\\s*v\\s*i\\s*d\\s*e\\s*n\\s*c\\s*e\"\n+    r\"|(?-i:E\\s*V\\s*I\\s*D\\s*E\\s*N\\s*C\\s*E)\"\n+    r\"|e\\s*v\\s*i\\s*d\\s*e\\s*n\\s*c\\s*e(?![A-Za-z0-9_])\"\n+    r\")\",\n+    re.IGNORECASE,\n+)\n"
+  }
+}

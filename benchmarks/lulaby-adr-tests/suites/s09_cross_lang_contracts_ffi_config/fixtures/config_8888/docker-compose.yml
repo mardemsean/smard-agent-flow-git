@@ -1,0 +1,11 @@
+services:
+  gateway:
+    image: smardlabs/lulaby-gateway:1.0.0
+    ports:
+      - "${APP_PORT:-8888}:8888"
+      - "${METRICS_PORT:-9090}:9090"
+    environment:
+      APP_PORT: "${APP_PORT:-8888}"
+      METRICS_PORT: "${METRICS_PORT:-9090}"
+      API_TIMEOUT_SECONDS: "${API_TIMEOUT_SECONDS:-30}"
+      BIND_HOST: "${BIND_HOST:-0.0.0.0}"
