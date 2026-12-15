@@ -2,7 +2,8 @@ cff-version: 1.2.0
 message: >-
   If you use SMard Agent Flow or its method documents, please cite it with the
   metadata below. An ABNT NBR 6023 reference is in the README, section
-  "How to cite".
+  "How to cite". REFERENCIAS.md also identifies sources considered after the
+  founding review. Its continuing register gives each relationship and its evidence.
 type: software
 title: "SMard Agent Flow: from discomfort to production"
 abstract: >-
@@ -85,3 +86,42 @@ references:
       The documentary part of the method that covers the workflow for Git and
       CI/CD was heavily inspired by the Spec-Driven Development workflow
       documentation published with Spec Kit.
+  - type: software
+    title: "literate-agent"
+    authors:
+      - family-names: "Xu"
+        given-names: "Jingtao"
+    url: "https://github.com/jingtaozf/literate-agent"
+    commit: 2ee10f23ce1c6a4dc00c421f3b297ad2208986e9
+    year: 2026
+  - type: generic
+    title: "Diátaxis"
+    authors:
+      - family-names: "Procida"
+        given-names: "Daniele"
+    url: "https://github.com/evildmp/diataxis-documentation-framework"
+    commit: 957c09ca40b4a1edc23874f713e01937d50d54d5
+    year: 2026
+  - type: software
+    title: "AI README Generator Skill"
+    authors:
+      - name: "normieg"
+    url: "https://github.com/normieg/Readme-gen"
+    commit: d053e53d106633e9b4ac8ac17bfe056c012d00cd
+    year: 2026
+  - type: software
+    title: "adr-kit"
+    authors:
+      - family-names: "van den Breemen"
+        given-names: "Robert"
+    url: "https://github.com/rvdbreemen/adr-kit"
+    commit: 9d5eab729f56669d6cf12a17604e71eba5c62b68
+    year: 2026
+  - type: software
+    title: "Skills: grill-me"
+    authors:
+      - family-names: "Pocock"
+        given-names: "Matt"
+    url: "https://github.com/mattpocock/skills"
+    commit: 62f43a18177be6ec82da242e59ffbc490a4c22ea
+    year: 2026

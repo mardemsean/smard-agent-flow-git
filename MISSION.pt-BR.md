@@ -1,3 +1,5 @@
+<!-- doc-audience: human, preserve-voice -->
+
 # Missão
 
 > Tradução. O original é o texto em inglês, [MISSION.md](MISSION.md); em caso
@@ -53,7 +55,7 @@ Suas regras são a resposta direta ao que encontramos naquelas auditorias:
 - A autonomia é real e limitada. O agente trabalha dentro de um mandato e para
   quando iria excedê-lo.
 
-O ciclo, as regras e os documentos estão em [METHODOLOGY.md](METHODOLOGY.md),
+O ciclo, as regras e os [documentos](docs/production-workflow/DOCUMENTARY-CONTRACT.md) estão em [METHODOLOGY.md](METHODOLOGY.md),
 [RULES.md](RULES.md) e [README.md](README.md).
 
 ## O que não prometemos

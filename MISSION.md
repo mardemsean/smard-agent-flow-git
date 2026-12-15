@@ -1,3 +1,5 @@
+<!-- doc-audience: human, preserve-voice -->
+
 # Mission
 
 *Why SMard Agent Flow exists.*
@@ -51,7 +53,7 @@ the typing. Its rules are the direct answer to what we found in those audits:
 - Autonomy is real and bounded. The agent works inside a mandate and stops when
   it would exceed it.
 
-The cycle, the rules and the documents are in [METHODOLOGY.md](METHODOLOGY.md),
+The cycle, the rules and the [documents](docs/production-workflow/DOCUMENTARY-CONTRACT.md) are in [METHODOLOGY.md](METHODOLOGY.md),
 [RULES.md](RULES.md) and [README.md](README.md).
 
 ## What we do not promise

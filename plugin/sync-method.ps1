@@ -22,7 +22,7 @@ $bundle = Join-Path $PSScriptRoot 'smard-agent-flow\method'
 # Paths are relative to the repo root.
 $files = @(
     'AGENTS.md', 'METHODOLOGY.md', 'RULES.md', 'INDEX.md', 'README.md', 'LICENSE',
-    'MISSION.md', 'MISSION.pt-BR.md', 'REFERENCIAS.md', 'docs\references\SUPERPAK-MANIFEST.json', 'assets\author-card.png',
+    'MISSION.md', 'MISSION.pt-BR.md', 'REFERENCIAS.md', 'docs\references\SUPERPAK-MANIFEST.json', 'docs\references\PROJECT-RELATIONS.json', 'docs\references\README.md', 'assets\author-card.png',
     'explore.md', 'specs.md', 'adrZERO.md', 'plugin\README.md', 'plugin\codex\README.md',
     '.claude\skills\grill-me\SKILL.md'
 )
@@ -38,7 +38,9 @@ foreach ($rel in $files) {
     if ($same) { continue }
     if ($Check) { $drift += $rel; continue }
     New-Item -ItemType Directory -Force (Split-Path $d) | Out-Null
-    Copy-Item $s $d -Force
+    $tmp = "$d.tmp.$PID"
+    Copy-Item -LiteralPath $s -Destination $tmp -Force
+    [IO.File]::Move($tmp, $d, $true)
     if ((Get-FileHash $s).Hash -ne (Get-FileHash $d).Hash) { throw "Copy verification failed: $rel" }
     Write-Host "Synced: $rel"
 }
