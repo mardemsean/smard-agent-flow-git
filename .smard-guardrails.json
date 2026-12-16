@@ -1,0 +1,50 @@
+{
+  "schema_version": "0.7.0",
+  "base_branch": "main",
+  "micro_pr": {
+    "max_reviewable_files": 20,
+    "max_changed_lines": 800,
+    "generated_mirror_prefixes": [
+      {
+        "mirror_prefix": "plugin/smard-agent-flow/method/",
+        "canonical_prefix": ""
+      }
+    ],
+    "audited_generated_files": [
+      "REFERENCIAS.md"
+    ],
+    "legacy_transition_branches": {
+      "feat/v0.7.0-idd-deterministic-gates-templates": {
+        "max_reviewable_files": 70,
+        "max_changed_lines": 16000,
+        "expires_after_merge": true,
+        "allowed_base_sha": "a2f7595ae4e314c27903638939b290a6af8186c8",
+        "reason": "Founding v0.7.0 25-template + deterministic gate bootstrap PR #9; expires automatically once main advances past a2f7595ae4e3."
+      }
+    }
+  },
+  "protected_paths": [
+    "docs/decisions/ADR-",
+    "REFERENCES/",
+    "INTENT.md",
+    "REPOSITORY-CONSTITUTION.md",
+    "upstream_manifest.json"
+  ],
+  "append_only_ledgers": [
+    {
+      "path": "INTENT.md",
+      "row_id_pattern": "\\bINTENT-\\d{3,4}\\b"
+    },
+    {
+      "path": "BUG-TRIAGE-LEDGER.md",
+      "row_id_pattern": "\\bEV-\\d{3,4}\\b"
+    }
+  ],
+  "allowed_third_party_txt": [],
+  "self_contained_exempt_files": [],
+  "codex_reviewer": {
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "block_severities": ["P0", "P1", "P2"]
+  }
+}

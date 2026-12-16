@@ -9,7 +9,6 @@ version: "0.7.0"
 git_repo: "{{GIT_REMOTE_OR_LOCAL_ROOT}}"
 git_branch: "{{GIT_BRANCH}}"
 git_commit_sha: "{{GIT_HEAD_SHA}}"
-file_sha256: "{{EXACT_BYTES_SHA256}}"
 created_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 updated_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -42,13 +41,17 @@ Related work: `{{INTENT_REQ_SPEC_IDS}}`
 | Option B | `[...]` | `[...]` | `[...]` | `Rejected` |
 
 ```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'},'state':{'fontSize':26}}}%%
 stateDiagram-v2
     [*] --> Proposed
-    Proposed --> Accepted : Human / Mneme Accept
+    Proposed --> Proposed : Mneme Advisory Check
+    Proposed --> Accepted : Human Ratifies (R3)
     Proposed --> Rejected : Human Reject
     Accepted --> Superseded : New ADR Supersedes
     Accepted --> Deprecated : Retired
 ```
+
+- **Human-Only Acceptance (`R3`):** Automated tools (including `Mneme`) provide advisory drift checks only and may never transition a decision to `Accepted`; acceptance requires an identified human decider and ratification receipt.
 
 ## 2. Decision
 
@@ -61,10 +64,10 @@ stateDiagram-v2
 
 ## 4. `Applies To` Globs & Supersession Chain
 
-## Applies To
+### Applies To
 - `src/**`
 
-## Supersedes
+### Supersedes
 None
 
 ---

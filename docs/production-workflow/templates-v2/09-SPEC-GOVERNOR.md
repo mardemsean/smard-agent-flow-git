@@ -9,7 +9,6 @@ version: "0.7.0"
 git_repo: "{{GIT_REMOTE_OR_LOCAL_ROOT}}"
 git_branch: "{{GIT_BRANCH}}"
 git_commit_sha: "{{GIT_HEAD_SHA}}"
-file_sha256: "{{EXACT_BYTES_SHA256}}"
 created_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 updated_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -30,6 +29,7 @@ tags: ["smard-agent-flow", "v0.7.0", "reference-knowledge-injector"]
 ## 1. Knowledge Schema (`spec_governor/index.db`)
 
 ```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'},'er':{'fontSize':26}}}%%
 erDiagram
     ADRS ||--o{ TARGET_FILES : governs_via_glob
     ENGINES ||--|| ENGINES_FTS : indexed_by

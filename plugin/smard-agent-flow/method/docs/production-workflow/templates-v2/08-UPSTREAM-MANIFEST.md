@@ -9,7 +9,6 @@ version: "0.7.0"
 git_repo: "{{GIT_REMOTE_OR_LOCAL_ROOT}}"
 git_branch: "{{GIT_BRANCH}}"
 git_commit_sha: "{{GIT_HEAD_SHA}}"
-file_sha256: "{{EXACT_BYTES_SHA256}}"
 created_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 updated_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -32,7 +31,7 @@ tags: ["smard-agent-flow", "v0.7.0", "upstream-manifest-contract"]
 1. **Call** an already-installed CLI/HTTP/library upstream directly.
 2. **Copy/Vendor** pinned reference logic with attribution and license compliance.
 3. **Adapt** via a thin glue module (`<= 180` effective LOC) importing the declared upstream.
-4. **Write New** only when no audited upstream satisfies the requirement (`ADR` required).
+4. **Write New** only when no audited upstream satisfies the requirement (record the provenance justification in this manifest; an atomic `ADR` is required only when the choice creates, modifies, or revokes a governing rule per `R12`).
 
 ```mermaid
 %%{init: {'themeVariables':{'fontSize':'26px'}}}%%

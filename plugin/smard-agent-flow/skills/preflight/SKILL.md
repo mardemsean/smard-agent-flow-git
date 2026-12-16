@@ -15,9 +15,10 @@ All relative paths below start from the ROOT. If neither exists, tell the operat
 
 1. `${CLAUDE_PLUGIN_ROOT}/skills/smard-agent-flow/SKILL.md`, section 1.
 2. The current requirement and the pertinent earlier decisions (ADRs) (AGENTS.md, row "Take an architectural decision").
-3. `docs/production-workflow/templates/PREFLIGHT-ADR.md`
-4. `docs/production-workflow/DOCUMENTARY-CONTRACT.md`
-5. Technical contracts, manifests and tests of the affected area (AGENTS.md, "Execution in the repository").
+3. For `v0.7.0+` / v2 repositories and new decisions: `docs/production-workflow/templates-v2/13-PREFLIGHT.md` and `docs/production-workflow/templates-v2/14-ADR-MADR.md` (`RULES.md` R12: strictly one rule-level decision per atomic `ADR-00X-<slug>.md` file; never generate an ADR for an instance-level defect).
+4. For revising an existing pre-v2 combined file: `docs/production-workflow/templates/PREFLIGHT-ADR.md`.
+5. `docs/production-workflow/DOCUMENTARY-CONTRACT.md`
+6. Technical contracts, manifests and tests of the affected area (AGENTS.md, "Execution in the repository").
 
 ## Artifact
 

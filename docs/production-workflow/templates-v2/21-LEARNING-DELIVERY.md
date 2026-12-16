@@ -9,7 +9,6 @@ version: "0.7.0"
 git_repo: "{{GIT_REMOTE_OR_LOCAL_ROOT}}"
 git_branch: "{{GIT_BRANCH}}"
 git_commit_sha: "{{GIT_HEAD_SHA}}"
-file_sha256: "{{EXACT_BYTES_SHA256}}"
 created_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 updated_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -33,6 +32,7 @@ tags: ["smard-agent-flow", "v0.7.0", "delivery-learning"]
 - **Release Authority & Rollback Limitations:** `[What reverting code does NOT automatically undo]`
 
 ```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'},'sequence':{'actorFontSize':26,'messageFontSize':26,'noteFontSize':26}}}%%
 sequenceDiagram
     participant PR as PullRequest
     participant Rel as Release

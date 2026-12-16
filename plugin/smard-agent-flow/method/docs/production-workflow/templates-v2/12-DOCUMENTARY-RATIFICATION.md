@@ -9,7 +9,6 @@ version: "0.7.0"
 git_repo: "{{GIT_REMOTE_OR_LOCAL_ROOT}}"
 git_branch: "{{GIT_BRANCH}}"
 git_commit_sha: "{{GIT_HEAD_SHA}}"
-file_sha256: "{{EXACT_BYTES_SHA256}}"
 created_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 updated_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -34,11 +33,12 @@ tags: ["smard-agent-flow", "v0.7.0", "ratification-receipt"]
 | `[...]` | `[...]` | `[64-hex-digest]` | `UTF-8 / LF` | `[...]` |
 
 ```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'},'state':{'fontSize':26}}}%%
 stateDiagram-v2
     [*] --> Proposal
-    Proposal --> Presented : SHA256 + Chat Exposition
+    Proposal --> Presented : SHA256 + Chat Review
     Presented --> AwaitingResponse : Decision Request
-    AwaitingResponse --> Ratified : Human Consent
+    AwaitingResponse --> Ratified : Human Approval (R3)
     AwaitingResponse --> Rejected : Human Rejection
     AwaitingResponse --> Paused : Human Pause
     Ratified --> Superseded : New Material Edit
@@ -52,6 +52,9 @@ stateDiagram-v2
 ## 3. Verifiable Human Manifestation
 
 - **Response State:** `[not_yet_received | received]`
+- **Verifiable Response Reference:** `[Recoverable session/commit/PR locator — reference private evidence without copying private transcripts into public docs]`
+- **Effective Human Decision:** `[pending | approved | approved_with_reservations | returned | rejected]`
+- **Recorded Reservations & Scope Limits:** `[Explicit conditions or None; transition to Ratified requires received + approved/approved_with_reservations]`
 - **Who Executed `resume` / Approval:** `[Exclusively the human operator]`
 - **Post-Ratification Edit Rule:** Every subsequent byte change is `material` by default unless expressly declared `editorial` by the human.
 

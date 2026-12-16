@@ -9,7 +9,6 @@ version: "0.7.0"
 git_repo: "{{GIT_REMOTE_OR_LOCAL_ROOT}}"
 git_branch: "{{GIT_BRANCH}}"
 git_commit_sha: "{{GIT_HEAD_SHA}}"
-file_sha256: "{{EXACT_BYTES_SHA256}}"
 created_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 updated_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -35,12 +34,12 @@ tags: ["smard-agent-flow", "v0.7.0", "preflight-simulation"]
 | Option B (Status Quo / Delay) | `[...]` | `[...]` | `[...]` | `[High]` |
 
 ```mermaid
-xychart-beta
-    title "Preflight Option Fit vs Reversibility (0-10)"
-    x-axis ["Option A", "Option B", "Option C"]
-    y-axis "Score (0-10)" 0 --> 10
-    bar [9, 5, 4]
-    line [8, 9, 3]
+%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
+flowchart TB
+    N1["1. Candidate Options"] --> N2["2. Premortem Horizons"]
+    N2 --> N3{"3. Evidence Solid?"}
+    N3 -- "Yes" --> N4["4. Draft Atomic ADR"]
+    N3 -- "Gap" --> N5["5. Empirical Spike"]
 ```
 
 ## 2. Premortem & Temporal Failure Horizons

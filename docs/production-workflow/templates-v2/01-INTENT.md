@@ -9,7 +9,6 @@ version: "0.7.0"
 git_repo: "{{GIT_REMOTE_OR_LOCAL_ROOT}}"
 git_branch: "{{GIT_BRANCH}}"
 git_commit_sha: "{{GIT_HEAD_SHA}}"
-file_sha256: "{{EXACT_BYTES_SHA256}}"
 created_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 updated_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -46,9 +45,9 @@ flowchart TB
 
 ## 2. Chronological Intent Entries
 
-| Entry ID | Date (`UTC-03:00`) | Provenance | Originating Discomfort | Contractual Boundary |
-| :--- | :--- | :--- | :--- | :--- |
-| `INTENT-001` | `YYYY-MM-DD` | `[live-session / retrospective]` | `[Preserve verbatim human trigger]` | `[Observable criterion that must hold]` |
+| Entry ID | Date (`UTC-03:00`) | Provenance | Originating Discomfort | Empirical Trigger | Contractual Boundary |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `INTENT-001` | `YYYY-MM-DD` | `[live-session / retrospective]` | `[Preserve verbatim human words]` | `[Concrete incident, defect, or operational friction]` | `[Observable criterion that must hold]` |
 
 ## 3. Elaboration and Chat Disclosure
 

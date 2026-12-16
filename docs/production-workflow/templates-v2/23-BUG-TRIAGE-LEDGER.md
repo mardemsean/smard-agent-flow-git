@@ -9,7 +9,6 @@ version: "0.7.0"
 git_repo: "{{GIT_REMOTE_OR_LOCAL_ROOT}}"
 git_branch: "{{GIT_BRANCH}}"
 git_commit_sha: "{{GIT_HEAD_SHA}}"
-file_sha256: "{{EXACT_BYTES_SHA256}}"
 created_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 updated_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -57,11 +56,14 @@ flowchart TB
 
 | Event / Date (`UTC-03:00`) | Defect ID | Round / Target | Non-Conformance Summary | Axis 1 | Axis 2 | Axis 3 | Axis 4 (Agent) | Axis 5 (Gated) | State & Continuous Evaluation Oracle |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `EV-0001` · `YYYY-MM-DD` | `DEF-001` | `R01` (`target`) | `[Concise factual summary]` | `BREACH` | `CONGENITAL` | `FIRST-SEEN` | `FUNCTIONAL-DEFECT` | `SKIP:DIRECT-FIX-CHEAPER` | `OPEN` -> `[probe required on close]` |
+
+<!-- Example row format (never seed fabricated rows into a repository's live ledger):
+| `EV-XXXX` · `YYYY-MM-DD` | `DEF-XXX` | `R01` (`target`) | `[Concise factual summary]` | `BREACH` | `CONGENITAL` | `FIRST-SEEN` | `FUNCTIONAL-DEFECT` | `SKIP:DIRECT-FIX-CHEAPER` | `OPEN` -> `[probe required on close]` |
+-->
 
 ## 4. Active Continuous Evaluation Oracles Graduated From Past Defects
 
-- `ORACLE-001` (from `DEF-001`): `[Exact script, assertion, or deterministic rubric enforced in future rounds]`
+- *(Append graduated evaluation oracles here as `ORACLE-001`, ... when closing `CARRYOVER`, `REOPENED`, or `REGRESSION` defects; start empty with zero fabricated history.)*
 
 ---
 

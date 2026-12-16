@@ -15,3 +15,8 @@ __pycache__/
 # Release files written by packaging/build.ps1
 /dist/
 node_modules/
+
+# Local SQLite FTS5 index rebuilt by spec_governor/indexer.py
+spec_governor/*.db
+spec_governor/*.db-*
+spec_governor/*.tmp

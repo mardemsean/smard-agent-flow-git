@@ -9,7 +9,6 @@ version: "0.7.0"
 git_repo: "{{GIT_REMOTE_OR_LOCAL_ROOT}}"
 git_branch: "{{GIT_BRANCH}}"
 git_commit_sha: "{{GIT_HEAD_SHA}}"
-file_sha256: "{{EXACT_BYTES_SHA256}}"
 created_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 updated_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -36,9 +35,11 @@ tags: ["smard-agent-flow", "v0.7.0", "pull-request-gate"]
 
 | Gate | Command | Expected | Status |
 | :--- | :--- | :--- | :---: |
-| AST & Upstream Guardrails | `python scripts/check_guardrails.py --ci` | Exit `0` | `[ ]` |
-| Spec Governor Indexer | `python spec_governor/indexer.py` | Valid `index.db` | `[ ]` |
-| Offline Test Suite | `python -m unittest discover -s tests -v` | `0` failures | `[ ]` |
+| Micro-PR, AST & Upstream Guardrails | `python -B scripts/check_guardrails.py --ci` | Exit `0` | `[ ]` |
+| Dual Codex Branch Review (`gpt-6.3-astra` `max`) | `python -B scripts/codex_dual_reviewer.py --stage pre-push` | `PASS` or non-blocking `WARN` receipt | `[ ]` |
+| Spec Governor Indexer | `python -B spec_governor/indexer.py` | Valid `index.db` | `[ ]` |
+| Template Chain Verification (`templates-v2`) | `python -B tests/verify_templates_v2.py` | `0` failures | `[ ]` |
+| Offline Python Unit Suite | `python -B -m unittest discover -s tests -p "test_*.py" -v` | `0` failures | `[ ]` |
 | Zero-Leak Scan | `gitleaks git . --redact` | `no leaks found` | `[ ]` |
 
 ## 3. Delivery (`DEL`) Summary & Residual Risks

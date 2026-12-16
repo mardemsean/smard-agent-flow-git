@@ -133,8 +133,8 @@ prohibited. Separate explicitly:
    - *Axis 5 (Causal Locus — Agent-Filled under Anti-Witch-Hunt Economic Gate):*
      defaults to `SKIP:DIRECT-FIX-CHEAPER` whenever direct repair + verification
      costs less than forensic investigation; escalates to mandatory causal
-     attribution (`CAUSE:NORM` | `HANDOFF-SCOPE` | `ALGORITHM-MATH` | `COUPLING` |
-     `BLIND-ORACLE` | `SUBSTRATE`) **only** on `CARRYOVER`/`REOPENED`, systemic
+     attribution (`CAUSE:NORM` | `CAUSE:HANDOFF-SCOPE` | `CAUSE:ALGORITHM-MATH` | `CAUSE:COUPLING` |
+     `CAUSE:BLIND-ORACLE` | `CAUSE:SUBSTRATE`) **only** on `CARRYOVER`/`REOPENED`, systemic
      `REGRESSION`, or `UNDERSPECIFIED` boundaries requiring an `ADR` ruling.
 3. **Continuous Evaluation Oracle Closure & Immediate Round Versioning:** No
    `CARRYOVER`, `REOPENED`, or `REGRESSION` item closes without depositing a

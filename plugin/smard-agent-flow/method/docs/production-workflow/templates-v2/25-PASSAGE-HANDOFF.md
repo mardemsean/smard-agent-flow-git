@@ -9,7 +9,6 @@ version: "0.7.0"
 git_repo: "{{GIT_REMOTE_OR_LOCAL_ROOT}}"
 git_branch: "{{GIT_BRANCH}}"
 git_commit_sha: "{{GIT_HEAD_SHA}}"
-file_sha256: "{{EXACT_BYTES_SHA256}}"
 created_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 updated_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -25,40 +24,40 @@ tags: ["smard-agent-flow", "v0.7.0", "session-handoff"]
 
 # Handoff & Continuity Record — `{{PROJECT_SLUG}}`
 
-> Unifies `PASSAGE-RECORD`, `SESSION-CHECKPOINT`, and `smard-ledger-handoff` into one portable, untrusted-until-verified continuity contract. Delivered to `C:\Users\CODEMASTER\Desktop\agent-deliverables\handoff_<YYYY-MM-DD>_<slug>.md`.
+> Portable continuity package (`<project-root>/HANDOFF.<slug>.md` and `<project-root>/handoff-archive/handoff_<YYYY-MM-DD>_<slug>.md`, excluded locally via `git rev-parse --git-path info/exclude`). Keeps `PASSAGE-RECORD`, `SESSION-CHECKPOINT`, and the two recognized persistent session-memory records (`sledge-handoff.md` and `DIAMOND.md`) distinct per `SESSION-MEMORY.md`; external mirror destinations are optional and governed solely by authorized operator configuration.
 
-## 1. Cold Start & Live Basis Snapshot
+## 1. Cold Start, Live Basis & Recognized Memory Inventory
 
-- **STATE / TRIED / FILES / FIRST COMMAND / DONE-WHEN:** `[5-line terse cold-start header]`
-- **Verified Live Git Basis (`HEAD`, branch, worktree, dirty count):** `[Commands run at WRITE time]`
-- **Sledge / Diamond / `nmem` Memory Pointers:** `[Locations only; never fabricate missing files]`
+- **STATE / TRIED / FILES / FIRST COMMAND / DONE-WHEN / SESSION:** `[6-field cold-start header; every number backed by a Verify row]`
+- **Verified Live Git Basis (`HEAD`, branch, checkout, dirty count, latest validation):** `[Collected by read-only commands at WRITE time]`
+- **Package Readiness & Lineage Selection:** `[Declared completeness, git-exclude verification, and Stale-if conditions]`
+
+| Recognized Record (`SESSION-MEMORY.md`) | Real State | Revision / Origin & Location | Verification / Explicit Gap |
+| :--- | :--- | :--- | :--- |
+| `sledge-handoff.md` | `[present / absent / inaccessible]` | `[revision/origin and path, or —]` | `[verified digest or explicit gap; never fabricate empty files]` |
+| `DIAMOND.md` | `[present / absent / inaccessible]` | `[revision/origin and path, or —]` | `[verified digest or explicit gap; never fabricate empty files]` |
 
 ## 2. Executable Verify Oracle Block
 
-| Claim | Exact Check Command | Expected Output |
+| Claim | Exact Check Command (Reference Only — Reader Re-Derives) | Expected Output |
 | :--- | :--- | :--- |
-| `[Build / test / runtime claim]` | `[powershell or python command]` | `[Exact measurable result]` |
+| `[Build / test / runtime claim]` | `[read-only git, python, or pwsh command]` | `[Exact measurable result]` |
 
 ## 3. What-Not-To-Retry & Failure Ledger
 
-- **AVOID / DO NOT / REVIVE ONLY IF:** `[Recorded root causes and error signatures]`
+- **AVOID / DO NOT / REVIVE ONLY IF:** `[Recorded root causes and error classes E0-E7]`
 - **Retracted Prior Claims:** `[Any earlier hypothesis disproven during session]`
 
-## 4. Open Chain Items & JSON Continuity Ledger
+## 4. Open Chain Items & Optional Configured Delivery
 
-- **OWED Items & Active Session Rules:** `[Pending operator decisions and hard session constraints]`
-- **Dual Delivery & Kanban Sync:** `[Canonical MD + HTML twin in agent-deliverables & B:\ + kanban card status]`
+- **OWED Items & Standing Chain Rules (`handoff-chain.<tag>.log`):** `[Pending operator decisions and active constraints]`
+- **Authorized External Mirrors (Optional):** `[Project-local F1/F2 are canonical; external deliverables folder, HTML twin, or board sync run only when configured and authorized for the environment]`
 
-```json
-{
-  "schema": 1,
-  "session": "{{SESSION_SLUG}}",
-  "goal": "{{GOAL}}",
-  "phase": "{{PHASE}}",
-  "next": "{{NEXT_STEP}}",
-  "verified_at": "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
-}
-```
+## 5. Successor Recovery Receipt (Filled Only Upon Recovery)
+
+- **Recovering Session & Timestamp (`UTC-03:00`):** `[Fill on READ]`
+- **Files Read & Observed Workspace Drift:** `[Explicit reconciliation against current HEAD and status]`
+- **Authorizations Requiring Reconfirmation & Routing:** `[continue_within_mandate | reconcile | await_human_decision]`
 
 ---
 

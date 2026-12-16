@@ -9,7 +9,6 @@ version: "0.7.0"
 git_repo: "{{GIT_REMOTE_OR_LOCAL_ROOT}}"
 git_branch: "{{GIT_BRANCH}}"
 git_commit_sha: "{{GIT_HEAD_SHA}}"
-file_sha256: "{{EXACT_BYTES_SHA256}}"
 created_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 updated_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -33,6 +32,7 @@ tags: ["smard-agent-flow", "v0.7.0", "agent-contract"]
 - **Mandatory Read Order Before Coding:** `INTENT.md` -> `REPOSITORY-CONSTITUTION.md` -> `docs/decisions/INDEX.md` -> `upstream_manifest.json` -> active `specs/`.
 
 ```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'},'sequence':{'actorFontSize':26,'messageFontSize':26,'noteFontSize':26}}}%%
 sequenceDiagram
     participant A as Agent
     participant I as INDEX.md
@@ -48,7 +48,7 @@ sequenceDiagram
 
 ## 2. Mandatory Context Injection & Thin-Adapter Rules
 
-1. Run `python spec_governor/resolve.py --path <target>` before modifying source modules.
+1. Run `python spec_governor/resolve.py --path <target>` (deployed by `scripts/bootstrap-smard-repo.ps1`) before modifying source modules; if `spec_governor/` is not yet deployed in an unbootstrapped checkout, run `scripts/bootstrap-smard-repo.ps1` from the `SMard-Agent-Flow` distribution or inspect `docs/decisions/` directly.
 2. Adapters must stay within `<= 180` effective LOC and import declared upstreams from `upstream_manifest.json`.
 3. Never create new `.txt` documentation files (strict `.md` standard).
 

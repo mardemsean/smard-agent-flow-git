@@ -13,7 +13,7 @@ human_authority: "Professor Sean Mardem, PhD"
 # Integration Plan: `SMard-Agent-Flow v0.7.0`
 
 ## 1. Problem Statement & Economic Justification
-Replicating Intent-Driven Development (`INTENT.md`), MADR architectural decisions (`docs/decisions/`), frozen upstream manifests (`upstream_manifest.json`), embedded SQLite FTS5 reference-knowledge injection (`spec_governor/`), and fail-closed AST/PR gates manually across 30 concurrent project sessions consumes >1,200 turns and introduces naming and schema drift. Formalizing these additions once inside `SMard-Agent-Flow v0.7.0` and deploying them via [bootstrap-smard-repo.ps1](../../scripts/bootstrap-smard-repo.ps1) reduces per-repository adoption to one idempotent command (`< 5 seconds`).
+Replicating Intent-Driven Development (`INTENT.md`), MADR architectural decisions (`docs/decisions/`), frozen upstream manifests (`upstream_manifest.json`), embedded SQLite FTS5 reference-knowledge injection (`spec_governor/`), and fail-closed AST/PR gates manually across 30 concurrent project sessions consumes >1,200 turns and introduces naming and schema drift. Formalizing these additions once inside `SMard-Agent-Flow v0.7.0` and deploying them via [bootstrap-smard-repo.ps1](../../scripts/bootstrap-smard-repo.ps1) (which atomically installs `scripts/check_guardrails.py`, `scripts/codex_dual_reviewer.py`, `scripts/run_git_hook.py`, `spec_governor/{catalog.json,indexer.py,resolve.py}`, `.githooks/{pre-commit,pre-push}`, and `.github/workflows/pr-deterministic-gate.yml`; optional external CLIs such as `mneme` and `nmem` remain advisory) reduces per-repository adoption to one idempotent command (`< 5 seconds`).
 
 ## 2. Conceptual, Ontological, Spelling, and Procedural Shifts (`v0.6.2` -> `v0.7.0`)
 
@@ -21,7 +21,7 @@ Replicating Intent-Driven Development (`INTENT.md`), MADR architectural decision
 - `REQUIREMENT-ZERO.MD` -> normalized to lowercase extension `REQUIREMENT-ZERO.md` (`10-REQUIREMENT-ZERO.md`), while parsers remain backward-compatible with existing `.MD` files.
 - Legacy `.txt` artifacts (`FOLLOWUP-LOG.txt` in early sketches) are strictly forbidden; only legacy playlist URI lists and third-party vendor licenses retain `.txt` extensions.
 - Numbered records accept 3- or 4-digit zero-padded IDs (`\d{3,4}`) to reconcile `ADR-001` (`smard-web-find`/`smard-musicfy`) with `ADR-0001` (`smard-agent-flow`).
-- Timestamp/session suffixes in filenames are replaced by machine-updatable YAML frontmatter (`git_branch`, `git_commit_sha`, `file_sha256`, `updated_at`).
+- Timestamp/session suffixes in filenames are replaced by machine-updatable YAML frontmatter (`git_branch`, `git_commit_sha`, `updated_at`), while exact-byte `SHA-256` digests live externally in `12-DOCUMENTARY-RATIFICATION.md` receipts rather than inside the hashed file itself.
 
 ### 2.2 Ontological & Epistemic Separations
 - **`INTENT.md` (Append-Only Clinical Ledger) vs. `REQUIREMENT-ZERO.md` (Amendable Founding Commitment):** Past intent entries are immutable; refinements append chronologically.
@@ -46,7 +46,7 @@ flowchart TB
 
 ## 3. Twenty-Five Chained Templates (`docs/production-workflow/templates-v2/`)
 All 25 templates (plus `assets/conformance-checkup-tick-form.html`) enforce:
-1. Searchable & updatable Git/YAML frontmatter (`22` keys).
+1. Searchable & updatable Git/YAML frontmatter (`21` keys; exact-byte `SHA-256` recorded externally in ratification receipts).
 2. Strictly `2..5` cohesive `##` sections written for a human co-enunciator.
 3. Exact `19` accessible Mermaid diagrams (`<= 12` nodes, `<= 22` char labels, `26px` font) + `6` lean table-only templates (`03`, `07`, `11`, `15`, `20`, `25`).
 4. Bidirectional footer (`<!-- smard-doc-chain:start -->`) forming a closed cycle `01-INTENT.md -> ... -> 25-PASSAGE-HANDOFF.md -> 01-INTENT.md`.

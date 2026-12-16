@@ -9,7 +9,6 @@ version: "0.7.0"
 git_repo: "{{GIT_REMOTE_OR_LOCAL_ROOT}}"
 git_branch: "{{GIT_BRANCH}}"
 git_commit_sha: "{{GIT_HEAD_SHA}}"
-file_sha256: "{{EXACT_BYTES_SHA256}}"
 created_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 updated_at: "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -25,7 +24,7 @@ tags: ["smard-agent-flow", "v0.7.0", "decision-index"]
 
 # Architectural Decisions Index — `{{PROJECT_NAME}}`
 
-> Canonical map parsed by `spec_governor/indexer.py`, `MnemeHQ/mneme`, and `adr-manager-apps`. Accepted ADRs are immutable in place (`check_guardrails.py` blocks deletion).
+> Canonical map parsed by `spec_governor/indexer.py` (provisioned by `scripts/bootstrap-smard-repo.ps1`) and optional advisory tools (`MnemeHQ/mneme`). Accepted ADRs are immutable in place (`scripts/check_guardrails.py`, provisioned by bootstrap and wired into `.githooks/` and CI, blocks deletion when active).
 
 ## 1. Active Decision & Scope Registry
 
