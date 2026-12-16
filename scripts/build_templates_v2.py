@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import errno
+import os
+import secrets
+import stat
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,7 +33,6 @@ version: "0.7.0"
 git_repo: "{{{{GIT_REMOTE_OR_LOCAL_ROOT}}}}"
 git_branch: "{{{{GIT_BRANCH}}}}"
 git_commit_sha: "{{{{GIT_HEAD_SHA}}}}"
-file_sha256: "{{{{EXACT_BYTES_SHA256}}}}"
 created_at: "{{{{YYYY-MM-DDTHH:MM:SS-03:00}}}}"
 updated_at: "{{{{YYYY-MM-DDTHH:MM:SS-03:00}}}}"
 human_authority: "Professor Sean Mardem, PhD"
@@ -89,9 +93,9 @@ flowchart TB
 
 ## 2. Chronological Intent Entries
 
-| Entry ID | Date (`UTC-03:00`) | Provenance | Originating Discomfort | Contractual Boundary |
-| :--- | :--- | :--- | :--- | :--- |
-| `INTENT-001` | `YYYY-MM-DD` | `[live-session / retrospective]` | `[Preserve verbatim human trigger]` | `[Observable criterion that must hold]` |
+| Entry ID | Date (`UTC-03:00`) | Provenance | Originating Discomfort | Empirical Trigger | Contractual Boundary |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `INTENT-001` | `YYYY-MM-DD` | `[live-session / retrospective]` | `[Preserve verbatim human words]` | `[Concrete incident, defect, or operational friction]` | `[Observable criterion that must hold]` |
 
 ## 3. Elaboration and Chat Disclosure
 
@@ -293,6 +297,7 @@ flowchart TB
 - **Mandatory Read Order Before Coding:** `INTENT.md` -> `REPOSITORY-CONSTITUTION.md` -> `docs/decisions/INDEX.md` -> `upstream_manifest.json` -> active `specs/`.
 
 ```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'},'sequence':{'actorFontSize':26,'messageFontSize':26,'noteFontSize':26}}}%%
 sequenceDiagram
     participant A as Agent
     participant I as INDEX.md
@@ -308,7 +313,7 @@ sequenceDiagram
 
 ## 2. Mandatory Context Injection & Thin-Adapter Rules
 
-1. Run `python spec_governor/resolve.py --path <target>` before modifying source modules.
+1. Run `python spec_governor/resolve.py --path <target>` (deployed by `scripts/bootstrap-smard-repo.ps1`) before modifying source modules; if `spec_governor/` is not yet deployed in an unbootstrapped checkout, run `scripts/bootstrap-smard-repo.ps1` from the `SMard-Agent-Flow` distribution or inspect `docs/decisions/` directly.
 2. Adapters must stay within `<= 180` effective LOC and import declared upstreams from `upstream_manifest.json`.
 3. Never create new `.txt` documentation files (strict `.md` standard).
 
@@ -367,7 +372,7 @@ sequenceDiagram
 1. **Call** an already-installed CLI/HTTP/library upstream directly.
 2. **Copy/Vendor** pinned reference logic with attribution and license compliance.
 3. **Adapt** via a thin glue module (`<= 180` effective LOC) importing the declared upstream.
-4. **Write New** only when no audited upstream satisfies the requirement (`ADR` required).
+4. **Write New** only when no audited upstream satisfies the requirement (record the provenance justification in this manifest; an atomic `ADR` is required only when the choice creates, modifies, or revokes a governing rule per `R12`).
 
 ```mermaid
 %%{init: {'themeVariables':{'fontSize':'26px'}}}%%
@@ -407,6 +412,7 @@ flowchart TB
 ## 1. Knowledge Schema (`spec_governor/index.db`)
 
 ```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'},'er':{'fontSize':26}}}%%
 erDiagram
     ADRS ||--o{ TARGET_FILES : governs_via_glob
     ENGINES ||--|| ENGINES_FTS : indexed_by
@@ -549,11 +555,12 @@ flowchart TB
 | `[...]` | `[...]` | `[64-hex-digest]` | `UTF-8 / LF` | `[...]` |
 
 ```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'},'state':{'fontSize':26}}}%%
 stateDiagram-v2
     [*] --> Proposal
-    Proposal --> Presented : SHA256 + Chat Exposition
+    Proposal --> Presented : SHA256 + Chat Review
     Presented --> AwaitingResponse : Decision Request
-    AwaitingResponse --> Ratified : Human Consent
+    AwaitingResponse --> Ratified : Human Approval (R3)
     AwaitingResponse --> Rejected : Human Rejection
     AwaitingResponse --> Paused : Human Pause
     Ratified --> Superseded : New Material Edit
@@ -567,6 +574,9 @@ stateDiagram-v2
 ## 3. Verifiable Human Manifestation
 
 - **Response State:** `[not_yet_received | received]`
+- **Verifiable Response Reference:** `[Recoverable session/commit/PR locator — reference private evidence without copying private transcripts into public docs]`
+- **Effective Human Decision:** `[pending | approved | approved_with_reservations | returned | rejected]`
+- **Recorded Reservations & Scope Limits:** `[Explicit conditions or None; transition to Ratified requires received + approved/approved_with_reservations]`
 - **Who Executed `resume` / Approval:** `[Exclusively the human operator]`
 - **Post-Ratification Edit Rule:** Every subsequent byte change is `material` by default unless expressly declared `editorial` by the human.
 
@@ -596,12 +606,12 @@ stateDiagram-v2
 | Option B (Status Quo / Delay) | `[...]` | `[...]` | `[...]` | `[High]` |
 
 ```mermaid
-xychart-beta
-    title "Preflight Option Fit vs Reversibility (0-10)"
-    x-axis ["Option A", "Option B", "Option C"]
-    y-axis "Score (0-10)" 0 --> 10
-    bar [9, 5, 4]
-    line [8, 9, 3]
+%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
+flowchart TB
+    N1["1. Candidate Options"] --> N2["2. Premortem Horizons"]
+    N2 --> N3{"3. Evidence Solid?"}
+    N3 -- "Yes" --> N4["4. Draft Atomic ADR"]
+    N3 -- "Gap" --> N5["5. Empirical Spike"]
 ```
 
 ## 2. Premortem & Temporal Failure Horizons
@@ -644,13 +654,17 @@ Related work: `{{INTENT_REQ_SPEC_IDS}}`
 | Option B | `[...]` | `[...]` | `[...]` | `Rejected` |
 
 ```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'},'state':{'fontSize':26}}}%%
 stateDiagram-v2
     [*] --> Proposed
-    Proposed --> Accepted : Human / Mneme Accept
+    Proposed --> Proposed : Mneme Advisory Check
+    Proposed --> Accepted : Human Ratifies (R3)
     Proposed --> Rejected : Human Reject
     Accepted --> Superseded : New ADR Supersedes
     Accepted --> Deprecated : Retired
 ```
+
+- **Human-Only Acceptance (`R3`):** Automated tools (including `Mneme`) provide advisory drift checks only and may never transition a decision to `Accepted`; acceptance requires an identified human decider and ratification receipt.
 
 ## 2. Decision
 
@@ -663,10 +677,10 @@ stateDiagram-v2
 
 ## 4. `Applies To` Globs & Supersession Chain
 
-## Applies To
+### Applies To
 - `src/**`
 
-## Supersedes
+### Supersedes
 None""",
     ),
     (
@@ -680,7 +694,7 @@ None""",
         "TPL-16 Feature Spec",
         """# Architectural Decisions Index — `{{PROJECT_NAME}}`
 
-> Canonical map parsed by `spec_governor/indexer.py`, `MnemeHQ/mneme`, and `adr-manager-apps`. Accepted ADRs are immutable in place (`check_guardrails.py` blocks deletion).
+> Canonical map parsed by `spec_governor/indexer.py` (provisioned by `scripts/bootstrap-smard-repo.ps1`) and optional advisory tools (`MnemeHQ/mneme`). Accepted ADRs are immutable in place (`scripts/check_guardrails.py`, provisioned by bootstrap and wired into `.githooks/` and CI, blocks deletion when active).
 
 ## 1. Active Decision & Scope Registry
 
@@ -856,15 +870,16 @@ flowchart TB
     N5 --> N6["6. PR CI Green"]
 ```
 
-- **Local Hook:** `.githooks/pre-commit` (`git config core.hooksPath .githooks`) -> `scripts/check_guardrails.py`.
-- **CI Workflow:** `.github/workflows/pr-deterministic-gate.yml` runs `--ci`, `spec_governor/indexer.py`, `unittest`, and `gitleaks`.
+- **Local Hooks (provisioned by `scripts/bootstrap-smard-repo.ps1`):** `.githooks/pre-commit` and `.githooks/pre-push` -> `scripts/run_git_hook.py` -> `scripts/check_guardrails.py` + `scripts/codex_dual_reviewer.py` (`gpt-6.3-astra`, `effort="max"`), chaining any pre-existing repository hooks.
+- **CI Workflow (provisioned by `scripts/bootstrap-smard-repo.ps1`):** `.github/workflows/pr-deterministic-gate.yml` runs `scripts/check_guardrails.py --ci` (enforcing `<= 20` reviewable files and `<= 800` changed lines per micro-PR), `spec_governor/indexer.py`, `tests/verify_templates_v2.py`, `unittest`, and `gitleaks`.
 
 ## 2. Deterministic Exit-Code Contract
 
 | Check | Tool / Script | Failure Condition | Exit Code |
 | :--- | :--- | :--- | :---: |
-| Thin-Adapter & Import AST | `scripts/check_guardrails.py` | `> 180` LOC, missing `required_import`, banned pkg | `1` |
-| Protected Deletions & `.txt` Ban | `scripts/check_guardrails.py` | Deleting ADR/`REFERENCES/` or adding `.txt` doc | `1` |
+| Micro-PR, Thin-Adapter & Import AST | `scripts/check_guardrails.py` | `> 20` reviewable files, `> 800` changed lines, `> 180` adapter LOC, missing `required_import` | `1` |
+| Protected Deletions, Append-Only & `.txt` Ban | `scripts/check_guardrails.py` | Deleting ADR/`REFERENCES/`/ledger rows or adding `.txt` doc | `1` |
+| Dual Automated Review (`pre-commit` & `pre-push`) | `scripts/codex_dual_reviewer.py` | `BLOCK` or any `P0`/`P1`/`P2` finding from parallel code + security `gpt-6.3-astra` `max` reviewers | `1` |
 | Secret Scan | `gitleaks git . --redact` | Any credential or secret leak detected | `1` |
 
 ## 3. Zero-Bypass Rule
@@ -893,9 +908,11 @@ flowchart TB
 
 | Gate | Command | Expected | Status |
 | :--- | :--- | :--- | :---: |
-| AST & Upstream Guardrails | `python scripts/check_guardrails.py --ci` | Exit `0` | `[ ]` |
-| Spec Governor Indexer | `python spec_governor/indexer.py` | Valid `index.db` | `[ ]` |
-| Offline Test Suite | `python -m unittest discover -s tests -v` | `0` failures | `[ ]` |
+| Micro-PR, AST & Upstream Guardrails | `python -B scripts/check_guardrails.py --ci` | Exit `0` | `[ ]` |
+| Dual Codex Branch Review (`gpt-6.3-astra` `max`) | `python -B scripts/codex_dual_reviewer.py --stage pre-push` | `PASS` or non-blocking `WARN` receipt | `[ ]` |
+| Spec Governor Indexer | `python -B spec_governor/indexer.py` | Valid `index.db` | `[ ]` |
+| Template Chain Verification (`templates-v2`) | `python -B tests/verify_templates_v2.py` | `0` failures | `[ ]` |
+| Offline Python Unit Suite | `python -B -m unittest discover -s tests -p "test_*.py" -v` | `0` failures | `[ ]` |
 | Zero-Leak Scan | `gitleaks git . --redact` | `no leaks found` | `[ ]` |
 
 ## 3. Delivery (`DEL`) Summary & Residual Risks
@@ -923,6 +940,7 @@ flowchart TB
 - **Release Authority & Rollback Limitations:** `[What reverting code does NOT automatically undo]`
 
 ```mermaid
+%%{init: {'themeVariables':{'fontSize':'26px'},'sequence':{'actorFontSize':26,'messageFontSize':26,'noteFontSize':26}}}%%
 sequenceDiagram
     participant PR as PullRequest
     participant Rel as Release
@@ -989,9 +1007,9 @@ flowchart TB
 - **Axis 2 — Genealogy:** `UNIMPLEMENTED/MISSED` · `CONGENITAL` (first delivery born defective) · `REGRESSION` (worked previously, broken now) · `EMERGENT` (only perceptible once materialized)
 - **Axis 3 — Persistence:** `FIRST-SEEN` · `CARRYOVER` (persisted across round boundary) · `REOPENED` (recurred after prior closure)
 - **Axis 4 — Phenomenal Domain *(Agent-Filled)*:** `FUNCTIONAL-DEFECT` · `KINEMATIC-TEMPORAL` · `OPTICAL-GEOMETRIC` · `CHROMATIC-SEMIOTIC` · `RUNTIME-BUDGET`
-- **Axis 5 — Causal Locus *(Agent-Filled under Economic Trigger)*:** `SKIP:DIRECT-FIX-CHEAPER` by default for simple `FIRST-SEEN` items; forensic attribution (`CAUSE:NORM` | `HANDOFF-SCOPE` | `ALGORITHM-MATH` | `COUPLING` | `BLIND-ORACLE` | `SUBSTRATE`) mandatory only on `CARRYOVER`/`REOPENED`, systemic `REGRESSION`, or `UNDERSPECIFIED` ADR boundaries.
+- **Axis 5 — Causal Locus *(Agent-Filled under Economic Trigger)*:** `SKIP:DIRECT-FIX-CHEAPER` by default for simple `FIRST-SEEN` items; forensic attribution (`CAUSE:NORM` | `CAUSE:HANDOFF-SCOPE` | `CAUSE:ALGORITHM-MATH` | `CAUSE:COUPLING` | `CAUSE:BLIND-ORACLE` | `CAUSE:SUBSTRATE`) mandatory only on `CARRYOVER`/`REOPENED`, systemic `REGRESSION`, or `UNDERSPECIFIED` ADR boundaries.
 
-## 3. Pre-Carved Evaluation Form (Tick Boxes & Quick Complaint Line)
+## 3. Pre-Carved Evaluation Form (Single Choice Per Axis & Quick Complaint Line)
 
 ### Unit / Scene `{{UNIT_01}}` — `{{UNIT_DESCRIPTION}}`
 - [ ] **Non-conformance observed** — **Quick complaint:** ``
@@ -1047,11 +1065,14 @@ flowchart TB
 
 | Event / Date (`UTC-03:00`) | Defect ID | Round / Target | Non-Conformance Summary | Axis 1 | Axis 2 | Axis 3 | Axis 4 (Agent) | Axis 5 (Gated) | State & Continuous Evaluation Oracle |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `EV-0001` · `YYYY-MM-DD` | `DEF-001` | `R01` (`target`) | `[Concise factual summary]` | `BREACH` | `CONGENITAL` | `FIRST-SEEN` | `FUNCTIONAL-DEFECT` | `SKIP:DIRECT-FIX-CHEAPER` | `OPEN` -> `[probe required on close]` |
+
+<!-- Example row format (never seed fabricated rows into a repository's live ledger):
+| `EV-XXXX` · `YYYY-MM-DD` | `DEF-XXX` | `R01` (`target`) | `[Concise factual summary]` | `BREACH` | `CONGENITAL` | `FIRST-SEEN` | `FUNCTIONAL-DEFECT` | `SKIP:DIRECT-FIX-CHEAPER` | `OPEN` -> `[probe required on close]` |
+-->
 
 ## 4. Active Continuous Evaluation Oracles Graduated From Past Defects
 
-- `ORACLE-001` (from `DEF-001`): `[Exact script, assertion, or deterministic rubric enforced in future rounds]`""",
+- *(Append graduated evaluation oracles here as `ORACLE-001`, ... when closing `CARRYOVER`, `REOPENED`, or `REGRESSION` defects; start empty with zero fabricated history.)*""",
     ),
     (
         "24-COORDINATE-SITUATION.md",
@@ -1108,45 +1129,45 @@ flowchart TB
         "TPL-01 Intent Ledger (Cycle Origin)",
         """# Handoff & Continuity Record — `{{PROJECT_SLUG}}`
 
-> Unifies `PASSAGE-RECORD`, `SESSION-CHECKPOINT`, and `smard-ledger-handoff` into one portable, untrusted-until-verified continuity contract. Delivered to `C:\\Users\\CODEMASTER\\Desktop\\agent-deliverables\\handoff_<YYYY-MM-DD>_<slug>.md`.
+> Portable continuity package (`<project-root>/HANDOFF.<slug>.md` and `<project-root>/handoff-archive/handoff_<YYYY-MM-DD>_<slug>.md`, excluded locally by appending `/HANDOFF.*.md`, `/handoff-archive/`, and `/handoff-chain.*.log` to the exclude file resolved via `git rev-parse --git-path info/exclude`). Keeps `PASSAGE-RECORD`, `SESSION-CHECKPOINT`, and the two recognized persistent session-memory records (`sledge-handoff.md` and `DIAMOND.md`) distinct per `SESSION-MEMORY.md`; external mirror destinations are optional and governed solely by authorized operator configuration.
 
-## 1. Cold Start & Live Basis Snapshot
+## 1. Cold Start, Live Basis & Recognized Memory Inventory
 
-- **STATE / TRIED / FILES / FIRST COMMAND / DONE-WHEN:** `[5-line terse cold-start header]`
-- **Verified Live Git Basis (`HEAD`, branch, worktree, dirty count):** `[Commands run at WRITE time]`
-- **Sledge / Diamond / `nmem` Memory Pointers:** `[Locations only; never fabricate missing files]`
+- **STATE / TRIED / FILES / FIRST COMMAND / DONE-WHEN / SESSION:** `[6-field cold-start header; every number backed by a Verify row]`
+- **Verified Live Git Basis (`HEAD`, branch, checkout, dirty count, latest validation):** `[Collected by read-only commands at WRITE time]`
+- **Package Readiness & Lineage Selection:** `[Declared completeness, git-exclude verification, and Stale-if conditions]`
+
+| Recognized Record (`SESSION-MEMORY.md`) | Real State | Revision / Origin & Location | Verification / Explicit Gap |
+| :--- | :--- | :--- | :--- |
+| `sledge-handoff.md` | `[present / absent / inaccessible]` | `[revision/origin and path, or —]` | `[verified digest or explicit gap; never fabricate empty files]` |
+| `DIAMOND.md` | `[present / absent / inaccessible]` | `[revision/origin and path, or —]` | `[verified digest or explicit gap; never fabricate empty files]` |
 
 ## 2. Executable Verify Oracle Block
 
-| Claim | Exact Check Command | Expected Output |
+| Claim | Exact Check Command (Reference Only — Reader Re-Derives) | Expected Output |
 | :--- | :--- | :--- |
-| `[Build / test / runtime claim]` | `[powershell or python command]` | `[Exact measurable result]` |
+| `[Build / test / runtime claim]` | `[read-only git, python, or pwsh command]` | `[Exact measurable result]` |
 
 ## 3. What-Not-To-Retry & Failure Ledger
 
-- **AVOID / DO NOT / REVIVE ONLY IF:** `[Recorded root causes and error signatures]`
+- **AVOID / DO NOT / REVIVE ONLY IF:** `[Recorded root causes and error classes E0-E7]`
 - **Retracted Prior Claims:** `[Any earlier hypothesis disproven during session]`
 
-## 4. Open Chain Items & JSON Continuity Ledger
+## 4. Open Chain Items & Optional Configured Delivery
 
-- **OWED Items & Active Session Rules:** `[Pending operator decisions and hard session constraints]`
-- **Dual Delivery & Kanban Sync:** `[Canonical MD + HTML twin in agent-deliverables & B:\\ + kanban card status]`
+- **OWED Items & Standing Chain Rules (`handoff-chain.<tag>.log`):** `[Pending operator decisions and active constraints]`
+- **Authorized External Mirrors (Optional):** `[Project-local F1/F2 are canonical; external deliverables folder, HTML twin, or board sync run only when configured and authorized for the environment]`
 
-```json
-{
-  "schema": 1,
-  "session": "{{SESSION_SLUG}}",
-  "goal": "{{GOAL}}",
-  "phase": "{{PHASE}}",
-  "next": "{{NEXT_STEP}}",
-  "verified_at": "{{YYYY-MM-DDTHH:MM:SS-03:00}}"
-}
-```""",
+## 5. Successor Recovery Receipt (Filled Only Upon Recovery)
+
+- **Recovering Session & Timestamp (`UTC-03:00`):** `[Fill on READ]`
+- **Files Read & Observed Workspace Drift:** `[Explicit reconciliation against current HEAD and status]`
+- **Authorizations Requiring Reconfirmation & Routing:** `[continue_within_mandate | reconcile | await_human_decision]`""",
     ),
 ]
 
 
-HTML_TICK_FORM = """<!DOCTYPE html>
+HTML_TICK_FORM = r"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -1168,26 +1189,49 @@ HTML_TICK_FORM = """<!DOCTYPE html>
   .legend { background: var(--card); border: 1px solid var(--border-strong); padding: 0.9rem 1.1rem; margin-bottom: 1.2rem; font-size: 18px; }
   .scene-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.2rem; margin-bottom: 0.65rem; }
   .scene-head label { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: 700; color: var(--text-strong); font-size: 20px; }
-  input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--muted); cursor: pointer; }
-  .complaint-input, textarea, .meta-input { width: 100%; background: #040711; color: #5bfb66; border: 2px solid var(--border-strong); padding: 0.6rem 0.8rem; font-family: inherit; font-size: 19px; margin-bottom: 0.65rem; }
-  .complaint-input:focus, textarea:focus, .meta-input:focus { outline: 2px solid var(--ring); border-color: var(--ring); }
+  input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; accent-color: var(--muted); cursor: pointer; }
+  .complaint-input, textarea, .meta-input, .saved-select { width: 100%; background: #040711; color: #5bfb66; border: 2px solid var(--border-strong); padding: 0.6rem 0.8rem; font-family: inherit; font-size: 19px; margin-bottom: 0.65rem; }
+  .saved-select { width: auto; min-width: min(20rem, 100%); max-width: 100%; margin-bottom: 0; font-size: 18px; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.65rem; }
+  .complaint-input:focus, textarea:focus, .meta-input:focus, .saved-select:focus { outline: 2px solid var(--ring); border-color: var(--ring); }
   .axes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.65rem; }
   .axis-box { background: var(--bg-elevated); border: 1px solid var(--border-strong); padding: 0.55rem 0.75rem; }
-  .axis-title { color: var(--muted-strong); font-size: 17px; font-weight: 700; display: block; margin-bottom: 0.35rem; }
+  .axis-title { color: var(--muted-strong); font-size: 18px; font-weight: 700; display: block; margin-bottom: 0.35rem; }
   .tick-row { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; }
   .tick-opt { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-size: 18px; }
+  .alert-banner { display: none; background: #2b0616; color: #ff8ab5; border: 2px solid var(--muted); padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 18px; font-weight: 700; }
+  .alert-banner.visible { display: block; }
   .toolbar { position: sticky; bottom: 0; background: var(--panel); border: 2px solid var(--muted); padding: 0.85rem 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; }
   button { background: var(--card); color: var(--text-strong); border: 2px solid var(--accent); padding: 0.6rem 1.1rem; font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
   button:hover { border-color: var(--accent-hover); color: #fff; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary { border-color: var(--ring); color: var(--ring); }
 </style>
 </head>
 <body>
 <main>
   <h1>CONFORMANCE CHECKUP · ROUND EVALUATION FORM</h1>
+  <div id="storage-error" class="alert-banner" role="alert"></div>
   <div class="hud">
-    <input id="target-meta" class="meta-input" placeholder="Deliverable path, Round ID & SHA-256 (e.g., R02 · outputs/artifact.mp4 · sha256=...)">
-    <div style="font-size:18px"><strong>DESTINATION:</strong> BUG-TRIAGE-LEDGER.md (append-only; zero ADR for instance defects)</div>
+    <div class="meta-grid">
+      <input id="round-id" class="meta-input" placeholder="Round ID (required, e.g., R01)">
+      <input id="target-path" class="meta-input" placeholder="Artifact path (required, e.g., outputs/app.html)">
+      <input id="target-sha256" class="meta-input" placeholder="Artifact SHA-256 or Git ref (required)">
+    </div>
+    <div class="meta-grid">
+      <input id="evaluated-scope" class="meta-input" placeholder="Evaluated scope this round (required)">
+      <input id="deferred-scope" class="meta-input" placeholder="PHASE-DEFERRED scope (or 'None', required)">
+    </div>
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.8rem; font-size:18px; margin-top:0.25rem">
+      <div><strong>DESTINATION:</strong> BUG-TRIAGE-LEDGER.md (append-only; zero ADR for instance defects)</div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem">
+        <select id="saved-select" class="saved-select" aria-label="Saved checkup snapshots in browser storage"></select>
+        <button type="button" id="btn-save-snapshot">SAVE SNAPSHOT</button>
+        <button type="button" id="btn-load-saved">LOAD SELECTED</button>
+        <button type="button" id="btn-delete-saved">DELETE SELECTED</button>
+        <button type="button" id="btn-new-checkup">NEW / RESET CHECKUP</button>
+      </div>
+    </div>
   </div>
   <div class="legend">
     <div><strong style="color:var(--muted-strong)">AXIS 1 (VARIANCE):</strong> BREACH · UNDERSPECIFIED · PHASE-DEFERRED</div>
@@ -1201,90 +1245,1615 @@ HTML_TICK_FORM = """<!DOCTYPE html>
   <textarea id="general-notes" rows="3" placeholder="Free-form authorial notes..."></textarea>
   <div class="toolbar">
     <button type="button" class="btn-primary" id="btn-copy">COPY CHECKUP MARKDOWN</button>
-    <button type="button" id="btn-download">DOWNLOAD CONFORMANCE-CHECKUP.md</button>
-    <span id="status-msg" style="color:var(--text-strong)">Ready</span>
+    <button type="button" id="btn-download">DOWNLOAD CONFORMANCE-CHECKUP-&lt;ROUND&gt;.md</button>
+    <span id="status-msg" style="color:var(--text-strong)">Initializing...</span>
   </div>
 </main>
 <script>
 const E1 = ["BREACH", "UNDERSPECIFIED", "PHASE-DEFERRED"];
 const E2 = ["UNIMPLEMENTED/MISSED", "CONGENITAL", "REGRESSION", "EMERGENT"];
 const E3 = ["FIRST-SEEN", "CARRYOVER", "REOPENED"];
-const KEY = "smard_flow_v070_conformance_form";
-let st = { meta: "", general: "", items: [{ unit: "ITEM-01", flagged: false, note: "", e1: [], e2: [], e3: [] }] };
-try { const r = localStorage.getItem(KEY); if (r) st = JSON.parse(r); } catch (_) {}
-function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} }
-function mkAxis(title, opts, arr, onMod) {
+const RAW_SCOPE_PATH = (() => {
+  try {
+    return (typeof location !== "undefined" && location && typeof location.pathname === "string" && location.pathname) ? location.pathname : "/";
+  } catch (_) {
+    return "/";
+  }
+})();
+// Percent-encode RAW_SCOPE_PATH so colons in pathnames never collide with `::` key delimiters.
+const ENCODED_SCOPE = encodeURIComponent(RAW_SCOPE_PATH);
+const TAB_SS_KEY = "smard_flow_v070_tab_draft::" + ENCODED_SCOPE;
+const SAVED_LS_PREFIX = "smard_flow_v070_saved::" + ENCODED_SCOPE + "::";
+const LEGACY_GLOBAL_LS_KEY = "smard_flow_v070_conformance_form";
+const MAX_REV = 9000000000000000;
+const ALLOWED_STATE_KEYS = new Set(["sessionId", "writeNonce", "rev", "savedAtMs", "tabId", "roundId", "targetPath", "sha256", "evaluatedScope", "deferredScope", "general", "items"]);
+const LEGACY_ALLOWED_STATE_KEYS = new Set(["sessionId", "writeNonce", "reloadTicket", "rev", "savedAtMs", "tabId", "roundId", "targetPath", "sha256", "evaluatedScope", "deferredScope", "general", "meta", "items"]);
+const ALLOWED_ITEM_KEYS = new Set(["unit", "flagged", "note", "e1", "e2", "e3"]);
+
+function getWebStorage(kind) {
+  try {
+    if (typeof window === "undefined" || !window) return null;
+    const store = window[kind];
+    if (!store || typeof store.getItem !== "function" || typeof store.setItem !== "function" || typeof store.removeItem !== "function") return null;
+    void store.length;
+    return store;
+  } catch (_) {
+    return null;
+  }
+}
+
+function randomHex128() {
+  try {
+    if (typeof crypto !== "undefined" && crypto && typeof crypto.getRandomValues === "function") {
+      const buf = new Uint8Array(16);
+      crypto.getRandomValues(buf);
+      return Array.from(buf, b => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch (_) {}
+  return Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
+}
+
+function newToken(prefix) { return prefix + "_" + randomHex128() + "_" + Date.now(); }
+
+function allocSnapshotId(ls) {
+  for (let attempt = 0; attempt < 16; attempt++) {
+    const cand = newToken("snap");
+    if (!ls) return cand;
+    try {
+      if (ls.getItem(SAVED_LS_PREFIX + cand) === null) return cand;
+    } catch (_) {
+      return cand;
+    }
+  }
+  return newToken("snap") + "_" + randomHex128();
+}
+
+function defaultItems() {
+  return [{ unit: "ITEM-01", flagged: false, note: "", e1: "", e2: "", e3: "" }];
+}
+
+function freshState() {
+  return {
+    sessionId: newToken("chk"),
+    writeNonce: newToken("wn"),
+    rev: 0,
+    savedAtMs: 0,
+    tabId: newToken("tab"),
+    roundId: "",
+    targetPath: "",
+    sha256: "",
+    evaluatedScope: "",
+    deferredScope: "None",
+    general: "",
+    items: defaultItems()
+  };
+}
+
+function showStorageError(msg) {
+  const el = document.getElementById("storage-error");
+  if (msg) { el.textContent = "STORAGE PERSISTENCE ERROR: " + msg; el.classList.add("visible"); }
+  else { el.textContent = ""; el.classList.remove("visible"); }
+}
+
+function canonicalContentJson(s) {
+  return JSON.stringify({
+    roundId: s.roundId,
+    targetPath: s.targetPath,
+    sha256: s.sha256,
+    evaluatedScope: s.evaluatedScope,
+    deferredScope: s.deferredScope,
+    general: s.general,
+    items: s.items
+  });
+}
+
+const BLANK_CONTENT_CANON = canonicalContentJson(freshState());
+let st = freshState();
+let baselineCanonJson = BLANK_CONTENT_CANON;
+let activeSnapshotKey = "";
+let draftUnpersisted = false;
+let activeExportBlockMsg = "";
+let confirmDiscardToken = "";
+let copyOpSeq = 0;
+
+function setStatusMsg(msg, nextConfirmToken = "") {
+  copyOpSeq += 1;
+  confirmDiscardToken = nextConfirmToken;
+  document.getElementById("status-msg").textContent = msg;
+}
+
+function safeRev(v) {
+  if (typeof v !== "number") return 0;
+  return (Number.isFinite(v) && v >= 0 && v <= MAX_REV) ? Math.floor(v) : 0;
+}
+
+function stripLineBreaks(raw) {
+  return String(raw || "").replace(/[\r\n]+/g, "");
+}
+
+function singleLineTrim(raw) {
+  return stripLineBreaks(raw).trim();
+}
+
+function isValidArtifactRef(raw) {
+  const s = String(raw || "");
+  if (!s || /[\x00-\x20\x7f]/.test(s)) return false;
+  if (/^sha256:/i.test(s)) {
+    return /^sha256:[0-9a-fA-F]{64}$/i.test(s);
+  }
+  if (/^[0-9a-fA-F]{7,64}$/.test(s)) return true;
+  if (/[~^:?*\[\\]/.test(s)) return false;
+  if (s === "@" || s.startsWith("-") || s.startsWith("/") || s.endsWith("/") || s.endsWith(".")) return false;
+  if (s.includes("..") || s.includes("//") || s.includes("@{")) return false;
+  const segs = s.split("/");
+  for (let i = 0; i < segs.length; i++) {
+    const seg = segs[i];
+    if (!seg || seg.startsWith(".") || seg.endsWith(".lock")) return false;
+  }
+  return true;
+}
+
+function mdCode(raw) {
+  const s = stripLineBreaks(raw);
+  const runs = s.match(/`+/g);
+  let maxTicks = 0;
+  if (runs) {
+    for (let i = 0; i < runs.length; i++) {
+      if (runs[i].length > maxTicks) maxTicks = runs[i].length;
+    }
+  }
+  const fence = "`".repeat(maxTicks + 1);
+  const pad = (s.startsWith("`") || s.endsWith("`") || s.startsWith(" ") || s.endsWith(" ")) ? " " : "";
+  return fence + pad + s + pad + fence;
+}
+
+function mdFenceBlock(raw) {
+  const lines = String(raw || "").replace(/\r\n?/g, "\n").split("\n");
+  let start = 0;
+  while (start < lines.length && lines[start] === "") start += 1;
+  let end = lines.length;
+  while (end > start && /^[ \t]*$/.test(lines[end - 1])) end -= 1;
+  const s = lines.slice(start, end).join("\n");
+  const runs = s.match(/`+/g);
+  let maxTicks = 2;
+  if (runs) {
+    for (let i = 0; i < runs.length; i++) {
+      if (runs[i].length > maxTicks) maxTicks = runs[i].length;
+    }
+  }
+  const fence = "`".repeat(maxTicks + 1);
+  return fence + "text\n" + s + "\n" + fence;
+}
+
+function validateStrictDraftPayload(parsed, label, requirePositiveRev = false) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(label + " is not a JSON object.");
+  }
+  for (const k of Object.getOwnPropertyNames(parsed)) {
+    if (!ALLOWED_STATE_KEYS.has(k)) {
+      throw new Error(label + " has unrecognized top-level field '" + k + "'.");
+    }
+  }
+  if (typeof parsed.sessionId !== "string" || !parsed.sessionId.trim() || /[\r\n:]/.test(parsed.sessionId)) throw new Error(label + " missing valid 'sessionId'.");
+  if (typeof parsed.writeNonce !== "string" || !parsed.writeNonce.trim() || /[\r\n]/.test(parsed.writeNonce)) throw new Error(label + " missing valid 'writeNonce'.");
+  if (typeof parsed.tabId !== "string" || !parsed.tabId.trim() || /[\r\n:]/.test(parsed.tabId)) throw new Error(label + " missing valid 'tabId'.");
+  const minRev = requirePositiveRev ? 1 : 0;
+  if (typeof parsed.rev !== "number" || !Number.isInteger(parsed.rev) || parsed.rev < minRev || parsed.rev > MAX_REV) {
+    throw new Error(label + " 'rev' must be an integer in [" + minRev + ", " + MAX_REV + "].");
+  }
+  if (typeof parsed.savedAtMs !== "number" || !Number.isFinite(parsed.savedAtMs) || parsed.savedAtMs < 0) {
+    throw new Error(label + " field 'savedAtMs' must be a finite non-negative number.");
+  }
+  for (const reqStr of ["roundId", "targetPath", "sha256", "evaluatedScope", "deferredScope", "general"]) {
+    if (typeof parsed[reqStr] !== "string") throw new Error(label + " missing string field '" + reqStr + "'.");
+    if (reqStr !== "general" && /[\r\n]/.test(parsed[reqStr])) throw new Error(label + " single-line field '" + reqStr + "' contains line break.");
+  }
+  if (!Array.isArray(parsed.items) || parsed.items.length === 0) {
+    throw new Error(label + " 'items' must be a non-empty array.");
+  }
+  for (const ak of Object.getOwnPropertyNames(parsed.items)) {
+    if (ak === "length") continue;
+    const numIdx = Number(ak);
+    if (!Number.isInteger(numIdx) || numIdx < 0 || numIdx >= parsed.items.length || String(numIdx) !== ak) {
+      throw new Error(label + " items array has unexpected property '" + ak + "'.");
+    }
+  }
+  for (let idx = 0; idx < parsed.items.length; idx++) {
+    if (!Object.prototype.hasOwnProperty.call(parsed.items, idx)) {
+      throw new Error(label + " items[" + idx + "] is a sparse array hole.");
+    }
+    const it = parsed.items[idx];
+    if (!it || typeof it !== "object" || Array.isArray(it)) {
+      throw new Error(label + " items[" + idx + "] must be an object.");
+    }
+    for (const ik of Object.getOwnPropertyNames(it)) {
+      if (!ALLOWED_ITEM_KEYS.has(ik)) {
+        throw new Error(label + " items[" + idx + "] has unrecognized field '" + ik + "'.");
+      }
+    }
+    if (typeof it.unit !== "string" || typeof it.note !== "string" || typeof it.flagged !== "boolean") {
+      throw new Error(label + " items[" + idx + "] missing required unit/note/flagged fields.");
+    }
+    if (/[\r\n]/.test(it.unit) || /[\r\n]/.test(it.note)) {
+      throw new Error(label + " items[" + idx + "] unit/note must be single-line strings.");
+    }
+    if (typeof it.e1 !== "string" || (it.e1 !== "" && !E1.includes(it.e1))) throw new Error(label + " items[" + idx + "].e1 is invalid.");
+    if (typeof it.e2 !== "string" || (it.e2 !== "" && !E2.includes(it.e2))) throw new Error(label + " items[" + idx + "].e2 is invalid.");
+    if (typeof it.e3 !== "string" || (it.e3 !== "" && !E3.includes(it.e3))) throw new Error(label + " items[" + idx + "].e3 is invalid.");
+  }
+}
+
+function safeTimestampMs(val) {
+  if (typeof val !== "number" || !Number.isFinite(val) || val < 0) return 0;
+  return val;
+}
+
+function normalizeLoaded(parsed, requirePositiveRev = false) {
+  validateStrictDraftPayload(parsed, requirePositiveRev ? "Stored snapshot payload" : "Tab draft payload", requirePositiveRev);
+  return {
+    sessionId: parsed.sessionId,
+    writeNonce: parsed.writeNonce,
+    rev: safeRev(parsed.rev),
+    savedAtMs: safeTimestampMs(parsed.savedAtMs),
+    tabId: parsed.tabId,
+    roundId: parsed.roundId,
+    targetPath: parsed.targetPath,
+    sha256: parsed.sha256,
+    evaluatedScope: parsed.evaluatedScope,
+    deferredScope: parsed.deferredScope,
+    general: parsed.general,
+    items: parsed.items.map(it => ({
+      unit: it.unit,
+      flagged: !!it.flagged,
+      note: it.note,
+      e1: it.e1,
+      e2: it.e2,
+      e3: it.e3
+    }))
+  };
+}
+
+function extractSingleAxis(rawVal, axisLabel, allowedOpts, extrasOut) {
+  const candidates = Array.isArray(rawVal)
+    ? rawVal.filter(x => typeof x === "string").map(x => x.trim()).filter(Boolean)
+    : (typeof rawVal === "string" && rawVal.trim() ? [rawVal.trim()] : []);
+  let chosen = "";
+  const rejected = [];
+  candidates.forEach(tok => {
+    if (!chosen && allowedOpts.includes(tok)) {
+      chosen = tok;
+    } else {
+      rejected.push(tok);
+    }
+  });
+  if (rejected.length) {
+    extrasOut.push(axisLabel + "=" + rejected.join("|"));
+  }
+  return chosen;
+}
+
+function normalizeLegacyDraft(parsed) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("Legacy checkup draft is not a JSON object.");
+  }
+  for (const k of Object.getOwnPropertyNames(parsed)) {
+    if (!LEGACY_ALLOWED_STATE_KEYS.has(k)) {
+      throw new Error("Legacy checkup draft has unrecognized field '" + k + "'.");
+    }
+  }
+  const strFields = ["sessionId", "writeNonce", "reloadTicket", "tabId", "roundId", "targetPath", "sha256", "evaluatedScope", "deferredScope", "general", "meta"];
+  for (const sf of strFields) {
+    if (parsed[sf] !== undefined && typeof parsed[sf] !== "string") {
+      throw new Error("Legacy checkup draft field '" + sf + "' must be a string.");
+    }
+  }
+  if (parsed.rev !== undefined && (typeof parsed.rev !== "number" || !Number.isFinite(parsed.rev) || parsed.rev < 0 || parsed.rev > MAX_REV)) {
+    throw new Error("Legacy checkup draft field 'rev' is invalid.");
+  }
+  const hasRecognizable = ["roundId", "targetPath", "sha256", "evaluatedScope", "deferredScope", "general", "meta", "items"].some(k => parsed[k] !== undefined);
+  if (!hasRecognizable) {
+    throw new Error("Legacy checkup draft has no recognizable fields.");
+  }
+  let anyDeferred = false;
+  let items = defaultItems();
+  if (parsed.items !== undefined) {
+    if (!Array.isArray(parsed.items)) throw new Error("Legacy checkup draft 'items' must be an array.");
+    for (const ak of Object.getOwnPropertyNames(parsed.items)) {
+      if (ak === "length") continue;
+      const numIdx = Number(ak);
+      if (!Number.isInteger(numIdx) || numIdx < 0 || numIdx >= parsed.items.length || String(numIdx) !== ak) {
+        throw new Error("Legacy checkup draft items array has unexpected property '" + ak + "'.");
+      }
+    }
+    if (parsed.items.length > 0) {
+      items = [];
+      for (let idx = 0; idx < parsed.items.length; idx++) {
+        if (!Object.prototype.hasOwnProperty.call(parsed.items, idx)) {
+          throw new Error("Legacy checkup draft items[" + idx + "] is a sparse array hole.");
+        }
+        const it = parsed.items[idx];
+        if (!it || typeof it !== "object" || Array.isArray(it)) {
+          throw new Error("Legacy checkup draft items[" + idx + "] must be an object.");
+        }
+        for (const ik of Object.getOwnPropertyNames(it)) {
+          if (!ALLOWED_ITEM_KEYS.has(ik)) {
+            throw new Error("Legacy checkup draft items[" + idx + "] has unrecognized field '" + ik + "'.");
+          }
+        }
+        if (it.unit !== undefined && typeof it.unit !== "string") throw new Error("Legacy items[" + idx + "].unit must be a string.");
+        if (it.note !== undefined && typeof it.note !== "string") throw new Error("Legacy items[" + idx + "].note must be a string.");
+        if (it.flagged !== undefined && typeof it.flagged !== "boolean") throw new Error("Legacy items[" + idx + "].flagged must be a boolean.");
+        for (const ax of ["e1", "e2", "e3"]) {
+          const av = it[ax];
+          if (av !== undefined && typeof av !== "string") {
+            if (!Array.isArray(av)) throw new Error("Legacy items[" + idx + "]." + ax + " must be a string or string array.");
+            for (const elemKey of Object.getOwnPropertyNames(av)) {
+              if (elemKey === "length") continue;
+              const elemIdx = Number(elemKey);
+              if (!Number.isInteger(elemIdx) || elemIdx < 0 || elemIdx >= av.length || String(elemIdx) !== elemKey) {
+                throw new Error("Legacy items[" + idx + "]." + ax + " has unexpected array property.");
+              }
+            }
+            for (let ai = 0; ai < av.length; ai++) {
+              if (!Object.prototype.hasOwnProperty.call(av, ai) || typeof av[ai] !== "string") {
+                throw new Error("Legacy items[" + idx + "]." + ax + " must be a dense string array.");
+              }
+            }
+          }
+        }
+        const rawE1 = Array.isArray(it.e1) ? it.e1 : (typeof it.e1 === "string" ? [it.e1] : []);
+        const rawHasDef = rawE1.some(x => x.trim() === "PHASE-DEFERRED");
+        const extras = [];
+        const e1 = extractSingleAxis(it.e1, "Axis1", E1, extras);
+        const e2 = extractSingleAxis(it.e2, "Axis2", E2, extras);
+        const e3 = extractSingleAxis(it.e3, "Axis3", E3, extras);
+        let note = typeof it.note === "string" ? stripLineBreaks(it.note) : "";
+        const hadNote = note.trim().length > 0;
+        if (extras.length) {
+          const suffix = "[Migrated extra tags: " + stripLineBreaks(extras.join("; ")) + "]";
+          if (!note.includes(suffix)) note = note ? (note + " " + suffix) : suffix;
+        }
+        const flagged = (typeof it.flagged === "boolean") ? it.flagged : !!(hadNote || e1 || e2 || e3 || extras.length);
+        if (flagged && (e1 === "PHASE-DEFERRED" || rawHasDef)) anyDeferred = true;
+        items.push({
+          unit: typeof it.unit === "string" ? stripLineBreaks(it.unit) : ("ITEM-" + String(idx + 1).padStart(2, "0")),
+          flagged,
+          note,
+          e1,
+          e2,
+          e3
+        });
+      }
+    }
+  }
+  let general = typeof parsed.general === "string" ? parsed.general : "";
+  if (typeof parsed.meta === "string" && parsed.meta.trim()) {
+    const legMeta = "[Migrated legacy metadata: " + parsed.meta.trim() + "]";
+    if (!general.includes(legMeta)) general = general ? (legMeta + "\n" + general) : legMeta;
+  }
+  const cleanSid = (typeof parsed.sessionId === "string" && stripLineBreaks(parsed.sessionId).trim().replace(/[^A-Za-z0-9._-]+/g, "_")) || newToken("chk");
+  return {
+    sessionId: cleanSid,
+    writeNonce: newToken("wn"),
+    rev: safeRev(parsed.rev),
+    savedAtMs: safeTimestampMs(parsed.savedAtMs),
+    tabId: newToken("tab"),
+    roundId: typeof parsed.roundId === "string" ? stripLineBreaks(parsed.roundId) : "",
+    targetPath: typeof parsed.targetPath === "string" ? stripLineBreaks(parsed.targetPath) : "",
+    sha256: typeof parsed.sha256 === "string" ? stripLineBreaks(parsed.sha256) : "",
+    evaluatedScope: typeof parsed.evaluatedScope === "string" ? stripLineBreaks(parsed.evaluatedScope) : "",
+    deferredScope: typeof parsed.deferredScope === "string" ? stripLineBreaks(parsed.deferredScope) : (anyDeferred ? "" : "None"),
+    general,
+    items
+  };
+}
+
+function removeSessionTabCache() {
+  const ss = getWebStorage("sessionStorage");
+  if (!ss) {
+    return { ok: false, error: "Browser sessionStorage is unavailable or blocked." };
+  }
+  try {
+    ss.removeItem(TAB_SS_KEY);
+    if (ss.getItem(TAB_SS_KEY) !== null) {
+      return { ok: false, error: "Unable to clear tab sessionStorage cache." };
+    }
+    return { ok: true, error: "" };
+  } catch (err) {
+    return { ok: false, error: (err && err.message) ? err.message : "Unable to clear tab sessionStorage cache." };
+  }
+}
+
+function writeSessionTabCache(purgeStaleOnFailure = false) {
+  const ss = getWebStorage("sessionStorage");
+  if (!ss) {
+    return { ok: false, error: "Browser sessionStorage is unavailable or blocked." };
+  }
+  const payload = JSON.stringify({
+    schema: "smard_tab_v070",
+    isCleanBaseline: canonicalContentJson(st) === baselineCanonJson,
+    activeSnapshotKey: activeSnapshotKey,
+    state: st
+  });
+  try {
+    ss.setItem(TAB_SS_KEY, payload);
+    return { ok: true, error: "" };
+  } catch (err1) {
+    if (!purgeStaleOnFailure) {
+      // Leave the previous successful draft untouched in sessionStorage per Web Storage failure atomicity.
+      return { ok: false, error: (err1 && err1.message) ? err1.message : "Browser sessionStorage write failed." };
+    }
+    try { ss.removeItem(TAB_SS_KEY); } catch (_) {}
+    try {
+      ss.setItem(TAB_SS_KEY, payload);
+      return { ok: true, error: "" };
+    } catch (err2) {
+      return { ok: false, error: (err2 && err2.message) ? err2.message : "Browser sessionStorage write failed." };
+    }
+  }
+}
+
+function readSessionTabCache() {
+  const ss = getWebStorage("sessionStorage");
+  if (!ss) return { status: "unavailable", state: null, isCleanBaseline: true, activeSnapshotKey: "", error: "" };
+  let raw;
+  try {
+    raw = ss.getItem(TAB_SS_KEY);
+  } catch (err) {
+    return { status: "unavailable", state: null, isCleanBaseline: true, activeSnapshotKey: "", error: (err && err.message) ? err.message : "Unable to read sessionStorage." };
+  }
+  if (raw === null) return { status: "empty", state: null, isCleanBaseline: true, activeSnapshotKey: "", error: "" };
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || parsed.schema !== "smard_tab_v070") {
+      throw new Error("Unrecognized tab sessionStorage envelope.");
+    }
+    if (parsed.state === null) {
+      return { status: "blank", state: null, isCleanBaseline: true, activeSnapshotKey: "", error: "" };
+    }
+    const norm = normalizeLoaded(parsed.state, false);
+    const snapKey = (typeof parsed.activeSnapshotKey === "string" && parsed.activeSnapshotKey.startsWith(SAVED_LS_PREFIX))
+      ? parsed.activeSnapshotKey
+      : "";
+    return { status: "ok", state: norm, isCleanBaseline: parsed.isCleanBaseline === true, activeSnapshotKey: snapKey, error: "" };
+  } catch (err) {
+    return { status: "corrupt", state: null, isCleanBaseline: true, activeSnapshotKey: "", error: (err && err.message) ? err.message : "Corrupted tab sessionStorage draft." };
+  }
+}
+
+function listSavedSnapshots() {
+  const ls = getWebStorage("localStorage");
+  if (!ls) return { entries: [], corruptCount: 0, available: false };
+  const entries = [];
+  let corruptCount = 0;
+  try {
+    const total = ls.length;
+    for (let i = 0; i < total; i++) {
+      const k = ls.key(i);
+      if (typeof k !== "string" || !k.startsWith(SAVED_LS_PREFIX)) continue;
+      const suffix = k.slice(SAVED_LS_PREFIX.length);
+      if (!suffix || suffix.includes("::")) continue;
+      const raw = ls.getItem(k);
+      if (raw === null) continue;
+      try {
+        const norm = normalizeLoaded(JSON.parse(raw), true);
+        entries.push({ storageKey: k, isLegacy: false, isCorrupt: false, state: norm, savedAtMs: norm.savedAtMs, rev: norm.rev });
+      } catch (_) {
+        corruptCount += 1;
+        entries.push({ storageKey: k, isLegacy: false, isCorrupt: true, state: null, savedAtMs: 0, rev: 0 });
+      }
+    }
+    const legRaw = ls.getItem(LEGACY_GLOBAL_LS_KEY);
+    if (legRaw !== null) {
+      try {
+        const normLeg = normalizeLegacyDraft(JSON.parse(legRaw));
+        entries.push({ storageKey: LEGACY_GLOBAL_LS_KEY, isLegacy: true, isCorrupt: false, state: normLeg, savedAtMs: 0, rev: normLeg.rev });
+      } catch (_) {
+        corruptCount += 1;
+        entries.push({ storageKey: LEGACY_GLOBAL_LS_KEY, isLegacy: true, isCorrupt: true, state: null, savedAtMs: 0, rev: 0 });
+      }
+    }
+  } catch (_) {
+    return { entries: [], corruptCount, available: false };
+  }
+  entries.sort((a, b) => {
+    if (a.isCorrupt !== b.isCorrupt) return a.isCorrupt ? 1 : -1;
+    if (a.isLegacy !== b.isLegacy) return a.isLegacy ? 1 : -1;
+    if (b.savedAtMs !== a.savedAtMs) return b.savedAtMs - a.savedAtMs;
+    if (b.rev !== a.rev) return b.rev - a.rev;
+    return a.storageKey < b.storageKey ? 1 : (a.storageKey > b.storageKey ? -1 : 0);
+  });
+  return { entries, corruptCount, available: true };
+}
+
+function formatPickerTimestamp(ms) {
+  if (typeof ms !== "number" || !Number.isFinite(ms) || ms <= 0) return "no-time";
+  try {
+    return new Date(ms).toISOString().replace("T", " ").replace("Z", " UTC");
+  } catch (_) {
+    return String(ms);
+  }
+}
+
+function summarizeDraftPreview(stateObj) {
+  const flaggedNotes = stateObj.items
+    .filter(x => x.flagged && singleLineTrim(x.note))
+    .map(x => singleLineTrim(x.note));
+  const rawPreview = flaggedNotes.length > 0
+    ? flaggedNotes[0]
+    : singleLineTrim(stateObj.general);
+  if (!rawPreview) return "";
+  const cps = Array.from(rawPreview);
+  return cps.length > 28 ? (cps.slice(0, 25).join("") + "...") : rawPreview;
+}
+
+function refreshSavedPicker(preferredKey = "") {
+  const sel = document.getElementById("saved-select");
+  const wantVal = preferredKey || sel.value;
+  sel.innerHTML = "";
+  const scan = listSavedSnapshots();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  if (!scan.available) {
+    placeholder.textContent = "— Saved snapshots unavailable (localStorage blocked) —";
+  } else if (scan.entries.length === 0) {
+    placeholder.textContent = "— No saved snapshots in browser —";
+  } else {
+    placeholder.textContent = "— Saved snapshots (" + scan.entries.length + ") —";
+  }
+  sel.appendChild(placeholder);
+  const shortCounts = new Map();
+  for (const entry of scan.entries) {
+    if (!entry.isLegacy) {
+      const rawSlot = entry.storageKey.slice(SAVED_LS_PREFIX.length);
+      const shortId = rawSlot.slice(-8);
+      shortCounts.set(shortId, (shortCounts.get(shortId) || 0) + 1);
+    }
+  }
+  for (const entry of scan.entries) {
+    const opt = document.createElement("option");
+    opt.value = entry.storageKey;
+    if (entry.isCorrupt) {
+      if (entry.isLegacy) {
+        opt.textContent = "[CORRUPTED LEGACY] Pre-upgrade checkup draft (select & click DELETE SELECTED to purge)";
+      } else {
+        const rawSlot = entry.storageKey.slice(SAVED_LS_PREFIX.length);
+        const shortId = rawSlot.slice(-8);
+        const slotLbl = "#" + ((shortCounts.get(shortId) || 0) > 1 ? rawSlot : shortId);
+        opt.textContent = "[CORRUPTED] Saved snapshot " + slotLbl + " (select & click DELETE SELECTED to purge)";
+      }
+    } else if (entry.isLegacy) {
+      opt.textContent = "[LEGACY] Pre-upgrade checkup draft (select to load or delete)";
+    } else {
+      const flaggedCount = entry.state.items.filter(x => x.flagged).length;
+      const rLbl = singleLineTrim(entry.state.roundId) || "(no round)";
+      const pLbl = singleLineTrim(entry.state.targetPath) || "(no artifact)";
+      const rawSlot = entry.storageKey.slice(SAVED_LS_PREFIX.length);
+      const shortId = rawSlot.slice(-8);
+      const slotLbl = "#" + ((shortCounts.get(shortId) || 0) > 1 ? rawSlot : shortId);
+      const timeLbl = " · " + formatPickerTimestamp(entry.savedAtMs);
+      const preview = summarizeDraftPreview(entry.state);
+      const previewLbl = preview ? (" · \"" + preview + "\"") : "";
+      const curTag = (activeSnapshotKey && entry.storageKey === activeSnapshotKey) ? " [current]" : "";
+      opt.textContent = rLbl + " · " + pLbl + " · rev " + entry.rev + " (" + flaggedCount + " flagged)" + timeLbl + " · " + slotLbl + previewLbl + curTag;
+    }
+    sel.appendChild(opt);
+  }
+  if (wantVal && Array.from(sel.options).some(o => o.value === wantVal)) {
+    sel.value = wantVal;
+  }
+  return scan;
+}
+
+function hasUnsavedChanges() {
+  const curCanon = canonicalContentJson(st);
+  if (!activeSnapshotKey && curCanon === BLANK_CONTENT_CANON) return false;
+  if (activeSnapshotKey && curCanon === baselineCanonJson) return false;
+  if (draftUnpersisted) return true;
+  return curCanon !== baselineCanonJson;
+}
+
+function saveTabDraft() {
+  activeExportBlockMsg = "";
+  st.savedAtMs = Date.now();
+  st.writeNonce = newToken("wn");
+  const ssRes = writeSessionTabCache();
+  if (!ssRes.ok) {
+    draftUnpersisted = true;
+    showStorageError(ssRes.error + " Use SAVE SNAPSHOT, or complete required fields to export via COPY / DOWNLOAD before closing this tab.");
+    setStatusMsg("ERROR: tab draft could not be saved to sessionStorage!");
+    return false;
+  }
+  draftUnpersisted = false;
+  showStorageError("");
+  setStatusMsg("Draft cached in isolated tab sessionStorage (click SAVE SNAPSHOT to persist across sessions).");
+  return true;
+}
+
+function saveSnapshot() {
+  const ls = getWebStorage("localStorage");
+  if (!ls) {
+    const ssRes = writeSessionTabCache();
+    draftUnpersisted = !ssRes.ok;
+    const ssNote = ssRes.ok
+      ? " (draft remains cached in tab sessionStorage only)."
+      : (" (sessionStorage cache also failed: " + ssRes.error + ").");
+    showStorageError("Browser localStorage is unavailable or blocked" + ssNote);
+    setStatusMsg("ERROR: snapshot not saved to localStorage!");
+    return false;
+  }
+  const baseRev = safeRev(st.rev);
+  if (baseRev >= MAX_REV) {
+    showStorageError("Revision counter ceiling reached; export and click NEW / RESET CHECKUP.");
+    setStatusMsg("ERROR: snapshot not saved!");
+    return false;
+  }
+  const snap = JSON.parse(JSON.stringify(st));
+  const snapId = allocSnapshotId(ls);
+  const snapKey = SAVED_LS_PREFIX + snapId;
+  snap.rev = baseRev + 1;
+  snap.tabId = snapId;
+  snap.writeNonce = newToken("wn");
+  snap.savedAtMs = Date.now();
+  const rawSnap = JSON.stringify(snap);
+  try {
+    ls.setItem(snapKey, rawSnap);
+    if (ls.getItem(snapKey) !== rawSnap) {
+      throw new Error("Unable to verify immutable snapshot write in localStorage.");
+    }
+  } catch (writeErr) {
+    const ssRes = writeSessionTabCache();
+    draftUnpersisted = !ssRes.ok;
+    const baseMsg = (writeErr && writeErr.message) ? writeErr.message : "Quota exhausted or browser localStorage write blocked.";
+    const ssNote = ssRes.ok
+      ? " (draft remains cached in tab sessionStorage only)."
+      : (" (sessionStorage cache also failed: " + ssRes.error + ").");
+    showStorageError(baseMsg + ssNote);
+    setStatusMsg("ERROR: snapshot not saved!");
+    return false;
+  }
+  st.rev = snap.rev;
+  st.tabId = snap.tabId;
+  st.writeNonce = snap.writeNonce;
+  st.savedAtMs = snap.savedAtMs;
+  baselineCanonJson = canonicalContentJson(st);
+  activeSnapshotKey = snapKey;
+  const ssRes = writeSessionTabCache();
+  draftUnpersisted = false;
+  if (!ssRes.ok) {
+    showStorageError(ssRes.error + " Immutable snapshot saved to localStorage (use LOAD SELECTED after reload).");
+  } else {
+    showStorageError("");
+  }
+  refreshSavedPicker(snapKey);
+  const snapMsg = "Saved immutable snapshot #" + snapId.slice(-8) + " (rev " + snap.rev + ").";
+  setStatusMsg(activeExportBlockMsg ? (activeExportBlockMsg + " (" + snapMsg + ")") : snapMsg);
+  return true;
+}
+
+window.addEventListener("storage", (ev) => {
+  let area = null;
+  try { area = ev ? ev.storageArea : null; } catch (_) { area = null; }
+  const ls = getWebStorage("localStorage");
+  const ss = getWebStorage("sessionStorage");
+  const key = ev ? ev.key : null;
+  const newVal = ev ? ev.newValue : null;
+  if (ls && area === ls) {
+    if (confirmDiscardToken && (key === null || confirmDiscardToken === ("load:" + key) || confirmDiscardToken.startsWith("delete:" + key + "::"))) {
+      confirmDiscardToken = "";
+    }
+    const isRemoval = (key === null || newVal === null);
+    if (isRemoval && activeSnapshotKey && (key === null || key === activeSnapshotKey)) {
+      let activeStillExists = false;
+      try {
+        activeStillExists = (ls.getItem(activeSnapshotKey) !== null);
+      } catch (_) {
+        activeStillExists = true;
+      }
+      if (!activeStillExists) {
+        if (!hasUnsavedChanges()) {
+          const ssClr = removeSessionTabCache();
+          st = freshState();
+          baselineCanonJson = BLANK_CONTENT_CANON;
+          activeSnapshotKey = "";
+          draftUnpersisted = false;
+          activeExportBlockMsg = "";
+          render();
+          showStorageError(ssClr.ok ? "" : ssClr.error);
+          setStatusMsg(ssClr.ok
+            ? "Viewed snapshot was deleted in another tab — cleared session cache and reset workspace."
+            : "Viewed snapshot was deleted in another tab — reset in-memory workspace, but sessionStorage cleanup failed (close this tab to purge cache).");
+        } else {
+          activeSnapshotKey = "";
+          baselineCanonJson = BLANK_CONTENT_CANON;
+          const ssUpd = writeSessionTabCache();
+          draftUnpersisted = !ssUpd.ok;
+          showStorageError(ssUpd.ok ? "" : ssUpd.error);
+          setStatusMsg("Previous base snapshot was deleted in another tab — unsaved edits remain in this tab.");
+        }
+      }
+    }
+    refreshSavedPicker();
+  } else if (ss && area === ss && (key === null || key === TAB_SS_KEY)) {
+    draftUnpersisted = true;
+    showStorageError("Tab sessionStorage cache changed externally — use SAVE SNAPSHOT, or complete required fields to export via COPY / DOWNLOAD.");
+  }
+});
+
+window.addEventListener("beforeunload", (ev) => {
+  if (hasUnsavedChanges()) {
+    ev.preventDefault();
+    ev.returnValue = "";
+  }
+});
+
+function mkAxis(title, groupName, opts, currentVal, onSelect) {
   const b = document.createElement("div"); b.className = "axis-box";
   const t = document.createElement("span"); t.className = "axis-title"; t.textContent = title; b.appendChild(t);
   const r = document.createElement("div"); r.className = "tick-row";
   opts.forEach(o => {
     const l = document.createElement("label"); l.className = "tick-opt";
-    const c = document.createElement("input"); c.type = "checkbox"; c.checked = arr.includes(o);
-    c.onchange = () => { const i = arr.indexOf(o); if (c.checked && i < 0) arr.push(o); if (!c.checked && i >= 0) arr.splice(i, 1); onMod(); save(); };
+    const c = document.createElement("input"); c.type = "radio"; c.name = groupName; c.value = o; c.checked = (currentVal === o);
+    c.onchange = () => { if (c.checked) { onSelect(o); saveTabDraft(); } };
     l.append(c, document.createTextNode(o)); r.appendChild(l);
   });
+  const clrLbl = document.createElement("label"); clrLbl.className = "tick-opt";
+  const clr = document.createElement("input"); clr.type = "radio"; clr.name = groupName; clr.value = ""; clr.checked = !currentVal;
+  clr.onchange = () => { if (clr.checked) { onSelect(""); saveTabDraft(); } };
+  clrLbl.append(clr, document.createTextNode("—")); r.appendChild(clrLbl);
   b.appendChild(r); return b;
 }
+
+function bindMetaInput(id, field) {
+  const el = document.getElementById(id);
+  el.value = st[field] || "";
+  el.oninput = e => { st[field] = e.target.value; saveTabDraft(); };
+}
+
 function render() {
-  document.getElementById("target-meta").value = st.meta || "";
-  document.getElementById("target-meta").oninput = e => { st.meta = e.target.value; save(); };
-  document.getElementById("general-notes").value = st.general || "";
-  document.getElementById("general-notes").oninput = e => { st.general = e.target.value; save(); };
+  bindMetaInput("round-id", "roundId");
+  bindMetaInput("target-path", "targetPath");
+  bindMetaInput("target-sha256", "sha256");
+  bindMetaInput("evaluated-scope", "evaluatedScope");
+  bindMetaInput("deferred-scope", "deferredScope");
+  const gn = document.getElementById("general-notes");
+  gn.value = st.general || "";
+  gn.oninput = e => { st.general = e.target.value; saveTabDraft(); };
   const root = document.getElementById("units-root"); root.innerHTML = "";
-  st.items.forEach((it) => {
-    const card = document.createElement("div"); card.className = "scene-card" + (it.flagged || it.note.trim() ? " active" : "");
+  st.items.forEach((it, idx) => {
+    const card = document.createElement("div"); card.className = "scene-card" + (it.flagged ? " active" : "");
     const head = document.createElement("div"); head.className = "scene-head";
     const lbl = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!it.flagged;
     const uInp = document.createElement("input"); uInp.type = "text"; uInp.value = it.unit; uInp.className = "meta-input"; uInp.style.width = "260px"; uInp.style.marginBottom = "0";
-    uInp.oninput = () => { it.unit = uInp.value; save(); };
+    uInp.oninput = () => { it.unit = uInp.value; saveTabDraft(); };
     lbl.append(cb, uInp); head.appendChild(lbl); card.appendChild(head);
     const inp = document.createElement("input"); inp.type = "text"; inp.className = "complaint-input"; inp.placeholder = "Quick 1-line complaint description..."; inp.value = it.note || "";
     const activate = () => { if (!it.flagged) { it.flagged = true; cb.checked = true; } card.classList.add("active"); };
-    cb.onchange = () => { it.flagged = cb.checked; card.classList.toggle("active", !!(it.flagged || it.note.trim())); save(); };
-    inp.oninput = () => { it.note = inp.value; if (it.note.trim()) activate(); save(); };
+    cb.onchange = () => { it.flagged = cb.checked; card.classList.toggle("active", !!it.flagged); saveTabDraft(); };
+    inp.oninput = () => { it.note = inp.value; if (it.note.trim()) activate(); saveTabDraft(); };
     card.appendChild(inp);
     const g = document.createElement("div"); g.className = "axes-grid";
-    g.append(mkAxis("AXIS 1 · VARIANCE", E1, it.e1, activate), mkAxis("AXIS 2 · GENEALOGY", E2, it.e2, activate), mkAxis("AXIS 3 · PERSISTENCE", E3, it.e3, activate));
+    g.append(
+      mkAxis("AXIS 1 · VARIANCE", "u" + idx + "_e1", E1, it.e1, v => { it.e1 = v; if (v) activate(); }),
+      mkAxis("AXIS 2 · GENEALOGY", "u" + idx + "_e2", E2, it.e2, v => { it.e2 = v; if (v) activate(); }),
+      mkAxis("AXIS 3 · PERSISTENCE", "u" + idx + "_e3", E3, it.e3, v => { it.e3 = v; if (v) activate(); })
+    );
     card.appendChild(g); root.appendChild(card);
   });
 }
-function toMd() {
-  const out = ["# Conformance Checkup Report", "", "- **Target:** " + (st.meta || "(unspecified)"), "- **Destination:** `BUG-TRIAGE-LEDGER.md` (*append-only*)", "", "## Non-Conformances", ""];
-  st.items.filter(i => i.flagged || i.note.trim() || i.e1.length || i.e2.length || i.e3.length).forEach(i => {
-    out.push("### `" + i.unit + "`", "- **Quick complaint:** " + (i.note.trim() || "(flagged)"),
-      "- **Axis 1 (Variance):** " + (i.e1.length ? i.e1.map(x => "`" + x + "`").join(", ") : "*(agent triage)*"),
-      "- **Axis 2 (Genealogy):** " + (i.e2.length ? i.e2.map(x => "`" + x + "`").join(", ") : "*(agent triage)*"),
-      "- **Axis 3 (Persistence):** " + (i.e3.length ? i.e3.map(x => "`" + x + "`").join(", ") : "*(agent triage)*"),
-      "- **Axis 4 (Domain — Agent):** `[pending]`", "- **Axis 5 (Causal Locus — Gated):** `[SKIP:DIRECT-FIX-CHEAPER unless CARRYOVER/REOPENED/REGRESSION/ADR]`", "");
-  });
-  if (st.general.trim()) out.push("## Global Observations", "", st.general.trim(), "");
-  return out.join("\\n");
+
+function validateMetadata() {
+  const missing = [];
+  if (!singleLineTrim(st.roundId)) missing.push("Round ID");
+  if (!singleLineTrim(st.targetPath)) missing.push("Artifact path");
+  if (!singleLineTrim(st.sha256)) {
+    missing.push("Artifact SHA-256 / Git ref");
+  } else if (!isValidArtifactRef(st.sha256)) {
+    missing.push("Valid 64-hex SHA-256 digest or Git ref");
+  }
+  if (!singleLineTrim(st.evaluatedScope)) missing.push("Evaluated scope");
+  const defTrim = singleLineTrim(st.deferredScope);
+  if (!defTrim) {
+    missing.push("PHASE-DEFERRED scope");
+  } else if (/^(?:none|n\/a|nil|-|—)$/i.test(defTrim) && st.items.some(i => i.flagged && i.e1 === "PHASE-DEFERRED")) {
+    missing.push("Non-'None' PHASE-DEFERRED scope (row classified as PHASE-DEFERRED)");
+  }
+  const blankIdx = st.items.findIndex(i => !singleLineTrim(i.unit));
+  if (blankIdx !== -1) missing.push("Row #" + (blankIdx + 1) + " unit ID");
+  const seenUnits = new Set();
+  for (const it of st.items) {
+    const u = singleLineTrim(it.unit);
+    if (u && seenUnits.has(u)) {
+      missing.push("Unique unit ID (" + u + " duplicated)");
+      break;
+    }
+    if (u) seenUnits.add(u);
+  }
+  if (missing.length) {
+    activeExportBlockMsg = "EXPORT BLOCKED — fill required fields: " + missing.join(", ");
+    setStatusMsg(activeExportBlockMsg);
+    return false;
+  }
+  activeExportBlockMsg = "";
+  return true;
 }
-document.getElementById("btn-add-unit").onclick = () => { st.items.push({ unit: "ITEM-" + String(st.items.length + 1).padStart(2, "0"), flagged: true, note: "", e1: [], e2: [], e3: [] }); save(); render(); };
-document.getElementById("btn-copy").onclick = async () => { await navigator.clipboard.writeText(toMd()); document.getElementById("status-msg").textContent = "Copied Markdown to clipboard!"; };
-document.getElementById("btn-download").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([toMd()], { type: "text/markdown" })); a.download = "CONFORMANCE-CHECKUP.md"; a.click(); };
-render();
+
+function toMd() {
+  const out = [
+    "# Conformance Checkup Report — Round " + mdCode(st.roundId),
+    "",
+    "- **Target Artifact:** " + mdCode(st.targetPath) + " (" + mdCode(st.sha256) + ")",
+    "- **Evaluated Scope This Round:** " + mdCode(st.evaluatedScope),
+    "- **Explicitly Deferred (`PHASE-DEFERRED`):** " + mdCode(st.deferredScope),
+    "- **Destination:** `BUG-TRIAGE-LEDGER.md` (*append-only*)",
+    "",
+    "## Non-Conformances",
+    ""
+  ];
+  const flaggedItems = st.items.filter(i => i.flagged);
+  const unflaggedEntries = st.items.filter(i => !i.flagged && (singleLineTrim(i.note) || i.e1 || i.e2 || i.e3));
+  if (flaggedItems.length === 0) {
+    if (unflaggedEntries.length > 0) {
+      out.push("- No checked (`flagged`) non-conformances; see `Unchecked Row Entries` below (" + unflaggedEntries.length + " row(s) carry notes or axis selections while unchecked).", "");
+    } else {
+      out.push("- None recorded in this round.", "");
+    }
+  } else {
+    flaggedItems.forEach(i => {
+      out.push("### " + mdCode(i.unit), "- **Quick complaint:** " + (singleLineTrim(i.note) ? mdCode(i.note) : "(flagged)"),
+        "- **Axis 1 (Variance):** " + (i.e1 ? "`" + i.e1 + "`" : "*(agent triage)*"),
+        "- **Axis 2 (Genealogy):** " + (i.e2 ? "`" + i.e2 + "`" : "*(agent triage)*"),
+        "- **Axis 3 (Persistence):** " + (i.e3 ? "`" + i.e3 + "`" : "*(agent triage)*"),
+        "- **Axis 4 (Domain — Agent):** `[pending]`", "- **Axis 5 (Causal Locus — Gated):** `[SKIP:DIRECT-FIX-CHEAPER unless CARRYOVER/REOPENED/REGRESSION/ADR]`", "");
+    });
+  }
+  if (unflaggedEntries.length > 0) {
+    out.push("## Unchecked Row Entries (Unflagged Notes / Axes)", "");
+    unflaggedEntries.forEach(i => {
+      out.push(
+        "### " + mdCode(i.unit) + " *(unchecked)*",
+        "- **Recorded note:** " + (singleLineTrim(i.note) ? mdCode(i.note) : "(none)"),
+        "- **Axis 1 (Variance):** " + (i.e1 ? "`" + i.e1 + "`" : "*(unset)*"),
+        "- **Axis 2 (Genealogy):** " + (i.e2 ? "`" + i.e2 + "`" : "*(unset)*"),
+        "- **Axis 3 (Persistence):** " + (i.e3 ? "`" + i.e3 + "`" : "*(unset)*"),
+        ""
+      );
+    });
+  }
+  if (st.general.trim()) out.push("## Global Observations", "", mdFenceBlock(st.general), "");
+  return out.join("\n");
+}
+
+document.getElementById("saved-select").onchange = () => {
+  confirmDiscardToken = "";
+};
+
+document.getElementById("btn-save-snapshot").onclick = () => {
+  saveSnapshot();
+};
+
+document.getElementById("btn-load-saved").onclick = () => {
+  const selKey = document.getElementById("saved-select").value;
+  const isLegacyKey = (selKey === LEGACY_GLOBAL_LS_KEY);
+  if (!selKey || (!isLegacyKey && !selKey.startsWith(SAVED_LS_PREFIX))) {
+    setStatusMsg("Select a saved snapshot from the dropdown first.");
+    return;
+  }
+  if (hasUnsavedChanges() && confirmDiscardToken !== ("load:" + selKey)) {
+    setStatusMsg("Unsaved edits exist in this tab — click LOAD SELECTED again to replace them with the selected snapshot.", "load:" + selKey);
+    return;
+  }
+  confirmDiscardToken = "";
+  const ls = getWebStorage("localStorage");
+  if (!ls) {
+    showStorageError("Browser localStorage is unavailable or blocked.");
+    setStatusMsg("Load aborted: localStorage unavailable.");
+    return;
+  }
+  let raw;
+  try {
+    raw = ls.getItem(selKey);
+  } catch (err) {
+    showStorageError((err && err.message) ? err.message : "Unable to read selected snapshot.");
+    setStatusMsg("Load aborted: storage read failed.");
+    return;
+  }
+  if (raw === null) {
+    refreshSavedPicker();
+    setStatusMsg("Selected snapshot no longer exists in browser storage.");
+    return;
+  }
+  try {
+    const parsedObj = JSON.parse(raw);
+    const loaded = isLegacyKey ? normalizeLegacyDraft(parsedObj) : normalizeLoaded(parsedObj, true);
+    st = loaded;
+    baselineCanonJson = isLegacyKey ? "" : canonicalContentJson(st);
+    activeSnapshotKey = isLegacyKey ? "" : selKey;
+    activeExportBlockMsg = "";
+    render();
+    // Purge any discarded prior sessionStorage draft if the newly loaded snapshot exceeds sessionStorage quota.
+    const ssRes = writeSessionTabCache(true);
+    draftUnpersisted = !ssRes.ok;
+    if (!ssRes.ok) {
+      showStorageError(ssRes.error + " Loaded into memory only — use SAVE SNAPSHOT, or complete required fields to export via COPY / DOWNLOAD before reloading.");
+      setStatusMsg(isLegacyKey
+        ? "Loaded legacy draft in memory (click SAVE SNAPSHOT to persist)."
+        : ("Loaded snapshot (rev " + st.rev + ") — sessionStorage cache unavailable."));
+    } else {
+      showStorageError("");
+      setStatusMsg(isLegacyKey
+        ? "Loaded legacy pre-upgrade draft into this tab (click SAVE SNAPSHOT to save a scoped snapshot)."
+        : ("Loaded snapshot (rev " + st.rev + ") into isolated tab workspace."));
+    }
+    refreshSavedPicker(isLegacyKey ? "" : selKey);
+  } catch (err) {
+    showStorageError((err && err.message) ? err.message : "Selected snapshot payload is invalid.");
+    setStatusMsg("Load aborted: selected snapshot is corrupted.");
+  }
+};
+
+document.getElementById("btn-delete-saved").onclick = () => {
+  const selKey = document.getElementById("saved-select").value;
+  const isLegacyKey = (selKey === LEGACY_GLOBAL_LS_KEY);
+  if (!selKey || (!isLegacyKey && !selKey.startsWith(SAVED_LS_PREFIX))) {
+    setStatusMsg("Select a saved snapshot from the dropdown first.");
+    return;
+  }
+  const ls = getWebStorage("localStorage");
+  if (!ls) {
+    showStorageError("Browser localStorage is unavailable or blocked.");
+    setStatusMsg("Delete aborted: localStorage unavailable.");
+    return;
+  }
+  let curRaw;
+  try {
+    curRaw = ls.getItem(selKey);
+  } catch (err) {
+    showStorageError((err && err.message) ? err.message : "Unable to inspect selected snapshot.");
+    setStatusMsg("Delete aborted: storage read failed.");
+    return;
+  }
+  if (curRaw === null) {
+    refreshSavedPicker();
+    setStatusMsg("Selected snapshot no longer exists in browser storage.");
+    return;
+  }
+  const expectedDelToken = "delete:" + selKey + "::" + curRaw;
+  const deletingViewed = (selKey === activeSnapshotKey);
+  if (confirmDiscardToken !== expectedDelToken) {
+    const warnMsg = (deletingViewed && !hasUnsavedChanges())
+      ? "Click DELETE SELECTED again to permanently remove this snapshot from browser storage and clear the form."
+      : "Click DELETE SELECTED again to permanently remove the selected immutable snapshot from browser storage.";
+    setStatusMsg(warnMsg, expectedDelToken);
+    return;
+  }
+  confirmDiscardToken = "";
+  try {
+    ls.removeItem(selKey);
+  } catch (err) {
+    showStorageError((err && err.message) ? err.message : "Unable to delete selected snapshot.");
+    setStatusMsg("Delete aborted: storage removal failed.");
+    return;
+  }
+  if (deletingViewed) {
+    if (!hasUnsavedChanges()) {
+      const ssClr = removeSessionTabCache();
+      st = freshState();
+      baselineCanonJson = BLANK_CONTENT_CANON;
+      activeSnapshotKey = "";
+      draftUnpersisted = false;
+      activeExportBlockMsg = "";
+      render();
+      refreshSavedPicker();
+      if (!ssClr.ok) {
+        showStorageError(ssClr.error);
+        setStatusMsg("Deleted snapshot from localStorage, but sessionStorage cleanup failed — close this tab to purge session cache.");
+      } else {
+        showStorageError("");
+        setStatusMsg("Deleted snapshot from browser storage and cleared form workspace.");
+      }
+      return;
+    }
+    activeSnapshotKey = "";
+    baselineCanonJson = BLANK_CONTENT_CANON;
+    const ssUpd = writeSessionTabCache();
+    draftUnpersisted = !ssUpd.ok;
+    if (!ssUpd.ok) {
+      showStorageError(ssUpd.error);
+    }
+  }
+  refreshSavedPicker();
+  setStatusMsg("Deleted selected snapshot from browser storage.");
+};
+
+document.getElementById("btn-new-checkup").onclick = () => {
+  if (hasUnsavedChanges() && confirmDiscardToken !== "new") {
+    setStatusMsg("Unsaved edits exist in this tab — click NEW / RESET CHECKUP again to clear them and start fresh.", "new");
+    return;
+  }
+  confirmDiscardToken = "";
+  st = freshState();
+  baselineCanonJson = BLANK_CONTENT_CANON;
+  activeSnapshotKey = "";
+  draftUnpersisted = false;
+  activeExportBlockMsg = "";
+  const ssRes = removeSessionTabCache();
+  const ss = getWebStorage("sessionStorage");
+  if (!ss) {
+    showStorageError("Browser sessionStorage is unavailable or blocked; use SAVE SNAPSHOT, or complete required fields to export via COPY / DOWNLOAD.");
+  } else if (!ssRes.ok) {
+    showStorageError(ssRes.error);
+  } else {
+    showStorageError("");
+  }
+  refreshSavedPicker();
+  render();
+  setStatusMsg("Started fresh checkup in isolated tab workspace (saved snapshots preserved in picker).");
+};
+
+document.getElementById("btn-add-unit").onclick = () => {
+  const used = new Set(st.items.map(i => singleLineTrim(i.unit)));
+  let nextNum = st.items.length + 1;
+  while (used.has("ITEM-" + String(nextNum).padStart(2, "0"))) nextNum += 1;
+  st.items.push({ unit: "ITEM-" + String(nextNum).padStart(2, "0"), flagged: true, note: "", e1: "", e2: "", e3: "" });
+  render();
+  saveTabDraft();
+};
+
+document.getElementById("btn-copy").onclick = async () => {
+  confirmDiscardToken = "";
+  if (!validateMetadata()) return;
+  const myCopySeq = ++copyOpSeq;
+  const mdPayload = toMd();
+  try {
+    await navigator.clipboard.writeText(mdPayload);
+    if (myCopySeq !== copyOpSeq) return;
+    confirmDiscardToken = "";
+    activeExportBlockMsg = "";
+    document.getElementById("status-msg").textContent = "Copied Markdown to clipboard!";
+  } catch (err) {
+    if (myCopySeq !== copyOpSeq) return;
+    confirmDiscardToken = "";
+    activeExportBlockMsg = "Clipboard unavailable: " + ((err && err.message) || "use DOWNLOAD instead.");
+    document.getElementById("status-msg").textContent = activeExportBlockMsg;
+  }
+};
+
+document.getElementById("btn-download").onclick = () => {
+  confirmDiscardToken = "";
+  if (!validateMetadata()) return;
+  copyOpSeq += 1;
+  activeExportBlockMsg = "";
+  const rawSlug = singleLineTrim(st.roundId).replace(/[^\p{L}\p{N}._-]+/gu, "_");
+  const enc = (typeof TextEncoder === "function") ? new TextEncoder() : null;
+  let clipped = "";
+  let usedBytes = 0;
+  for (const ch of Array.from(rawSlug)) {
+    const chBytes = enc ? enc.encode(ch).length : (ch.length * 4);
+    if (clipped.length + ch.length > 80 || usedBytes + chBytes > 180) break;
+    clipped += ch;
+    usedBytes += chBytes;
+  }
+  let safeRound = clipped.replace(/^\.+|\.+$/g, "") || "ROUND";
+  if (/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$/i.test(safeRound)) safeRound = "_" + safeRound;
+  const outName = "CONFORMANCE-CHECKUP-" + safeRound + ".md";
+  const url = URL.createObjectURL(new Blob([toMd()], { type: "text/markdown" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = outName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  setStatusMsg("Initiated browser download for " + outName + " (confirm save dialog if prompted).");
+};
+
+(function init() {
+  render();
+  const ls = getWebStorage("localStorage");
+  const ss = getWebStorage("sessionStorage");
+  const tabCache = readSessionTabCache();
+  if (tabCache.status === "ok" && tabCache.state) {
+    let snapDeletedWhileAway = false;
+    let snapLookupFailed = false;
+    let snapCorruptOrDiverged = false;
+    let snapLookupErr = "";
+    let snapBaselineCanon = "";
+    if (tabCache.activeSnapshotKey && !ls) {
+      snapLookupErr = "Browser localStorage is unavailable — detached base snapshot association from restored tab draft.";
+    } else if (tabCache.activeSnapshotKey && ls) {
+      try {
+        const rawSnap = ls.getItem(tabCache.activeSnapshotKey);
+        if (rawSnap === null) {
+          snapDeletedWhileAway = true;
+          snapLookupErr = "Previously viewed base snapshot was deleted from localStorage — unsaved edits remain in this tab (click SAVE SNAPSHOT to persist).";
+        } else {
+          try {
+            const normSnap = normalizeLoaded(JSON.parse(rawSnap), true);
+            snapBaselineCanon = canonicalContentJson(normSnap);
+          } catch (_) {
+            snapCorruptOrDiverged = true;
+            snapLookupErr = "Base snapshot in localStorage is corrupted — detached tab draft (click SAVE SNAPSHOT to persist a clean copy).";
+          }
+        }
+      } catch (err) {
+        snapLookupFailed = true;
+        snapLookupErr = (err && err.message) ? err.message : "Unable to verify base snapshot in localStorage.";
+      }
+    }
+    if (snapDeletedWhileAway && tabCache.isCleanBaseline) {
+      const clrRes = removeSessionTabCache();
+      refreshSavedPicker();
+      showStorageError(clrRes.ok ? "" : clrRes.error);
+      setStatusMsg("Previously viewed snapshot was deleted — started fresh checkup.");
+      return;
+    }
+    st = tabCache.state;
+    const restoredCanon = canonicalContentJson(st);
+    if (
+      tabCache.activeSnapshotKey
+      && ls
+      && !snapDeletedWhileAway
+      && !snapLookupFailed
+      && !snapCorruptOrDiverged
+      && tabCache.isCleanBaseline
+      && snapBaselineCanon !== restoredCanon
+    ) {
+      snapCorruptOrDiverged = true;
+      snapLookupErr = "Base snapshot in localStorage differed from cached baseline — detached tab draft (click SAVE SNAPSHOT to persist).";
+    }
+    activeSnapshotKey = tabCache.activeSnapshotKey;
+    let initDetachErr = snapLookupErr;
+    if (activeSnapshotKey && (!ls || snapDeletedWhileAway || snapLookupFailed || snapCorruptOrDiverged)) {
+      activeSnapshotKey = "";
+      baselineCanonJson = "";
+      const updRes = writeSessionTabCache(false);
+      draftUnpersisted = !updRes.ok;
+      if (!updRes.ok) initDetachErr = initDetachErr ? (initDetachErr + " " + updRes.error) : updRes.error;
+    } else {
+      baselineCanonJson = activeSnapshotKey ? snapBaselineCanon : (tabCache.isCleanBaseline ? restoredCanon : "");
+      draftUnpersisted = false;
+    }
+    if (!initDetachErr && !ls) {
+      initDetachErr = "Browser localStorage is unavailable; drafts persist only in this tab's sessionStorage (complete required fields to export via COPY / DOWNLOAD).";
+    }
+    render();
+    const restoredScan = refreshSavedPicker(activeSnapshotKey);
+    if (!initDetachErr && restoredScan.corruptCount > 0) {
+      initDetachErr = restoredScan.corruptCount + " corrupted saved snapshot entry(ies) detected in localStorage (select in picker and click DELETE SELECTED to purge).";
+    }
+    showStorageError(initDetachErr);
+    setStatusMsg("Restored isolated tab draft from sessionStorage.");
+    return;
+  }
+  const scan = refreshSavedPicker();
+  if (tabCache.status === "corrupt") {
+    showStorageError(tabCache.error || "Corrupted tab sessionStorage draft.");
+    setStatusMsg("Tab cache corrupted — started fresh workspace (use picker to load saved snapshots).");
+    return;
+  }
+  if (!ss && !ls) {
+    showStorageError("Browser sessionStorage and localStorage are unavailable or blocked; complete required fields to export via COPY / DOWNLOAD.");
+    setStatusMsg("Persistence unavailable — complete required fields to export via COPY / DOWNLOAD.");
+    return;
+  }
+  if (!ss) {
+    showStorageError("Browser sessionStorage is unavailable; per-tab autosave disabled (use SAVE SNAPSHOT, or complete required fields to export via COPY / DOWNLOAD).");
+  } else if (!ls) {
+    showStorageError("Browser localStorage is unavailable; drafts persist only in this tab's sessionStorage (complete required fields to export via COPY / DOWNLOAD).");
+  } else if (scan.corruptCount > 0) {
+    showStorageError(scan.corruptCount + " corrupted saved snapshot entry(ies) detected in localStorage (select in picker and click DELETE SELECTED to purge).");
+  } else {
+    showStorageError("");
+  }
+  if (scan.entries.length > 0) {
+    setStatusMsg("Ready — fresh checkup (" + scan.entries.length + " saved snapshot(s) available in picker).");
+  } else {
+    setStatusMsg("Ready");
+  }
+})();
 </script>
 </body>
 </html>
 """
 
 
-def main() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for old_md in OUT_DIR.glob("*.md"):
-        old_md.unlink()
+def _utf16_units(text: str) -> int:
+    return len(text.encode("utf-16-le", errors="surrogatepass")) // 2
+
+
+def _fs_path(path: Path) -> str:
+    s = str(path)
+    if os.name != "nt" or s.startswith(("\\\\?\\", "\\\\.\\")):
+        return s
+    abs_s = os.path.abspath(s)
+    if abs_s.startswith(("\\\\?\\", "\\\\.\\")) or _utf16_units(abs_s) < 240:
+        return s
+    if abs_s.startswith("\\\\"):
+        return "\\\\?\\UNC\\" + abs_s[2:]
+    return "\\\\?\\" + abs_s
+
+
+def _lstat_or_none(path: Path) -> os.stat_result | None:
+    try:
+        return os.lstat(_fs_path(path))
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except OSError as exc:
+        if os.name == "nt" and getattr(exc, "winerror", None) in {2, 3, 267}:
+            return None
+        raise
+
+
+def _is_reparse_or_symlink(path: Path, st: os.stat_result | None = None) -> bool:
+    st_cur = _lstat_or_none(path) if st is None else st
+    if st_cur is None:
+        return False
+    if stat.S_ISLNK(st_cur.st_mode):
+        return True
+    if os.name == "nt":
+        if getattr(st_cur, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x0400):
+            return True
+    is_junc = getattr(Path, "is_junction", None)
+    if os.name == "nt" and callable(is_junc):
+        try:
+            if Path(_fs_path(path)).is_junction():
+                return True
+        except (FileNotFoundError, NotADirectoryError):
+            return False
+        except OSError as j_exc:
+            if getattr(j_exc, "winerror", None) in {2, 3, 267}:
+                return False
+            raise
+    return False
+
+
+def _is_darwin_system_root_alias(cur: Path) -> bool:
+    if sys.platform != "darwin":
+        return False
+    if cur.parent != Path("/") or cur.name not in {"var", "tmp", "etc"}:
+        return False
+    try:
+        target = os.readlink(_fs_path(cur))
+    except OSError:
+        return False
+    return target in {f"private/{cur.name}", f"/private/{cur.name}"}
+
+
+def _assert_no_symlink_ancestors(target: Path | str) -> Path:
+    if isinstance(target, str):
+        if not target or not target.strip() or "\x00" in target:
+            raise ValueError("Output directory path must not be empty or contain NUL")
+        raw_input = target
+        target = Path(target)
+    elif isinstance(target, Path):
+        raw_input = str(target)
+        if not raw_input or "\x00" in raw_input:
+            raise ValueError("Output directory path must not be empty or contain NUL")
+    else:
+        raise TypeError(f"Expected Path or str, got {type(target).__name__}")
+
+    if os.name == "nt":
+        tail_check = raw_input
+        if tail_check.startswith(("\\\\?\\UNC\\", "\\\\.\\UNC\\")):
+            tail_check = tail_check[8:]
+        elif tail_check.startswith(("\\\\?\\", "\\\\.\\")):
+            tail_check = tail_check[4:]
+        if len(tail_check) >= 2 and tail_check[0].isalpha() and tail_check[1] == ":":
+            tail_check = tail_check[2:]
+        if ":" in tail_check:
+            raise ValueError(f"Embedded drive or stream designator rejected in output path: {raw_input}")
+
+    rel_parts = target.parts[1:] if (target.drive or target.root) else target.parts
+    for seg in rel_parts:
+        if "\x00" in seg or "/" in seg:
+            raise ValueError(f"Invalid path segment {seg!r} in output path: {raw_input}")
+        if os.name == "nt" and ("\\" in seg or ":" in seg):
+            raise ValueError(f"Embedded drive, separator, or stream designator {seg!r} rejected in output path: {raw_input}")
+
+    if target.is_absolute():
+        base = target
+    elif os.name == "nt" and target.drive:
+        base = Path(os.path.abspath(target.drive)).joinpath(*target.parts[1:])
+    elif os.name == "nt" and target.root:
+        base = Path(os.path.abspath("\\")).joinpath(*target.parts[1:])
+    else:
+        base = Path(os.getcwd()).joinpath(*target.parts)
+
+    parts = base.parts
+    if not parts:
+        raise ValueError(f"Invalid output directory path: {target}")
+    cur_lex = Path(parts[0])
+
+    for seg in parts[1:]:
+        if "\x00" in seg or "/" in seg:
+            raise ValueError(f"Invalid path segment {seg!r} in output path: {target}")
+        if os.name == "nt" and ("\\" in seg or ":" in seg):
+            raise ValueError(f"Embedded drive, separator, or stream designator {seg!r} rejected in output path: {target}")
+        if seg in {"", "."}:
+            st_cur = _lstat_or_none(cur_lex)
+            if st_cur is not None:
+                if _is_reparse_or_symlink(cur_lex, st_cur) and not _is_darwin_system_root_alias(cur_lex):
+                    raise ValueError(f"Output directory has symlink/junction ancestor: {cur_lex}")
+                if not stat.S_ISDIR(st_cur.st_mode):
+                    raise NotADirectoryError(f"Output path traverses non-directory component: {cur_lex}")
+            continue
+
+        if seg == "..":
+            st_cur = _lstat_or_none(cur_lex)
+            if st_cur is None:
+                raise FileNotFoundError(f"Output path traverses missing component before '..': {cur_lex}")
+            if _is_reparse_or_symlink(cur_lex, st_cur) and not _is_darwin_system_root_alias(cur_lex):
+                raise ValueError(f"Output path traverses symlink/junction before '..': {cur_lex}")
+            if not stat.S_ISDIR(st_cur.st_mode):
+                raise NotADirectoryError(f"Output path traverses non-directory component before '..': {cur_lex}")
+            cur_lex = cur_lex.parent
+            continue
+
+        st_parent = _lstat_or_none(cur_lex)
+        if st_parent is not None:
+            if _is_reparse_or_symlink(cur_lex, st_parent) and not _is_darwin_system_root_alias(cur_lex):
+                raise ValueError(f"Output directory has symlink/junction ancestor: {cur_lex}")
+            if not stat.S_ISDIR(st_parent.st_mode):
+                raise NotADirectoryError(f"Output path ancestor is not a directory: {cur_lex}")
+
+        cand_next = cur_lex / seg
+        if _is_darwin_system_root_alias(cand_next):
+            cur_lex = Path("/private") / cand_next.name
+            continue
+        cur_lex = cand_next
+        st_next = _lstat_or_none(cur_lex)
+        if st_next is not None and _is_reparse_or_symlink(cur_lex, st_next):
+            raise ValueError(f"Output directory has symlink/junction component: {cur_lex}")
+
+    st_leaf = _lstat_or_none(cur_lex)
+    if st_leaf is not None:
+        if _is_reparse_or_symlink(cur_lex, st_leaf) and not _is_darwin_system_root_alias(cur_lex):
+            raise ValueError(f"Output path must not be a symlink/junction: {cur_lex}")
+        if not stat.S_ISDIR(st_leaf.st_mode):
+            raise NotADirectoryError(f"Output path exists and is not a directory: {cur_lex}")
+
+    for anc in (cur_lex, *cur_lex.parents):
+        if anc.parent == anc:
+            break
+        if _is_darwin_system_root_alias(anc):
+            continue
+        st_anc = _lstat_or_none(anc)
+        if st_anc is not None:
+            if _is_reparse_or_symlink(anc, st_anc):
+                raise ValueError(f"Output directory has symlink/junction ancestor: {anc}")
+            if not stat.S_ISDIR(st_anc.st_mode):
+                raise NotADirectoryError(f"Output directory ancestor is not a directory: {anc}")
+    return cur_lex
+
+
+def _safe_stdout_line(msg: str) -> None:
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    try:
+        print(msg, flush=True)
+    except UnicodeEncodeError:
+        sys.stdout.flush()
+        safe_text = msg.encode(enc, errors="backslashreplace").decode(enc, errors="replace")
+        print(safe_text, flush=True)
+
+
+def _same_file_identity(st_a: os.stat_result, st_b: os.stat_result) -> bool:
+    if not st_a.st_ino or not st_b.st_ino:
+        return False
+    return (st_a.st_dev, st_a.st_ino) == (st_b.st_dev, st_b.st_ino)
+
+
+def _stage_exclusive_temp_file(
+    parent_dir: Path,
+    target_name: str,
+    payload: bytes,
+    existing_mode: int | None,
+) -> tuple[Path, os.stat_result]:
+    open_flags = (
+        os.O_WRONLY
+        | os.O_CREAT
+        | os.O_EXCL
+        | getattr(os, "O_BINARY", 0)
+        | getattr(os, "O_NOFOLLOW", 0)
+    )
+    init_mode = 0o600 if (os.name != "nt" and existing_mode is not None) else 0o666
+    win_rep = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x0400)
+
+    for _ in range(16):
+        tmp_name = f".{target_name}.tmp-{os.getpid()}-{secrets.token_hex(8)}"
+        tmp_path = parent_dir / tmp_name
+        tmp_fs = _fs_path(tmp_path)
+        try:
+            fd = os.open(tmp_fs, open_flags, init_mode)
+        except FileExistsError:
+            continue
+
+        closed = False
+        st_open: os.stat_result | None = None
+        can_unlink_created = False
+        try:
+            st_open = os.fstat(fd)
+            is_rep = os.name == "nt" and bool(getattr(st_open, "st_file_attributes", 0) & win_rep)
+            if not stat.S_ISREG(st_open.st_mode) or st_open.st_nlink > 1 or is_rep:
+                raise ValueError(f"Unexpected non-regular, reparse, or hard-linked temporary file: {tmp_path}")
+            can_unlink_created = True
+
+            view = memoryview(payload)
+            written = 0
+            total = len(payload)
+            while written < total:
+                n = os.write(fd, view[written:])
+                if n <= 0:
+                    raise OSError(errno.EIO, f"Short write while staging template file: {tmp_path}")
+                written += n
+
+            if os.name != "nt" and existing_mode is not None and hasattr(os, "fchmod"):
+                os.fchmod(fd, existing_mode & 0o0777)
+
+            os.fsync(fd)
+            st_final = os.fstat(fd)
+            os.close(fd)
+            closed = True
+            return tmp_path, st_final
+        except BaseException:
+            if not closed:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+            if can_unlink_created and st_open is not None:
+                try:
+                    st_cleanup = _lstat_or_none(tmp_path)
+                    if (
+                        st_cleanup is not None
+                        and stat.S_ISREG(st_cleanup.st_mode)
+                        and st_cleanup.st_nlink == 1
+                        and not _is_reparse_or_symlink(tmp_path, st_cleanup)
+                        and (not st_open.st_ino or not st_cleanup.st_ino or _same_file_identity(st_open, st_cleanup))
+                    ):
+                        os.unlink(tmp_fs)
+                except OSError:
+                    pass
+            raise
+
+    raise FileExistsError(f"Unable to allocate exclusive staging file for {target_name} in {parent_dir}")
+
+
+def _fsync_dir_best_effort(dir_path: Path) -> None:
+    if os.name == "nt" or not hasattr(os, "O_RDONLY"):
+        return
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        dfd = os.open(_fs_path(dir_path), flags)
+    except OSError:
+        return
+    try:
+        os.fsync(dfd)
+    except OSError:
+        pass
+    finally:
+        try:
+            os.close(dfd)
+        except OSError:
+            pass
+
+
+def main(out_dir: Path | str = OUT_DIR) -> None:
+    """Generate the 25 v0.7.0 Markdown templates and HTML tick-form via staged per-file atomic os.replace, preserving unrelated files."""
+    if isinstance(out_dir, str) and (not out_dir or not out_dir.strip()):
+        raise ValueError("Output directory path must not be empty")
+    target_dir = Path(out_dir)
+    safe_out = _assert_no_symlink_ancestors(target_dir)
+    os.makedirs(_fs_path(safe_out), exist_ok=True)
+    safe_out = _assert_no_symlink_ancestors(safe_out)
+
+    assets_dir = _assert_no_symlink_ancestors(safe_out / "assets")
+    os.makedirs(_fs_path(assets_dir), exist_ok=True)
+    assets_dir = _assert_no_symlink_ancestors(assets_dir)
+
+    content_items: list[tuple[Path, bytes]] = []
+    seen_targets: set[Path] = set()
     for fname, doc_id, doc_type, title_suffix, prev_doc, prev_lbl, next_doc, next_lbl, body in TEMPLATES:
+        if not fname or "/" in fname or "\\" in fname or fname in {".", ".."} or Path(fname).name != fname:
+            raise ValueError(f"Invalid template filename: {fname!r}")
+        dst_md = safe_out / fname
+        if dst_md in seen_targets:
+            raise ValueError(f"Duplicate template destination: {dst_md}")
+        seen_targets.add(dst_md)
         fm = _fm(doc_id, doc_type, title_suffix, prev_doc, next_doc, doc_type)
         ftr = _footer(doc_id, fname, prev_doc, prev_lbl, next_doc, next_lbl)
-        full = f"{fm}\n\n{body.strip()}\n{ftr}"
-        (OUT_DIR / fname).write_text(full, encoding="utf-8", newline="\n")
-    assets_dir = OUT_DIR / "assets"
-    assets_dir.mkdir(parents=True, exist_ok=True)
-    (assets_dir / "conformance-checkup-tick-form.html").write_text(
-        HTML_TICK_FORM, encoding="utf-8", newline="\n"
-    )
-    print(f"Generated {len(TEMPLATES)} v0.7.0 templates + HTML tick-form in {OUT_DIR}")
+        raw_tpl = f"{fm}\n\n{body.strip()}\n{ftr}".encode("utf-8")
+        content_items.append((dst_md, raw_tpl))
+
+    html_dst = assets_dir / "conformance-checkup-tick-form.html"
+    seen_targets.add(html_dst)
+    raw_html = HTML_TICK_FORM.replace("\r\n", "\n").encode("utf-8")
+    content_items.append((html_dst, raw_html))
+
+    existing_modes: dict[Path, int | None] = {}
+    for dst_p, _ in content_items:
+        st_dst = _lstat_or_none(dst_p)
+        if st_dst is None:
+            existing_modes[dst_p] = None
+            continue
+        if _is_reparse_or_symlink(dst_p, st_dst) or not stat.S_ISREG(st_dst.st_mode):
+            raise ValueError(f"Refusing to overwrite non-regular or symlink destination: {dst_p}")
+        if st_dst.st_nlink > 1:
+            raise ValueError(f"Refusing to overwrite hard-linked destination file: {dst_p}")
+        if os.name == "nt" and not (st_dst.st_mode & stat.S_IWRITE):
+            raise PermissionError(f"Destination template file is read-only: {dst_p}")
+        existing_modes[dst_p] = stat.S_IMODE(st_dst.st_mode) & 0o0777
+
+    pending_temps: dict[int, tuple[Path, os.stat_result]] = {}
+    primary_exc: BaseException | None = None
+    try:
+        for idx, (dst_p, raw_bytes) in enumerate(content_items):
+            tmp_p, st_tmp = _stage_exclusive_temp_file(
+                dst_p.parent,
+                dst_p.name,
+                raw_bytes,
+                existing_modes[dst_p],
+            )
+            pending_temps[idx] = (tmp_p, st_tmp)
+
+        for idx, (dst_p, raw_bytes) in enumerate(content_items):
+            tmp_p, st_tmp = pending_temps[idx]
+            st_tmp_now = _lstat_or_none(tmp_p)
+            if (
+                st_tmp_now is None
+                or not stat.S_ISREG(st_tmp_now.st_mode)
+                or _is_reparse_or_symlink(tmp_p, st_tmp_now)
+                or st_tmp_now.st_nlink > 1
+                or st_tmp_now.st_size != len(raw_bytes)
+                or (st_tmp.st_ino and st_tmp_now.st_ino and not _same_file_identity(st_tmp, st_tmp_now))
+            ):
+                raise RuntimeError(f"Staged template file changed unexpectedly before publish: {tmp_p}")
+
+            st_dst_now = _lstat_or_none(dst_p)
+            if st_dst_now is not None:
+                if _is_reparse_or_symlink(dst_p, st_dst_now) or not stat.S_ISREG(st_dst_now.st_mode):
+                    raise ValueError(f"Refusing to overwrite non-regular or symlink destination: {dst_p}")
+                if st_dst_now.st_nlink > 1:
+                    raise ValueError(f"Refusing to overwrite hard-linked destination file: {dst_p}")
+                if os.name == "nt" and not (st_dst_now.st_mode & stat.S_IWRITE):
+                    raise PermissionError(f"Destination template file is read-only: {dst_p}")
+
+            os.replace(_fs_path(tmp_p), _fs_path(dst_p))
+            pending_temps.pop(idx, None)
+
+        _fsync_dir_best_effort(assets_dir)
+        _fsync_dir_best_effort(safe_out)
+    except BaseException as exc:
+        primary_exc = exc
+        raise
+    finally:
+        cleanup_errors: list[str] = []
+        for tmp_p, st_tmp in list(pending_temps.values()):
+            try:
+                st_rem = _lstat_or_none(tmp_p)
+                if st_rem is None:
+                    continue
+                if (
+                    not stat.S_ISREG(st_rem.st_mode)
+                    or _is_reparse_or_symlink(tmp_p, st_rem)
+                    or (st_tmp.st_ino and st_rem.st_ino and not _same_file_identity(st_tmp, st_rem))
+                ):
+                    cleanup_errors.append(f"staging file identity changed before cleanup: {tmp_p}")
+                    continue
+                os.unlink(_fs_path(tmp_p))
+            except FileNotFoundError:
+                pass
+            except OSError as ul_err:
+                cleanup_errors.append(f"{tmp_p}: {ul_err}")
+
+        if cleanup_errors:
+            note = f"Temporary staging cleanup encountered errors: {'; '.join(cleanup_errors)}"
+            if primary_exc is None:
+                raise RuntimeError(note)
+            if hasattr(primary_exc, "add_note"):
+                primary_exc.add_note(note)
+            else:
+                print(f"[build_templates_v2] WARNING: {note}", file=sys.stderr)
+
+    _safe_stdout_line(f"Generated {len(TEMPLATES)} v0.7.0 templates + HTML tick-form in {safe_out}")
 
 
 if __name__ == "__main__":
