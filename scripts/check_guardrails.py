@@ -1,0 +1,1653 @@
+#!/usr/bin/env python3
+"""
+Deterministic fail-closed pre-commit, pre-push, and CI repository guardrails for SMard-Agent-Flow v0.7.0.
+
+100% self-contained Python 3 stdlib implementation enforcing:
+  1. Baseline-locked Atomic Micro-PR ceiling (<= 20 reviewable files, <= 800 changed lines by default, with
+     non-reciprocal SHA-256 + Git-mode verified mirror carve-outs and immutable merge-base-pinned bootstrap transition).
+  2. Strict .md-only policy (blocks unapproved .txt files, including full-tree audit when `.smard-guardrails.json` changes)
+     and working-tree + Git-tree `.gitleaksignore` / `.gitleaks.toml` guard.
+  3. Git blob size ceiling (< 45 MB) and symlink-replacement / absolute-target block (`120000` mode).
+  4. 100% self-contained worktree rule across Windows, macOS, and Linux personal profile paths (including UTF-16 blobs
+     and `-I`/`-L` compiler flags) and external worktree roots (redacting matched personal identifiers in all outputs).
+  5. Baseline-unioned protected file deletion, baseline-unioned `upstream_manifest.json` thin-adapter AST checks, and
+     unmodified historical row immutability on append-only ledgers, plus `--exact-base` rewind protection.
+  6. Thin-adapter AST ceiling (1..180 effective LOC excluding pure single-statement docstrings + mandatory absolute `required_import`).
+  7. Merge conflict markers (stateful CommonMark-fence-aware), full-blob NUL-free mandatory text formats, strict RFC-8259
+     JSON (no duplicate keys, no NaN/Infinity, no float overflow), TOML parsing, and UTF-8 no-BOM across `.json/.sh/.yaml/.yml/.toml/.py/.md`.
+  8. Unsuppressible external `gitleaks` secret scan across both diffs and raw changed blobs (`--config` pinned to built-in
+     `useDefault = true`, `--ignore-gitleaks-allow`, empty ignore-dir, `GITLEAKS_CONFIG*` stripped).
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import functools
+import hashlib
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+MAX_FILE_BYTES = 45 * 1024 * 1024
+EMPTY_TREE_OID = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+_HEX_OID_RE = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")
+_WIN_REPARSE_ATTR = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x0400)
+_FORBIDDEN_WIN_BATCH_EXTS = {".bat", ".cmd"}
+
+# Immutable one-time bootstrap transition pin for legacy PR #9 against main a2f7595ae4e314c27903638939b290a6af8186c8.
+# Permanently expires automatically the moment main advances past a2f7595ae4e314c27903638939b290a6af8186c8.
+_IMMUTABLE_BOOTSTRAP_TRANSITIONS: dict[tuple[str, str], tuple[int, int, str]] = {
+    (
+        "feat/v0.7.0-idd-deterministic-gates-templates",
+        "a2f7595ae4e314c27903638939b290a6af8186c8",
+    ): (
+        85,
+        18000,
+        "Pre-existing v0.7.0 PR #9 remediation slice; expires permanently once main advances past a2f7595",
+    ),
+}
+
+# Dynamically constructed patterns so this module never self-matches.
+_FORBIDDEN_PATH_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    (
+        "Windows user profile path",
+        re.compile(r"[A-Za-z]:(?:\\{1,2}|/)" + r"Users(?:\\{1,2}|/)[^/\\\"'<>|:\r\n]+", re.I),
+    ),
+    (
+        "external all-git-worktrees path",
+        re.compile(r"[A-Za-z]:(?:\\{1,2}|/)all-git-" + r"worktrees", re.I),
+    ),
+    (
+        "external .codex drive path",
+        re.compile(r"[A-Za-z]:(?:\\{1,2}|/)\." + r"codex(?:\\{1,2}|/)", re.I),
+    ),
+    (
+        "external HYPERBRAIN B-drive path",
+        re.compile(r"\bB:(?:\\{1,2}|/)[A-Za-z0-9_.-]+", re.I),
+    ),
+    (
+        "macOS personal home directory path",
+        re.compile(r"(?:(?<![A-Za-z0-9_./])|(?<=(?<![A-Za-z0-9_./-])-[IL]))/" + r"Users/[^\s/\\\"'<>|:\r\n]+"),
+    ),
+    (
+        "Linux personal home directory path",
+        re.compile(r"(?:(?<![A-Za-z0-9_./])|(?<=(?<![A-Za-z0-9_./-])-[IL]))/" + r"home/[^\s/\\\"'<>|:\r\n]+"),
+    ),
+]
+
+_SAFE_BRANCH_TOKEN_RE = re.compile(r"^[A-Za-z0-9._/-]{1,128}$")
+_FENCE_OPEN_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+_UNSAFE_LEDGER_REGEX_RE = re.compile(r"(?:\+|\*|\})\s*(?:\+|\*|\{)|\\[1-9]")
+_NO_BOM_EXTS = {".json", ".sh", ".yaml", ".yml", ".toml", ".py", ".md"}
+
+
+def _is_safe_branch_token(name: str) -> bool:
+    s = name.strip()
+    if not s or s.startswith(("-", "/", ".")) or s.endswith(("/", ".", ".lock")) or ".." in s or "//" in s or "@{" in s:
+        return False
+    return _SAFE_BRANCH_TOKEN_RE.fullmatch(s) is not None
+
+
+def _is_genuine_binary_blob(raw: bytes | None) -> bool:
+    if raw is None or len(raw) == 0:
+        return True
+    if b"\x00" in raw:
+        return True
+    try:
+        raw.decode("utf-8", errors="strict")
+        return False
+    except UnicodeDecodeError:
+        return True
+
+
+def _try_decode_utf16_text(raw: bytes) -> str | None:
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        try:
+            return raw.decode("utf-16", errors="strict")
+        except UnicodeDecodeError:
+            return None
+    if len(raw) >= 4 and len(raw) % 2 == 0 and b"\x00" in raw:
+        even_nuls = sum(1 for b in raw[0::2] if b == 0)
+        odd_nuls = sum(1 for b in raw[1::2] if b == 0)
+        half = len(raw) // 2
+        try:
+            if odd_nuls >= max(2, (half * 2) // 3) and even_nuls <= odd_nuls // 3:
+                return raw.decode("utf-16-le", errors="strict")
+            if even_nuls >= max(2, (half * 2) // 3) and odd_nuls <= even_nuls // 3:
+                return raw.decode("utf-16-be", errors="strict")
+        except UnicodeDecodeError:
+            return None
+    return None
+
+
+def _safe_print_line(text: str, stream: Any = None) -> None:
+    out_stream = sys.stdout if stream is None else stream
+    try:
+        out_stream.write(text + "\n")
+        out_stream.flush()
+    except UnicodeEncodeError:
+        buf = getattr(out_stream, "buffer", None)
+        if buf is not None:
+            buf.write((text + "\n").encode("utf-8", errors="backslashreplace"))
+            buf.flush()
+        else:
+            out_stream.write(text.encode("ascii", errors="backslashreplace").decode("ascii") + "\n")
+            out_stream.flush()
+
+
+def _write_utf8_json_stdout(payload: Any) -> None:
+    text = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    buf = getattr(sys.stdout, "buffer", None)
+    if buf is not None:
+        buf.write(text.encode("utf-8"))
+        buf.flush()
+    else:
+        sys.stdout.write(json.dumps(payload, indent=2, ensure_ascii=True, allow_nan=False) + "\n")
+        sys.stdout.flush()
+
+
+_CONFLICT_START_RE = re.compile(r"^<{7}(?: |$)")
+_CONFLICT_MID_RE = re.compile(r"^={7}(?: |$)")
+_CONFLICT_END_RE = re.compile(r"^>{7}(?: |$)")
+
+_BINARY_EXTS = {
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".bmp", ".pdf",
+    ".sqlite", ".sqlite3", ".db", ".whl", ".tgz", ".gz", ".zip", ".7z",
+    ".rar", ".xlsx", ".xls", ".parquet", ".pyc", ".pyo", ".exe", ".dll", ".so",
+}
+
+_MANDATORY_UTF8_TEXT_EXTS = {
+    ".py", ".json", ".toml", ".yaml", ".yml", ".md", ".ps1", ".sh",
+    ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".css",
+}
+
+
+def _lexists(path: Path) -> bool:
+    try:
+        os.lstat(path)
+        return True
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+
+
+def is_reparse_or_symlink(path: Path) -> bool:
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+    if stat.S_ISLNK(st.st_mode):
+        return True
+    if os.name == "nt" and (getattr(st, "st_file_attributes", 0) & _WIN_REPARSE_ATTR):
+        return True
+    is_junc = getattr(path, "is_junction", None)
+    if callable(is_junc):
+        try:
+            if is_junc():
+                return True
+        except OSError:
+            return True
+    return False
+
+
+def _is_darwin_system_root_alias(cur: Path) -> bool:
+    if sys.platform != "darwin":
+        return False
+    if cur.parent != Path("/") or cur.name not in {"var", "tmp", "etc"}:
+        return False
+    try:
+        target = os.readlink(cur)
+    except OSError:
+        return False
+    return target in {f"private/{cur.name}", f"/private/{cur.name}"}
+
+
+def _is_posix_world_writable(path: Path) -> bool:
+    if os.name == "nt":
+        return False
+    try:
+        st = os.stat(path)
+        return bool(st.st_mode & stat.S_IWOTH)
+    except OSError:
+        return True
+
+
+def redact_personal_paths(text: str) -> str:
+    out = text
+    for _, pat in _FORBIDDEN_PATH_PATTERNS:
+        out = pat.sub("<redacted-personal-path>", out)
+    return out
+
+
+def _reject_nonstandard_json_constant(const_str: str) -> Any:
+    raise ValueError(f"Non-standard JSON constant {const_str!r} is forbidden")
+
+
+def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"Duplicate JSON key {k!r} is forbidden")
+        out[k] = v
+    return out
+
+
+def strict_json_loads(raw_text: str) -> Any:
+    try:
+        obj = json.loads(
+            raw_text,
+            object_pairs_hook=_reject_duplicate_json_keys,
+            parse_constant=_reject_nonstandard_json_constant,
+        )
+        json.dumps(obj, allow_nan=False)
+        return obj
+    except RecursionError as exc:
+        raise ValueError("JSON nesting depth limit exceeded") from exc
+
+
+def _is_zero_oid(val: str) -> bool:
+    s = val.strip()
+    return len(s) in {40, 64} and all(ch == "0" for ch in s)
+
+
+def _is_skill_markdown(rel: str) -> bool:
+    return rel == "SKILL.md" or rel.endswith("/SKILL.md")
+
+
+@functools.lru_cache(maxsize=512)
+def _cached_resolve_str(raw: str) -> str:
+    if os.name == "nt" and raw.startswith(("\\\\", "//")):
+        return os.path.abspath(raw)
+    p = Path(raw)
+    if os.name == "nt" and p.drive and not os.path.exists(p.drive + "\\"):
+        return os.path.abspath(raw)
+    try:
+        return str(p.resolve(strict=False))
+    except OSError:
+        return os.path.abspath(raw)
+
+
+def _fast_resolve(p: Path) -> Path:
+    return Path(_cached_resolve_str(str(p)))
+
+
+def _is_offhost_unc(raw_ptr: str, anchor: Path) -> bool:
+    if os.name != "nt":
+        return False
+    return raw_ptr.startswith(("\\\\", "//")) and not str(anchor).startswith(("\\\\", "//"))
+
+
+@functools.lru_cache(maxsize=64)
+def _discover_checkout_roots_cached(seeds_key: tuple[str, ...]) -> tuple[Path, ...]:
+    roots: list[Path] = []
+    seen: set[str] = set()
+
+    def _add(p: Path | None) -> None:
+        if p is None:
+            return
+        s = str(p)
+        if os.name == "nt" and s.startswith(("\\\\", "//")):
+            return
+        res = _fast_resolve(p)
+        key = str(res).lower() if os.name == "nt" else str(res)
+        if key not in seen:
+            seen.add(key)
+            roots.append(res)
+
+    def _add_linked_worktrees_from_common_dir(common_git_dir: Path) -> None:
+        if not _lexists(common_git_dir) or is_reparse_or_symlink(common_git_dir):
+            return
+        _add(common_git_dir)
+        _add(common_git_dir.parent)
+        wt_root = common_git_dir / "worktrees"
+        if not _lexists(wt_root) or is_reparse_or_symlink(wt_root) or not wt_root.is_dir():
+            return
+        for wt_entry in sorted(wt_root.iterdir()):
+            if is_reparse_or_symlink(wt_entry) or not wt_entry.is_dir():
+                continue
+            gitdir_file = wt_entry / "gitdir"
+            if not _lexists(gitdir_file) or is_reparse_or_symlink(gitdir_file) or not gitdir_file.is_file():
+                continue
+            raw_gd = gitdir_file.read_text(encoding="utf-8", errors="replace").strip()
+            if not raw_gd or _is_offhost_unc(raw_gd, wt_entry):
+                continue
+            gd_path = Path(raw_gd)
+            if not gd_path.is_absolute():
+                gd_path = _fast_resolve(wt_entry / gd_path)
+            _add(gd_path)
+            _add(gd_path.parent)
+
+    for raw_seed in seeds_key:
+        if not raw_seed:
+            continue
+        seed = Path(raw_seed)
+        _add(seed)
+        if os.name == "nt" and raw_seed.startswith(("\\\\", "//")):
+            continue
+        cur = _fast_resolve(seed)
+        for anc in (cur, *cur.parents):
+            dot_git = anc / ".git"
+            if not _lexists(dot_git) or is_reparse_or_symlink(dot_git):
+                continue
+            _add(anc)
+            try:
+                st_dg = os.lstat(dot_git)
+            except OSError:
+                break
+            if stat.S_ISDIR(st_dg.st_mode):
+                _add_linked_worktrees_from_common_dir(_fast_resolve(dot_git))
+            elif stat.S_ISREG(st_dg.st_mode):
+                lines = dot_git.read_text(encoding="utf-8", errors="replace").splitlines()
+                if lines and lines[0].strip().lower().startswith("gitdir:"):
+                    raw_gd = lines[0].split(":", 1)[1].strip()
+                    if raw_gd and not _is_offhost_unc(raw_gd, anc):
+                        gd = Path(raw_gd)
+                        if not gd.is_absolute():
+                            gd = _fast_resolve(anc / gd)
+                        _add(gd)
+                        cd_file = gd / "commondir"
+                        if _lexists(cd_file) and not is_reparse_or_symlink(cd_file) and cd_file.is_file():
+                            raw_cd = cd_file.read_text(encoding="utf-8", errors="replace").strip()
+                            if raw_cd and not _is_offhost_unc(raw_cd, gd):
+                                cd = Path(raw_cd)
+                                cd = _fast_resolve(gd / cd) if not cd.is_absolute() else _fast_resolve(cd)
+                                _add_linked_worktrees_from_common_dir(cd)
+            break
+    return tuple(roots)
+
+
+def _discover_checkout_roots_no_git(*seeds: Path | None) -> tuple[Path, ...]:
+    key = tuple(str(s) for s in (Path.cwd(), REPO_ROOT, *seeds) if s is not None)
+    return _discover_checkout_roots_cached(key)
+
+
+def _is_inside_any(path: Path, roots: tuple[Path, ...]) -> bool:
+    res = _fast_resolve(path)
+    for rr in roots:
+        if res == rr or res.is_relative_to(rr):
+            return True
+    return False
+
+
+@functools.lru_cache(maxsize=64)
+def _sanitize_trusted_path_cached(repo_root_str: str, cwd_str: str, src: str) -> str:
+    forbidden = _discover_checkout_roots_no_git(Path(repo_root_str), Path(cwd_str))
+    kept: list[str] = []
+    for raw_dir in src.split(os.pathsep):
+        d = raw_dir.strip().strip('"')
+        if not d or d in {".", "./", ".\\"}:
+            continue
+        if os.name == "nt" and d.startswith(("\\\\", "//")):
+            continue
+        dp = Path(d)
+        if not dp.is_absolute() or _is_inside_any(dp, forbidden):
+            continue
+        res_dp = _fast_resolve(dp)
+        if os.name != "nt" and _lexists(res_dp) and _is_posix_world_writable(res_dp):
+            continue
+        kept.append(str(res_dp))
+    return os.pathsep.join(kept)
+
+
+def sanitize_trusted_path(repo_root: Path = REPO_ROOT, raw_path: str | None = None) -> str:
+    src = os.environ.get("PATH", "") if raw_path is None else raw_path
+    return _sanitize_trusted_path_cached(str(repo_root), str(Path.cwd()), src)
+
+
+def which_trusted_external(names: tuple[str, ...], repo_root: Path = REPO_ROOT) -> str | None:
+    forbidden = _discover_checkout_roots_no_git(repo_root)
+    clean_path = sanitize_trusted_path(repo_root)
+    if not clean_path:
+        return None
+    if os.name == "nt":
+        raw_exts = [e.strip().lower() for e in os.environ.get("PATHEXT", ".COM;.EXE").split(";") if e.strip()]
+        pathext = tuple(e for e in raw_exts if e not in _FORBIDDEN_WIN_BATCH_EXTS) or (".exe", ".com")
+    else:
+        pathext = ("",)
+
+    for d in clean_path.split(os.pathsep):
+        if not d:
+            continue
+        dp = Path(d)
+        if not dp.is_dir() or _is_posix_world_writable(dp):
+            continue
+        for name in names:
+            name_sfx = Path(name).suffix.lower()
+            if os.name == "nt" and name_sfx in _FORBIDDEN_WIN_BATCH_EXTS:
+                continue
+            if os.name != "nt" or name_sfx:
+                cands = [dp / name]
+            else:
+                cands = [dp / f"{name}{ext}" for ext in pathext]
+            for cand in cands:
+                if os.name == "nt" and cand.suffix.lower() in _FORBIDDEN_WIN_BATCH_EXTS:
+                    continue
+                if not _lexists(cand) or not cand.is_file():
+                    continue
+                if os.name != "nt" and not os.access(cand, os.X_OK):
+                    continue
+                try:
+                    resolved = cand.resolve(strict=True)
+                except OSError:
+                    continue
+                if os.name == "nt" and resolved.suffix.lower() in _FORBIDDEN_WIN_BATCH_EXTS:
+                    continue
+                if _is_posix_world_writable(resolved) or _is_posix_world_writable(resolved.parent):
+                    continue
+                if not _is_inside_any(resolved, forbidden):
+                    return str(resolved)
+    return None
+
+
+def _git_bin(repo_root: Path) -> str:
+    found = which_trusted_external(("git.exe",) if os.name == "nt" else ("git",), repo_root=repo_root)
+    if not found:
+        raise RuntimeError("Trusted external `git` executable not found in PATH.")
+    return found
+
+
+def trusted_subproc_env(repo_root: Path) -> dict[str, str]:
+    env = os.environ.copy()
+    env["PATH"] = sanitize_trusted_path(repo_root)
+    if os.name == "nt":
+        env["NoDefaultCurrentDirectoryInExePath"] = "1"
+    return env
+
+
+def _git(repo_root: Path, args: list[str], check: bool = True) -> subprocess.CompletedProcess[bytes]:
+    proc = subprocess.run(
+        [
+            _git_bin(repo_root),
+            "-c",
+            "core.quotePath=false",
+            "-c",
+            "core.fsmonitor=false",
+            "-c",
+            "core.sshCommand=false",
+            "-c",
+            "diff.external=",
+            *args,
+        ],
+        cwd=str(repo_root),
+        env=trusted_subproc_env(repo_root),
+        capture_output=True,
+    )
+    if check and proc.returncode != 0:
+        err = redact_personal_paths(proc.stderr.decode("utf-8", errors="replace").strip())
+        raise RuntimeError(f"git {' '.join(args)} failed (rc={proc.returncode}): {err}")
+    return proc
+
+
+def _git_empty_tree_oid(repo_root: Path) -> str:
+    proc = subprocess.run(
+        [_git_bin(repo_root), "-c", "core.fsmonitor=false", "hash-object", "-t", "tree", "--stdin"],
+        cwd=str(repo_root),
+        env=trusted_subproc_env(repo_root),
+        input=b"",
+        capture_output=True,
+    )
+    if proc.returncode == 0:
+        oid = proc.stdout.decode("ascii", errors="replace").strip()
+        if _HEX_OID_RE.fullmatch(oid):
+            return oid
+    return EMPTY_TREE_OID
+
+
+def _git_tree_entry_mode(repo_root: Path, tree_ish: str, rel_path: str) -> str | None:
+    if not tree_ish or _is_zero_oid(tree_ish) or tree_ish == EMPTY_TREE_OID:
+        return None
+    p = _git(repo_root, ["ls-tree", "-z", tree_ish, "--", f":(literal){rel_path}"], check=False)
+    if p.returncode != 0:
+        raise RuntimeError(f"Fail-closed: unable to inspect tree {tree_ish[:12]} for {redact_personal_paths(rel_path)!r}.")
+    raw = p.stdout.strip(b"\x00")
+    if not raw:
+        return None
+    first = raw.split(b"\x00", 1)[0].decode("utf-8", errors="replace")
+    return first.split()[0] if first.split() else None
+
+
+def _git_tree_has_path(repo_root: Path, tree_ish: str, rel_path: str) -> bool:
+    return _git_tree_entry_mode(repo_root, tree_ish, rel_path) is not None
+
+
+_WIN_RESERVED_DOS_STEMS = frozenset(
+    {"CON", "PRN", "AUX", "NUL"}
+    | {f"COM{d}" for d in (*range(1, 10), "\u00b9", "\u00b2", "\u00b3")}
+    | {f"LPT{d}" for d in (*range(1, 10), "\u00b9", "\u00b2", "\u00b3")}
+)
+_WIN_INVALID_CHARS_RE = re.compile(r'[<>:"|?*]')
+
+
+def _validate_safe_git_relpath(rel: str) -> str | None:
+    if not rel:
+        return "empty path"
+    if any(ord(ch) < 32 for ch in rel):
+        return "contains ASCII control character"
+    if "\\" in rel:
+        return "contains literal backslash (ambiguous cross-platform Git filename)"
+    if rel.startswith("/") or ":" in rel:
+        return "contains absolute, drive, or stream ':' token"
+    for seg in rel.split("/"):
+        if seg in {"", ".", ".."}:
+            return f"contains unsafe path segment {seg!r}"
+        if _WIN_INVALID_CHARS_RE.search(seg):
+            return f"contains Windows-invalid filename character in {seg!r}"
+        if seg.endswith((" ", ".")):
+            return f"contains trailing space or period illegal on Windows in {seg!r}"
+        stem = seg.split(".", 1)[0].rstrip(" ").upper()
+        if stem in _WIN_RESERVED_DOS_STEMS:
+            return f"contains Windows reserved DOS device stem in {seg!r}"
+    return None
+
+
+def default_config() -> dict[str, Any]:
+    return {
+        "base_branch": "main",
+        "micro_pr": {
+            "max_reviewable_files": 20,
+            "max_changed_lines": 800,
+            "generated_mirror_prefixes": [
+                {
+                    "mirror_prefix": "plugin/smard-agent-flow/method/",
+                    "canonical_prefix": "",
+                }
+            ],
+            "audited_generated_files": [],
+            "legacy_transition_branches": {},
+        },
+        "protected_paths": [
+            "docs/decisions/ADR-",
+            "REFERENCES/",
+            "INTENT.md",
+            "REPOSITORY-CONSTITUTION.md",
+            "upstream_manifest.json",
+        ],
+        "append_only_ledgers": [
+            {"path": "INTENT.md", "row_id_pattern": r"\bINTENT-\d{3,4}\b"},
+            {"path": "BUG-TRIAGE-LEDGER.md", "row_id_pattern": r"\bEV-\d{3,4}\b"},
+        ],
+        "allowed_third_party_txt": [],
+        "allowed_gitleaks_configs": [],
+        "self_contained_exempt_files": [],
+        "reviewer_gate": {
+            "provider": "operator-local-env",
+            "model": "",
+            "effort": "max",
+            "block_severities": ["P0", "P1", "P2"],
+        },
+    }
+
+
+def load_config(
+    repo_root: Path,
+    mode: str = "worktree",
+    target_sha: str = "HEAD",
+    stage_map: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    cfg = default_config()
+    raw_cfg: bytes | None = None
+    if mode == "pre-commit" and stage_map is not None:
+        oid = stage_map.get(".smard-guardrails.json")
+        if oid:
+            p = _git(repo_root, ["cat-file", "blob", oid], check=False)
+            if p.returncode != 0:
+                raise RuntimeError("Fail-closed: unable to read staged .smard-guardrails.json blob.")
+            raw_cfg = p.stdout
+    elif mode in {"pre-push", "ci"}:
+        if _git_tree_has_path(repo_root, target_sha, ".smard-guardrails.json"):
+            p = _git(repo_root, ["cat-file", "blob", f"{target_sha}:.smard-guardrails.json"], check=False)
+            if p.returncode != 0:
+                raise RuntimeError(f"Fail-closed: unable to read {target_sha[:12]}:.smard-guardrails.json blob.")
+            raw_cfg = p.stdout
+    else:
+        cfg_path = repo_root / ".smard-guardrails.json"
+        if _lexists(cfg_path):
+            if is_reparse_or_symlink(cfg_path) or not cfg_path.is_file():
+                raise RuntimeError("Fail-closed: .smard-guardrails.json must be a regular non-symlink file.")
+            raw_cfg = cfg_path.read_bytes()
+
+    if raw_cfg is None:
+        return cfg
+    if raw_cfg.startswith(b"\xef\xbb\xbf"):
+        raise RuntimeError("Fail-closed: UTF-8 BOM is forbidden on .smard-guardrails.json.")
+    try:
+        loaded = strict_json_loads(raw_cfg.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise RuntimeError(f"Fail-closed: invalid .smard-guardrails.json ({exc})") from exc
+    if not isinstance(loaded, dict):
+        raise RuntimeError("Fail-closed: .smard-guardrails.json top-level value must be a JSON object.")
+
+    for k, v in loaded.items():
+        if isinstance(cfg.get(k), dict):
+            if not isinstance(v, dict):
+                raise RuntimeError(f"Fail-closed: .smard-guardrails.json key {k!r} must be a JSON object.")
+            cfg[k].update(v)
+        else:
+            cfg[k] = v
+
+    if not isinstance(cfg.get("base_branch"), str) or not str(cfg["base_branch"]).strip():
+        raise RuntimeError("Fail-closed: .smard-guardrails.json 'base_branch' must be a non-empty string.")
+    for list_key in ("protected_paths", "append_only_ledgers", "allowed_third_party_txt", "allowed_gitleaks_configs", "self_contained_exempt_files"):
+        if not isinstance(cfg.get(list_key), list):
+            raise RuntimeError(f"Fail-closed: .smard-guardrails.json {list_key!r} must be a JSON array.")
+    m_cfg = cfg.get("micro_pr", {})
+    for int_key in ("max_reviewable_files", "max_changed_lines"):
+        iv = m_cfg.get(int_key)
+        if type(iv) is not int or iv < 1:
+            raise RuntimeError(f"Fail-closed: .smard-guardrails.json micro_pr.{int_key} must be a positive integer.")
+    for m_list_key in ("generated_mirror_prefixes", "audited_generated_files"):
+        if not isinstance(m_cfg.get(m_list_key), list):
+            raise RuntimeError(f"Fail-closed: .smard-guardrails.json micro_pr.{m_list_key} must be a JSON array.")
+    return cfg
+
+
+def resolve_target_sha(repo_root: Path, target_ref: str) -> str:
+    ref = target_ref.strip() or "HEAD"
+    p = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"], check=False)
+    if p.returncode != 0:
+        raise RuntimeError(f"Fail-closed: unable to resolve target revision {redact_personal_paths(ref)!r} to a commit.")
+    return p.stdout.decode("ascii", errors="replace").strip()
+
+
+def resolve_base_ref(
+    repo_root: Path,
+    explicit_base: str,
+    target_sha: str,
+    cfg: dict[str, Any],
+    exact_base: bool = False,
+    target_branch: str = "",
+) -> str:
+    empty_oid = _git_empty_tree_oid(repo_root)
+    if explicit_base.strip():
+        eb = explicit_base.strip()
+        if _is_zero_oid(eb) or eb == empty_oid:
+            return empty_oid
+        p = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{eb}^{{commit}}"], check=False)
+        if p.returncode != 0:
+            raise RuntimeError(f"Fail-closed: explicit base revision {redact_personal_paths(eb)!r} could not be resolved.")
+        base_sha = p.stdout.decode("ascii", errors="replace").strip()
+        if exact_base:
+            anc = _git(repo_root, ["merge-base", "--is-ancestor", "--", base_sha, target_sha], check=False)
+            if anc.returncode != 0:
+                raise RuntimeError(
+                    f"Fail-closed: non-fast-forward history rewind detected ({base_sha[:12]} is not an ancestor of {target_sha[:12]})."
+                )
+            if base_sha == target_sha:
+                p_prev = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{target_sha}~1^{{commit}}"], check=False)
+                return p_prev.stdout.decode("ascii", errors="replace").strip() if p_prev.returncode == 0 else empty_oid
+            return base_sha
+        mb = _git(repo_root, ["merge-base", "--", base_sha, target_sha], check=False)
+        resolved = mb.stdout.decode("ascii", errors="replace").strip() if (mb.returncode == 0 and mb.stdout.strip()) else base_sha
+        if resolved == target_sha:
+            p_prev = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{target_sha}~1^{{commit}}"], check=False)
+            return p_prev.stdout.decode("ascii", errors="replace").strip() if p_prev.returncode == 0 else empty_oid
+        return resolved
+
+    gh_before = os.environ.get("GITHUB_EVENT_BEFORE", "").strip()
+    if gh_before:
+        if _is_zero_oid(gh_before):
+            return empty_oid
+        p = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{gh_before}^{{commit}}"], check=False)
+        if p.returncode != 0:
+            raise RuntimeError(
+                f"Fail-closed: GITHUB_EVENT_BEFORE ({gh_before[:12]}) is not available locally; fetch full history (fetch-depth: 0)."
+            )
+        before_sha = p.stdout.decode("ascii", errors="replace").strip()
+        anc = _git(repo_root, ["merge-base", "--is-ancestor", "--", before_sha, target_sha], check=False)
+        if anc.returncode != 0:
+            raise RuntimeError(
+                f"Fail-closed: non-fast-forward push rewind detected ({before_sha[:12]} is not an ancestor of {target_sha[:12]})."
+            )
+        if before_sha == target_sha:
+            p_prev = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{target_sha}~1^{{commit}}"], check=False)
+            return p_prev.stdout.decode("ascii", errors="replace").strip() if p_prev.returncode == 0 else empty_oid
+        return before_sha
+
+    candidates: list[str] = []
+    gh_base = os.environ.get("GITHUB_BASE_REF", "").strip()
+    if gh_base and _is_safe_branch_token(gh_base):
+        candidates.extend([f"refs/remotes/origin/{gh_base}", f"refs/heads/{gh_base}"])
+
+    active_branch = current_branch_name(repo_root, explicit_branch=target_branch)
+    sym = _git(repo_root, ["symbolic-ref", "-q", "refs/remotes/origin/HEAD"], check=False)
+    if sym.returncode == 0:
+        sym_ref = sym.stdout.decode("utf-8", errors="replace").strip()
+        if sym_ref.startswith("refs/remotes/origin/"):
+            candidates.append(sym_ref)
+    candidates.append("refs/remotes/origin/main")
+    if active_branch != "main":
+        candidates.append("refs/heads/main")
+
+    raw_cfg_base = str(cfg.get("base_branch", "main")).strip() or "main"
+    cfg_base = raw_cfg_base if _is_safe_branch_token(raw_cfg_base) else "main"
+    if cfg_base != "main":
+        candidates.append(f"refs/remotes/origin/{cfg_base}")
+        if active_branch != cfg_base:
+            candidates.append(f"refs/heads/{cfg_base}")
+
+    for cand in candidates:
+        p = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{cand}^{{commit}}"], check=False)
+        if p.returncode == 0:
+            sha = p.stdout.decode("ascii", errors="replace").strip()
+            mb = _git(repo_root, ["merge-base", "--", sha, target_sha], check=False)
+            resolved = mb.stdout.decode("ascii", errors="replace").strip() if (mb.returncode == 0 and mb.stdout.strip()) else sha
+            if resolved == target_sha:
+                p_prev = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{target_sha}~1^{{commit}}"], check=False)
+                return p_prev.stdout.decode("ascii", errors="replace").strip() if p_prev.returncode == 0 else empty_oid
+            return resolved
+
+    if active_branch in {"main", cfg_base}:
+        p_prev = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{target_sha}~1^{{commit}}"], check=False)
+        return p_prev.stdout.decode("ascii", errors="replace").strip() if p_prev.returncode == 0 else empty_oid
+
+    raise RuntimeError(
+        f"Fail-closed: base branch {cfg_base!r} is not available locally; fetch origin/{cfg_base} or pass --base-ref."
+    )
+
+
+def current_branch_name(repo_root: Path, explicit_branch: str = "") -> str:
+    if explicit_branch.strip():
+        b = explicit_branch.strip()
+        return b[len("refs/heads/") :] if b.startswith("refs/heads/") else b
+    gh_head = os.environ.get("GITHUB_HEAD_REF", "").strip()
+    if gh_head:
+        return gh_head
+    p = _git(repo_root, ["branch", "--show-current"], check=False)
+    return p.stdout.decode("utf-8", errors="replace").strip() if p.returncode == 0 else ""
+
+
+def _git_blob_bytes(
+    repo_root: Path,
+    mode: str,
+    rel_path: str,
+    target_sha: str,
+    stage_map: dict[str, str],
+) -> bytes | None:
+    if _validate_safe_git_relpath(rel_path) is not None:
+        return None
+    if mode == "pre-commit":
+        oid = stage_map.get(rel_path)
+        if not oid:
+            return None
+        p = _git(repo_root, ["cat-file", "blob", oid], check=False)
+        if p.returncode != 0:
+            raise RuntimeError(f"Fail-closed: unable to read staged blob for {redact_personal_paths(rel_path)!r}")
+        return p.stdout
+    if not _git_tree_has_path(repo_root, target_sha, rel_path):
+        return None
+    p = _git(repo_root, ["cat-file", "blob", f"{target_sha}:{rel_path}"], check=False)
+    if p.returncode != 0:
+        raise RuntimeError(f"Fail-closed: unable to read {target_sha[:12]}:{redact_personal_paths(rel_path)}")
+    return p.stdout
+
+
+def _has_conflict_markers(text: str, rel_path: str) -> int | None:
+    fence_char = ""
+    fence_len = 0
+    in_conflict = False
+    is_md = rel_path.lower().endswith(".md")
+    for idx, line in enumerate(text.splitlines(), 1):
+        if is_md:
+            if fence_char:
+                if re.match(rf"^ {{0,3}}{re.escape(fence_char)}{{{fence_len},}}[ \t]*$", line):
+                    fence_char = ""
+                    fence_len = 0
+                continue
+            m_open = _FENCE_OPEN_RE.match(line)
+            if m_open:
+                tok = m_open.group(1)
+                fence_char = tok[0]
+                fence_len = len(tok)
+                continue
+        if _CONFLICT_START_RE.match(line):
+            in_conflict = True
+            return idx
+        if _CONFLICT_END_RE.match(line):
+            return idx
+        if _CONFLICT_MID_RE.match(line) and (in_conflict or not is_md):
+            return idx
+    return None
+
+
+def _effective_python_loc(tree: ast.AST, source: str) -> int:
+    doc_expr_ids: set[int] = set()
+    pure_doc_lines: set[int] = set()
+    other_stmt_lines: set[int] = set()
+
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.body and isinstance(node.body[0], ast.Expr):
+                val = node.body[0].value
+                if isinstance(val, ast.Constant) and isinstance(val.value, str):
+                    doc_expr_ids.add(id(node.body[0]))
+                    start = getattr(node.body[0], "lineno", 0)
+                    end = getattr(node.body[0], "end_lineno", start)
+                    pure_doc_lines.update(range(start, end + 1))
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.stmt) and id(node) not in doc_expr_ids:
+            ln = getattr(node, "lineno", 0)
+            if ln:
+                other_stmt_lines.add(ln)
+
+    pure_doc_lines -= other_stmt_lines
+    count = 0
+    for lineno, raw in enumerate(source.splitlines(), 1):
+        if lineno in pure_doc_lines:
+            continue
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        count += 1
+    return count
+
+
+def _satisfies_required_import(imported_modules: set[str], req_imp: str) -> bool:
+    for mod in imported_modules:
+        if mod == req_imp or mod.startswith(req_imp + "."):
+            return True
+    return False
+
+
+def _parse_manifest_adapter_map(raw_bytes: bytes | None, label: str, errors: list[str], fail_on_error: bool) -> dict[str, dict[str, Any]]:
+    if raw_bytes is None:
+        return {}
+    if raw_bytes.startswith(b"\xef\xbb\xbf"):
+        if fail_on_error:
+            errors.append(f"{label}: UTF-8 BOM is forbidden on JSON manifests")
+        return {}
+    try:
+        manifest = strict_json_loads(raw_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        if fail_on_error:
+            errors.append(f"{label}: invalid JSON ({exc})")
+        return {}
+    if not isinstance(manifest, dict):
+        if fail_on_error:
+            errors.append(f"{label}: top-level value must be a JSON object")
+        return {}
+    raw_adapters = manifest.get("adapters", [])
+    if not isinstance(raw_adapters, list):
+        if fail_on_error:
+            errors.append(f"{label}: 'adapters' must be a JSON array of objects")
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    for idx, entry in enumerate(raw_adapters):
+        if not isinstance(entry, dict):
+            if fail_on_error:
+                errors.append(f"{label}: adapters[{idx}] must be a JSON object")
+            continue
+        rel = str(entry.get("path", "")).strip()
+        while rel.startswith("./"):
+            rel = rel[2:]
+        if not rel or _validate_safe_git_relpath(rel) is not None:
+            if fail_on_error:
+                errors.append(f"{label}: unsafe adapter path {redact_personal_paths(rel)!r}")
+            continue
+        out[rel] = entry
+    return out
+
+
+def _check_upstream_manifest_adapters(
+    repo_root: Path,
+    mode: str,
+    target_sha: str,
+    stage_map: dict[str, str],
+    changed_files: set[str],
+    errors: list[str],
+    resolved_base: str = "",
+    base_commit_ok: bool = False,
+) -> None:
+    cur_bytes = _git_blob_bytes(repo_root, mode, "upstream_manifest.json", target_sha, stage_map)
+    base_bytes = (
+        _git_blob_bytes(repo_root, "ci", "upstream_manifest.json", resolved_base, {})
+        if (base_commit_ok and _git_tree_has_path(repo_root, resolved_base, "upstream_manifest.json"))
+        else None
+    )
+    if cur_bytes is None and base_bytes is None:
+        return
+
+    cur_map = _parse_manifest_adapter_map(cur_bytes, "upstream_manifest.json", errors, fail_on_error=True)
+    base_map = _parse_manifest_adapter_map(base_bytes, "base upstream_manifest.json", errors, fail_on_error=False)
+    all_adapter_paths = sorted(set(base_map.keys()) | set(cur_map.keys()))
+    manifest_changed = "upstream_manifest.json" in changed_files
+
+    for rel in all_adapter_paths:
+        if rel in base_map and rel not in cur_map:
+            errors.append(f"upstream_manifest.json: removing ratified baseline adapter entry {rel!r} is forbidden without superseding baseline")
+            entry = base_map[rel]
+        elif rel in base_map and rel in cur_map:
+            cur_entry = cur_map[rel]
+            base_entry = base_map[rel]
+            entry = dict(cur_entry)
+            b_loc = base_entry.get("max_loc", 180)
+            c_loc = cur_entry.get("max_loc", 180)
+            if type(b_loc) is int and 1 <= b_loc <= 180 and type(c_loc) is int and c_loc > b_loc:
+                errors.append(f"{rel}: increasing baseline thin-adapter max_loc ({b_loc} -> {c_loc}) is forbidden")
+                entry["max_loc"] = b_loc
+        else:
+            entry = cur_map[rel]
+
+        if not manifest_changed and changed_files and rel not in changed_files:
+            continue
+        if not rel.lower().endswith(".py"):
+            continue
+        raw_max_loc = entry.get("max_loc", 180)
+        if type(raw_max_loc) is not int or raw_max_loc < 1 or raw_max_loc > 180:
+            errors.append(f"{rel}: declared thin adapter max_loc={raw_max_loc!r} violates mandatory 1..180 integer LOC ceiling")
+            max_loc = 180
+        else:
+            max_loc = raw_max_loc
+        req_imp = str(entry.get("required_import", "")).strip()
+        if not req_imp:
+            errors.append(f"{rel}: declared thin adapter in upstream_manifest.json must specify a non-empty required_import")
+        raw_src = _git_blob_bytes(repo_root, mode, rel, target_sha, stage_map)
+        if raw_src is None:
+            errors.append(f"{rel}: declared thin adapter in upstream_manifest.json is missing from Git tree/index")
+            continue
+        src = raw_src.decode("utf-8", errors="replace")
+        try:
+            tree = ast.parse(src, filename=rel)
+        except SyntaxError as exc:
+            errors.append(f"{rel}: Python syntax error ({exc})")
+            continue
+        eff = _effective_python_loc(tree, src)
+        if eff > max_loc:
+            errors.append(f"{rel}: thin adapter has {eff} effective LOC, exceeding max_loc={max_loc}")
+        if req_imp:
+            imported: set[str] = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        imported.add(alias.name)
+                elif isinstance(node, ast.ImportFrom) and getattr(node, "level", 0) == 0 and node.module:
+                    imported.add(node.module)
+                    for alias in node.names:
+                        imported.add(f"{node.module}.{alias.name}")
+            if not _satisfies_required_import(imported, req_imp):
+                errors.append(f"{rel}: thin adapter missing exact absolute required_import={req_imp!r}")
+
+
+def _entry_mode_for_mode(
+    repo_root: Path,
+    mode: str,
+    rel_path: str,
+    target_sha: str,
+    stage_modes: dict[str, str],
+) -> str | None:
+    if mode == "pre-commit":
+        return stage_modes.get(rel_path)
+    return _git_tree_entry_mode(repo_root, target_sha, rel_path)
+
+
+def _verify_mirror_carveout(
+    repo_root: Path,
+    mode: str,
+    rel_path: str,
+    target_sha: str,
+    stage_map: dict[str, str],
+    mirrors: list[dict[str, str]],
+    errors: list[str],
+    resolved_base: str = "",
+    stage_modes: dict[str, str] | None = None,
+) -> bool:
+    s_modes = stage_modes or {}
+    all_mirror_norms = [
+        str(m.get("mirror_prefix", "")).rstrip("/") + "/"
+        for m in mirrors
+        if isinstance(m, dict) and str(m.get("mirror_prefix", "")).strip("/")
+    ]
+    for item in mirrors:
+        if not isinstance(item, dict):
+            continue
+        m_pref = str(item.get("mirror_prefix", ""))
+        c_pref = str(item.get("canonical_prefix", ""))
+        if not m_pref or _validate_safe_git_relpath(m_pref.rstrip("/")) is not None:
+            continue
+        if c_pref and _validate_safe_git_relpath(c_pref.rstrip("/")) is not None:
+            errors.append(f".smard-guardrails.json: unsafe canonical_prefix {redact_personal_paths(c_pref)!r}")
+            return False
+        m_norm = m_pref.rstrip("/") + "/"
+        c_norm = (c_pref.rstrip("/") + "/") if c_pref.strip("/") else ""
+        if c_norm and (c_norm == m_norm or c_norm.startswith(m_norm) or m_norm.startswith(c_norm)):
+            errors.append(
+                f".smard-guardrails.json: mirror_prefix {redact_personal_paths(m_pref)!r} cannot equal or overlap "
+                f"canonical_prefix {redact_personal_paths(c_pref)!r}"
+            )
+            return False
+        if rel_path.startswith(m_norm):
+            suffix = rel_path[len(m_norm) :]
+            canonical_rel = f"{c_norm}{suffix}" if c_norm else suffix
+            if canonical_rel == rel_path or any(canonical_rel.startswith(om) for om in all_mirror_norms):
+                errors.append(
+                    f"{rel_path}: mirror target {redact_personal_paths(canonical_rel)!r} cannot reside under any mirror_prefix"
+                )
+                return False
+            if _validate_safe_git_relpath(canonical_rel) is not None:
+                errors.append(f"{rel_path}: mirror resolves to unsafe canonical path {redact_personal_paths(canonical_rel)!r}")
+                return False
+            m_mode = _entry_mode_for_mode(repo_root, mode, rel_path, target_sha, s_modes)
+            c_mode = _entry_mode_for_mode(repo_root, mode, canonical_rel, target_sha, s_modes)
+            if m_mode == "120000" or c_mode == "120000":
+                errors.append(f"{rel_path}: symlink mode (120000) is forbidden in mirror carve-out ({canonical_rel})")
+                return False
+            m_bytes = _git_blob_bytes(repo_root, mode, rel_path, target_sha, stage_map)
+            c_bytes = _git_blob_bytes(repo_root, mode, canonical_rel, target_sha, stage_map)
+            if m_bytes is None and c_bytes is None:
+                if resolved_base and not _is_zero_oid(resolved_base) and resolved_base != EMPTY_TREE_OID:
+                    base_m = _git_blob_bytes(repo_root, "ci", rel_path, resolved_base, {})
+                    base_c = _git_blob_bytes(repo_root, "ci", canonical_rel, resolved_base, {})
+                    if base_m is not None and base_c is not None and hashlib.sha256(base_m).digest() == hashlib.sha256(base_c).digest():
+                        return True
+                return False
+            if m_bytes is None and c_bytes is not None:
+                errors.append(f"{rel_path}: mirrored file was deleted while canonical {canonical_rel} still exists")
+                return False
+            if c_bytes is None:
+                errors.append(f"{rel_path}: mirrored file has no canonical source at {canonical_rel}")
+                return False
+            if m_mode and c_mode and m_mode != c_mode:
+                errors.append(f"{rel_path}: mirror Git file mode ({m_mode}) drifted from canonical {canonical_rel} ({c_mode})")
+                return False
+            if hashlib.sha256(m_bytes).digest() != hashlib.sha256(c_bytes).digest():
+                errors.append(f"{rel_path}: mirror SHA-256 drifted from canonical {canonical_rel}")
+                return False
+            return True
+    return False
+
+
+def _extract_ledger_historical_rows(text: str, row_re: re.Pattern[str]) -> list[str]:
+    rows: list[str] = []
+    fence_char = ""
+    fence_len = 0
+    in_html_comment_block = False
+    for raw_line in text.split("\n"):
+        line = raw_line[:-1] if raw_line.endswith("\r") else raw_line
+        if fence_char:
+            if re.match(rf"^ {{0,3}}{re.escape(fence_char)}{{{fence_len},}}[ \t]*$", line):
+                fence_char = ""
+                fence_len = 0
+            continue
+        m_open = _FENCE_OPEN_RE.match(line)
+        if not in_html_comment_block and m_open:
+            tok = m_open.group(1)
+            fence_char = tok[0]
+            fence_len = len(tok)
+            continue
+
+        buf: list[str] = []
+        pos = 0
+        n = len(line)
+        saw_comment = in_html_comment_block
+        while pos < n:
+            if in_html_comment_block:
+                end_i = line.find("-->", pos)
+                if end_i == -1:
+                    pos = n
+                else:
+                    in_html_comment_block = False
+                    pos = end_i + 3
+            else:
+                start_i = line.find("<!--", pos)
+                if start_i == -1:
+                    buf.append(line[pos:])
+                    pos = n
+                else:
+                    saw_comment = True
+                    buf.append(line[pos:start_i])
+                    in_html_comment_block = True
+                    pos = start_i + 4
+        clean_line = "".join(buf)
+        if saw_comment and not clean_line.strip():
+            continue
+        if row_re.search(clean_line):
+            rows.append(line)
+    return rows
+
+
+def _compile_safe_ledger_regex(pat_str: str) -> re.Pattern[str]:
+    if len(pat_str) > 128 or _UNSAFE_LEDGER_REGEX_RE.search(pat_str):
+        raise ValueError(f"Unsafe or overly complex append-only ledger row_id_pattern: {pat_str!r}")
+    return re.compile(pat_str)
+
+
+def _merge_baseline_protections(
+    active_cfg: dict[str, Any],
+    base_cfg: dict[str, Any] | None,
+) -> tuple[list[str], list[dict[str, str]]]:
+    const_cfg = default_config()
+    prot: list[str] = []
+    for src in (const_cfg, base_cfg or {}, active_cfg):
+        for p in src.get("protected_paths", []):
+            ps = str(p)
+            if ps and ps not in prot:
+                prot.append(ps)
+
+    ledgers: list[dict[str, str]] = []
+    seen_ledgers: set[tuple[str, str]] = set()
+    for src in (const_cfg, base_cfg or {}):
+        for item in src.get("append_only_ledgers", []):
+            if not isinstance(item, dict):
+                continue
+            lp = str(item.get("path", "")).strip()
+            rp = str(item.get("row_id_pattern", "")).strip()
+            if lp and rp and (lp, rp) not in seen_ledgers:
+                seen_ledgers.add((lp, rp))
+                ledgers.append({"path": lp, "row_id_pattern": rp})
+    return prot, ledgers
+
+
+def _is_protected_artifact(rel: str, protected_prefixes: list[str], ledger_paths: set[str]) -> str | None:
+    for prot in protected_prefixes:
+        if rel == prot or rel.startswith(prot):
+            return prot
+    if rel in ledger_paths:
+        return rel
+    return None
+
+
+def _scan_text_for_personal_paths(text: str, rel: str, errors: list[str]) -> None:
+    for line_no, line in enumerate(text.splitlines(), 1):
+        for label, pat in _FORBIDDEN_PATH_PATTERNS:
+            if pat.search(line):
+                errors.append(
+                    f"{rel}:{line_no}: hardcoded {label} (<redacted-personal-path>) violates 100% self-contained repository rule"
+                )
+                return
+
+
+def _all_tracked_paths_in_target(repo_root: Path, mode: str, target_sha: str, stage_map: dict[str, str]) -> list[str]:
+    if mode == "pre-commit":
+        return sorted(stage_map.keys())
+    proc = _git(repo_root, ["ls-tree", "-r", "--name-only", "-z", target_sha], check=False)
+    if proc.returncode != 0:
+        return []
+    return sorted(p for p in proc.stdout.decode("utf-8", errors="surrogateescape").split("\x00") if p)
+
+
+def run_guardrails(
+    repo_root: Path = REPO_ROOT,
+    mode: str = "pre-commit",
+    base_ref: str = "",
+    target_ref: str = "HEAD",
+    target_branch: str = "",
+    require_gitleaks: bool = False,
+    exact_base: bool = False,
+) -> tuple[bool, list[str], dict[str, Any]]:
+    errors: list[str] = []
+    stage_map: dict[str, str] = {}
+    stage_modes: dict[str, str] = {}
+    target_sha = "INDEX"
+    resolved_base = ""
+
+    if mode == "pre-commit":
+        ls = _git(repo_root, ["ls-files", "--stage", "-z"])
+        for chunk in ls.stdout.decode("utf-8", errors="surrogateescape").split("\x00"):
+            if not chunk or "\t" not in chunk:
+                continue
+            meta, rel = chunk.split("\t", 1)
+            parts = meta.split()
+            if len(parts) >= 3 and parts[2] == "0":
+                stage_modes[rel] = parts[0]
+                stage_map[rel] = parts[1]
+        cfg = load_config(repo_root, mode=mode, stage_map=stage_map)
+        ns = _git(repo_root, ["diff", "--cached", "--name-status", "--no-renames", "-z"])
+        p_head = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", "HEAD^{commit}"], check=False)
+        resolved_base = (
+            p_head.stdout.decode("ascii", errors="replace").strip()
+            if p_head.returncode == 0
+            else _git_empty_tree_oid(repo_root)
+        )
+    else:
+        target_sha = resolve_target_sha(repo_root, target_ref)
+        cfg = load_config(repo_root, mode=mode, target_sha=target_sha)
+        resolved_base = resolve_base_ref(
+            repo_root,
+            base_ref,
+            target_sha,
+            cfg,
+            exact_base=exact_base,
+            target_branch=target_branch,
+        )
+        ns = _git(repo_root, ["diff", "--name-status", "--no-renames", "-z", f"{resolved_base}..{target_sha}"])
+
+    base_commit_ok = (
+        _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{resolved_base}^{{commit}}"], check=False).returncode
+        == 0
+    )
+    base_cfg: dict[str, Any] = load_config(repo_root, mode="ci", target_sha=resolved_base) if base_commit_ok else default_config()
+
+    protected_prefixes, ledger_cfgs = _merge_baseline_protections(cfg, base_cfg)
+    ledger_paths = {item["path"] for item in ledger_cfgs}
+
+    tokens = ns.stdout.decode("utf-8", errors="surrogateescape").split("\x00")
+    changed_entries: list[tuple[str, str]] = []
+    i = 0
+    while i + 1 < len(tokens):
+        st = tokens[i].strip()
+        rel = tokens[i + 1]
+        if st and rel:
+            changed_entries.append((st[0], rel))
+        i += 2
+
+    base_preexisting_txt: set[str] = set()
+    if base_commit_ok:
+        for base_rel in _all_tracked_paths_in_target(repo_root, "ci", resolved_base, {}):
+            if Path(base_rel).suffix.lower() == ".txt":
+                base_preexisting_txt.add(base_rel)
+    allowed_txt = (
+        ({str(p) for p in base_cfg.get("allowed_third_party_txt", [])} | base_preexisting_txt)
+        & {str(p) for p in cfg.get("allowed_third_party_txt", [])}
+    )
+    allowed_gl_cfgs = (
+        {str(p) for p in base_cfg.get("allowed_gitleaks_configs", [])}
+        & {str(p) for p in cfg.get("allowed_gitleaks_configs", [])}
+    )
+    exempt_self = (
+        {str(p) for p in base_cfg.get("self_contained_exempt_files", [])}
+        & {str(p) for p in cfg.get("self_contained_exempt_files", [])}
+    )
+
+    for gl_sup in (".gitleaksignore", ".gitleaks.toml"):
+        has_in_git = (gl_sup in stage_map) if mode == "pre-commit" else _git_tree_has_path(repo_root, target_sha, gl_sup)
+        wt_sup = repo_root / gl_sup
+        has_in_wt = _lexists(wt_sup)
+        if (has_in_git or has_in_wt) and gl_sup not in allowed_gl_cfgs:
+            errors.append(
+                f"{gl_sup}: unapproved Gitleaks suppression/config file detected (must be ratified in base allowed_gitleaks_configs)"
+            )
+
+    changed_paths: set[str] = set()
+    added_or_modified_blobs: list[tuple[str, bytes]] = []
+
+    for status, rel in changed_entries:
+        path_err = _validate_safe_git_relpath(rel)
+        if path_err is not None:
+            errors.append(f"{redact_personal_paths(rel)!r}: unsafe Git path ({path_err})")
+            continue
+        changed_paths.add(rel)
+
+        prot_match = _is_protected_artifact(rel, protected_prefixes, ledger_paths)
+        if status == "D":
+            if prot_match is not None:
+                errors.append(f"{rel}: deletion of protected artifact ({prot_match}) is forbidden")
+            continue
+
+        ext = Path(rel).suffix.lower()
+        if ext == ".txt" and rel not in allowed_txt:
+            errors.append(f"{rel}: .txt files are forbidden by house .md-only policy")
+
+        raw = _git_blob_bytes(repo_root, mode, rel, target_sha, stage_map)
+        if raw is None:
+            errors.append(f"{rel}: unable to read reviewed Git blob")
+            continue
+        if len(raw) > MAX_FILE_BYTES:
+            errors.append(f"{rel}: blob size {len(raw)} bytes exceeds 45 MB ceiling")
+            continue
+
+        entry_mode = _entry_mode_for_mode(repo_root, mode, rel, target_sha, stage_modes)
+        if entry_mode == "120000":
+            if prot_match is not None:
+                errors.append(f"{rel}: replacing protected artifact ({prot_match}) with a symlink is forbidden")
+            sym_target = raw.decode("utf-8", errors="replace")
+            if "\x00" in sym_target or "\r" in sym_target or "\n" in sym_target:
+                errors.append(f"{rel}: tracked symlink target contains control/newline characters")
+            if sym_target.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", sym_target):
+                errors.append(f"{rel}: tracked symlink target must be relative, not absolute or drive-rooted")
+            if ".." in sym_target.replace("\\", "/").split("/"):
+                errors.append(f"{rel}: tracked symlink target must not traverse '..'")
+            for label, pat in _FORBIDDEN_PATH_PATTERNS:
+                if pat.search(sym_target):
+                    errors.append(f"{rel}: symlink target contains {label} (<redacted-personal-path>)")
+                    break
+            continue
+
+        added_or_modified_blobs.append((rel, raw))
+
+        if ext in _BINARY_EXTS and _is_genuine_binary_blob(raw):
+            utf16_bin_check = _try_decode_utf16_text(raw)
+            if utf16_bin_check is not None and rel not in exempt_self:
+                _scan_text_for_personal_paths(utf16_bin_check, rel, errors)
+            continue
+
+        if b"\x00" in raw:
+            if ext in _MANDATORY_UTF8_TEXT_EXTS or _is_skill_markdown(rel):
+                errors.append(f"{rel}: NUL byte / non-UTF-8 encoding detected in mandatory UTF-8 text artifact")
+            utf16_txt = _try_decode_utf16_text(raw)
+            if utf16_txt is not None and rel not in exempt_self:
+                _scan_text_for_personal_paths(utf16_txt, rel, errors)
+            continue
+
+        if (ext in _NO_BOM_EXTS or _is_skill_markdown(rel)) and raw.startswith(b"\xef\xbb\xbf"):
+            errors.append(f"{rel}: UTF-8 BOM is forbidden on {ext or 'SKILL.md'} artifacts")
+
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            errors.append(f"{rel}: file is not valid UTF-8 ({exc})")
+            continue
+
+        conflict_line = _has_conflict_markers(text, rel)
+        if conflict_line is not None:
+            errors.append(f"{rel}:{conflict_line}: unresolved Git merge conflict marker")
+
+        if ext == ".json":
+            try:
+                strict_json_loads(text)
+            except ValueError as exc:
+                errors.append(f"{rel}: invalid strict JSON ({exc})")
+        elif ext == ".toml":
+            try:
+                tomllib.loads(text)
+            except tomllib.TOMLDecodeError as exc:
+                errors.append(f"{rel}: invalid TOML ({exc})")
+        elif ext == ".py":
+            try:
+                ast.parse(text, filename=rel)
+            except SyntaxError as exc:
+                errors.append(f"{rel}: Python syntax error ({exc})")
+
+        if rel not in exempt_self:
+            _scan_text_for_personal_paths(text, rel, errors)
+
+    if ".smard-guardrails.json" in changed_paths:
+        for tracked_rel in _all_tracked_paths_in_target(repo_root, mode, target_sha, stage_map):
+            if Path(tracked_rel).suffix.lower() == ".txt" and tracked_rel not in allowed_txt and tracked_rel not in changed_paths:
+                errors.append(f"{tracked_rel}: tracked .txt file is no longer authorized by allowed_third_party_txt")
+
+    if base_commit_ok:
+        for ledger_cfg in ledger_cfgs:
+            l_path = ledger_cfg["path"]
+            pat_str = ledger_cfg["row_id_pattern"]
+            if not l_path or not pat_str or l_path not in changed_paths:
+                continue
+            if not _git_tree_has_path(repo_root, resolved_base, l_path):
+                continue
+            prev_proc = _git(repo_root, ["cat-file", "blob", f"{resolved_base}:{l_path}"], check=False)
+            if prev_proc.returncode != 0:
+                errors.append(f"{l_path}: fail-closed — unable to read historical ledger blob from {resolved_base[:12]}")
+                continue
+            cur_bytes = _git_blob_bytes(repo_root, mode, l_path, target_sha, stage_map)
+            if cur_bytes is None:
+                errors.append(f"{l_path}: append-only ledger cannot be deleted or replaced with non-regular entry")
+                continue
+            try:
+                row_re = _compile_safe_ledger_regex(pat_str)
+            except (ValueError, re.error) as exc:
+                errors.append(f"{l_path}: invalid append-only ledger row_id_pattern ({exc})")
+                continue
+            prev_rows = _extract_ledger_historical_rows(prev_proc.stdout.decode("utf-8", errors="replace"), row_re)
+            cur_rows = _extract_ledger_historical_rows(cur_bytes.decode("utf-8", errors="replace"), row_re)
+            if len(cur_rows) < len(prev_rows) or cur_rows[: len(prev_rows)] != prev_rows:
+                errors.append(
+                    f"{l_path}: append-only ledger historical rows were deleted, modified, or reordered "
+                    f"(expected {len(prev_rows)} preserved prefix rows)"
+                )
+
+    _check_upstream_manifest_adapters(
+        repo_root,
+        mode,
+        target_sha,
+        stage_map,
+        changed_paths,
+        errors,
+        resolved_base=resolved_base,
+        base_commit_ok=base_commit_ok,
+    )
+
+    micro_cfg = cfg.get("micro_pr", {})
+    base_micro = base_cfg.get("micro_pr", {})
+    mirrors = base_micro.get("generated_mirror_prefixes", [])
+    audited_gen = (
+        {str(x) for x in base_micro.get("audited_generated_files", [])}
+        & {str(x) for x in micro_cfg.get("audited_generated_files", [])}
+    )
+    branch = current_branch_name(repo_root, explicit_branch=target_branch)
+
+    const_micro = default_config()["micro_pr"]
+    active_cap_files = min(
+        int(const_micro["max_reviewable_files"]),
+        int(base_micro.get("max_reviewable_files", 20)),
+        int(micro_cfg.get("max_reviewable_files", 20)),
+    )
+    active_cap_lines = min(
+        int(const_micro["max_changed_lines"]),
+        int(base_micro.get("max_changed_lines", 800)),
+        int(micro_cfg.get("max_changed_lines", 800)),
+    )
+    transition_note = ""
+
+    pinned_tuple = _IMMUTABLE_BOOTSTRAP_TRANSITIONS.get((branch, resolved_base))
+    if pinned_tuple is not None:
+        main_tip_sha = ""
+        for main_ref in ("refs/remotes/origin/main", "refs/heads/main"):
+            p_mt = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{main_ref}^{{commit}}"], check=False)
+            if p_mt.returncode == 0:
+                main_tip_sha = p_mt.stdout.decode("ascii", errors="replace").strip()
+                break
+        if main_tip_sha == resolved_base:
+            active_cap_files, active_cap_lines, transition_note = pinned_tuple
+
+    reviewable_files: list[str] = []
+    reviewable_changed_lines = 0
+    if mode in {"pre-push", "ci"}:
+        numstat = _git(repo_root, ["diff", "--numstat", "--no-renames", "-z", f"{resolved_base}..{target_sha}"])
+        raw_ns = numstat.stdout.decode("utf-8", errors="surrogateescape").split("\x00")
+        for rec in raw_ns:
+            if not rec:
+                continue
+            parts = rec.split("\t", 2)
+            if len(parts) != 3:
+                continue
+            adds_s, dels_s, rel = parts
+            if _verify_mirror_carveout(
+                repo_root,
+                mode,
+                rel,
+                target_sha,
+                stage_map,
+                mirrors,
+                errors,
+                resolved_base=resolved_base,
+                stage_modes=stage_modes,
+            ):
+                continue
+            if rel in audited_gen:
+                continue
+            reviewable_files.append(rel)
+            if adds_s.isdigit() and dels_s.isdigit():
+                reviewable_changed_lines += int(adds_s) + int(dels_s)
+            else:
+                ext = Path(rel).suffix.lower()
+                cur_b = _git_blob_bytes(repo_root, mode, rel, target_sha, stage_map)
+                prev_b = (
+                    _git_blob_bytes(repo_root, "ci", rel, resolved_base, {})
+                    if (base_commit_ok and _git_tree_has_path(repo_root, resolved_base, rel))
+                    else None
+                )
+                cur_is_text = (cur_b is not None and len(cur_b) > 0 and not _is_genuine_binary_blob(cur_b))
+                prev_is_text = (prev_b is not None and len(prev_b) > 0 and not _is_genuine_binary_blob(prev_b))
+                if cur_is_text or prev_is_text or ext not in _BINARY_EXTS:
+                    if cur_is_text or prev_is_text:
+                        errors.append(
+                            f"{rel}: UTF-8 text file classified as binary by Git diff/gitattributes or extension "
+                            "(binary disguise / -diff review bypass is forbidden)"
+                        )
+                    cur_lines = len(cur_b.split(b"\n")) if cur_b else 0
+                    prev_lines = len(prev_b.split(b"\n")) if prev_b else 0
+                    reviewable_changed_lines += cur_lines + prev_lines
+
+        if len(reviewable_files) > active_cap_files:
+            errors.append(
+                f"micro-PR gate: {len(reviewable_files)} reviewable files exceed ceiling of {active_cap_files} "
+                "(split into atomic stacked micro-PRs)"
+            )
+        if reviewable_changed_lines > active_cap_lines:
+            errors.append(
+                f"micro-PR gate: {reviewable_changed_lines} changed reviewable lines exceed ceiling of {active_cap_lines} "
+                "(split into atomic stacked micro-PRs)"
+            )
+    else:
+        for _, rel in changed_entries:
+            _verify_mirror_carveout(
+                repo_root,
+                mode,
+                rel,
+                target_sha,
+                stage_map,
+                mirrors,
+                errors,
+                resolved_base=resolved_base,
+                stage_modes=stage_modes,
+            )
+
+    gitleaks_bin = which_trusted_external(
+        ("gitleaks.exe",) if os.name == "nt" else ("gitleaks",),
+        repo_root=repo_root,
+    )
+    gitleaks_ran = False
+    if gitleaks_bin:
+        gitleaks_ran = True
+        with tempfile.TemporaryDirectory(prefix="smard-gl-ignore-") as empty_ign_dir:
+            default_cfg_path = Path(empty_ign_dir) / "default-gitleaks.toml"
+            default_cfg_path.write_text("[extend]\nuseDefault = true\n", encoding="utf-8", newline="\n")
+            gl_env = trusted_subproc_env(repo_root)
+            gl_env.pop("GITLEAKS_CONFIG", None)
+            gl_env.pop("GITLEAKS_CONFIG_TOML", None)
+            if mode == "pre-commit":
+                patch_bytes = _git(repo_root, ["diff", "--cached", "--full-index", "--no-ext-diff", "--no-textconv"]).stdout
+            elif base_commit_ok:
+                patch_bytes = _git(
+                    repo_root,
+                    ["log", "-p", "--full-diff", "--no-ext-diff", "--no-textconv", f"{resolved_base}..{target_sha}"],
+                ).stdout
+            else:
+                patch_bytes = _git(
+                    repo_root,
+                    ["log", "-p", "--full-diff", "--no-ext-diff", "--no-textconv", target_sha],
+                ).stdout
+
+            gl_cmd = [
+                gitleaks_bin,
+                "stdin",
+                "--config",
+                str(default_cfg_path),
+                "--redact",
+                "--no-banner",
+                "--ignore-gitleaks-allow",
+                "--gitleaks-ignore-path",
+                empty_ign_dir,
+            ]
+            payloads_to_scan: list[tuple[str, bytes]] = []
+            if patch_bytes.strip():
+                payloads_to_scan.append(("git-diff", patch_bytes))
+            for rel, raw_blob in added_or_modified_blobs:
+                if raw_blob and (not _is_genuine_binary_blob(raw_blob) or _try_decode_utf16_text(raw_blob) is not None):
+                    payloads_to_scan.append((rel, raw_blob))
+
+            for lbl, scan_bytes in payloads_to_scan:
+                gl_proc = subprocess.run(
+                    gl_cmd,
+                    cwd=empty_ign_dir,
+                    env=gl_env,
+                    input=scan_bytes,
+                    capture_output=True,
+                )
+                if gl_proc.returncode != 0:
+                    out_txt = (gl_proc.stderr or gl_proc.stdout).decode("utf-8", errors="replace").strip()
+                    detail = redact_personal_paths(out_txt)
+                    errors.append(f"gitleaks failed on {redact_personal_paths(lbl)} (rc={gl_proc.returncode}): {detail}")
+                    break
+    elif require_gitleaks or mode == "ci":
+        errors.append("gitleaks executable not found in trusted PATH (required by fail-closed secret scan)")
+
+    metrics = {
+        "mode": mode,
+        "branch": branch,
+        "base_ref": resolved_base,
+        "target_ref": target_sha,
+        "changed_total": len(changed_entries),
+        "reviewable_files": len(reviewable_files),
+        "max_reviewable_files": active_cap_files,
+        "reviewable_changed_lines": reviewable_changed_lines,
+        "max_changed_lines": active_cap_lines,
+        "transition_note": transition_note,
+        "gitleaks_ran": gitleaks_ran,
+    }
+    return len(errors) == 0, errors, metrics
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run deterministic SMard-Agent-Flow repository guardrails.")
+    parser.add_argument("--repo-root", default=str(REPO_ROOT))
+    parser.add_argument("--mode", choices=("pre-commit", "pre-push", "ci"), default="pre-commit")
+    parser.add_argument("--ci", action="store_true", help="Alias for --mode ci --require-gitleaks.")
+    parser.add_argument("--base-ref", default="", help="Explicit base commit/branch for pre-push or CI.")
+    parser.add_argument("--exact-base", action="store_true", help="Require --base-ref to be an ancestor of target (blocks rewinds).")
+    parser.add_argument("--target-ref", default="HEAD", help="Explicit target commit for pre-push or CI.")
+    parser.add_argument("--target-branch", default="", help="Explicit pushed branch name for pre-push.")
+    parser.add_argument("--require-gitleaks", action="store_true")
+    parser.add_argument("--json", action="store_true", help="Emit structured JSON summary.")
+    args = parser.parse_args(argv)
+
+    effective_mode = "ci" if args.ci else args.mode
+    try:
+        raw_rr = str(args.repo_root)
+        if not raw_rr.strip():
+            raise ValueError("--repo-root must not be empty or whitespace.")
+        if os.name == "nt":
+            norm_rr = raw_rr.replace("/", "\\")
+            if norm_rr.startswith("\\\\") and not (
+                norm_rr.startswith("\\\\?\\")
+                and len(norm_rr) >= 7
+                and norm_rr[4].isalpha()
+                and norm_rr[5] == ":"
+                and norm_rr[6] == "\\"
+            ):
+                raise ValueError("--repo-root rejects Windows UNC or device path.")
+        ok, errors, metrics = run_guardrails(
+            repo_root=Path(raw_rr).resolve(),
+            mode=effective_mode,
+            base_ref=args.base_ref,
+            target_ref=args.target_ref,
+            target_branch=args.target_branch,
+            require_gitleaks=bool(args.require_gitleaks or args.ci),
+            exact_base=bool(args.exact_base),
+        )
+    except (RuntimeError, ValueError, TypeError, OSError) as exc:
+        msg = redact_personal_paths(str(exc))
+        if args.json:
+            _write_utf8_json_stdout({"ok": False, "metrics": {}, "errors": [msg]})
+        else:
+            _safe_print_line(f"[check_guardrails:{effective_mode}] BLOCKED — {msg}", stream=sys.stderr)
+        return 1
+
+    if args.json:
+        _write_utf8_json_stdout({"ok": ok, "metrics": metrics, "errors": errors})
+    else:
+        status_lbl = "PASS" if ok else "BLOCKED"
+        _safe_print_line(
+            f"[check_guardrails:{effective_mode}] {status_lbl} | changed={metrics['changed_total']} | "
+            f"reviewable_files={metrics['reviewable_files']}/{metrics['max_reviewable_files']} | "
+            f"reviewable_lines={metrics['reviewable_changed_lines']}/{metrics['max_changed_lines']} | "
+            f"gitleaks={metrics['gitleaks_ran']}"
+        )
+        for err in errors:
+            _safe_print_line(f"  - {err}", stream=sys.stderr)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
