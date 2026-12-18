@@ -58,22 +58,7 @@ SHA.
 
 ### Tree of repository constitution
 
-```mermaid
-flowchart TD
-    A["Conversation, exploration or prototype"] --> B{"Is there a concrete need for Git/GitHub now?"}
-    B -- "No" --> C["Continue without a repo; private memory as authorized"]
-    C --> A
-    B -- "Yes" --> D{"Is an existing repository adequate and authorized?"}
-    D -- "Yes" --> E["Identify real policies and gaps; do not restart the product"]
-    D -- "No" --> F["Agent prepares a constitution proposal"]
-    F --> G{"Were owner, access, exposure and creation authorized?"}
-    G -- "No" --> H["Wait only for the external action; exploration may continue"]
-    G -- "Yes" --> I["Create with a provisional technical name if necessary"]
-    E --> J["Inventory the obligations triggered in this context"]
-    I --> J
-    J --> K["Prepare a proportional baseline and review the content to publish"]
-    K --> L["Version and collaborate; add obligations as their triggers arise"]
-```
+![Five-stage documentary contract pipeline from conversation to verified proof](../assets/documentary-contract-pipeline.png)
 
 Creating a repo, publishing content, changing visibility and granting access are
 distinct operations. Authorization of one does not presume the others. The

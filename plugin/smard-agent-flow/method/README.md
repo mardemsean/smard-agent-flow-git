@@ -101,19 +101,11 @@ brings the results back into the product's cycle.
 
 It gives you a cycle you can enter anywhere:
 
-```mermaid
-flowchart TD
-    A["Exploration and ideation"] <--> B["Prototyping"]
-    B --> C["Intent synthesis"]
-    C --> D["Preflight"]
-    D --> E["Decisions and specs"]
-    E --> F["Tasks under a mandate"]
-    F --> G["Implementation and PR"]
-    G --> H["Review and merge"]
-    H --> I["Delivery"]
-    I --> J["Observation"]
-    J -->|"new exploration"| A
-```
+![Five calm steps from idea to verified delivery (hand-drawn SMardCaliDraw overview)](docs/assets/method-at-a-glance-handdrawn.png)
+
+*Editable source: [method-at-a-glance-handdrawn.smardcalidraw](docs/assets/method-at-a-glance-handdrawn.smardcalidraw).*
+
+![Five pillars behind SMard Agent Flow (architecture mind map)](docs/assets/method-mind-map.png)
 
 > exploration & ideation ↔ prototyping → intent synthesis → preflight → decisions
 > & specs → tasks under a mandate → implementation & PR → review & merge →
