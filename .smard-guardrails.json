@@ -40,10 +40,13 @@
       "row_id_pattern": "\\bEV-\\d{3,4}\\b"
     }
   ],
-  "allowed_third_party_txt": [],
+  "allowed_third_party_txt": [
+    "packaging/windows/READ-ME-FIRST.txt"
+  ],
   "self_contained_exempt_files": [],
-  "codex_reviewer": {
-    "model": "gpt-6.3-astra",
+  "reviewer_gate": {
+    "provider": "operator-local-env",
+    "model": "",
     "effort": "max",
     "block_severities": ["P0", "P1", "P2"]
   }

@@ -1373,7 +1373,7 @@ class InstallTests(unittest.TestCase):
         )
         self.assertTrue(
             adapter._marketplace_record_has_verifiable_location(
-                {'name': 'other', 'source': 'https://github.com/example/plugin.git'}
+                {'name': 'other', 'source': 'https://example.org/example/plugin.git'}
             )
         )
         self.assertTrue(

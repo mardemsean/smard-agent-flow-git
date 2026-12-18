@@ -1,0 +1,172 @@
+#!/bin/sh
+# SMARD_MANAGED_HOOK_V070
+_INIT_PATH="$PATH"
+PATH=""
+set -f
+cd -P -- "." || exit 1
+_WT="$PWD"
+_GD=""
+_CR=$(printf '\r')
+if [ -d "$_WT/.git" ] && [ ! -L "$_WT/.git" ]; then
+  if cd -P -- "$_WT/.git" 2>/dev/null; then _GD="$PWD"; cd -P -- "$_WT" || exit 1; fi
+elif [ -f "$_WT/.git" ] && [ ! -L "$_WT/.git" ]; then
+  _GLINE=""
+  IFS= read -r _GLINE < "$_WT/.git" || [ -n "$_GLINE" ] || _GLINE=""
+  _GLINE="${_GLINE%"$_CR"}"
+  case "$_GLINE" in
+    gitdir:*)
+      _RAW_GD="${_GLINE#gitdir:}"
+      while [ "${_RAW_GD# }" != "$_RAW_GD" ]; do _RAW_GD="${_RAW_GD# }"; done
+      if cd -P -- "$_RAW_GD" 2>/dev/null; then _GD="$PWD"; cd -P -- "$_WT" || exit 1; fi
+      ;;
+  esac
+fi
+_CD="$_GD"
+if [ -n "$_GD" ] && [ -f "$_GD/commondir" ] && [ ! -L "$_GD/commondir" ]; then
+  _CLINE=""
+  IFS= read -r _CLINE < "$_GD/commondir" || [ -n "$_CLINE" ] || _CLINE=""
+  _CLINE="${_CLINE%"$_CR"}"
+  if [ -n "$_CLINE" ]; then
+    case "$_CLINE" in
+      /*|[A-Za-z]:/*|[A-Za-z]:\\*) _CD_TARGET="$_CLINE" ;;
+      *) _CD_TARGET="$_GD/$_CLINE" ;;
+    esac
+    if cd -P -- "$_CD_TARGET" 2>/dev/null; then _CD="$PWD"; cd -P -- "$_WT" || exit 1; fi
+  fi
+fi
+_MAIN_WT=""
+if [ -n "$_CD" ]; then
+  if cd -P -- "$_CD/.." 2>/dev/null; then _MAIN_WT="$PWD"; cd -P -- "$_WT" || exit 1; fi
+fi
+_SIB_WTS=""
+if [ -n "$_CD" ] && [ -d "$_CD/worktrees" ] && [ ! -L "$_CD/worktrees" ]; then
+  set +f
+  for _GDF in "$_CD"/worktrees/*/gitdir; do
+    set -f
+    if [ -f "$_GDF" ] && [ ! -L "$_GDF" ]; then
+      _SIB_G=""
+      IFS= read -r _SIB_G < "$_GDF" || [ -n "$_SIB_G" ] || _SIB_G=""
+      _SIB_G="${_SIB_G%"$_CR"}"
+      case "$_SIB_G" in
+        */*) _SIB_P="${_SIB_G%/*}" ;;
+        *\\*) _SIB_P="${_SIB_G%\\*}" ;;
+        *) _SIB_P="." ;;
+      esac
+      case "$_SIB_G" in
+        /*|[A-Za-z]:/*|[A-Za-z]:\\*) _SIB_D="$_SIB_P" ;;
+        *) _SIB_D="${_GDF%/gitdir}/$_SIB_P" ;;
+      esac
+      if [ -n "$_SIB_D" ] && cd -P -- "$_SIB_D" 2>/dev/null; then
+        _SIB_WTS="${_SIB_WTS}
+$PWD"
+        cd -P -- "$_WT" || exit 1
+      fi
+    fi
+  done
+  set -f
+fi
+
+_is_excluded_wt() {
+  _CHK="$1"
+  case "$_CHK" in
+    "$_WT"|"$_WT"/*) return 0 ;;
+  esac
+  if [ -n "$_MAIN_WT" ]; then
+    case "$_CHK" in
+      "$_MAIN_WT"|"$_MAIN_WT"/*) return 0 ;;
+    esac
+  fi
+  if [ -n "$_SIB_WTS" ]; then
+    _SAVE_IFS="$IFS"
+    IFS="
+"
+    for _SW in $_SIB_WTS; do
+      [ -z "$_SW" ] && continue
+      case "$_CHK" in
+        "$_SW"|"$_SW"/*) IFS="$_SAVE_IFS"; return 0 ;;
+      esac
+    done
+    IFS="$_SAVE_IFS"
+  fi
+  return 1
+}
+
+_P=""
+_CLEAN_PATH=""
+_OLD_IFS="$IFS"
+case "$_INIT_PATH" in
+  *\;*) _SEP=";" ;;
+  *) _SEP=":" ;;
+esac
+IFS="$_SEP"
+for _D in $_INIT_PATH; do
+  case "$_D" in
+    ""|"."|./*|../*) continue ;;
+    /*|[A-Za-z]:/*|[A-Za-z]:\\*) ;;
+    *) continue ;;
+  esac
+  cd -P -- "$_D" 2>/dev/null || continue
+  _DP="$PWD"
+  cd -P -- "$_WT" || exit 1
+  if _is_excluded_wt "$_DP"; then continue; fi
+  if [ -z "$_CLEAN_PATH" ]; then _CLEAN_PATH="$_DP"; else _CLEAN_PATH="${_CLEAN_PATH}${_SEP}${_DP}"; fi
+  if [ -z "$_P" ]; then
+    for _CAND in python3.14 python3.13 python3.12 python3.11 python3.10 python3 python3.exe python.exe; do
+      if [ ! -L "$_DP/$_CAND" ] && [ -f "$_DP/$_CAND" ] && [ -x "$_DP/$_CAND" ]; then
+        _P="$_DP/$_CAND"
+        break
+      fi
+    done
+  fi
+done
+_RL=""
+if [ -x "/usr/bin/readlink" ] && [ ! -L "/usr/bin/readlink" ]; then
+  _RL="/usr/bin/readlink"
+elif [ -x "/bin/readlink" ] && [ ! -L "/bin/readlink" ]; then
+  _RL="/bin/readlink"
+fi
+if [ -z "$_P" ] && [ -n "$_RL" ]; then
+  for _D in $_CLEAN_PATH; do
+    for _CAND in python3; do
+      if [ -L "$_D/$_CAND" ] && [ -f "$_D/$_CAND" ] && [ -x "$_D/$_CAND" ]; then
+        _CUR="$_D/$_CAND"
+        _HOPS=0
+        while [ -L "$_CUR" ] && [ "$_HOPS" -lt 16 ]; do
+          _CUR_DIR="${_CUR%/*}"
+          [ -z "$_CUR_DIR" ] && _CUR_DIR="/"
+          _TGT=$("$_RL" "$_CUR" 2>/dev/null) || { _CUR=""; break; }
+          case "$_TGT" in
+            /*) _CUR="$_TGT" ;;
+            *) _CUR="$_CUR_DIR/$_TGT" ;;
+          esac
+          _HOPS=$((_HOPS + 1))
+        done
+        if [ -n "$_CUR" ] && [ ! -L "$_CUR" ] && [ -f "$_CUR" ] && [ -x "$_CUR" ]; then
+          _FIN_DIR="${_CUR%/*}"
+          [ -z "$_FIN_DIR" ] && _FIN_DIR="/"
+          if cd -P -- "$_FIN_DIR" 2>/dev/null; then
+            _FIN_PHYS="$PWD"
+            cd -P -- "$_WT" || exit 1
+            if ! _is_excluded_wt "$_FIN_PHYS"; then
+              _P="$_FIN_PHYS/${_CUR##*/}"
+              break
+            fi
+          else
+            cd -P -- "$_WT" || exit 1
+          fi
+        fi
+      fi
+    done
+    [ -n "$_P" ] && break
+  done
+fi
+IFS="$_OLD_IFS"
+set +f
+if [ -z "$_P" ]; then echo "[pre-commit] BLOCKED: trusted physical Python 3 interpreter outside worktrees not found in PATH." >&2; exit 1; fi
+PATH="$_CLEAN_PATH"
+export PATH
+if [ -n "$_GD" ] && [ -f "$_GD/smard-hooks/runtime/run_git_hook.py" ] && [ ! -L "$_GD/smard-hooks/runtime/run_git_hook.py" ]; then
+  exec "$_P" -I "$_GD/smard-hooks/runtime/run_git_hook.py" --repo-root "$_WT" pre-commit "$@"
+fi
+echo "[pre-commit] BLOCKED (fail-closed): pinned Git hook runtime missing in .git/smard-hooks/runtime; run scripts/bootstrap-smard-repo.ps1 to provision immutable hooks." >&2
+exit 1
