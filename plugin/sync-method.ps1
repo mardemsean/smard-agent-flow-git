@@ -23,11 +23,16 @@ $bundle = Join-Path $PSScriptRoot 'smard-agent-flow\method'
 $files = @(
     'AGENTS.md', 'METHODOLOGY.md', 'RULES.md', 'INDEX.md', 'README.md', 'LICENSE',
     'MISSION.md', 'MISSION.pt-BR.md', 'REFERENCIAS.md', 'docs\references\SUPERPAK-MANIFEST.json', 'docs\references\PROJECT-RELATIONS.json', 'docs\references\README.md', 'assets\author-card.png',
-    'explore.md', 'specs.md', 'adrZERO.md', 'plugin\README.md',
+    'explore.md', 'specs.md', 'adrZERO.md', 'plugin\README.md', 'plugin\codex\README.md',
     '.claude\skills\grill-me\SKILL.md'
 )
 $files += Get-ChildItem (Join-Path $repo 'docs\production-workflow') -Recurse -File |
     ForEach-Object { $_.FullName.Substring($repo.Length + 1) }
+$docsAssets = Join-Path $repo 'docs\assets'
+if (Test-Path $docsAssets) {
+    $files += Get-ChildItem $docsAssets -Recurse -File |
+        ForEach-Object { $_.FullName.Substring($repo.Length + 1) }
+}
 
 $drift = @()
 foreach ($rel in $files) {
@@ -38,7 +43,9 @@ foreach ($rel in $files) {
     if ($same) { continue }
     if ($Check) { $drift += $rel; continue }
     New-Item -ItemType Directory -Force (Split-Path $d) | Out-Null
-    Copy-Item $s $d -Force
+    $tmp = "$d.tmp.$PID"
+    Copy-Item -LiteralPath $s -Destination $tmp -Force
+    [IO.File]::Move($tmp, $d, $true)
     if ((Get-FileHash $s).Hash -ne (Get-FileHash $d).Hash) { throw "Copy verification failed: $rel" }
     Write-Host "Synced: $rel"
 }

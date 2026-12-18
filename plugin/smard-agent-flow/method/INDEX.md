@@ -1,5 +1,7 @@
 # Canonical index of the method
 
+![Visual overview (04-solar-system): INDEX](docs/assets/v2-index.png)
+
 This index maps responsibilities; it does not prove reading or approval.
 
 ## Find the right document
@@ -49,6 +51,7 @@ described in the [plugin guide](plugin/README.md).
 | [Capabilities and integrations](docs/production-workflow/templates/CAPABILITIES-INTEGRATIONS.md) | Adopt or modify a prompt, skill, MCP, agent or executor |
 | [Session checkpoint](docs/production-workflow/templates/SESSION-CHECKPOINT.md) | Preserve and recover memory before compaction or handoff |
 | [Ratification receipt](docs/production-workflow/templates/DOCUMENTARY-RATIFICATION.md) | Relate presented content, human response and authorized revision |
+| [v2 Chained Templates (01..25)](docs/production-workflow/templates-v2/01-INTENT.md) | 25 chained `v0.7.0` templates (`INTENT`, atomic `ADR`, [Spec-to-Intent `REQUIREMENT` gap](docs/production-workflow/templates-v2/17-REQUIREMENT-GAP.md), [Round Conformance Checkup](docs/production-workflow/templates-v2/22-CONFORMANCE-CHECKUP.md), [Append-Only Bug-Triage Ledger](docs/production-workflow/templates-v2/23-BUG-TRIAGE-LEDGER.md), and [interactive `19px` HTML tick-form](docs/production-workflow/templates-v2/assets/conformance-checkup-tick-form.html)) |
 
 ## Limits of the inventory
 

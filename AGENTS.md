@@ -2,6 +2,8 @@
 
 # Instructions for agents in this laboratory
 
+![Visual overview (08-org-chart): AGENTS](docs/assets/v2-agents.png)
+
 Read [METHODOLOGY.md](METHODOLOGY.md) and [RULES.md](RULES.md) when starting
 work on the method. Use [INDEX.md](INDEX.md) to locate canonical sources.
 Respect instructions of narrower scope and the policies of the environment; a
@@ -20,9 +22,11 @@ context, with the affected revision and the scope of any decision requested.
 | --- | --- | --- |
 | Explore an intent | Workflow, rules and the existing exploration if any | Companionship and a visible synthesis, without forcing formalization |
 | Create or alter a document | Visible elaboration protocol in the documentary contract and the current document | Proposal in the chat, substantive delta and open points per document |
-| Found or change an intent | Current ZERO or requirement, pertinent exploration and the corresponding template | Traceable proposal; ratification before executing a new commitment |
+| Found or change an intent | Current ZERO or requirement, pertinent exploration, and the corresponding v2 template (`docs/production-workflow/templates-v2/01-INTENT.md`, `10-REQUIREMENT-ZERO.md`, `11-requirement-NNNN.md`; legacy `templates/REQUIREMENT-ZERO.MD` & `requirement-NNNN.md` when revising legacy files) | Traceable proposal; ratification before executing a new commitment |
 | Constitute a repo or baseline | Baseline, documentary contract and existing policies | Contextual inventory and the external authorizations required |
-| Take an architectural decision | Requirement, earlier decisions and the pertinent preflight | Alternatives, consequences and an identifiable decision |
+| Take an architectural decision | Requirement, earlier decisions and the pertinent preflight/ADR template (`docs/production-workflow/templates-v2/13-PREFLIGHT.md` & `14-ADR-MADR.md`, or legacy `templates/PREFLIGHT-ADR.md` on legacy records; `RULES.md` R12: 1 decision = 1 atomic `ADR-00X-<slug>.md`, rule-level judgment only) | Alternatives, consequences and a single identifiable decision |
+| Record Spec-to-Intent gap | `INTENT.md`, latest approved `SPEC`, and `docs/production-workflow/templates-v2/17-REQUIREMENT-GAP.md` | Candid human-prose `REQUIREMENT.md` delta and `PHASE-DEFERRED` boundaries |
+| Evaluate a round deliverable or triage complaints | `docs/production-workflow/templates-v2/22-CONFORMANCE-CHECKUP.md`, `docs/production-workflow/templates-v2/23-BUG-TRIAGE-LEDGER.md`, and `RULES.md` R12 | Synchronous tick-form checkup -> *append-only* 5-axis ledger event + continuous evaluation oracle on closure (zero ADR for instance defects) |
 | Specify or delegate | Ratified requirement, applicable ADRs and the execution bridge | Coverage, canonical tasks and a bounded mandate |
 | Resume or coordinate a multi-session project | SESSION-MEMORY, DOCUMENTARY-RATIFICATION, CAPABILITIES-INTEGRATIONS and the project's coordination configuration | Tagged situation report, approved retake plan, election record with the operator's words quoted |
 | Rewrite a reply in plain technical language (operator says Esclareça!) | The plugin skill `dont-speak-alien`; reading: `reference/ste-rules.md` (inside the skill) | A Simplified Technical English rewrite and a literal Portuguese version, checked by the script |

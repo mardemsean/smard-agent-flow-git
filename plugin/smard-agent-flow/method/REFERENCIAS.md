@@ -2,6 +2,8 @@
 
 # References
 
+![Visual overview (02-decision-matrix): REFERENCIAS](docs/assets/v2-referencias.png)
+
 A source can change what we build, what we discard or what we come to doubt.
 Its authors deserve credit in each case. The six works below constitute the
 founding documentary review. The [continuing register](#continuing-register)
@@ -159,6 +161,14 @@ sync command to distribute the refreshed canonical documents.
 
 ### Method, authorship and editorial decisions
 
+KOPP, Oliver; ARMATO, Jacopo et al.. **Markdown Architectural Decision Records (MADR)**. 2025. Software or documentation repository. Available at: <https://github.com/adr/madr/tree/0aeec91ad7d208ecc1e8244b4d8b73ee11aeb26d>. Accessed on: 15 Dec 2026.
+
+Consulted for single-decision architectural record structure in the v0.7.0 integration plan and template 14-ADR-MADR.md.
+
+MNEMEHQ. **Mneme**. 2026. Software or documentation repository. Available at: <https://github.com/MnemeHQ/mneme/tree/9bd66d90ae7b6f17cff695a0dfe4733c7e37233d>. Accessed on: 15 Dec 2026.
+
+Examined in the v0.7.0 integration plan as an advisory architectural-drift check; human authority remains required for ADR acceptance.
+
 NORMIEG. **AI README Generator Skill**. 2026. Software or documentation repository. Available at: <https://github.com/normieg/Readme-gen/tree/d053e53d106633e9b4ac8ac17bfe056c012d00cd>. Accessed on: 2 Dec 2026.
 
 Named in the README contribution as an example of a repository-aware documentation audit. The register dates inspection of the upstream README. Execution of the skill was not evidenced.
@@ -268,6 +278,10 @@ The validator imports Registry and Resource to resolve schema references.
 REACT CONTRIBUTORS. **React and React DOM**. 18.3.1. 2024. Software or documentation repository. Available at: <https://github.com/react/react/tree/f1338f8080abd1386454a10bbf93d67bfe37ce85>. Accessed on: 2 Dec 2026.
 
 The coordination report templates request the two production bundles from cdnjs.
+
+RICE, Zachary; GITLEAKS CONTRIBUTORS. **Gitleaks**. 2026. Software or documentation repository. Available at: <https://github.com/gitleaks/gitleaks/tree/5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c>. Accessed on: 15 Dec 2026.
+
+Invoked by the deterministic pre-commit, pre-push and CI guardrail checks to reject secret exposure before commit and merge.
 
 SHIELDS.IO. **Shields.io**. 2026. Software or documentation repository. Available at: <https://github.com/badges/shields/tree/6cc1756497e875ccf1ed9487aff27a2c020f62ba>. Accessed on: 2 Dec 2026.
 

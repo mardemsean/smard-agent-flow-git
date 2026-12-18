@@ -697,6 +697,66 @@
           "recorded_on": "2026-12-02"
         }
       ]
+    },
+    {
+      "title": "Markdown Architectural Decision Records (MADR)",
+      "author": "KOPP, Oliver; ARMATO, Jacopo et al.",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/adr/madr",
+      "year": "2025",
+      "accessed": "2026-12-15",
+      "relations": [
+        {
+          "activity": "consulted and adapted",
+          "account": "Consulted for single-decision architectural record structure in the v0.7.0 integration plan and template 14-ADR-MADR.md.",
+          "evidence": [
+            "docs/plans/INTEGRATION-PLAN-V070-IDD-DETERMINISTIC-GATES.md",
+            "docs/production-workflow/templates-v2/14-ADR-MADR.md"
+          ],
+          "recorded_on": "2026-12-15"
+        }
+      ],
+      "inspected_commit": "0aeec91ad7d208ecc1e8244b4d8b73ee11aeb26d"
+    },
+    {
+      "title": "Mneme",
+      "author": "MNEMEHQ",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/MnemeHQ/mneme",
+      "year": "2026",
+      "accessed": "2026-12-15",
+      "relations": [
+        {
+          "activity": "compared and scoped as advisory",
+          "account": "Examined in the v0.7.0 integration plan as an advisory architectural-drift check; human authority remains required for ADR acceptance.",
+          "evidence": [
+            "docs/plans/INTEGRATION-PLAN-V070-IDD-DETERMINISTIC-GATES.md",
+            "docs/production-workflow/templates-v2/14-ADR-MADR.md"
+          ],
+          "recorded_on": "2026-12-15"
+        }
+      ],
+      "inspected_commit": "9bd66d90ae7b6f17cff695a0dfe4733c7e37233d"
+    },
+    {
+      "title": "Gitleaks",
+      "author": "RICE, Zachary; GITLEAKS CONTRIBUTORS",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/gitleaks/gitleaks",
+      "year": "2026",
+      "accessed": "2026-12-15",
+      "relations": [
+        {
+          "activity": "used for secret scanning",
+          "account": "Invoked by the deterministic pre-commit, pre-push and CI guardrail checks to reject secret exposure before commit and merge.",
+          "evidence": [
+            "docs/plans/INTEGRATION-PLAN-V070-IDD-DETERMINISTIC-GATES.md",
+            "docs/production-workflow/templates-v2/19-DETERMINISTIC-GUARDRAILS.md"
+          ],
+          "recorded_on": "2026-12-15"
+        }
+      ],
+      "inspected_commit": "5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c"
     }
   ],
   "open_attributions": [
