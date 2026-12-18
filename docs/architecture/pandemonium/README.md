@@ -33,17 +33,8 @@ All internal paths resolve strictly relative to `Path(__file__).resolve()` or ex
 
 ## 3. C4 Container Flow (12-Node Overview)
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    OP["Operator Authority"] --> COND["Conductor 0-LLM"]
-    COND --> MAIL["Formal Mail IDLE"]
-    COND --> SSE["Tactical SSE Hub"]
-    COND --> CAS["HANDSHAKE CAS"]
-    COND --> W1["Wave 1: 132 Agents"]
-    W1 --> W2["Wave 2: 132 Agents"]
-    W2 --> TRIB["Tribunal flip: 422"]
-    TRIB --> GROK["Wave 3: 24 Grok ACP"]
-    GROK --> SEAL["Merkle + errsig"]
-    SEAL --> DOC["1 Consolidated MD"]
-```
+![C4 Level 2 Container Diagram — Pandemonium Loopback Processes, Ports, and Stores (Light SMardCaliDraw Edition)](c4-containers-pandemonium-light.png)
+
+*Editable source: [c4_containers_pandemonium.smardcalidraw](c4_containers_pandemonium.smardcalidraw).*
+
+![Repeating-Decimal Byzantine Tribunal-288 Review Sequence (.3 to .33 to .333)](tribunal-288-sequence.png)
