@@ -1,6 +1,9 @@
 <!-- doc-audience: human, preserve-voice -->
 # Ratification receipt — SMard Deterministic Protocol v1.0 (SMARD-DETERMINISTIC-PROTOCOL-v1.0)
 
+![Deterministic protocol ratification flow (light PNG)](../docs/assets/pr7-ratification-receipt-sequence.png)
+![Deterministic protocol v1.0 sealed TCB architecture diagram (companion visual preserving TCB SHA-256)](../docs/assets/pr7-deterministic-protocol-architecture.png)
+
 **State:** awaiting response
 **State transition rules:**
 - `proposal -> presented`: requires section 1 fully filled in (`SHA-256` of the bytes written) and section 2 (exposition in the chat).

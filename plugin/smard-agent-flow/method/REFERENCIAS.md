@@ -2,6 +2,8 @@
 
 # References
 
+![PR #7 reference matrix (light PNG)](docs/assets/pr7-referencias-matrix.png)
+
 A source can change what we build, what we discard or what we come to doubt.
 Its authors deserve credit in each case. The six works below constitute the
 founding documentary review. The [continuing register](#continuing-register)

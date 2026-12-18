@@ -1,5 +1,7 @@
 # Dossiê Técnico de Remediação e Rastreabilidade — Draft PR #7 (`A1`–`A8` + Seção 4)
 
+![PR #7 blocker remediation chain A1 to A8 (light PNG)](../../assets/pr7-remediation-dossier-proof-chain.png)
+
 - **Protocolo proposto (não ratificado):** `SMARD-DETERMINISTIC-PROTOCOL-v1.0`
 - **Repositório:** `https://github.com/mardemsean/smard-agent-flow-git`
 - **Draft PR autorizado:** `https://github.com/mardemsean/smard-agent-flow-git/pull/7` (`remediate/smard-deterministic-protocol-v1`)

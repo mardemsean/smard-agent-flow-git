@@ -1,6 +1,8 @@
 <!-- doc-audience: human, preserve-voice -->
 # EXP-0001 — Lulaby Benchmark Archive & Cedar Research Comparator
 
+![EXP-0001 benchmark archive overview (light PNG)](../assets/pr7-exp-0001-benchmark-overview.png)
+
 - **Status:** Exploratory research archive reference (non-normative; outside the production Trusted Computing Base).
 - **Immutable Research Revision (`PR #6`):** `cba8a647d229d08ee4648e208cfc304e6e23f516` (branched from `a2f7595ae4e314c27903638939b290a6af8186c8` in `mardemsean/smard-agent-flow-git`).
 
