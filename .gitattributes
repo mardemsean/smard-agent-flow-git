@@ -1,0 +1,5 @@
+# Enforce deterministic LF line endings across protocol TCB, policies, schemas, workflows, and tests
+protocol/** text eol=lf
+tests/** text eol=lf
+.github/** text eol=lf
+docs/explorations/** text eol=lf

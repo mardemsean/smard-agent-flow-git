@@ -697,6 +697,47 @@
           "recorded_on": "2026-12-02"
         }
       ]
+    },
+    {
+      "title": "Open Policy Agent",
+      "author": "OPEN POLICY AGENT CONTRIBUTORS",
+      "group": "Tools, formats and assets",
+      "url": "https://github.com/open-policy-agent/opa",
+      "year": "2026",
+      "accessed": "2026-12-04",
+      "inspected_commit": "7c0ba9de299900febb624e46c8255fdf97847b12",
+      "version": "1.23.0",
+      "relations": [
+        {
+          "activity": "proposed as single decision engine",
+          "account": "Proposed in the controlled remediation of SMARD-DETERMINISTIC-PROTOCOL-v1.0 as the single normative Rego v1 policy decision engine, pinned by SHA-256 in the CI gate and toolchain lockfile pending human ratification.",
+          "evidence": [
+            ".github/workflows/smard-gate.yml",
+            "protocol/policy/smard_pr_gate.rego",
+            "protocol/toolchain.lock.json"
+          ],
+          "recorded_on": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "title": "Cedar",
+      "author": "CEDAR POLICY CONTRIBUTORS",
+      "group": "Install targets and alternatives considered",
+      "url": "https://github.com/cedar-policy/cedar",
+      "year": "2026",
+      "accessed": "2026-12-04",
+      "relations": [
+        {
+          "activity": "preserved as non-blocking research comparator",
+          "account": "Removed from blocking co-enforcement to eliminate split-brain policy authority and preserved under docs/explorations/cedar-comparator as a non-blocking research comparator awaiting operator architectural decision.",
+          "evidence": [
+            "docs/explorations/cedar-comparator/smard_pr_gate.cedar",
+            "docs/explorations/EXP-0001-lulaby-benchmark-archive.md"
+          ],
+          "recorded_on": "2026-12-04"
+        }
+      ]
     }
   ],
   "open_attributions": [

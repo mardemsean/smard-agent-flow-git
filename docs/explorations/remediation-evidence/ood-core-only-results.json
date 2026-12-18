@@ -1,0 +1,82 @@
+{
+  "suite": "SMARD-DETERMINISTIC-PROTOCOL-v1.0-OOD",
+  "mode": "core_only",
+  "environment": {
+    "os_name": "nt",
+    "sys_platform": "win32",
+    "platform_release": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.14.7"
+  },
+  "tool_fingerprints": {
+    "opa": {
+      "version": "Version: 1.23.0",
+      "sha256": "ceac79fc9f9ee73a27429e8f291f8841d6638768db2e93be2bab277f5fdfaf1c"
+    },
+    "pwsh": {
+      "version": "PowerShell 7.6.10"
+    },
+    "git": {
+      "version": "git version 2.55.0.windows.4"
+    },
+    "openssh": {
+      "version": "OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2"
+    },
+    "osv_scanner": null,
+    "oasdiff": null,
+    "weave": null,
+    "pyrefly": null,
+    "ty": null
+  },
+  "duration_seconds": 8.332,
+  "total_ood_probes": 7,
+  "passed": 7,
+  "probes": [
+    {
+      "id": "OOD-01",
+      "surface": "PowerShell 7 AST clean{} vs end{} block identity",
+      "passed": true,
+      "clean_sha12": "b0579d87bf99",
+      "end_sha12": "2adc42f61bd2",
+      "comment_crlf_invariant": true
+    },
+    {
+      "id": "OOD-02",
+      "surface": "GHA YAML folded-scalar expression injection & tag ref",
+      "passed": true,
+      "findings": [
+        ".github/workflows/comment.yml:job:reply:step[0]:checkout-persist-credentials-not-false",
+        ".github/workflows/comment.yml:job:reply:step[0]:unpinned-action-uses:actions/checkout@v4",
+        ".github/workflows/comment.yml:job:reply:step[1]:template-injection-untrusted-expr"
+      ]
+    },
+    {
+      "id": "OOD-03",
+      "surface": "3-parent Git octopus merge + Turkish U+0130 + .cedarschema",
+      "passed": true,
+      "violations_count": 2
+    },
+    {
+      "id": "OOD-06",
+      "surface": "Semantic merge queue (driver=ort) same-file 3-way merge + **kwargs keyword-rename skew",
+      "passed": true,
+      "driver_used": "ort",
+      "driver_invoked_on_samefile": false
+    },
+    {
+      "id": "OOD-08",
+      "surface": "LongPath (>300B) ALLOW + ntfs_junction escape DENY + Greek final sigma collision DENY",
+      "passed": true,
+      "reparse_tested": "ntfs_junction"
+    },
+    {
+      "id": "OOD-09",
+      "surface": "OPA rational 9999-bps boundary & root_policy_key_signed threshold guard",
+      "passed": true
+    },
+    {
+      "id": "OOD-10",
+      "surface": "Live MCP _meta.tenuo bridge + >1MiB DoS block + ping extra-arg block",
+      "passed": true
+    }
+  ]
+}

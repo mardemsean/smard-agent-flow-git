@@ -1,0 +1,74 @@
+namespace SmardGate {
+  entity PRAuthor;
+  entity Repo;
+
+  type HumanRatification = {
+    verified: Bool,
+    signer_role?: String,
+  };
+
+  type LlmReview = {
+    verdict?: String,
+    has_nonempty_verdict: Bool,
+    treated_as_approval: Bool,
+  };
+
+  type ScannerTelemetry = {
+    analyzed_code_units?: Long,
+    all_changed_code_files_trivial_init?: Bool,
+  };
+
+  type TestAttestation = {
+    verified: Bool,
+    signer_zone: String,
+    git_commit_sha40: String,
+    exit_code: Long,
+  };
+
+  type DiffCoverage = {
+    executable_lines_modified: Long,
+    percent: __cedar::decimal,
+  };
+
+  type PolicyThresholds = {
+    min_diff_coverage_percent: __cedar::decimal,
+    unprivileged_floor_percent: __cedar::decimal,
+  };
+
+  type PathAudit = {
+    changed_files_count: Long,
+    has_suspicious_or_invalid_path: Bool,
+    has_protected_governance_path: Bool,
+    has_modified_code_file: Bool,
+    all_code_files_init_py: Bool,
+  };
+
+  action merge appliesTo {
+    principal: [PRAuthor],
+    resource: [Repo],
+    context: {
+      requires_ratification: Bool,
+      human_ratification?: HumanRatification,
+      llm_review?: LlmReview,
+      root_policy_key_signed: Bool,
+      scanner_telemetry?: ScannerTelemetry,
+      candidate_tree_commit_sha40: String,
+      test_attestation: TestAttestation,
+      diff_coverage: DiffCoverage,
+      policy_thresholds: PolicyThresholds,
+      path_audit: PathAudit,
+      layer_violations: Set<String>,
+      dynamic_import_violations: Set<String>,
+      ast_anchor_drifts: Set<String>,
+      doc_derivation_drifts: Set<String>,
+      workflow_security_findings: Set<String>,
+      new_lockfile_vulnerabilities: Set<String>,
+      unowned_files: Set<String>,
+      self_containment_violations: Set<String>,
+      trojan_unicode_findings: Set<String>,
+      config_spec_mismatches: Set<String>,
+      untrusted_sink_violations: Set<String>,
+      secrets_leaked: Long,
+    }
+  };
+}

@@ -1,0 +1,886 @@
+{
+  "builtins": [
+    {
+      "name": "assign",
+      "decl": {
+        "args": [
+          {
+            "type": "any"
+          },
+          {
+            "type": "any"
+          }
+        ],
+        "result": {
+          "type": "boolean"
+        },
+        "type": "function"
+      },
+      "infix": ":="
+    },
+    {
+      "name": "concat",
+      "description": "Joins a set or array of strings with a delimiter.",
+      "categories": [
+        "strings"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "string to use as a delimiter",
+            "name": "delimiter",
+            "type": "string"
+          },
+          {
+            "description": "strings to join",
+            "name": "collection",
+            "of": [
+              {
+                "dynamic": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "of": {
+                  "type": "string"
+                },
+                "type": "set"
+              }
+            ],
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "the joined string",
+          "name": "output",
+          "type": "string"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "contains",
+      "description": "Returns `true` if the search string is included in the base string",
+      "categories": [
+        "strings"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "string to search in",
+            "name": "haystack",
+            "type": "string"
+          },
+          {
+            "description": "substring to look for",
+            "name": "needle",
+            "type": "string"
+          }
+        ],
+        "result": {
+          "description": "result of the containment check",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "count",
+      "description": "Count takes a collection or string and returns the number of elements (or characters) in it.",
+      "categories": [
+        "aggregates"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "the set/array/object/string to be counted",
+            "name": "collection",
+            "of": [
+              {
+                "type": "string"
+              },
+              {
+                "dynamic": {
+                  "type": "any"
+                },
+                "type": "array"
+              },
+              {
+                "dynamic": {
+                  "key": {
+                    "type": "any"
+                  },
+                  "value": {
+                    "type": "any"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "of": {
+                  "type": "any"
+                },
+                "type": "set"
+              }
+            ],
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "the count of elements, key/val pairs, or characters, respectively.",
+          "name": "n",
+          "type": "number"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "endswith",
+      "description": "Returns true if the search string ends with the base string.",
+      "categories": [
+        "strings"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "search string",
+            "name": "search",
+            "type": "string"
+          },
+          {
+            "description": "base string",
+            "name": "base",
+            "type": "string"
+          }
+        ],
+        "result": {
+          "description": "result of the suffix check",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "eq",
+      "decl": {
+        "args": [
+          {
+            "type": "any"
+          },
+          {
+            "type": "any"
+          }
+        ],
+        "result": {
+          "type": "boolean"
+        },
+        "type": "function"
+      },
+      "infix": "="
+    },
+    {
+      "name": "equal",
+      "categories": [
+        "comparison"
+      ],
+      "decl": {
+        "args": [
+          {
+            "name": "x",
+            "type": "any"
+          },
+          {
+            "name": "y",
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "true if `x` is equal to `y`; false otherwise",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      },
+      "infix": "=="
+    },
+    {
+      "name": "gt",
+      "categories": [
+        "comparison"
+      ],
+      "decl": {
+        "args": [
+          {
+            "name": "x",
+            "type": "any"
+          },
+          {
+            "name": "y",
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "true if `x` is greater than `y`; false otherwise",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      },
+      "infix": ">"
+    },
+    {
+      "name": "gte",
+      "categories": [
+        "comparison"
+      ],
+      "decl": {
+        "args": [
+          {
+            "name": "x",
+            "type": "any"
+          },
+          {
+            "name": "y",
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "true if `x` is greater or equal to `y`; false otherwise",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      },
+      "infix": ">="
+    },
+    {
+      "name": "internal.member_2",
+      "decl": {
+        "args": [
+          {
+            "type": "any"
+          },
+          {
+            "type": "any"
+          }
+        ],
+        "result": {
+          "type": "boolean"
+        },
+        "type": "function"
+      },
+      "infix": "in"
+    },
+    {
+      "name": "internal.member_3",
+      "decl": {
+        "args": [
+          {
+            "type": "any"
+          },
+          {
+            "type": "any"
+          },
+          {
+            "type": "any"
+          }
+        ],
+        "result": {
+          "type": "boolean"
+        },
+        "type": "function"
+      },
+      "infix": "in"
+    },
+    {
+      "name": "is_array",
+      "description": "Returns `true` if the input value is an array.",
+      "categories": [
+        "types"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "input value",
+            "name": "x",
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "`true` if `x` is an array, `false` otherwise.",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "is_boolean",
+      "description": "Returns `true` if the input value is a boolean.",
+      "categories": [
+        "types"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "input value",
+            "name": "x",
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "`true` if `x` is an boolean, `false` otherwise.",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "is_number",
+      "description": "Returns `true` if the input value is a number.",
+      "categories": [
+        "types"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "input value",
+            "name": "x",
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "`true` if `x` is a number, `false` otherwise.",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "is_object",
+      "description": "Returns true if the input value is an object",
+      "categories": [
+        "types"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "input value",
+            "name": "x",
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "`true` if `x` is an object, `false` otherwise.",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "is_string",
+      "description": "Returns `true` if the input value is a string.",
+      "categories": [
+        "types"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "input value",
+            "name": "x",
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "`true` if `x` is a string, `false` otherwise.",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "json.marshal",
+      "description": "Serializes the input term to JSON.",
+      "categories": [
+        "encoding"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "the term to serialize",
+            "name": "x",
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "the JSON string representation of `x`",
+          "name": "y",
+          "type": "string"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "lower",
+      "description": "Returns the input string but with all characters in lower-case.",
+      "categories": [
+        "strings"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "string that is converted to lower-case",
+            "name": "x",
+            "type": "string"
+          }
+        ],
+        "result": {
+          "description": "lower-case of x",
+          "name": "y",
+          "type": "string"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "lt",
+      "categories": [
+        "comparison"
+      ],
+      "decl": {
+        "args": [
+          {
+            "name": "x",
+            "type": "any"
+          },
+          {
+            "name": "y",
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "true if `x` is less than `y`; false otherwise",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      },
+      "infix": "<"
+    },
+    {
+      "name": "lte",
+      "categories": [
+        "comparison"
+      ],
+      "decl": {
+        "args": [
+          {
+            "name": "x",
+            "type": "any"
+          },
+          {
+            "name": "y",
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "true if `x` is less than or equal to `y`; false otherwise",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      },
+      "infix": "<="
+    },
+    {
+      "name": "minus",
+      "description": "Minus subtracts the second number from the first number or computes the difference between two sets.",
+      "categories": [
+        "sets",
+        "numbers"
+      ],
+      "decl": {
+        "args": [
+          {
+            "name": "x",
+            "of": [
+              {
+                "type": "number"
+              },
+              {
+                "of": {
+                  "type": "any"
+                },
+                "type": "set"
+              }
+            ],
+            "type": "any"
+          },
+          {
+            "name": "y",
+            "of": [
+              {
+                "type": "number"
+              },
+              {
+                "of": {
+                  "type": "any"
+                },
+                "type": "set"
+              }
+            ],
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "the difference of `x` and `y`",
+          "name": "z",
+          "of": [
+            {
+              "type": "number"
+            },
+            {
+              "of": {
+                "type": "any"
+              },
+              "type": "set"
+            }
+          ],
+          "type": "any"
+        },
+        "type": "function"
+      },
+      "infix": "-"
+    },
+    {
+      "name": "mul",
+      "description": "Multiplies two numbers.",
+      "categories": [
+        "numbers"
+      ],
+      "decl": {
+        "args": [
+          {
+            "name": "x",
+            "type": "number"
+          },
+          {
+            "name": "y",
+            "type": "number"
+          }
+        ],
+        "result": {
+          "description": "the product of `x` and `y`",
+          "name": "z",
+          "type": "number"
+        },
+        "type": "function"
+      },
+      "infix": "*"
+    },
+    {
+      "name": "neq",
+      "categories": [
+        "comparison"
+      ],
+      "decl": {
+        "args": [
+          {
+            "name": "x",
+            "type": "any"
+          },
+          {
+            "name": "y",
+            "type": "any"
+          }
+        ],
+        "result": {
+          "description": "true if `x` is not equal to `y`; false otherwise",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      },
+      "infix": "!="
+    },
+    {
+      "name": "plus",
+      "description": "Plus adds two numbers together.",
+      "categories": [
+        "numbers"
+      ],
+      "decl": {
+        "args": [
+          {
+            "name": "x",
+            "type": "number"
+          },
+          {
+            "name": "y",
+            "type": "number"
+          }
+        ],
+        "result": {
+          "description": "the sum of `x` and `y`",
+          "name": "z",
+          "type": "number"
+        },
+        "type": "function"
+      },
+      "infix": "+"
+    },
+    {
+      "name": "regex.match",
+      "description": "Matches a string against a regular expression.",
+      "decl": {
+        "args": [
+          {
+            "description": "regular expression",
+            "name": "pattern",
+            "type": "string"
+          },
+          {
+            "description": "value to match against `pattern`",
+            "name": "value",
+            "type": "string"
+          }
+        ],
+        "result": {
+          "description": "true if `value` matches `pattern`",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "replace",
+      "description": "Replace replaces all instances of a sub-string.",
+      "categories": [
+        "strings"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "string being processed",
+            "name": "x",
+            "type": "string"
+          },
+          {
+            "description": "substring to replace",
+            "name": "old",
+            "type": "string"
+          },
+          {
+            "description": "string to replace `old` with",
+            "name": "new",
+            "type": "string"
+          }
+        ],
+        "result": {
+          "description": "string with replaced substrings",
+          "name": "y",
+          "type": "string"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "round",
+      "description": "Rounds the number to the nearest integer.",
+      "categories": [
+        "numbers"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "the number to round",
+            "name": "x",
+            "type": "number"
+          }
+        ],
+        "result": {
+          "description": "the result of rounding `x`",
+          "name": "y",
+          "type": "number"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "split",
+      "description": "Split returns an array containing elements of the input string split on a delimiter.",
+      "categories": [
+        "strings"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "string that is split",
+            "name": "x",
+            "type": "string"
+          },
+          {
+            "description": "delimiter used for splitting",
+            "name": "delimiter",
+            "type": "string"
+          }
+        ],
+        "result": {
+          "description": "split parts",
+          "dynamic": {
+            "type": "string"
+          },
+          "name": "ys",
+          "type": "array"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "sprintf",
+      "description": "Returns the given string, formatted.",
+      "categories": [
+        "strings"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "string with formatting verbs",
+            "name": "format",
+            "type": "string"
+          },
+          {
+            "description": "arguments to format into formatting verbs",
+            "dynamic": {
+              "type": "any"
+            },
+            "name": "values",
+            "type": "array"
+          }
+        ],
+        "result": {
+          "description": "`format` formatted by the values in `values`",
+          "name": "output",
+          "type": "string"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "startswith",
+      "description": "Returns true if the search string begins with the base string.",
+      "categories": [
+        "strings"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "search string",
+            "name": "search",
+            "type": "string"
+          },
+          {
+            "description": "base string",
+            "name": "base",
+            "type": "string"
+          }
+        ],
+        "result": {
+          "description": "result of the prefix check",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "trim_right",
+      "description": "Returns `value` with all trailing instances of the `cutset` characters removed.",
+      "categories": [
+        "strings"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "string to trim",
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "description": "string of characters that are cut off on the right",
+            "name": "cutset",
+            "type": "string"
+          }
+        ],
+        "result": {
+          "description": "string right-trimmed of `cutset` characters",
+          "name": "output",
+          "type": "string"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "trim_space",
+      "description": "Return the given string with all leading and trailing white space removed.",
+      "categories": [
+        "strings"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "string to trim",
+            "name": "value",
+            "type": "string"
+          }
+        ],
+        "result": {
+          "description": "string leading and trailing white space cut off",
+          "name": "output",
+          "type": "string"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "trim_suffix",
+      "description": "Returns `value` without the suffix. If `value` doesn't end with `suffix`, it is returned unchanged.",
+      "categories": [
+        "strings"
+      ],
+      "decl": {
+        "args": [
+          {
+            "description": "string to trim",
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "description": "suffix to cut off",
+            "name": "suffix",
+            "type": "string"
+          }
+        ],
+        "result": {
+          "description": "string with `suffix` cut off",
+          "name": "output",
+          "type": "string"
+        },
+        "type": "function"
+      }
+    }
+  ],
+  "features": [
+    "rego_v1",
+    "keywords_in_refs"
+  ],
+  "allow_net": []
+}

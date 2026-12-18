@@ -1,0 +1,181 @@
+name: SMard Deterministic Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  proposal-verification:
+    name: Proposal Verification (Candidate Tests & Hygiene — Not Admission)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout candidate repository read-only (full history)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate-repo
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.14"
+
+      - name: Provision pinned OPA v1.23.0 with SHA-256 verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/smard-bin"
+          curl -fsSL -o "$RUNNER_TEMP/smard-bin/opa" \
+            "https://github.com/open-policy-agent/opa/releases/download/v1.23.0/opa_linux_amd64_static"
+          echo "5a3fe2aee94c370a5cdf59acca2101e2a48ae17d2cf911d45f0af6cdd3fe4e6a  $RUNNER_TEMP/smard-bin/opa" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/smard-bin/opa"
+          echo "SMARD_OPA_BIN=$RUNNER_TEMP/smard-bin/opa" >> "$GITHUB_ENV"
+
+      - name: Install locked TCB Python dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install \
+            jsonschema==4.26.0 \
+            referencing==0.37.0 \
+            cryptography==51.0.0 \
+            pyyaml==6.0.4 \
+            pytest==9.2.0 \
+            tenuo==0.3.9 \
+            ssrfguard==0.4.1 \
+            pathvalidate==3.3.1 \
+            path-jail==0.4.1 \
+            pyjwt==2.15.1 \
+            httpx==0.29.0
+
+      - name: Verify candidate TCB manifest, OPA strict compilation, & GHA workflow guard
+        shell: bash
+        env:
+          XDG_CACHE_HOME: ${{ runner.temp }}/xdg-cache
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+        run: |
+          set -euo pipefail
+          mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
+          "$SMARD_OPA_BIN" check --strict \
+            --capabilities "candidate-repo/protocol/policy/capabilities.hermetic.json" \
+            "candidate-repo/protocol/policy/smard_pr_gate.rego"
+          python "candidate-repo/protocol/verify_attestation.py" verify-manifest --root "candidate-repo"
+          python "candidate-repo/protocol/smard_gatekeeper.py" audit-worktree \
+            --root candidate-repo \
+            --commit "${{ github.event.pull_request.head.sha }}"
+          python -c "import pathlib, sys; sys.path.insert(0, 'candidate-repo/protocol'); from guards import gha_workflow_guard as g; findings = g.audit_workflow_yaml_bytes(pathlib.Path('candidate-repo/.github/workflows/smard-gate.yml').read_bytes(), source_name='.github/workflows/smard-gate.yml', trusted_root=pathlib.Path('candidate-repo').resolve()); assert findings == [], f'Workflow findings: {findings}'; print('OK_GHA_WORKFLOW_SELF_AUDIT_CLEAN')"
+
+      - name: Verify PowerShell AST lockfile & receipt invariants (-VerifyOnly)
+        shell: pwsh
+        env:
+          XDG_CACHE_HOME: ${{ runner.temp }}/xdg-cache
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Test-Path -LiteralPath 'candidate-repo/protocol/Sign-SmardDeterministicProtocol.ps1')) {
+            Write-Error 'ERR_MISSING_CEREMONY_VERIFIER: candidate-repo/protocol/Sign-SmardDeterministicProtocol.ps1 absent'
+            exit 1
+          }
+          pwsh -NoProfile -File 'candidate-repo/protocol/Invoke-SmardPwshAstGate.ps1' `
+            -SkipPSScriptAnalyzer `
+            -TargetPaths 'candidate-repo/protocol' `
+            -BaseDir 'candidate-repo' `
+            -LockfilePath 'candidate-repo/protocol/pwsh-ast.lock.json' `
+            -VerifyLockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pwsh -NoProfile -File 'candidate-repo/protocol/Sign-SmardDeterministicProtocol.ps1' -VerifyOnly
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run acceptance test suite and core OOD probes (read-only candidate simulation)
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          XDG_CACHE_HOME: ${{ runner.temp }}/xdg-cache
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+        run: |
+          set -euo pipefail
+          chmod -R a-w candidate-repo
+          trap 'chmod -R u+w candidate-repo' EXIT
+          pytest -v -W error -p no:cacheprovider --basetemp="$RUNNER_TEMP/pytest-cand" \
+            candidate-repo/tests/test_smard_deterministic_protocol.py \
+            candidate-repo/tests/test_evidence_boundary.py \
+            candidate-repo/tests/test_policy_contract.py \
+            candidate-repo/tests/test_defective_guards_remediated.py \
+            candidate-repo/tests/test_pr7_audit_blockers_a1_a8.py
+          python -B candidate-repo/tests/ood/run_ood_validation.py --core-only
+          echo "PROPOSAL_VERIFICATION_PASS: Candidate tests passed; this job NEVER grants production admission ALLOW."
+
+  authenticated-admission-gate:
+    name: Authenticated Production Admission Gate (Trusted Base Only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout protected base verifier (sole trusted authority)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted-gate
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Checkout candidate repository read-only (untrusted input)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate-repo
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.14"
+
+      - name: Provision pinned OPA v1.23.0 with SHA-256 verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/smard-bin"
+          curl -fsSL -o "$RUNNER_TEMP/smard-bin/opa" \
+            "https://github.com/open-policy-agent/opa/releases/download/v1.23.0/opa_linux_amd64_static"
+          echo "5a3fe2aee94c370a5cdf59acca2101e2a48ae17d2cf911d45f0af6cdd3fe4e6a  $RUNNER_TEMP/smard-bin/opa" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/smard-bin/opa"
+          echo "SMARD_OPA_BIN=$RUNNER_TEMP/smard-bin/opa" >> "$GITHUB_ENV"
+
+      - name: Enforce Trusted-Base Authenticated Admission (No Self-Certification)
+        shell: bash
+        env:
+          SMARD_EXPECTED_REPO: ${{ github.repository }}
+          SMARD_EXPECTED_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          SMARD_EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "trusted-gate/protocol/release-manifest.json" ] || [ ! -f "trusted-gate/protocol/smard_gatekeeper.py" ]; then
+            echo "::error::ADMISSION_BLOCKED_BOOTSTRAP_UNRATIFIED: Protected base ($SMARD_EXPECTED_BASE_SHA) does not contain a ratified SMARD TCB. Refusing to execute candidate-repo verifiers as authority."
+            exit 1
+          fi
+          python -m pip install --quiet \
+            jsonschema==4.26.0 \
+            referencing==0.37.0 \
+            cryptography==51.0.0 \
+            pyyaml==6.0.4
+          python "trusted-gate/protocol/smard_gatekeeper.py" admit-pr \
+            --mode production \
+            --trusted-root trusted-gate \
+            --candidate-repo candidate-repo \
+            --expected-repo "$SMARD_EXPECTED_REPO" \
+            --expected-base-sha "$SMARD_EXPECTED_BASE_SHA" \
+            --expected-head-sha "$SMARD_EXPECTED_HEAD_SHA" \
+            --opa-bin "$SMARD_OPA_BIN" \
+            --out-bundle "$RUNNER_TEMP/authenticated-pr-bundle.json"

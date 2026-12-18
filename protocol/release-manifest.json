@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0.0",
+  "protocol_id": "SMARD-DETERMINISTIC-PROTOCOL-v1.0",
+  "proposal_branch": "remediate/smard-deterministic-protocol-v1",
+  "base_commit_sha40": "a2f7595ae4e314c27903638939b290a6af8186c8",
+  "audited_research_pr6_sha40": "cba8a647d229d08ee4648e208cfc304e6e23f516",
+  "decision_engine_proposal": {
+    "normative_engine_proposed": "opa_v1.23.0",
+    "ratification_status": "awaiting_operator_decision",
+    "research_comparator_non_blocking": "docs/explorations/cedar-comparator/"
+  },
+  "toolchain_lock_sha256": "b5476beab489452e4cee98ecf5f73ff1fbb5991a39b9016b54323cb250efaa06",
+  "tcb_files": {
+    ".gitattributes": {
+      "sha256": "4279f897978a6d7d2b8d9ade30fcbf655678d21b2682bc73d0861ac350e2c1a1",
+      "bytes": 202,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    ".github/CODEOWNERS": {
+      "sha256": "b196e0418cb327ccb4a6b7446400d047774d0a8be1cc95a7152dc5f408e2a7dd",
+      "bytes": 237,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    ".github/workflows/smard-gate.yml": {
+      "sha256": "6a87f5b3e2ee45384c4f712a69b8c37d17664c13a5a83b7500854ee45c135668",
+      "bytes": 8336,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/Invoke-SmardPwshAstGate.ps1": {
+      "sha256": "221b3524c272d80b92e4feeaf7e122a35c56e1bacc39fbbf5ac128b610c5b88b",
+      "bytes": 41155,
+      "encoding": "UTF-8-BOM",
+      "eol": "LF"
+    },
+    "protocol/SMARD-DETERMINISTIC-PROTOCOL-v1.0.md": {
+      "sha256": "3ddc6029c866927e23908f122b6ec1b70036e25d01d07e04bb3fafb64ea80904",
+      "bytes": 12349,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/Sign-SmardDeterministicProtocol.ps1": {
+      "sha256": "8a20d220a3fff6f5d117e6377db2307456323936060a7f3febe85cc26664b0ed",
+      "bytes": 15423,
+      "encoding": "UTF-8-BOM",
+      "eol": "LF"
+    },
+    "protocol/build_evidence_bundle.py": {
+      "sha256": "7285aadba85c9346037ca116381c5af9e282fdfaf7ef505d24d0494f141fb45f",
+      "bytes": 63349,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/guards/__init__.py": {
+      "sha256": "9bb40850fc0bfd65ae7d363aaf49c45356780841d429eda9214f73fe9a28ee86",
+      "bytes": 97,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/guards/context_provenance.py": {
+      "sha256": "39aaa575f48f2beff91bf9536219024430f3f5e503bf106f196a86c626200ab8",
+      "bytes": 44624,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/guards/contract_guard.py": {
+      "sha256": "b01f1ec8e17ddb3bafc2135f72b0ba5a70f7c264429bd7632465f5f64d32b82a",
+      "bytes": 103046,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/guards/gha_workflow_guard.py": {
+      "sha256": "cae7488cf2ad1a0994b4008eab99951dd5e69fa6a232cc634f84a4bdd2292520",
+      "bytes": 60308,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/guards/git_attestation_guard.py": {
+      "sha256": "7681cb5cf29c42242c2b59cd72f6fc21f87748564ecd521c5a71ad82af95a306",
+      "bytes": 26959,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/guards/mcp_tenuo_gateway.py": {
+      "sha256": "b1880f77503e4b40bf4ef1c24a4bc0717509f8d0ec3af431668aefed3e818230",
+      "bytes": 68262,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/guards/semantic_merge_queue.py": {
+      "sha256": "4b5ccbdda6d51c5d78bbe10bfac9830672889019834133ddeb2ed22e094e1015",
+      "bytes": 73215,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/policy/capabilities.hermetic.json": {
+      "sha256": "3f17dfc6ccbe811d6323be74091422506a617e2142dabc545e4f82d7310afaf0",
+      "bytes": 19939,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/policy/smard_pr_bundle_2020_12.schema.json": {
+      "sha256": "80c117fab7c86061ad12d74e2909b8e1fa8f096026307dd526be5603cedd1d4e",
+      "bytes": 9690,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/policy/smard_pr_gate.rego": {
+      "sha256": "e372783f2641e2e33236f09b1ec2f3d55d02a592376059f5b3461a53e355d7bf",
+      "bytes": 42602,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/pwsh-ast.lock.json": {
+      "sha256": "b441e522a48c085d928856d8bec2f07048a49fa677a6c21cbeeebf21583cdaf8",
+      "bytes": 2558,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/smard_gatekeeper.py": {
+      "sha256": "a1baa9f6852b2a41811d7fcf9e68037c6c241c675d562fc7f43e9fedf5fa4cb8",
+      "bytes": 119013,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/toolchain.lock.json": {
+      "sha256": "b5476beab489452e4cee98ecf5f73ff1fbb5991a39b9016b54323cb250efaa06",
+      "bytes": 4287,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/trust/trust-policy.json": {
+      "sha256": "cf79274882a460d844f09b6950d9e155883ee9873c8e7717a7bf2dab1afd1dad",
+      "bytes": 1884,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "protocol/verify_attestation.py": {
+      "sha256": "45c3b61f11d947137bb11def6ffdcd3ea2dab19d4871370ab848d6233a6dadde",
+      "bytes": 46586,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "tests/ood/run_ood_validation.py": {
+      "sha256": "da90bd0c5a8d1c2c8cb09eed230fcad5b2f05944e5b0bc20532b4150b33d9f37",
+      "bytes": 39622,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "tests/test_defective_guards_remediated.py": {
+      "sha256": "b47f9ce8b0553525d132cf508ed8fb0e602ce5fae30487632ddb0692d6e55dc4",
+      "bytes": 24716,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "tests/test_evidence_boundary.py": {
+      "sha256": "68f552f28d5e0d134d29522d9e0805d890b42eaca5c6ed3b0aa4a55557b850c4",
+      "bytes": 16676,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "tests/test_policy_contract.py": {
+      "sha256": "62998bc8ff1a102196b789ca905eace0c67c691e1cedd2afc1e125b1e0ed3460",
+      "bytes": 12088,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "tests/test_pr7_audit_blockers_a1_a8.py": {
+      "sha256": "3b00f746abf809b757f1a80d6b707e64d6ab861934a4a5a31e03d643117ea5e0",
+      "bytes": 60828,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    },
+    "tests/test_smard_deterministic_protocol.py": {
+      "sha256": "363163774a82ffa78b8aac9c3d09f5488213d5576f65c3698dd06dd3788443e0",
+      "bytes": 13307,
+      "encoding": "UTF-8",
+      "eol": "LF"
+    }
+  }
+}
