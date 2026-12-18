@@ -12,19 +12,9 @@
       "forbidden": ["--no-verify"]
     },
     {
-      "id": "muse-dual-reviewer-wonder-full-10-max",
+      "id": "automated-reviewer-gate",
       "layer": "automated-code-and-security-review",
-      "pkg": "muse-cli",
-      "deterministic": 0,
-      "needs_gpu": 0,
-      "min_ram_mb": 128,
-      "domains": ["review", "pre-commit", "pre-push", "security", "qa"],
-      "forbidden": ["mcp_servers_enabled_in_review_sandbox", "web_search_enabled_in_review_sandbox"]
-    },
-    {
-      "id": "codex-dual-reviewer-astra-63-max",
-      "layer": "automated-code-and-security-review",
-      "pkg": "codex-cli",
+      "pkg": "operator-local-env",
       "deterministic": 0,
       "needs_gpu": 0,
       "min_ram_mb": 128,

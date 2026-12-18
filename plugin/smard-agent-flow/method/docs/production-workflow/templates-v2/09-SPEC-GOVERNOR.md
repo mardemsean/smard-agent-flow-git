@@ -2,7 +2,7 @@
 doc_id: "TPL-09"
 doc_type: "reference-knowledge-injector"
 record_id: "{{RECORD_ID}}"
-title: "{{PROJECT_NAME}} — Deterministic Reference-Knowledge Injector (Spec Governor)"
+title: "{{PROJECT_NAME}} — Deterministic Reference-Knowledge Injector (SPECS-GOVERNOR)"
 project: "{{PROJECT_SLUG}}"
 state: "draft"
 version: "0.7.0"
@@ -22,33 +22,13 @@ refresh_cadence: "on_trigger"
 tags: ["smard-agent-flow", "v0.7.0", "reference-knowledge-injector"]
 ---
 
-# Spec Governor — Deterministic Context & ADR Injector
+# SPECS-GOVERNOR — Deterministic Context & ADR Injector
 
-> Replaces fragile prompt memory with an embedded **SQLite FTS5** resolver (`spec_governor/`) injecting active ADRs and winning engines on demand.
+> Replaces fragile prompt memory with an embedded **SQLite FTS5** resolver (`spec_governor/`, local state ignored under `.SPECS-GOVERNOR/`), optional **Tree-sitter AST** structural lookup, and operator-local `catalog.local.json` overrides.
 
 ## 1. Knowledge Schema (`spec_governor/index.db`)
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'},'er':{'fontSize':26}}}%%
-erDiagram
-    ADRS ||--o{ TARGET_FILES : governs_via_glob
-    ENGINES ||--|| ENGINES_FTS : indexed_by
-    ENGINES {
-        text id PK
-        text layer
-        text pkg
-        int deterministic
-        int needs_gpu
-        int min_ram_mb
-        json forbidden
-    }
-    ADRS {
-        text id PK
-        text status
-        json scopes
-        text decision
-    }
-```
+![Visual overview (12-exploded-view): 09-SPEC-GOVERNOR](../../assets/v2-docs-production-workflow-templates-v2-09-spec-governor.png)
 
 ## 2. Deterministic Resolution Contract
 

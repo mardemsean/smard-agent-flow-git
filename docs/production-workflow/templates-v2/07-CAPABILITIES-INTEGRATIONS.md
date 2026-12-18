@@ -26,6 +26,8 @@ tags: ["smard-agent-flow", "v0.7.0", "capabilities-inventory"]
 
 > Distinguishes **available**, **installed**, and **authorized** across skills, plugins, MCP servers, and executors.
 
+![Visual overview (14a-pipeline): 07-CAPABILITIES-INTEGRATIONS](../../assets/v2-docs-production-workflow-templates-v2-07-capabilities-integrations.png)
+
 ## 1. Contextual Capability Catalog
 
 | ID / Type | Purpose & Trigger | Origin / Version | Scope | Real State & Verification | Owner |

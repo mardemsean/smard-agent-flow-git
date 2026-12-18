@@ -28,15 +28,7 @@ tags: ["smard-agent-flow", "v0.7.0", "deterministic-gates"]
 
 ## 1. Local Pre-Commit & CI Gate Pipeline
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["1. Git Stage"] --> N2["2. AST Max 180 LOC"]
-    N2 --> N3["3. Upstream Import"]
-    N3 --> N4["4. No .txt / Paths"]
-    N4 --> N5["5. Gitleaks 0"]
-    N5 --> N6["6. PR CI Green"]
-```
+![Visual overview (14a-pipeline): 19-DETERMINISTIC-GUARDRAILS](../../assets/v2-docs-production-workflow-templates-v2-19-deterministic-guardrails.png)
 
 - **Local Hooks (provisioned by `scripts/bootstrap-smard-repo.ps1`):** `.githooks/pre-commit` and `.githooks/pre-push` -> `scripts/run_git_hook.py` -> `scripts/check_guardrails.py` + `scripts/codex_dual_reviewer.py` (`gpt-6.3-astra`, `effort="max"`), chaining any pre-existing repository hooks.
 - **CI Workflow (provisioned by `scripts/bootstrap-smard-repo.ps1`):** `.github/workflows/pr-deterministic-gate.yml` runs `scripts/check_guardrails.py --ci` (enforcing `<= 20` reviewable files and `<= 800` changed lines per micro-PR), `spec_governor/indexer.py`, `tests/verify_templates_v2.py`, `unittest`, and `gitleaks`.

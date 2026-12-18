@@ -26,6 +26,8 @@ tags: ["smard-agent-flow", "v0.7.0", "requirement-amendment"]
 
 > Grounds a post-ZERO change or scope expansion and traces its effects on ADRs, specs, and tests.
 
+![Visual overview (05-timeline): 11-requirement-NNNN](../../assets/v2-docs-production-workflow-templates-v2-11-requirement-nnnn.png)
+
 ## 1. Motivating Signal & Origin
 
 - **Signal:** `[Production observation, incident, operator correction, or new capability]`

@@ -31,20 +31,7 @@ tags: ["smard-agent-flow", "v0.7.0", "agent-contract"]
 - **Human Principal & Voice Standard:** Preserve `<Operator_Writing_Own_Voice>` directives and house epistemic rigor (`NEVER simulate knowledge`).
 - **Mandatory Read Order Before Coding:** `INTENT.md` -> `REPOSITORY-CONSTITUTION.md` -> `docs/decisions/INDEX.md` -> `upstream_manifest.json` -> active `specs/`.
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'},'sequence':{'actorFontSize':26,'messageFontSize':26,'noteFontSize':26}}}%%
-sequenceDiagram
-    participant A as Agent
-    participant I as INDEX.md
-    participant G as SpecGovernor
-    participant C as Codebase
-    participant H as PreCommit
-    A->>I: 1. Read canonical map
-    A->>G: 2. Resolve ADRs and upstreams
-    G-->>A: 3. Inject constraints and winner
-    A->>C: 4. Edit within adapter ceiling
-    A->>H: 5. Run AST and gitleaks gate
-```
+![Visual overview (04-solar-system): 06-AGENTS-GOVERNANCE](../../assets/v2-docs-production-workflow-templates-v2-06-agents-governance.png)
 
 ## 2. Mandatory Context Injection & Thin-Adapter Rules
 

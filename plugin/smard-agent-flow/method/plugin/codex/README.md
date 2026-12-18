@@ -1,5 +1,7 @@
 # Codex adapter
 
+![Visual overview (21-trade-off): README](../../docs/assets/v2-plugin-codex-readme.png)
+
 This adapter packages all twelve canonical skills and their resources as a
 native Codex plugin. The source remains `../smard-agent-flow`; no fork of the
 method's policies is maintained. Python 3.10+ and a Codex CLI with `plugin`

@@ -32,14 +32,7 @@ tags: ["smard-agent-flow", "v0.7.0", "spec-to-intent-gap"]
 - **Arrival Horizon (`As-Intended`):** `[Active entries in INTENT.md]`
 - **Anti-Illusion Principle:** Passing unit/E2E checks on an intermediate slice proves slice stability, never fulfillment of the full human work.
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["1. Ratified INTENT"] --> N3["3. Measure Delta"]
-    N2["2. Approved SPEC"] --> N3
-    N3 --> N4["4. REQUIREMENT.md"]
-    N4 --> N5["5. Next Spec / PR"]
-```
+![Visual overview (08-org-chart): 17-REQUIREMENT-GAP](../../assets/v2-docs-production-workflow-templates-v2-17-requirement-gap.png)
 
 ## 2. Unbridged Workfronts (`SPEC` -> `INTENT` Delta Matrix)
 

@@ -16,7 +16,9 @@ __pycache__/
 /dist/
 node_modules/
 
-# Local SQLite FTS5 index rebuilt by spec_governor/indexer.py
+# Local SQLite FTS5 index and operator-local engine overrides (SPECS-GOVERNOR)
+.SPECS-GOVERNOR/
+spec_governor/catalog.local.json
 spec_governor/*.db
 spec_governor/*.db-*
 spec_governor/*.tmp

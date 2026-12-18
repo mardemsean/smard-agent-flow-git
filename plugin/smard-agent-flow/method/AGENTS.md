@@ -2,6 +2,8 @@
 
 # Instructions for agents in this laboratory
 
+![Visual overview (08-org-chart): AGENTS](docs/assets/v2-agents.png)
+
 Read [METHODOLOGY.md](METHODOLOGY.md) and [RULES.md](RULES.md) when starting
 work on the method. Use [INDEX.md](INDEX.md) to locate canonical sources.
 Respect instructions of narrower scope and the policies of the environment; a

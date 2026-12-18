@@ -33,14 +33,7 @@ tags: ["smard-agent-flow", "v0.7.0", "preflight-simulation"]
 | Option A (Recommended) | `[...]` | `[...]` | `[...]` | `[High / Med / Low]` |
 | Option B (Status Quo / Delay) | `[...]` | `[...]` | `[...]` | `[High]` |
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["1. Candidate Options"] --> N2["2. Premortem Horizons"]
-    N2 --> N3{"3. Evidence Solid?"}
-    N3 -- "Yes" --> N4["4. Draft Atomic ADR"]
-    N3 -- "Gap" --> N5["5. Empirical Spike"]
-```
+![Visual overview (20-quadrant): 13-PREFLIGHT](../../assets/v2-docs-production-workflow-templates-v2-13-preflight.png)
 
 ## 2. Premortem & Temporal Failure Horizons
 

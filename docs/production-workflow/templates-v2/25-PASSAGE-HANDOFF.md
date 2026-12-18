@@ -26,6 +26,8 @@ tags: ["smard-agent-flow", "v0.7.0", "session-handoff"]
 
 > Portable continuity package (`<project-root>/HANDOFF.<slug>.md` and `<project-root>/handoff-archive/handoff_<YYYY-MM-DD>_<slug>.md`, excluded locally by appending `/HANDOFF.*.md`, `/handoff-archive/`, and `/handoff-chain.*.log` to the exclude file resolved via `git rev-parse --git-path info/exclude`). Keeps `PASSAGE-RECORD`, `SESSION-CHECKPOINT`, and the two recognized persistent session-memory records (`sledge-handoff.md` and `DIAMOND.md`) distinct per `SESSION-MEMORY.md`; external mirror destinations are optional and governed solely by authorized operator configuration.
 
+![Visual overview (20-quadrant): 25-PASSAGE-HANDOFF](../../assets/v2-docs-production-workflow-templates-v2-25-passage-handoff.png)
+
 ## 1. Cold Start, Live Basis & Recognized Memory Inventory
 
 - **STATE / TRIED / FILES / FIRST COMMAND / DONE-WHEN / SESSION:** `[6-field cold-start header; every number backed by a Verify row]`

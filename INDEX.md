@@ -1,5 +1,7 @@
 # Canonical index of the method
 
+![Visual overview (04-solar-system): INDEX](docs/assets/v2-index.png)
+
 This index maps responsibilities; it does not prove reading or approval.
 
 ## Find the right document

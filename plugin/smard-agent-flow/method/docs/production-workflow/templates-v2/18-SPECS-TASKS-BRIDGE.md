@@ -32,15 +32,7 @@ tags: ["smard-agent-flow", "v0.7.0", "execution-bridge"]
 | :--- | :--- | :--- | :--- |
 | `REQ-001` | `Spec NNN` | `[Offline unittest / AST / live probe]` | `T001` |
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["Ratified Req"] --> N2["Spec Criterion"]
-    N2 --> N3["Task Slice"]
-    N3 --> N4{"Within Mandate?"}
-    N4 -- "Yes" --> N5["Execute & Verify"]
-    N4 -- "No" --> N6["Escalate Human"]
-```
+![Visual overview (04-solar-system): 18-SPECS-TASKS-BRIDGE](../../assets/v2-docs-production-workflow-templates-v2-18-specs-tasks-bridge.png)
 
 ## 2. Bounded Autonomy Mandate
 

@@ -594,22 +594,33 @@ def build_index(
             safe_cat = None
 
     if safe_cat is not None:
-        source_files_resolved.add(safe_cat)
-        raw_cat_bytes = _read_regular_file_nofollow(safe_cat)
-        if raw_cat_bytes.startswith(b"\xef\xbb\xbf"):
-            raise ValueError(f"UTF-8 BOM is forbidden on catalog JSON: {safe_cat}")
-        payload = _strict_json_loads(raw_cat_bytes.decode("utf-8", errors="strict"), str(safe_cat))
-        if not isinstance(payload, dict) or not isinstance(payload.get("engines"), list):
-            raise ValueError(f"Catalog {safe_cat} must be a JSON object containing an 'engines' list.")
-        for eng in payload["engines"]:
-            if not isinstance(eng, dict) or not isinstance(eng.get("id"), str) or not eng["id"].strip():
-                raise ValueError(f"Catalog {safe_cat} contains malformed engine entry: {eng!r}")
-            eid = eng["id"].strip()
-            eid_key = eid.lower()
-            if eid_key in seen_engine_ids:
-                raise ValueError(f"Duplicate engine identifier {eid!r} in catalog {safe_cat}")
-            seen_engine_ids.add(eid_key)
-            engines.append(eng)
+        cat_files: list[Path] = [safe_cat]
+        if not explicit_catalog:
+            local_matches = sorted(
+                (p for p in safe_cat.parent.iterdir() if p.name.lower() == "catalog.local.json"),
+                key=lambda x: x.name,
+            )
+            if len(local_matches) > 1:
+                raise ValueError(f"Case-colliding catalog.local.json files in {safe_cat.parent}: {[p.name for p in local_matches]}")
+            if local_matches:
+                cat_files.append(_ensure_contained_regular_file(local_matches[0], root_res))
+        for cat_file in cat_files:
+            source_files_resolved.add(cat_file)
+            raw_cat_bytes = _read_regular_file_nofollow(cat_file)
+            if raw_cat_bytes.startswith(b"\xef\xbb\xbf"):
+                raise ValueError(f"UTF-8 BOM is forbidden on catalog JSON: {cat_file}")
+            payload = _strict_json_loads(raw_cat_bytes.decode("utf-8", errors="strict"), str(cat_file))
+            if not isinstance(payload, dict) or not isinstance(payload.get("engines"), list):
+                raise ValueError(f"Catalog {cat_file} must be a JSON object containing an 'engines' list.")
+            for eng in payload["engines"]:
+                if not isinstance(eng, dict) or not isinstance(eng.get("id"), str) or not eng["id"].strip():
+                    raise ValueError(f"Catalog {cat_file} contains malformed engine entry: {eng!r}")
+                eid = eng["id"].strip()
+                eid_key = eid.lower()
+                if eid_key in seen_engine_ids:
+                    raise ValueError(f"Duplicate engine identifier {eid!r} in catalog {cat_file}")
+                seen_engine_ids.add(eid_key)
+                engines.append(eng)
 
     safe_db = _ensure_contained_path(db_arg, root_res, must_exist_file=False)
     if safe_db.suffix.lower() not in _ALLOWED_DB_SUFFIXES or safe_db in source_files_resolved:

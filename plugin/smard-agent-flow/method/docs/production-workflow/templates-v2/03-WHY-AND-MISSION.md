@@ -26,6 +26,8 @@ tags: ["smard-agent-flow", "v0.7.0", "rationale-mission"]
 
 > Consolidates internal architectural rationale (`WHY`) and external institutional clarity (`MISSION`) without duplicating policy.
 
+![Visual overview (21-trade-off): 03-WHY-AND-MISSION](../../assets/v2-docs-production-workflow-templates-v2-03-why-and-mission.png)
+
 ## 1. Internal Developer Rationale (`WHY`)
 
 - **Problem Root:** `[Why existing tools or workflows fail the operator]`

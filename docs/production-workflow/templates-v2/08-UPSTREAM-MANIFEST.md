@@ -33,16 +33,7 @@ tags: ["smard-agent-flow", "v0.7.0", "upstream-manifest-contract"]
 3. **Adapt** via a thin glue module (`<= 180` effective LOC) importing the declared upstream.
 4. **Write New** only when no audited upstream satisfies the requirement (record the provenance justification in this manifest; an atomic `ADR` is required only when the choice creates, modifies, or revokes a governing rule per `R12`).
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["1. Need Capability"] --> N2{"2. In Manifest?"}
-    N2 -- "No" --> N3["3. Audit & Propose"]
-    N2 -- "Yes" --> N4["4. Write Thin Glue"]
-    N4 --> N5{"5. Max 180 LOC?"}
-    N5 -- "No" --> N6["6. Split / Reject"]
-    N5 -- "Yes" --> N7["7. AST Gate Pass"]
-```
+![Visual overview (02-decision-matrix): 08-UPSTREAM-MANIFEST](../../assets/v2-docs-production-workflow-templates-v2-08-upstream-manifest.png)
 
 ## 2. Registered Upstreams & Adapter Contract
 

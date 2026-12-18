@@ -32,17 +32,7 @@ Replicating Intent-Driven Development (`INTENT.md`), MADR architectural decision
 - **Constitutional Rule vs. Instance Conformance & 5-Axis Append-Only Triage (`R12`, `22-CONFORMANCE-CHECKUP.md`, `23-BUG-TRIAGE-LEDGER.md`):** Strict single-decision atomicity (`ADR-00X-<slug>.md`) is reserved for rule-level choices; deliverable complaints flow through pre-carved tick-forms (`MD` + `19px` Cyber-Brutalist `HTML`) into a centralized *append-only* 5-axis causal ledger (`Variance: BREACH/UNDERSPECIFIED/PHASE-DEFERRED`; `Genealogy: UNIMPLEMENTED-MISSED/CONGENITAL/REGRESSION/EMERGENT`; `Persistence: FIRST-SEEN/CARRYOVER/REOPENED`; `Agentic Domain`; `Economic-Gated Causal Locus: SKIP:DIRECT-FIX-CHEAPER` by default) requiring a continuous-evaluation oracle on closure, paired with immediate working-round branch/PR versioning.
 
 ### 2.3 Macro-Workflow Evolution
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["1. INTENT Append"] --> N2["2. Explore & ZERO"]
-    N2 --> N3["3. Constitution + MADR"]
-    N3 --> N4["4. Manifest + Governor"]
-    N4 --> N5["5. Spec + Bridge"]
-    N5 --> N6["6. AST + PR + Gitleaks"]
-    N6 --> N7["7. DEL + Coordinate"]
-    N7 --> N8["8. Handoff -> INTENT"]
-```
+![Visual overview (01-scoreboard): INTEGRATION-PLAN-V070-IDD-DETERMINISTIC-GATES](../assets/v2-docs-plans-integration-plan-v070-idd-deterministic-gates.png)
 
 ## 3. Twenty-Five Chained Templates (`docs/production-workflow/templates-v2/`)
 All 25 templates (plus `assets/conformance-checkup-tick-form.html`) enforce:

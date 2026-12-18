@@ -24,6 +24,8 @@ tags: ["smard-agent-flow", "v0.7.0", "pull-request-gate"]
 
 # Pull Request — `{{PR_TITLE}}`
 
+![Visual overview (02-decision-matrix): 20-PULL-REQUEST-TEMPLATE](../../assets/v2-docs-production-workflow-templates-v2-20-pull-request-template.png)
+
 ## 1. Traceability Chain (`INTENT -> REQUIREMENT -> ADR -> SPEC`)
 
 - **Intent & Gap Record:** `INTENT-NNN` (`INTENT.md`) · `REQUIREMENT.md` (Spec-to-Intent delta)

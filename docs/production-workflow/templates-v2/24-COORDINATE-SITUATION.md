@@ -31,14 +31,7 @@ tags: ["smard-agent-flow", "v0.7.0", "multi-session-coordination"]
 - **Sessions / Branches / Worktrees Surveyed:** `[Live git worktree list, kanban cards, and handoff chain]`
 - **Elected Coordinator & Authority:** `[Single coordinating session]`
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["1. Survey Sessions"] --> N2["2. Situation JSON"]
-    N2 --> N3["3. Draft Retake"]
-    N3 --> N4["4. Adversarial Check"]
-    N4 --> N5["5. Operator Gate"]
-```
+![Visual overview (19-sequence): 24-COORDINATE-SITUATION](../../assets/v2-docs-production-workflow-templates-v2-24-coordinate-situation.png)
 
 ## 2. Executed vs. Owed Commitments
 

@@ -2,6 +2,8 @@
 
 # References
 
+![Visual overview (02-decision-matrix): REFERENCIAS](docs/assets/v2-referencias.png)
+
 A source can change what we build, what we discard or what we come to doubt.
 Its authors deserve credit in each case. The six works below constitute the
 founding documentary review. The [continuing register](#continuing-register)

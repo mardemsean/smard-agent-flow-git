@@ -33,15 +33,7 @@ tags: ["smard-agent-flow", "v0.7.0", "intent-ledger"]
 3. **Tripartite Demarcation:** Every entry separates *(a) Human Discomfort & Originating Voice*, *(b) Empirical Trigger*, and *(c) Contractual Acceptance Boundary*, while `REQUIREMENT.md` (`17-REQUIREMENT-GAP.md`) tracks what still separates the latest approved `SPEC.md` from this ledger.
 4. **Downstream Precedence:** `REQUIREMENT-ZERO`, `SPECS`, atomic `ADRs`, and PRs derive legitimacy from this ledger and may never silently contradict an active entry.
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["1. Human Discomfort"] --> N2["2. Append Intent"]
-    N2 --> N3["3. Trace to ZERO"]
-    N3 --> N4["4. Ratify & Spec"]
-    N4 --> N5["5. Audit Delivery"]
-    N5 -- "New Signal" --> N2
-```
+![Visual overview (20-quadrant): 01-INTENT](../../assets/v2-docs-production-workflow-templates-v2-01-intent.png)
 
 ## 2. Chronological Intent Entries
 

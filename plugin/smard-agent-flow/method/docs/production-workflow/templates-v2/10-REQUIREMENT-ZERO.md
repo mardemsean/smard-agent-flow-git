@@ -34,14 +34,7 @@ tags: ["smard-agent-flow", "v0.7.0", "founding-requirement"]
 
 ## 2. Desired Transformation
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["Today Pain"] --> N2["Desired Outcome"]
-    N2 --> N3["Identity Guard"]
-    N3 --> N4["First Thin Cut"]
-    N4 --> N5["Observable Signal"]
-```
+![Visual overview (01-scoreboard): 10-REQUIREMENT-ZERO](../../assets/v2-docs-production-workflow-templates-v2-10-requirement-zero.png)
 
 - **Today -> Desired State:** `[Concrete operational shift without forcing stack choices]`
 - **How Improvement Is Observed:** `[Real signals, not activity counts]`

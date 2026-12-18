@@ -31,17 +31,7 @@ tags: ["smard-agent-flow", "v0.7.0", "delivery-learning"]
 - **PR / Merge SHA / Artifact Revision:** `[...]`
 - **Release Authority & Rollback Limitations:** `[What reverting code does NOT automatically undo]`
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'},'sequence':{'actorFontSize':26,'messageFontSize':26,'noteFontSize':26}}}%%
-sequenceDiagram
-    participant PR as PullRequest
-    participant Rel as Release
-    participant Obs as Observation
-    participant Int as IntentLedger
-    PR->>Rel: 1. Approved merge and checks
-    Rel->>Obs: 2. Deploy and collect real signals
-    Obs-->>Int: 3. Hold premise or reopen INTENT
-```
+![Visual overview (12-exploded-view): 21-LEARNING-DELIVERY](../../assets/v2-docs-production-workflow-templates-v2-21-learning-delivery.png)
 
 ## 2. Pre-Agreed Observation Signals
 

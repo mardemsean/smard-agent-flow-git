@@ -40,16 +40,7 @@ Related work: `{{INTENT_REQ_SPEC_IDS}}`
 | Option A | `[...]` | `[...]` | `[...]` | `Selected` |
 | Option B | `[...]` | `[...]` | `[...]` | `Rejected` |
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'},'state':{'fontSize':26}}}%%
-stateDiagram-v2
-    [*] --> Proposed
-    Proposed --> Proposed : Mneme Advisory Check
-    Proposed --> Accepted : Human Ratifies (R3)
-    Proposed --> Rejected : Human Reject
-    Accepted --> Superseded : New ADR Supersedes
-    Accepted --> Deprecated : Retired
-```
+![Visual overview (14c-proof-chain): 14-ADR-MADR](../../assets/v2-docs-production-workflow-templates-v2-14-adr-madr.png)
 
 - **Human-Only Acceptance (`R3`):** Automated tools (including `Mneme`) provide advisory drift checks only and may never transition a decision to `Accepted`; acceptance requires an identified human decider and ratification receipt.
 

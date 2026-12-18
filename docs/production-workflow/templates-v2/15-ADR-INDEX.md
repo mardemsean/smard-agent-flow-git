@@ -26,6 +26,8 @@ tags: ["smard-agent-flow", "v0.7.0", "decision-index"]
 
 > Canonical map parsed by `spec_governor/indexer.py` (provisioned by `scripts/bootstrap-smard-repo.ps1`) and optional advisory tools (`MnemeHQ/mneme`). Accepted ADRs are immutable in place (`scripts/check_guardrails.py`, provisioned by bootstrap and wired into `.githooks/` and CI, blocks deletion when active).
 
+![Visual overview (21-trade-off): 15-ADR-INDEX](../../assets/v2-docs-production-workflow-templates-v2-15-adr-index.png)
+
 ## 1. Active Decision & Scope Registry
 
 | ADR | Title | Status | Date | `Applies To` Globs | Supersedes |

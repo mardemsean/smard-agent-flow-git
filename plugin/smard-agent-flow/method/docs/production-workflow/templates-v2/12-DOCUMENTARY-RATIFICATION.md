@@ -32,17 +32,7 @@ tags: ["smard-agent-flow", "v0.7.0", "ratification-receipt"]
 | :--- | :--- | :--- | :--- | :--- |
 | `[...]` | `[...]` | `[64-hex-digest]` | `UTF-8 / LF` | `[...]` |
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'},'state':{'fontSize':26}}}%%
-stateDiagram-v2
-    [*] --> Proposal
-    Proposal --> Presented : SHA256 + Chat Review
-    Presented --> AwaitingResponse : Decision Request
-    AwaitingResponse --> Ratified : Human Approval (R3)
-    AwaitingResponse --> Rejected : Human Rejection
-    AwaitingResponse --> Paused : Human Pause
-    Ratified --> Superseded : New Material Edit
-```
+![Visual overview (19-sequence): 12-DOCUMENTARY-RATIFICATION](../../assets/v2-docs-production-workflow-templates-v2-12-documentary-ratification.png)
 
 ## 2. Chat Presentation Record
 

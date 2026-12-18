@@ -28,15 +28,7 @@ tags: ["smard-agent-flow", "v0.7.0", "pre-specification"]
 
 ## 1. System Context & Actors
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["Operator / User"] --> N2["Core System"]
-    N3["External Harnesses"] --> N2
-    N2 --> N4["Local Store / DB"]
-    N2 --> N5["Upstream Engines"]
-    N2 --> N6["Verified Outputs"]
-```
+![Visual overview (22-wbs): 04-WHAT-PRESPEC](../../assets/v2-docs-production-workflow-templates-v2-04-what-prespec.png)
 
 - **Primary Actors:** `[Human principal, agent harnesses, scheduled/CLI entrypoints]`
 - **System Boundary:** `[Inputs accepted and observable outputs guaranteed]`

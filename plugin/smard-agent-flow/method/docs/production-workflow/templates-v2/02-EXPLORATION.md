@@ -32,17 +32,7 @@ tags: ["smard-agent-flow", "v0.7.0", "exploration"]
 - **Agreed Mode:** `[listening | ideation | research | grill_me | simulation | prototyping]`
 - **Intensity, Limits & Stop Condition:** `[Agreed provocation depth and explicit stop signal]`
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["1. Listen Openly"] --> N2{"2. Need Confront?"}
-    N2 -- "Yes" --> N3["3. Grill / Spike"]
-    N2 -- "No" --> N4["4. Synthesize"]
-    N3 --> N4
-    N4 --> N5{"5. Direction?"}
-    N5 -- "Pause" --> N6["6. Incubate"]
-    N5 -- "Advance" --> N7["7. Move to WHY"]
-```
+![Visual overview (14c-proof-chain): 02-EXPLORATION](../../assets/v2-docs-production-workflow-templates-v2-02-exploration.png)
 
 ## 2. Emergent Possibilities & Non-Build Alternative
 

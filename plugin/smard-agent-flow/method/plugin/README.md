@@ -1,5 +1,7 @@
 # smard-agent-flow plugin
 
+![Visual overview (14c-proof-chain): README](../docs/assets/v2-plugin-readme.png)
+
 Codex has a native installer in [codex/README.md](codex/README.md). It packages
 the complete canonical skill set, resolves the Claude-specific root variables,
 and verifies installation through the Codex plugin manager.

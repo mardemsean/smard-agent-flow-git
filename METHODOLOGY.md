@@ -1,5 +1,7 @@
 # Methodology — from discomfort to production
 
+![Visual overview (14a-pipeline): METHODOLOGY](docs/assets/v2-methodology.png)
+
 **State:** design authorized for elaboration; operational details remain
 proposed wherever no explicit decision exists.
 **Scope:** this laboratory develops the method; its infrastructure does not

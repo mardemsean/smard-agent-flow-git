@@ -32,15 +32,7 @@ tags: ["smard-agent-flow", "v0.7.0", "conformance-checkup"]
 - **In Full Judgment This Round:** `[Components/scenes actively evaluated at current maturity]`
 - **Explicitly Deferred (`PHASE-DEFERRED` in `REQUIREMENT.md`):** `[Components excluded from nitpicking in this round]`
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["1. Round Artifact"] --> N2["2. Human Tick-Form"]
-    N2 --> N3{"3. Rule or Case?"}
-    N3 -- "Case Defect" --> N4["4. Append Ledger"]
-    N4 --> N6["6. Production Fix"]
-    N3 -- "Flawed Rule" --> N5["5. New Atomic ADR"]
-```
+![Visual overview (01-scoreboard): 22-CONFORMANCE-CHECKUP](../../assets/v2-docs-production-workflow-templates-v2-22-conformance-checkup.png)
 
 ## 2. Five-Axis Ontology Guide (3 Optional Human Axes + 2 Agentic Axes)
 

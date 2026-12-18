@@ -318,6 +318,7 @@ class TestTemplatesV2(unittest.TestCase):
             self.assertEqual(cur, "01-INTENT.md", f"Chain did not close back to 01-INTENT.md, ended at {cur}")
 
     def test_at_least_15_diagrams_and_accessibility_limits(self) -> None:
+        img_re = re.compile(r"!\[([^\]]*)\]\(([^)\s]+\.png)\)")
         for tpl_dir in _resolve_tpl_dirs(self.root):
             md_files = self._assert_clean_template_tree(tpl_dir)
             diagram_files = 0
@@ -325,68 +326,35 @@ class TestTemplatesV2(unittest.TestCase):
             for p in md_files:
                 text = _read_regular_utf8_nofollow(p)
                 body = re.sub(r"^---\s*\n.*?\n---\s*\n", "", text, count=1, flags=re.S)
-                _, blocks = _strip_fenced_blocks_and_extract_mermaid(body)
-                if not blocks:
+                non_fenced, mermaid_blocks = _strip_fenced_blocks_and_extract_mermaid(body)
+                self.assertEqual(
+                    len(mermaid_blocks),
+                    0,
+                    f"{p.name} must not contain raw Mermaid blocks (use binary PNG diagrams for public GitHub mobile/desktop rendering)",
+                )
+                imgs = img_re.findall(non_fenced)
+                if not imgs:
                     continue
-                self.assertEqual(len(blocks), 1, f"{p.name} expected at most 1 Mermaid diagram, found {len(blocks)}")
                 diagram_files += 1
-                total_diagrams += len(blocks)
-                for blk in blocks:
-                    self.assertIsNotNone(
-                        _MERMAID_26PX_INIT_RE.search(blk),
-                        f"{p.name} Mermaid diagram missing explicit 26px themeVariables init directive",
+                total_diagrams += len(imgs)
+                for alt_txt, rel_img in imgs:
+                    self.assertTrue(alt_txt.strip(), f"{p.name} image {rel_img} missing descriptive alt text")
+                    img_path = (p.parent / rel_img).resolve(strict=False)
+                    self.assertTrue(
+                        img_path.is_relative_to(self.root),
+                        f"{p.name} image path escapes repository root: {rel_img}",
                     )
-                    non_comment_body = "\n".join(
-                        ln for ln in blk.splitlines() if ln.strip() and not ln.strip().startswith("%%")
+                    self.assertFalse(_is_reparse_or_symlink(img_path), f"{p.name} image must not be a symlink: {rel_img}")
+                    self.assertTrue(img_path.is_file(), f"{p.name} missing referenced PNG diagram: {rel_img}")
+                    magic = img_path.read_bytes()[:8]
+                    self.assertEqual(
+                        magic,
+                        b"\x89PNG\r\n\x1a\n",
+                        f"{p.name} referenced image is not a real binary PNG: {rel_img}",
                     )
-                    self.assertIsNotNone(
-                        _MERMAID_VALID_DECL_RE.match(non_comment_body),
-                        f"{p.name} Mermaid diagram missing valid supported diagram declaration",
-                    )
-                    if _MERMAID_FLOWCHART_DECL_RE.match(non_comment_body):
-                        node_ids: set[str] = set()
-                        labeled_ids: set[str] = set()
-                        labels: list[str] = []
-                        for line in blk.splitlines():
-                            s = line.strip()
-                            if not s or s.startswith("%%"):
-                                continue
-                            for m in _NODE_DEF_RE.finditer(s):
-                                nid = m.group(1)
-                                if nid not in _FLOWCHART_KEYWORDS:
-                                    node_ids.add(nid)
-                                    raw_lbl = next((g for g in m.groups()[1:] if g is not None), "").strip().strip('"')
-                                    if raw_lbl:
-                                        labeled_ids.add(nid)
-                                        labels.append(raw_lbl)
-                            s_bare = _NODE_DEF_RE.sub(lambda m: m.group(1), s)
-                            s_bare = re.sub(r"--\s+[^-]+\s+-->", "-->", s_bare)
-                            s_bare = re.sub(r"\|[^|]*\|", " ", s_bare)
-                            parts = re.split(_ARROW_OP_RE, s_bare)
-                            if len(parts) >= 2:
-                                for idx_part, part in enumerate(parts):
-                                    side_tokens = [t.strip() for t in part.split("&")]
-                                    candidates = (
-                                        [side_tokens[-1], *side_tokens[:-1]]
-                                        if idx_part == 0
-                                        else [side_tokens[0], *side_tokens[1:]]
-                                    )
-                                    for cand_grp in candidates:
-                                        tokens = re.findall(r"\b([A-Za-z0-9_]+)\b", cand_grp)
-                                        if tokens:
-                                            nid = tokens[-1] if idx_part == 0 else tokens[0]
-                                            if nid not in _FLOWCHART_KEYWORDS:
-                                                node_ids.add(nid)
-                        self.assertLessEqual(len(node_ids), 12, f"{p.name} flowchart/graph exceeds 12 unique nodes: {node_ids}")
-                        for nid in node_ids - labeled_ids:
-                            labels.append(nid)
-                        for lbl in labels:
-                            utf16_len = len(lbl.encode("utf-16-le")) // 2
-                            self.assertLessEqual(utf16_len, 22, f"{p.name} node label > 22 UTF-16 units: '{lbl}' ({utf16_len})")
-                            self.assertFalse("<" in lbl, f"{p.name} node label contains HTML tag: '{lbl}'")
 
-            self.assertEqual(diagram_files, 19, f"Expected exact 19 templates with diagrams, got {diagram_files}")
-            self.assertEqual(total_diagrams, 19, f"Expected exact 19 Mermaid diagram blocks, got {total_diagrams}")
+            self.assertEqual(diagram_files, 25, f"Expected all 25 templates to carry a PNG diagram, got {diagram_files}")
+            self.assertGreaterEqual(total_diagrams, 25, f"Expected at least 25 binary PNG diagrams, got {total_diagrams}")
 
 
 if __name__ == "__main__":

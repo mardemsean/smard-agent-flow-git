@@ -32,15 +32,7 @@ tags: ["smard-agent-flow", "v0.7.0", "bug-triage-ledger"]
 2. **Economic Proportionality on Axis 5 (`SKIP:DIRECT-FIX-CHEAPER`):** Forensic root-cause hunting is prohibited when direct repair + verification costs less than investigation. Full causal attribution (`CAUSE:*`) triggers **only** on `CARRYOVER`, `REOPENED`, systemic `REGRESSION`, or `UNDERSPECIFIED` rules candidate for a new `ADR-00X`.
 3. **Continuous Evaluation Closure Clause:** No `CARRYOVER`, `REOPENED`, or `REGRESSION` defect may transition to `CLOSED` without depositing an executable probe, assertion, or inspection rubric.
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["1. Round Checkup"] --> N2["2. 5-Axis Triage"]
-    N2 --> N3["3. Append Event"]
-    N3 --> N4["4. Economic Gate"]
-    N4 --> N5["5. Fix + Oracle"]
-    N5 --> N6["6. Closed Event"]
-```
+![Visual overview (05-timeline): 23-BUG-TRIAGE-LEDGER](../../assets/v2-docs-production-workflow-templates-v2-23-bug-triage-ledger.png)
 
 ## 2. Five-Axis Reference Vocabulary
 

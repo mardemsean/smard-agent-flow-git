@@ -1,5 +1,7 @@
 # Working rules of the method
 
+![Visual overview (12-exploded-view): RULES](docs/assets/v2-rules.png)
+
 **Scope:** elaboration and assisted application of the method in this laboratory.
 **Provenance:** principles discussed on 2026-10-16; new interpretations remain
 proposed until a corresponding decision exists.

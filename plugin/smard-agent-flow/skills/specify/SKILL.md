@@ -6,6 +6,8 @@ argument-hint: "[intent in free language, or the number of the requirement to re
 
 # /smard-agent-flow:specify
 
+![Visual overview (08-org-chart): SKILL](../../../../docs/assets/v2-plugin-smard-agent-flow-skills-specify-skill.png)
+
 Pointer. The policy lives in the method's repository (ROOT below); do not redefine it here.
 
 Precedence of the ROOT: `${user_config.method_repo}` if non-empty and existing; otherwise the packaged copy `${CLAUDE_PLUGIN_ROOT}/method`.

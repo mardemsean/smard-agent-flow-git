@@ -40,14 +40,7 @@ Related work: `{{INTENT_AND_REQ_IDS}}`
 
 ## 3. Technical Plan & Pipeline Architecture
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["1. Input Source"] --> N2["2. Thin Adapter"]
-    N2 --> N3["3. Core Transform"]
-    N3 --> N4["4. Local Store"]
-    N4 --> N5["5. Oracle Check"]
-```
+![Visual overview (22-wbs): 16-SPEC-NATIVE](../../assets/v2-docs-production-workflow-templates-v2-16-spec-native.png)
 
 - **Target Modules & Upstream Manifest Compliance:** `[Exact files; <= 180 effective LOC per adapter]`
 

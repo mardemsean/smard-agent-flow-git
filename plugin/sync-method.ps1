@@ -28,6 +28,11 @@ $files = @(
 )
 $files += Get-ChildItem (Join-Path $repo 'docs\production-workflow') -Recurse -File |
     ForEach-Object { $_.FullName.Substring($repo.Length + 1) }
+$docsAssets = Join-Path $repo 'docs\assets'
+if (Test-Path $docsAssets) {
+    $files += Get-ChildItem $docsAssets -Recurse -File |
+        ForEach-Object { $_.FullName.Substring($repo.Length + 1) }
+}
 
 $drift = @()
 foreach ($rel in $files) {

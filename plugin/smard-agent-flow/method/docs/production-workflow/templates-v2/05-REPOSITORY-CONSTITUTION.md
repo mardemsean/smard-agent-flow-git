@@ -31,17 +31,7 @@ tags: ["smard-agent-flow", "v0.7.0", "constitution"]
 - **Concrete Need:** `[Versioning, secret gate, collaborative review, or reproducible packaging]`
 - **Destination & Status:** `[Existing path or proposed repo; pending human branch/visibility ratification]`
 
-```mermaid
-%%{init: {'themeVariables':{'fontSize':'26px'}}}%%
-flowchart TB
-    N1["1. Need Git Now?"] --> N2{"2. Repo Exists?"}
-    N2 -- "Yes" --> N3["3. Audit Gaps"]
-    N2 -- "No" --> N4["4. Propose Repo"]
-    N4 --> N5{"5. Owner OK?"}
-    N5 -- "Yes" --> N6["6. Init Baseline"]
-    N3 --> N6
-    N5 -- "No" --> N7["7. Stay Local"]
-```
+![Visual overview (08-org-chart): 05-REPOSITORY-CONSTITUTION](../../assets/v2-docs-production-workflow-templates-v2-05-repository-constitution.png)
 
 ## 2. Principle Origin Map (Explicit Derivation)
 
