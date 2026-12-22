@@ -43,16 +43,43 @@ _HEX_OID_RE = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")
 _WIN_REPARSE_ATTR = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x0400)
 _FORBIDDEN_WIN_BATCH_EXTS = {".bat", ".cmd"}
 
-# Immutable one-time bootstrap transition pin for legacy PR #9 against main a2f7595ae4e314c27903638939b290a6af8186c8.
-# Permanently expires automatically the moment main advances past a2f7595ae4e314c27903638939b290a6af8186c8.
+_FOUNDING_MAIN_SHA = "a2f7595ae4e314c27903638939b290a6af8186c8"
+
+# Immutable one-time bootstrap transition pins for legacy PR #9 and founding PR #11 against main a2f7595ae4e314c27903638939b290a6af8186c8.
+# Permanently expires automatically the moment main advances past a2f7595ae4e314c27903638939b290a6af8186c8
+# (and for the single exact-base founding merge push onto main, expires on the next push once base leaves a2f7595).
 _IMMUTABLE_BOOTSTRAP_TRANSITIONS: dict[tuple[str, str], tuple[int, int, str]] = {
     (
         "feat/v0.7.0-idd-deterministic-gates-templates",
-        "a2f7595ae4e314c27903638939b290a6af8186c8",
+        _FOUNDING_MAIN_SHA,
     ): (
-        85,
-        18000,
-        "Pre-existing v0.7.0 PR #9 remediation slice; expires permanently once main advances past a2f7595",
+        125,
+        27500,
+        "Pre-existing v0.7.0 PR #9 (+ merged PR #11) remediation slice; expires permanently once main advances past a2f7595",
+    ),
+    (
+        "feat/deterministic-hooks-ci-guardrails",
+        "31a6395eb2ea30d3b9e29907a790be7e35270eea",
+    ): (
+        28,
+        11000,
+        "Stacked founding deterministic guardrails & dual_reviewer slice PR #11; expires permanently once main advances past a2f7595",
+    ),
+    (
+        "feat/deterministic-hooks-ci-guardrails",
+        _FOUNDING_MAIN_SHA,
+    ): (
+        125,
+        27500,
+        "Cumulative stacked founding PR #9 + PR #11 pre-push slice onto main; expires permanently once main advances past a2f7595",
+    ),
+    (
+        "main",
+        _FOUNDING_MAIN_SHA,
+    ): (
+        125,
+        27500,
+        "Single founding merge push onto main from a2f7595; expires immediately on next push",
     ),
 }
 
@@ -76,16 +103,16 @@ _FORBIDDEN_PATH_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "macOS personal home directory path",
-        re.compile(r"(?:(?<![A-Za-z0-9_./])|(?<=(?<![A-Za-z0-9_./-])-[IL]))/" + r"Users/[^\s/\\\"'<>|:\r\n]+"),
+        re.compile(r"(?:(?<![A-Za-z0-9_./])|(?<=(?<![A-Za-z0-9_./-])-[IL])|(?<=file://))/" + r"Users/[^\s/\\\"'<>|:\r\n]+"),
     ),
     (
         "Linux personal home directory path",
-        re.compile(r"(?:(?<![A-Za-z0-9_./])|(?<=(?<![A-Za-z0-9_./-])-[IL]))/" + r"home/[^\s/\\\"'<>|:\r\n]+"),
+        re.compile(r"(?:(?<![A-Za-z0-9_./])|(?<=(?<![A-Za-z0-9_./-])-[IL])|(?<=file://))/" + r"home/[^\s/\\\"'<>|:\r\n]+"),
     ),
 ]
 
 _SAFE_BRANCH_TOKEN_RE = re.compile(r"^[A-Za-z0-9._/-]{1,128}$")
-_FENCE_OPEN_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+_FENCE_OPEN_RE = re.compile(r"^ {0,3}(?:(`{3,})[^`]*$|(~{3,}).*$)")
 _UNSAFE_LEDGER_REGEX_RE = re.compile(r"(?:\+|\*|\})\s*(?:\+|\*|\{)|\\[1-9]")
 _NO_BOM_EXTS = {".json", ".sh", ".yaml", ".yml", ".toml", ".py", ".md"}
 
@@ -168,6 +195,7 @@ _BINARY_EXTS = {
 _MANDATORY_UTF8_TEXT_EXTS = {
     ".py", ".json", ".toml", ".yaml", ".yml", ".md", ".ps1", ".sh",
     ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".css",
+    ".cmd", ".bat", ".nsi", ".ini", ".cfg", ".xml", ".csv",
 }
 
 
@@ -458,9 +486,81 @@ def _git_bin(repo_root: Path) -> str:
     return found
 
 
+_REPO_REDIRECT_GIT_ENV_KEYS = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_COMMON_DIR",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+)
+
+
+def _repo_git_dirs(repo_root: Path) -> tuple[Path, ...]:
+    dirs: list[Path] = []
+    seen: set[str] = set()
+
+    def _add(p: Path) -> None:
+        res = _fast_resolve(p)
+        key = str(res).lower() if os.name == "nt" else str(res)
+        if key not in seen:
+            seen.add(key)
+            dirs.append(res)
+
+    cur = _fast_resolve(repo_root)
+    for anc in (cur, *cur.parents):
+        dot_git = anc / ".git"
+        if not _lexists(dot_git) or is_reparse_or_symlink(dot_git):
+            continue
+        try:
+            st_dg = os.lstat(dot_git)
+        except OSError:
+            break
+        if stat.S_ISDIR(st_dg.st_mode):
+            _add(dot_git)
+        elif stat.S_ISREG(st_dg.st_mode):
+            lines = dot_git.read_text(encoding="utf-8", errors="replace").splitlines()
+            if lines and lines[0].strip().lower().startswith("gitdir:"):
+                raw_gd = lines[0].split(":", 1)[1].strip()
+                if raw_gd and not _is_offhost_unc(raw_gd, anc):
+                    gd = Path(raw_gd)
+                    if not gd.is_absolute():
+                        gd = anc / gd
+                    if _lexists(gd) and not is_reparse_or_symlink(gd):
+                        _add(gd)
+                        cd_file = gd / "commondir"
+                        if _lexists(cd_file) and not is_reparse_or_symlink(cd_file) and cd_file.is_file():
+                            raw_cd = cd_file.read_text(encoding="utf-8", errors="replace").strip()
+                            if raw_cd and not _is_offhost_unc(raw_cd, gd):
+                                cd = Path(raw_cd)
+                                cd = (gd / cd) if not cd.is_absolute() else cd
+                                if _lexists(cd) and not is_reparse_or_symlink(cd):
+                                    _add(cd)
+        break
+    return tuple(dirs)
+
+
 def trusted_subproc_env(repo_root: Path) -> dict[str, str]:
     env = os.environ.copy()
     env["PATH"] = sanitize_trusted_path(repo_root)
+    for key in _REPO_REDIRECT_GIT_ENV_KEYS:
+        env.pop(key, None)
+    if "GIT_INDEX_FILE" in env:
+        idx_s = env["GIT_INDEX_FILE"].strip()
+        keep_idx = False
+        if idx_s and not _is_offhost_unc(idx_s, repo_root):
+            idx_path = Path(idx_s)
+            if not idx_path.is_absolute():
+                idx_path = repo_root / idx_path
+            git_dirs = _repo_git_dirs(repo_root)
+            if (
+                git_dirs
+                and not is_reparse_or_symlink(idx_path)
+                and not is_reparse_or_symlink(idx_path.parent)
+                and _is_inside_any(idx_path.parent, git_dirs)
+            ):
+                keep_idx = True
+        if not keep_idx:
+            env.pop("GIT_INDEX_FILE", None)
     if os.name == "nt":
         env["NoDefaultCurrentDirectoryInExePath"] = "1"
     return env
@@ -768,6 +868,25 @@ def current_branch_name(repo_root: Path, explicit_branch: str = "") -> str:
     return p.stdout.decode("utf-8", errors="replace").strip() if p.returncode == 0 else ""
 
 
+def _git_blob_oid_of_bytes(raw: bytes, sha256: bool = False) -> str:
+    h = hashlib.sha256() if sha256 else hashlib.sha1()
+    h.update(f"blob {len(raw)}\x00".encode("ascii"))
+    h.update(raw)
+    return h.hexdigest()
+
+
+def _is_founding_main_still_current(
+    repo_root: Path,
+    founding_sha: str = _FOUNDING_MAIN_SHA,
+) -> bool:
+    for ref in ("refs/remotes/origin/main", "refs/heads/main"):
+        p = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"], check=False)
+        if p.returncode == 0:
+            ref_sha = p.stdout.decode("ascii", errors="replace").strip()
+            return ref_sha == founding_sha
+    return False
+
+
 def _git_blob_bytes(
     repo_root: Path,
     mode: str,
@@ -807,7 +926,7 @@ def _has_conflict_markers(text: str, rel_path: str) -> int | None:
                 continue
             m_open = _FENCE_OPEN_RE.match(line)
             if m_open:
-                tok = m_open.group(1)
+                tok = m_open.group(1) or m_open.group(2)
                 fence_char = tok[0]
                 fence_len = len(tok)
                 continue
@@ -937,6 +1056,13 @@ def _check_upstream_manifest_adapters(
             if type(b_loc) is int and 1 <= b_loc <= 180 and type(c_loc) is int and c_loc > b_loc:
                 errors.append(f"{rel}: increasing baseline thin-adapter max_loc ({b_loc} -> {c_loc}) is forbidden")
                 entry["max_loc"] = b_loc
+            b_req = str(base_entry.get("required_import") or "").strip()
+            c_req = str(cur_entry.get("required_import") or "").strip()
+            if b_req and c_req != b_req:
+                errors.append(
+                    f"{rel}: changing ratified baseline thin-adapter required_import ({b_req!r} -> {c_req!r}) is forbidden"
+                )
+                entry["required_import"] = b_req
         else:
             entry = cur_map[rel]
 
@@ -1082,7 +1208,7 @@ def _extract_ledger_historical_rows(text: str, row_re: re.Pattern[str]) -> list[
             continue
         m_open = _FENCE_OPEN_RE.match(line)
         if not in_html_comment_block and m_open:
-            tok = m_open.group(1)
+            tok = m_open.group(1) or m_open.group(2)
             fence_char = tok[0]
             fence_len = len(tok)
             continue
@@ -1326,8 +1452,19 @@ def run_guardrails(
             if ext in _MANDATORY_UTF8_TEXT_EXTS or _is_skill_markdown(rel):
                 errors.append(f"{rel}: NUL byte / non-UTF-8 encoding detected in mandatory UTF-8 text artifact")
             utf16_txt = _try_decode_utf16_text(raw)
-            if utf16_txt is not None and rel not in exempt_self:
-                _scan_text_for_personal_paths(utf16_txt, rel, errors)
+            if utf16_txt is not None:
+                conflict_line = _has_conflict_markers(utf16_txt, rel)
+                if conflict_line is not None:
+                    errors.append(f"{rel}:{conflict_line}: unresolved Git merge conflict marker")
+                if rel not in exempt_self:
+                    _scan_text_for_personal_paths(utf16_txt, rel, errors)
+            else:
+                stripped_nul = raw.replace(b"\x00", b"").decode("utf-8", errors="ignore")
+                conflict_line = _has_conflict_markers(stripped_nul, rel)
+                if conflict_line is not None:
+                    errors.append(f"{rel}:{conflict_line}: unresolved Git merge conflict marker")
+                if rel not in exempt_self:
+                    _scan_text_for_personal_paths(stripped_nul, rel, errors)
             continue
 
         if (ext in _NO_BOM_EXTS or _is_skill_markdown(rel)) and raw.startswith(b"\xef\xbb\xbf"):
@@ -1429,16 +1566,17 @@ def run_guardrails(
     )
     transition_note = ""
 
-    pinned_tuple = _IMMUTABLE_BOOTSTRAP_TRANSITIONS.get((branch, resolved_base))
-    if pinned_tuple is not None:
-        main_tip_sha = ""
-        for main_ref in ("refs/remotes/origin/main", "refs/heads/main"):
-            p_mt = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{main_ref}^{{commit}}"], check=False)
-            if p_mt.returncode == 0:
-                main_tip_sha = p_mt.stdout.decode("ascii", errors="replace").strip()
-                break
-        if main_tip_sha == resolved_base:
-            active_cap_files, active_cap_lines, transition_note = pinned_tuple
+    if not (base_commit_ok and _git_tree_has_path(repo_root, resolved_base, "scripts/check_guardrails.py")):
+        pinned_tuple = _IMMUTABLE_BOOTSTRAP_TRANSITIONS.get((branch, resolved_base))
+        if pinned_tuple is not None:
+            is_founding_main_push = (
+                mode == "ci"
+                and exact_base
+                and branch == "main"
+                and resolved_base == _FOUNDING_MAIN_SHA
+            )
+            if is_founding_main_push or (branch != "main" and _is_founding_main_still_current(repo_root)):
+                active_cap_files, active_cap_lines, transition_note = pinned_tuple
 
     reviewable_files: list[str] = []
     reviewable_changed_lines = 0
@@ -1531,12 +1669,12 @@ def run_guardrails(
             elif base_commit_ok:
                 patch_bytes = _git(
                     repo_root,
-                    ["log", "-p", "--full-diff", "--no-ext-diff", "--no-textconv", f"{resolved_base}..{target_sha}"],
+                    ["log", "-p", "-m", "--full-diff", "--no-ext-diff", "--no-textconv", f"{resolved_base}..{target_sha}"],
                 ).stdout
             else:
                 patch_bytes = _git(
                     repo_root,
-                    ["log", "-p", "--full-diff", "--no-ext-diff", "--no-textconv", target_sha],
+                    ["log", "-p", "-m", "--full-diff", "--no-ext-diff", "--no-textconv", target_sha],
                 ).stdout
 
             gl_cmd = [
@@ -1554,21 +1692,196 @@ def run_guardrails(
             if patch_bytes.strip():
                 payloads_to_scan.append(("git-diff", patch_bytes))
             for rel, raw_blob in added_or_modified_blobs:
-                if raw_blob and (not _is_genuine_binary_blob(raw_blob) or _try_decode_utf16_text(raw_blob) is not None):
-                    payloads_to_scan.append((rel, raw_blob))
+                if not raw_blob:
+                    continue
+                payloads_to_scan.append((rel, raw_blob))
+                utf16_decoded = _try_decode_utf16_text(raw_blob)
+                if utf16_decoded is not None:
+                    payloads_to_scan.append((f"{rel} (utf-16)", utf16_decoded.encode("utf-8", errors="replace")))
 
-            for lbl, scan_bytes in payloads_to_scan:
+            if mode in {"pre-push", "ci"}:
+                use_sha256_oid = len(target_sha) == 64
+                seen_blob_oids: set[str] = {
+                    _git_blob_oid_of_bytes(raw_blob, sha256=use_sha256_oid)
+                    for _, raw_blob in added_or_modified_blobs
+                    if raw_blob
+                }
+                rev_spec = f"{resolved_base}..{target_sha}" if base_commit_ok else target_sha
+                hist_proc = _git(
+                    repo_root,
+                    [
+                        "log",
+                        "-m",
+                        "--root",
+                        "--no-renames",
+                        "--pretty=format:",
+                        "--raw",
+                        "--no-abbrev",
+                        "--diff-filter=AM",
+                        "-z",
+                        rev_spec,
+                    ],
+                )
+                pending_hist: list[tuple[str, str]] = []
+                raw_tokens = hist_proc.stdout.split(b"\x00")
+                tok_i = 0
+                tok_n = len(raw_tokens)
+                while tok_i < tok_n:
+                    meta_b = raw_tokens[tok_i].lstrip(b"\r\n")
+                    if not meta_b or not meta_b.startswith(b":") or tok_i + 1 >= tok_n:
+                        tok_i += 1
+                        continue
+                    fields = meta_b[1:].decode("ascii", errors="replace").split()
+                    hist_rel = raw_tokens[tok_i + 1].decode("utf-8", errors="surrogateescape")
+                    tok_i += 2
+                    if len(fields) < 5:
+                        continue
+                    dst_mode, dst_oid = fields[1], fields[3]
+                    if (
+                        dst_mode in {"120000", "160000"}
+                        or not _HEX_OID_RE.fullmatch(dst_oid)
+                        or _is_zero_oid(dst_oid)
+                        or dst_oid in seen_blob_oids
+                    ):
+                        continue
+                    seen_blob_oids.add(dst_oid)
+                    pending_hist.append((dst_oid, hist_rel))
+
+                if pending_hist:
+                    chk = subprocess.run(
+                        [
+                            _git_bin(repo_root),
+                            "-c",
+                            "core.fsmonitor=false",
+                            "cat-file",
+                            "--batch-check=%(objectname) %(objecttype) %(objectsize)",
+                        ],
+                        cwd=str(repo_root),
+                        env=trusted_subproc_env(repo_root),
+                        input=("\n".join(oid for oid, _ in pending_hist) + "\n").encode("ascii"),
+                        capture_output=True,
+                    )
+                    if chk.returncode != 0:
+                        errors.append(
+                            f"gitleaks pre-scan failed to inspect intermediate commit blobs (rc={chk.returncode})"
+                        )
+                    else:
+                        allowed_oids: set[str] = set()
+                        oid_to_rel = {oid: rel for oid, rel in pending_hist}
+                        for chk_line in chk.stdout.decode("ascii", errors="replace").splitlines():
+                            chk_parts = chk_line.split()
+                            if len(chk_parts) == 3 and chk_parts[1] == "blob" and chk_parts[2].isdigit():
+                                oid = chk_parts[0]
+                                sz = int(chk_parts[2])
+                                if sz > MAX_FILE_BYTES:
+                                    rel = oid_to_rel.get(oid, oid[:12])
+                                    errors.append(
+                                        f"historical commit blob {oid[:12]} ({redact_personal_paths(rel)}) "
+                                        f"exceeds max file size ({sz} > {MAX_FILE_BYTES} bytes) and cannot be secret-scanned"
+                                    )
+                                elif sz > 0:
+                                    allowed_oids.add(oid)
+                        fetch_list = [(oid, rel) for oid, rel in pending_hist if oid in allowed_oids]
+                        if fetch_list:
+                            batch_p = subprocess.run(
+                                [
+                                    _git_bin(repo_root),
+                                    "-c",
+                                    "core.fsmonitor=false",
+                                    "cat-file",
+                                    "--batch",
+                                ],
+                                cwd=str(repo_root),
+                                env=trusted_subproc_env(repo_root),
+                                input=("\n".join(oid for oid, _ in fetch_list) + "\n").encode("ascii"),
+                                capture_output=True,
+                            )
+                            if batch_p.returncode != 0:
+                                errors.append(
+                                    f"gitleaks pre-scan failed to read intermediate commit blobs (rc={batch_p.returncode})"
+                                )
+                            else:
+                                raw_stream = batch_p.stdout
+                                pos = 0
+                                stream_len = len(raw_stream)
+                                for dst_oid, hist_rel in fetch_list:
+                                    nl = raw_stream.find(b"\n", pos)
+                                    if nl == -1:
+                                        break
+                                    hdr = raw_stream[pos:nl].decode("ascii", errors="replace").split()
+                                    pos = nl + 1
+                                    if len(hdr) != 3 or hdr[1] != "blob" or not hdr[2].isdigit():
+                                        continue
+                                    blob_sz = int(hdr[2])
+                                    if pos + blob_sz > stream_len:
+                                        break
+                                    hist_blob = raw_stream[pos : pos + blob_sz]
+                                    pos += blob_sz + 1
+                                    if not hist_blob:
+                                        continue
+                                    hist_lbl = f"{hist_rel}@{dst_oid[:12]}"
+                                    payloads_to_scan.append((hist_lbl, hist_blob))
+                                    utf16_hist = _try_decode_utf16_text(hist_blob)
+                                    if utf16_hist is not None:
+                                        payloads_to_scan.append(
+                                            (f"{hist_lbl} (utf-16)", utf16_hist.encode("utf-8", errors="replace"))
+                                        )
+
+            chunks: list[list[tuple[str, bytes]]] = []
+            cur_chunk: list[tuple[str, bytes]] = []
+            cur_chunk_bytes = 0
+            chunk_limit = 4 * 1024 * 1024
+            for item in payloads_to_scan:
+                item_sz = len(item[1])
+                if cur_chunk and cur_chunk_bytes + item_sz > chunk_limit:
+                    chunks.append(cur_chunk)
+                    cur_chunk = []
+                    cur_chunk_bytes = 0
+                cur_chunk.append(item)
+                cur_chunk_bytes += item_sz + 2
+            if cur_chunk:
+                chunks.append(cur_chunk)
+
+            gl_failed = False
+            for chunk in chunks:
+                if len(chunk) == 1:
+                    chunk_bytes = chunk[0][1]
+                else:
+                    chunk_bytes = b"\n\n".join(b for _, b in chunk)
                 gl_proc = subprocess.run(
                     gl_cmd,
                     cwd=empty_ign_dir,
                     env=gl_env,
-                    input=scan_bytes,
+                    input=chunk_bytes,
                     capture_output=True,
                 )
-                if gl_proc.returncode != 0:
+                if gl_proc.returncode == 0:
+                    continue
+                if len(chunk) == 1:
                     out_txt = (gl_proc.stderr or gl_proc.stdout).decode("utf-8", errors="replace").strip()
                     detail = redact_personal_paths(out_txt)
-                    errors.append(f"gitleaks failed on {redact_personal_paths(lbl)} (rc={gl_proc.returncode}): {detail}")
+                    errors.append(
+                        f"gitleaks failed on {redact_personal_paths(chunk[0][0])} (rc={gl_proc.returncode}): {detail}"
+                    )
+                    gl_failed = True
+                    break
+                for lbl, scan_bytes in chunk:
+                    ind_proc = subprocess.run(
+                        gl_cmd,
+                        cwd=empty_ign_dir,
+                        env=gl_env,
+                        input=scan_bytes,
+                        capture_output=True,
+                    )
+                    if ind_proc.returncode != 0:
+                        out_txt = (ind_proc.stderr or ind_proc.stdout).decode("utf-8", errors="replace").strip()
+                        detail = redact_personal_paths(out_txt)
+                        errors.append(
+                            f"gitleaks failed on {redact_personal_paths(lbl)} (rc={ind_proc.returncode}): {detail}"
+                        )
+                        gl_failed = True
+                        break
+                if gl_failed:
                     break
     elif require_gitleaks or mode == "ci":
         errors.append("gitleaks executable not found in trusted PATH (required by fail-closed secret scan)")

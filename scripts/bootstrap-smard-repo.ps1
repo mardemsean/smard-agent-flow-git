@@ -572,6 +572,59 @@ public static class SmardWin32ShortPath {
     return ""
 }
 
+function Test-HasSmardManagedHookMarker {
+    param([string]$LiteralPath)
+    if (-not (Test-HealthyExistingFile $LiteralPath)) {
+        return $false
+    }
+    try {
+        $rawText = [System.IO.File]::ReadAllText($LiteralPath, [System.Text.Encoding]::UTF8)
+        return $rawText.Contains("# SMARD_MANAGED_HOOK_V070")
+    } catch {
+        return $false
+    }
+}
+
+function Test-IsSmardManagedHooksDir {
+    param([string]$DirPath, [string]$CommonGitDir)
+    if ([string]::IsNullOrWhiteSpace($DirPath)) {
+        return $false
+    }
+    $normDir = (Resolve-PsFullPath -InputPath $DirPath).TrimEnd('\', '/')
+    $cmpLocal = if ($IsWinPlatform) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+    if (-not [string]::IsNullOrWhiteSpace($CommonGitDir)) {
+        $normCommon = (Resolve-PsFullPath -InputPath $CommonGitDir).TrimEnd('\', '/')
+        $mainSmardBin = (Resolve-PsFullPath -InputPath (Join-Path $normCommon "smard-hooks\bin")).TrimEnd('\', '/')
+        if (Test-IsContainedUnder -RootPath $mainSmardBin -CandidatePath $normDir) {
+            return $true
+        }
+        $wtBase = (Resolve-PsFullPath -InputPath (Join-Path $normCommon "worktrees")).TrimEnd('\', '/')
+        if ((Test-Path -LiteralPath $wtBase -PathType Container) -and (-not (Test-IsReparsePoint -LiteralPath $wtBase))) {
+            foreach ($wtItem in Get-ChildItem -LiteralPath $wtBase -Directory -Force) {
+                $wtSmardBin = (Resolve-PsFullPath -InputPath (Join-Path $wtItem.FullName "smard-hooks\bin")).TrimEnd('\', '/')
+                if (Test-IsContainedUnder -RootPath $wtSmardBin -CandidatePath $normDir) {
+                    return $true
+                }
+            }
+        }
+        $relPrefix = $wtBase + [System.IO.Path]::DirectorySeparatorChar
+        if ($normDir.StartsWith($relPrefix, $cmpLocal)) {
+            $tail = $normDir.Substring($relPrefix.Length).Replace('\', '/')
+            if ($tail -match '^[^/]+/smard-hooks/bin(/.*)?$') {
+                return $true
+            }
+        }
+    }
+    if ((Test-Path -LiteralPath $normDir -PathType Container) -and (-not (Test-IsReparsePoint -LiteralPath $normDir))) {
+        foreach ($probeStage in @("pre-commit", "pre-push")) {
+            if (Test-HasSmardManagedHookMarker -LiteralPath (Join-Path $normDir $probeStage)) {
+                return $true
+            }
+        }
+    }
+    return $false
+}
+
 function Write-AtomicContent {
     param(
         [string]$RootGuard,
@@ -759,7 +812,15 @@ $DiscoveredFlowWorktrees = @(Get-DiscoveredWorktreeRoots -RepoPath $FlowRoot)
 $ExcludedExecRoots = @($TargetRepoFull, $FlowRoot, $PsBaseDir) + $DiscoveredTargetWorktrees + $DiscoveredFlowWorktrees
 $TrustedPath = Get-SanitizedTrustedPath -ExcludedRoots $ExcludedExecRoots
 $GitNames = if ($IsWinPlatform) { @("git.exe") } else { @("git") }
+$PyNames = if ($IsWinPlatform) {
+    @("python3.exe", "python.exe")
+} else {
+    @("python3.14", "python3.13", "python3.12", "python3.11", "python3.10", "python3")
+}
 $TrustedGitBin = ""
+$TrustedPythonRaw = ""
+$TrustedPythonBin = ""
+$ShebangPythonBin = ""
 
 $baseHookTemplateText = [System.IO.File]::ReadAllText((Join-Path $FlowRoot ".githooks\pre-commit"), [System.Text.Encoding]::UTF8).Replace("`r`n", "`n")
 
@@ -773,6 +834,7 @@ $worktreeSlug = "main"
 $alreadyBoundSmardHooks = $false
 $prevHooksPath = ""
 $resolvedPrevHooksDir = ""
+$inheritedLegacyVaultDir = ""
 $runtimeAlreadyMatched = @{}
 
 if ($targetPreExisted) {
@@ -807,6 +869,11 @@ if ($targetPreExisted) {
             throw "SECURITY BLOCKED: '$gitMarker' is a symlink or junction."
         }
         $TrustedGitBin = Resolve-TrustedExternalBinary -Names $GitNames -ExcludedRoots $ExcludedExecRoots
+        if ($InitGitHook) {
+            $TrustedPythonRaw = Resolve-TrustedExternalBinary -Names $PyNames -ExcludedRoots $ExcludedExecRoots
+            $TrustedPythonBin = $TrustedPythonRaw.Replace('\', '/')
+            $ShebangPythonBin = Resolve-ShebangSafePythonPath -PythonPath $TrustedPythonRaw
+        }
         $topRes = Invoke-TrustedGit -GitBin $TrustedGitBin -TrustedPath $TrustedPath -WorkDir $TargetRepoFull -GitArgs @("rev-parse", "--show-toplevel")
         if ($topRes.ExitCode -ne 0 -or [string]::IsNullOrWhiteSpace($topRes.StdOut)) {
             throw "FAIL-CLOSED: unable to verify Git toplevel for '$TargetRepoFull': $($topRes.StdErr.Trim())"
@@ -919,6 +986,36 @@ if ($targetPreExisted) {
                     $prevHooksPath = $hpVal
                     $resolvedPrevHooksDir = $candPrev
                 }
+            } elseif (Test-IsSmardManagedHooksDir -DirPath $candPrev -CommonGitDir $commonDir) {
+                $candLeaf = Split-Path -Leaf $candPrev
+                $candParent = Split-Path -Parent $candPrev
+                if ($candLeaf.Equals("bin", $cmp) -and (-not [string]::IsNullOrWhiteSpace($candParent)) -and (Split-Path -Leaf $candParent).Equals("smard-hooks", $cmp)) {
+                    $siblingChainFile = Join-Path $candParent "chained-hooks.json"
+                    $sibPrevRaw = ""
+                    if (Test-HealthyExistingFile $siblingChainFile) {
+                        try {
+                            $sibChain = [System.IO.File]::ReadAllText($siblingChainFile, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+                            if ($sibChain.previous_hooks_dir -and (-not [string]::IsNullOrWhiteSpace([string]$sibChain.previous_hooks_dir))) {
+                                $sibPrevRaw = [string]$sibChain.previous_hooks_dir
+                            }
+                        } catch {
+                            $sibPrevRaw = ""
+                        }
+                    }
+                    if ($sibPrevRaw) {
+                        $sibPrevBase = if (Test-Path -LiteralPath (Split-Path -Parent $commonDir) -PathType Container) { Split-Path -Parent $commonDir } else { $TargetRepoFull }
+                        $sibPrevResolved = (Resolve-PsFullPath -InputPath $sibPrevRaw -BaseDir $sibPrevBase).TrimEnd('\', '/')
+                        Assert-NoReparseAncestors -CandidatePath $sibPrevResolved
+                        if (-not (Test-IsSmardManagedHooksDir -DirPath $sibPrevResolved -CommonGitDir $commonDir)) {
+                            $prevHooksPath = $sibPrevRaw
+                            $resolvedPrevHooksDir = $sibPrevResolved
+                        }
+                    }
+                    $siblingLegacyDir = Join-Path $candParent "legacy"
+                    if ((Test-Path -LiteralPath $siblingLegacyDir -PathType Container) -and (-not (Test-IsReparsePoint -LiteralPath $siblingLegacyDir)) -and (Test-IsContainedUnder -RootPath $commonDir -CandidatePath $siblingLegacyDir)) {
+                        $inheritedLegacyVaultDir = $siblingLegacyDir
+                    }
+                }
             } else {
                 $prevHooksPath = $hpVal
                 $resolvedPrevHooksDir = $candPrev
@@ -975,6 +1072,7 @@ if (-not $HooksOnly) {
         "docs\deliveries",
         "docs\plans",
         "TEMPLATES\v0.7.0\assets",
+        "assets",
         "work",
         "spec_governor",
         ".githooks",
@@ -1020,6 +1118,18 @@ if (-not $HooksOnly) {
             }
         }
         Copy-AtomicFile -RootGuard $TargetRepo -Source $assetFile.FullName -Destination $dstAsset -ExcludedRoots $ExcludedExecRoots
+    }
+    $docAssetsSrc = Join-Path $FlowRoot "docs\assets"
+    if (Test-Path -LiteralPath $docAssetsSrc -PathType Container) {
+        $rootAssetsDst = Join-Path $TargetRepo "assets"
+        foreach ($pngFile in Get-ChildItem -LiteralPath $docAssetsSrc -Filter "v2-docs-production-workflow-templates-v2-*.png" -File -Force) {
+            $dstPng = Join-Path $rootAssetsDst $pngFile.Name
+            Assert-SafeContainedPath -RootPath $TargetRepo -CandidatePath $dstPng
+            if ((Test-HealthyExistingFile $dstPng) -and -not $ForceOverwriteTemplates) {
+                continue
+            }
+            Copy-AtomicFile -RootGuard $TargetRepo -Source $pngFile.FullName -Destination $dstPng -AllowOverwrite $ForceOverwriteTemplates -ExcludedRoots $ExcludedExecRoots
+        }
     }
     $tplCount = @(Get-ChildItem -LiteralPath $tplDest -Filter "*.md" -File -Force).Count
 
@@ -1083,6 +1193,8 @@ if (-not $HooksOnly) {
             } else {
                 $raw = [System.IO.File]::ReadAllText($s, [System.Text.Encoding]::UTF8)
                 $adapted = Convert-StarterLinks -Content $raw -RelativePrefixToTemplates $item.RelTpl
+                $relToRoot = if ($item.RelTpl -eq "TEMPLATES/v0.7.0") { "" } elseif ($item.RelTpl.EndsWith("/TEMPLATES/v0.7.0")) { $item.RelTpl.Substring(0, $item.RelTpl.Length - "TEMPLATES/v0.7.0".Length) } else { "" }
+                $adapted = $adapted.Replace("](../../assets/", "](${relToRoot}assets/")
                 if ($item.StripExampleRows) {
                     $adapted = [regex]::Replace($adapted, '(?m)^\| `EV-0001`.*$\r?\n?', '')
                     $adapted = [regex]::Replace($adapted, '(?m)^- `ORACLE-001`.*$\r?\n?', '')
@@ -1200,6 +1312,9 @@ if ($InitGitHook -and $isGitRepo) {
             foreach ($stName in $AllGitHookStages) {
                 $srcHook = Resolve-MigratedHookSource -HookCandidate (Join-Path $resolvedPrevHooksDir $stName)
                 if ($srcHook) {
+                    if (Test-HasSmardManagedHookMarker -LiteralPath $srcHook) {
+                        continue
+                    }
                     $expectedWrap = Get-CanonicalManagedHookContent -HookTemplateText $baseHookTemplateText -Stage $stName
                     $srcHookHash = TryGet-NormalizedUtf8FileSha256Hex $srcHook
                     if (($null -eq $srcHookHash) -or ((Get-Utf8Sha256Hex $expectedWrap) -ne $srcHookHash)) {
@@ -1217,6 +1332,9 @@ if ($InitGitHook -and $isGitRepo) {
             foreach ($stName in $AllGitHookStages) {
                 $srcGitHook = Resolve-MigratedHookSource -HookCandidate (Join-Path $defaultGitHooksDir $stName)
                 if ($srcGitHook) {
+                    if (Test-HasSmardManagedHookMarker -LiteralPath $srcGitHook) {
+                        continue
+                    }
                     $expectedWrap = Get-CanonicalManagedHookContent -HookTemplateText $baseHookTemplateText -Stage $stName
                     $srcGitHookHash = TryGet-NormalizedUtf8FileSha256Hex $srcGitHook
                     if (($null -eq $srcGitHookHash) -or ((Get-Utf8Sha256Hex $expectedWrap) -ne $srcGitHookHash)) {
@@ -1225,6 +1343,24 @@ if ($InitGitHook -and $isGitRepo) {
                         [void]$stagesToWrap.Add($stName)
                     }
                 }
+            }
+        }
+    }
+
+    if ((-not $alreadyBoundSmardHooks) -and (-not [string]::IsNullOrWhiteSpace($inheritedLegacyVaultDir)) -and (Test-Path -LiteralPath $inheritedLegacyVaultDir -PathType Container)) {
+        Assert-SafeContainedPath -RootPath $commonDir -CandidatePath $inheritedLegacyVaultDir
+        foreach ($stName in $AllGitHookStages) {
+            foreach ($legacyPrefix in @("previous-hooks-", "git-hooks-")) {
+                $sibLegacyFile = Join-Path $inheritedLegacyVaultDir "$legacyPrefix$stName.legacy"
+                $dstLegacyFile = Join-Path $smardHooksLegacy "$legacyPrefix$stName.legacy"
+                if ((Test-Path -LiteralPath $dstLegacyFile) -or (-not (Test-PosixExecutableHook -LiteralPath $sibLegacyFile))) {
+                    continue
+                }
+                if (Test-HasSmardManagedHookMarker -LiteralPath $sibLegacyFile) {
+                    continue
+                }
+                Copy-AtomicFile -RootGuard $worktreeGitDir -Source $sibLegacyFile -Destination $dstLegacyFile -Executable -ExcludedRoots $ExcludedExecRoots
+                [void]$stagesToWrap.Add($stName)
             }
         }
     }
@@ -1265,25 +1401,22 @@ if ($InitGitHook -and $isGitRepo) {
         }
     }
 
-    $PyNames = if ($IsWinPlatform) {
-        @("python3.exe", "python.exe")
-    } else {
-        @("python3.14", "python3.13", "python3.12", "python3.11", "python3.10", "python3")
+    if ([string]::IsNullOrWhiteSpace($TrustedPythonRaw)) {
+        $TrustedPythonRaw = Resolve-TrustedExternalBinary -Names $PyNames -ExcludedRoots $ExcludedExecRoots
+        $TrustedPythonBin = $TrustedPythonRaw.Replace('\', '/')
+        $ShebangPythonBin = Resolve-ShebangSafePythonPath -PythonPath $TrustedPythonRaw
     }
-    $TrustedPythonRaw = Resolve-TrustedExternalBinary -Names $PyNames -ExcludedRoots $ExcludedExecRoots
-    $TrustedPythonBin = $TrustedPythonRaw.Replace('\', '/')
-    $ShebangPythonBin = Resolve-ShebangSafePythonPath -PythonPath $TrustedPythonRaw
     $RuntimeEntryPy = (Join-Path $smardHooksRuntime "run_git_hook.py").Replace('\', '/')
 
     foreach ($stName in ($stagesToWrap | Sort-Object)) {
         if (-not [string]::IsNullOrEmpty($ShebangPythonBin)) {
             $binLauncher = @(
-                "#!$ShebangPythonBin",
+                "#!$ShebangPythonBin -I",
                 "# SMARD_MANAGED_HOOK_V070",
                 "import os, runpy, sys",
-                "_cwd = os.path.abspath(os.getcwd())",
-                "sys.path[:] = [p for p in sys.path if p and os.path.abspath(p) != _cwd]",
-                "sys.argv = [$(ConvertTo-Json $RuntimeEntryPy -Compress), '--repo-root', _cwd, $(ConvertTo-Json $stName -Compress), *sys.argv[1:]]",
+                "_ncwd = os.path.normcase(os.path.abspath(os.getcwd()))",
+                "sys.path[:] = [p for p in sys.path if p and os.path.normcase(os.path.abspath(p)) != _ncwd]",
+                "sys.argv = [$(ConvertTo-Json $RuntimeEntryPy -Compress), '--repo-root', os.path.abspath(os.getcwd()), $(ConvertTo-Json $stName -Compress), *sys.argv[1:]]",
                 "runpy.run_path(sys.argv[0], run_name='__main__')"
             ) -join "`n"
         } else {
@@ -1302,7 +1435,7 @@ if ($InitGitHook -and $isGitRepo) {
     }
 
     $activeHooksDir = $smardHooksBin
-    $useWorktreeScope = ($hasSiblingWorktrees -or $worktreeConfigEnabled)
+    $useWorktreeScope = ($hasSiblingWorktrees -or $worktreeConfigEnabled -or (-not $worktreeGitDir.Equals($commonDir, $cmp)))
     if ($useWorktreeScope) {
         $wtCfgFile = Join-Path $worktreeGitDir "config.worktree"
         if ((Test-Path -LiteralPath $wtCfgFile) -and (Test-IsReparsePoint -LiteralPath $wtCfgFile)) {

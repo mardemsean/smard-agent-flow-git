@@ -29,6 +29,12 @@ from types import ModuleType
 _WIN_REPARSE_ATTR = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x0400)
 _HEX_OID_RE = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")
 _SAFE_REMOTE_RE = re.compile(r"^[A-Za-z0-9._][A-Za-z0-9._-]{0,127}$")
+_WIN_DRIVE_SHEBANG_RE = re.compile(
+    r'^\s*"?([A-Za-z]:[\\/][^"\r\n]*?\.(?:exe|com))"?(?:\s+(.*))?$',
+    re.IGNORECASE,
+)
+_ENV_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_VERSIONED_PYTHON3_RE = re.compile(r"^python3\.\d+(?:\.exe)?$")
 _ALL_GIT_HOOK_STAGES = {
     "applypatch-msg", "pre-applypatch", "post-applypatch",
     "pre-commit", "pre-merge-commit", "prepare-commit-msg", "commit-msg", "post-commit",
@@ -121,6 +127,28 @@ def _assert_no_reparse_ancestors(target: Path) -> Path:
     return raw_abs.resolve(strict=True)
 
 
+def _is_win_unc_path(p_str: str) -> bool:
+    norm = p_str.replace("/", "\\")
+    if norm.upper().startswith("\\\\?\\UNC\\"):
+        return True
+    if not norm.startswith("\\\\"):
+        return False
+    return not (
+        norm.startswith("\\\\?\\")
+        and len(norm) >= 7
+        and norm[4].isalpha()
+        and norm[5:7] == ":\\"
+    )
+
+
+def _norm_cmp_path(p: Path) -> Path:
+    if os.name == "nt":
+        s = str(p).replace("/", "\\")
+        if s.startswith("\\\\?\\") and len(s) >= 7 and s[4].isalpha() and s[5:7] == ":\\":
+            return Path(s[4:])
+    return p
+
+
 def _resolve_worktree_git_dir_direct(repo_root: Path) -> Path:
     dot_git = repo_root / ".git"
     if not _lexists(dot_git) or _is_reparse_or_symlink(dot_git):
@@ -133,13 +161,95 @@ def _resolve_worktree_git_dir_direct(repo_root: Path) -> Path:
         if not first_line or not first_line[0].strip().lower().startswith("gitdir:"):
             raise RuntimeError(f"SECURITY BLOCKED: malformed .git pointer file at {dot_git}")
         raw_gd = first_line[0].split(":", 1)[1].strip()
-        norm_gd = raw_gd.replace("/", "\\")
-        norm_rr = str(repo_root).replace("/", "\\")
-        if not raw_gd or (os.name == "nt" and norm_gd.startswith("\\\\") and not norm_rr.startswith("\\\\")):
+        if not raw_gd or (os.name == "nt" and _is_win_unc_path(raw_gd) and not _is_win_unc_path(str(repo_root))):
             raise RuntimeError(f"SECURITY BLOCKED: invalid or off-host UNC gitdir pointer in {dot_git}")
         gd_cand = Path(raw_gd) if Path(raw_gd).is_absolute() else (repo_root / raw_gd)
         return _assert_no_reparse_ancestors(gd_cand)
     raise RuntimeError(f"SECURITY BLOCKED: .git entry is neither directory nor regular pointer file: {dot_git}")
+
+
+def _resolve_expected_common_dir(expected_wt_git_dir: Path, repo_root: Path) -> Path:
+    commondir_file = expected_wt_git_dir / "commondir"
+    if not _lexists(commondir_file):
+        return expected_wt_git_dir
+    if _is_reparse_or_symlink(commondir_file) or not commondir_file.is_file():
+        raise RuntimeError(f"SECURITY BLOCKED: symlinked or non-regular commondir file: {commondir_file}")
+    raw_cd = commondir_file.read_text(encoding="utf-8", errors="strict").strip()
+    if not raw_cd or (os.name == "nt" and _is_win_unc_path(raw_cd) and not _is_win_unc_path(str(repo_root))):
+        raise RuntimeError(f"SECURITY BLOCKED: invalid or off-host UNC commondir pointer in {commondir_file}")
+    cd_cand = Path(raw_cd) if Path(raw_cd).is_absolute() else (expected_wt_git_dir / raw_cd)
+    return _assert_no_reparse_ancestors(cd_cand)
+
+
+def _validate_git_env_overrides(repo_root: Path, expected_wt_git_dir: Path) -> None:
+    for forbidden_var in ("GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"):
+        if forbidden_var in os.environ:
+            raise RuntimeError(f"SECURITY BLOCKED: {forbidden_var} environment override is forbidden.")
+
+    raw_git_dir = os.environ.get("GIT_DIR")
+    if raw_git_dir:
+        if not raw_git_dir.strip() or (
+            os.name == "nt" and _is_win_unc_path(raw_git_dir) and not _is_win_unc_path(str(repo_root))
+        ):
+            raise RuntimeError("SECURITY BLOCKED: invalid GIT_DIR environment override.")
+        resolved_git_dir = _assert_no_reparse_ancestors(Path(raw_git_dir))
+        if _norm_cmp_path(resolved_git_dir) != _norm_cmp_path(expected_wt_git_dir):
+            raise RuntimeError(
+                f"SECURITY BLOCKED: GIT_DIR override ({resolved_git_dir}) does not match expected git dir ({expected_wt_git_dir})."
+            )
+
+    raw_work_tree = os.environ.get("GIT_WORK_TREE")
+    if raw_work_tree is not None:
+        if not raw_work_tree.strip() or (
+            os.name == "nt" and _is_win_unc_path(raw_work_tree) and not _is_win_unc_path(str(repo_root))
+        ):
+            raise RuntimeError("SECURITY BLOCKED: invalid GIT_WORK_TREE environment override.")
+        resolved_wt = _assert_no_reparse_ancestors(Path(raw_work_tree))
+        if _norm_cmp_path(resolved_wt) != _norm_cmp_path(repo_root):
+            raise RuntimeError(
+                f"SECURITY BLOCKED: GIT_WORK_TREE override ({resolved_wt}) does not match repo root ({repo_root})."
+            )
+
+    raw_common_dir = os.environ.get("GIT_COMMON_DIR")
+    if raw_common_dir is not None:
+        if not raw_common_dir.strip() or (
+            os.name == "nt" and _is_win_unc_path(raw_common_dir) and not _is_win_unc_path(str(repo_root))
+        ):
+            raise RuntimeError("SECURITY BLOCKED: invalid GIT_COMMON_DIR environment override.")
+        resolved_common = _assert_no_reparse_ancestors(Path(raw_common_dir))
+        expected_common = _resolve_expected_common_dir(expected_wt_git_dir, repo_root)
+        if not resolved_common.is_dir() or _norm_cmp_path(resolved_common) != _norm_cmp_path(expected_common):
+            raise RuntimeError(
+                f"SECURITY BLOCKED: GIT_COMMON_DIR override ({resolved_common}) does not match expected common dir ({expected_common})."
+            )
+
+    raw_index = os.environ.get("GIT_INDEX_FILE")
+    if raw_index is not None:
+        if not raw_index.strip() or (
+            os.name == "nt" and _is_win_unc_path(raw_index) and not _is_win_unc_path(str(repo_root))
+        ):
+            raise RuntimeError("SECURITY BLOCKED: invalid GIT_INDEX_FILE environment override.")
+        idx_p = Path(raw_index)
+        if not idx_p.is_absolute():
+            if os.name == "nt" and idx_p.drive:
+                idx_p = Path(os.path.abspath(idx_p.drive)).joinpath(*idx_p.parts[1:])
+            elif os.name == "nt" and idx_p.root:
+                idx_p = Path(os.path.abspath("\\")).joinpath(*idx_p.parts[1:])
+            else:
+                idx_p = Path.cwd() / idx_p
+        idx_parent_res = _assert_no_reparse_ancestors(idx_p.parent)
+        idx_leaf = idx_p.name
+        if not idx_leaf or idx_leaf in {".", ".."}:
+            raise RuntimeError(f"SECURITY BLOCKED: invalid GIT_INDEX_FILE path: {raw_index!r}")
+        idx_cand = idx_parent_res / idx_leaf
+        if _lexists(idx_cand) and _is_reparse_or_symlink(idx_cand):
+            raise RuntimeError(f"SECURITY BLOCKED: symlinked GIT_INDEX_FILE rejected: {idx_cand}")
+        try:
+            _norm_cmp_path(idx_parent_res).relative_to(_norm_cmp_path(expected_wt_git_dir))
+        except ValueError as exc:
+            raise RuntimeError(
+                f"SECURITY BLOCKED: GIT_INDEX_FILE parent ({idx_parent_res}) is outside worktree git dir ({expected_wt_git_dir})."
+            ) from exc
 
 
 def _load_verified_guardrails(repo_root: Path, guardrails_py: Path) -> ModuleType:
@@ -216,28 +326,93 @@ def _resolve_git_sh(cg: ModuleType, repo_root: Path, shell_name: str = "sh") -> 
     raise FileNotFoundError(f"Trusted healthy POSIX `{shell_name}` executable outside worktrees not found for chained shell hook.")
 
 
-def _build_legacy_cmd(cg: ModuleType, hook_path: Path, hook_args: list[str], repo_root: Path) -> list[str]:
+def _build_legacy_invocation(
+    cg: ModuleType,
+    hook_path: Path,
+    hook_args: list[str],
+    repo_root: Path,
+) -> tuple[list[str], dict[str, str]]:
     if os.name != "nt":
-        return [str(hook_path), *hook_args]
+        return [str(hook_path), *hook_args], {}
 
     with hook_path.open("rb") as fh:
         raw_first = fh.readline(512)
     if raw_first.startswith(b"MZ") or hook_path.suffix.lower() == ".exe":
-        return [str(hook_path), *hook_args]
+        return [str(hook_path), *hook_args], {}
     if raw_first.startswith(b"#!"):
         line = raw_first[2:].decode("utf-8", errors="replace").strip()
-        try:
-            tokens = shlex.split(line, posix=True)
-        except ValueError:
-            tokens = line.split()
+        win_match = _WIN_DRIVE_SHEBANG_RE.match(line)
+        if win_match:
+            prog = win_match.group(1)
+            raw_extra = (win_match.group(2) or "").strip()
+            if raw_extra:
+                try:
+                    extra = shlex.split(raw_extra, posix=True)
+                except ValueError:
+                    extra = raw_extra.split()
+            else:
+                extra = []
+            tokens = [prog, *extra]
+        else:
+            try:
+                tokens = shlex.split(line, posix=True)
+            except ValueError:
+                tokens = line.split()
         if tokens:
             prog = tokens[0]
             extra = tokens[1:]
+            env_overrides: dict[str, str] = {}
             if Path(prog).name.lower() in {"env", "env.exe"} and extra:
-                if extra[0] == "-S" and len(extra) >= 2:
-                    interp_name, rest = extra[1], extra[2:]
-                else:
-                    interp_name, rest = extra[0], extra[1:]
+                env_tokens = list(extra)
+                seen_double_dash = False
+                seen_split = False
+                while env_tokens:
+                    tok = env_tokens[0]
+                    if not seen_double_dash:
+                        if tok == "--":
+                            seen_double_dash = True
+                            env_tokens.pop(0)
+                            continue
+                        if tok in {"-i", "--ignore-environment"}:
+                            env_tokens.pop(0)
+                            continue
+                        if tok == "-S" and not seen_split:
+                            seen_split = True
+                            env_tokens.pop(0)
+                            if not env_tokens:
+                                raise FileNotFoundError("Unsupported env flag in legacy hook shebang: '-S'")
+                            if len(env_tokens) == 1:
+                                payload = env_tokens.pop(0)
+                                try:
+                                    split_payload = shlex.split(payload, posix=True)
+                                except ValueError:
+                                    split_payload = payload.split()
+                                env_tokens = split_payload + env_tokens
+                            continue
+                        if tok.startswith("-S") and len(tok) > 2 and not seen_split:
+                            seen_split = True
+                            env_tokens.pop(0)
+                            payload = tok[2:]
+                            try:
+                                split_payload = shlex.split(payload, posix=True)
+                            except ValueError:
+                                split_payload = payload.split()
+                            env_tokens = split_payload + env_tokens
+                            continue
+                        if tok.startswith("-"):
+                            raise FileNotFoundError(f"Unsupported env flag in legacy hook shebang: {tok!r}")
+                    if "=" in tok:
+                        key, val = tok.split("=", 1)
+                        if key and _ENV_IDENT_RE.fullmatch(key):
+                            if key.upper() not in {"PATH", "SMARD_HOOK_CHAIN_ACTIVE"}:
+                                env_overrides[key] = val
+                            env_tokens.pop(0)
+                            continue
+                    break
+                if not env_tokens:
+                    raise FileNotFoundError("Legacy hook env shebang specifies no interpreter.")
+                interp_raw, rest = env_tokens[0], env_tokens[1:]
+                interp_name = Path(interp_raw).name
             else:
                 interp_name, rest = Path(prog).name, extra
 
@@ -248,14 +423,37 @@ def _build_legacy_cmd(cg: ModuleType, hook_path: Path, hook_args: list[str], rep
             elif low in {"python", "python3", "python.exe", "python3.exe"}:
                 interp_bin = sys.executable
             else:
-                base = low[:-4] if low.endswith(".exe") else low
-                resolved = cg.which_trusted_external((f"{base}.exe",), repo_root=repo_root)
+                if low.endswith((".exe", ".com")):
+                    cand_names = (low,) if len(low) > 4 else ()
+                else:
+                    cand_names = (f"{low}.exe",) if low else ()
+                resolved = cg.which_trusted_external(cand_names, repo_root=repo_root) if cand_names else None
+                if not resolved and _VERSIONED_PYTHON3_RE.fullmatch(low):
+                    resolved = sys.executable
                 if not resolved:
                     raise FileNotFoundError(f"Trusted external interpreter not found for legacy hook: {interp_name!r}")
                 interp_bin = resolved
-            return [interp_bin, *rest, str(hook_path), *hook_args]
+            return [interp_bin, *rest, str(hook_path), *hook_args], env_overrides
 
-    return [_resolve_git_sh(cg, repo_root), str(hook_path), *hook_args]
+    return [_resolve_git_sh(cg, repo_root), str(hook_path), *hook_args], {}
+
+
+def _build_legacy_cmd(
+    cg: ModuleType,
+    hook_path: Path,
+    hook_args: list[str],
+    repo_root: Path,
+    env_overrides: dict[str, str] | None = None,
+) -> list[str]:
+    cmd, overrides = _build_legacy_invocation(cg, hook_path, hook_args, repo_root)
+    if env_overrides is not None:
+        env_overrides.update(overrides)
+    return cmd
+
+
+_STDIN_PROTOCOL_STAGES = frozenset(
+    {"proc-receive", "pre-push", "post-rewrite", "reference-transaction", "pre-receive", "post-receive"}
+)
 
 
 def _run_chained_previous_hooks(
@@ -264,11 +462,14 @@ def _run_chained_previous_hooks(
     stage: str,
     hook_args: list[str],
     stdin_bytes: bytes | None,
+    wt_git_dir: Path | None = None,
 ) -> int:
     if os.environ.get("SMARD_HOOK_CHAIN_ACTIVE") == "1":
         return 0
-    wt_git_dir = _worktree_git_dir(cg, repo_root)
-    smard_hooks_dir = wt_git_dir / "smard-hooks"
+    resolved_wt_git_dir = (
+        _assert_no_reparse_ancestors(wt_git_dir) if wt_git_dir is not None else _worktree_git_dir(cg, repo_root)
+    )
+    smard_hooks_dir = resolved_wt_git_dir / "smard-hooks"
     legacy_dir = smard_hooks_dir / "legacy"
     if (_lexists(smard_hooks_dir) and _is_reparse_or_symlink(smard_hooks_dir)) or (
         _lexists(legacy_dir) and _is_reparse_or_symlink(legacy_dir)
@@ -283,6 +484,7 @@ def _run_chained_previous_hooks(
     env = cg.trusted_subproc_env(repo_root)
     env["SMARD_HOOK_CHAIN_ACTIVE"] = "1"
 
+    runnable_items: list[tuple[list[str], dict[str, str]]] = []
     for cand in candidates:
         if not _lexists(cand):
             continue
@@ -291,15 +493,57 @@ def _run_chained_previous_hooks(
             return 1
         if os.name != "nt" and not os.access(cand, os.X_OK):
             continue
+        overrides: dict[str, str] = {}
         try:
-            cmd = _build_legacy_cmd(cg, cand, hook_args, repo_root=repo_root)
+            cmd = _build_legacy_cmd(cg, cand, hook_args, repo_root=repo_root, env_overrides=overrides)
         except FileNotFoundError as exc:
             sys.stderr.write(f"[{stage}] BLOCKED (fail-closed): {exc}\n")
             return 1
-        if stdin_bytes is None:
-            proc = subprocess.run(cmd, cwd=str(repo_root), env=env)
-            return proc.returncode
-        proc = subprocess.run(cmd, cwd=str(repo_root), input=stdin_bytes, env=env)
+        runnable_items.append((cmd, overrides))
+
+    if not runnable_items:
+        return 0
+
+    if stage == "proc-receive" and len(runnable_items) > 1:
+        sys.stderr.write(
+            "[proc-receive] BLOCKED (fail-closed): multiple chained proc-receive hooks cannot share unreplayable packet-line stdin.\n"
+        )
+        return 1
+
+    def _env_for_item(overrides: dict[str, str]) -> dict[str, str]:
+        if not overrides:
+            return env
+        merged = dict(env)
+        for k, v in overrides.items():
+            if k.upper() not in {"PATH", "SMARD_HOOK_CHAIN_ACTIVE"}:
+                merged[k] = v
+        return merged
+
+    if stdin_bytes is None:
+        if stage == "proc-receive":
+            cmd0, ov0 = runnable_items[0]
+            return subprocess.run(cmd0, cwd=str(repo_root), env=_env_for_item(ov0)).returncode
+        if stage in _STDIN_PROTOCOL_STAGES:
+            if not sys.stdin.isatty():
+                stdin_bytes = sys.stdin.buffer.read()
+            elif len(runnable_items) > 1:
+                sys.stderr.write(
+                    f"[{stage}] BLOCKED (fail-closed): multiple chained {stage} hooks cannot share interactive TTY stdin.\n"
+                )
+                return 1
+            else:
+                cmd0, ov0 = runnable_items[0]
+                return subprocess.run(cmd0, cwd=str(repo_root), env=_env_for_item(ov0)).returncode
+        elif len(runnable_items) == 1:
+            cmd0, ov0 = runnable_items[0]
+            return subprocess.run(cmd0, cwd=str(repo_root), env=_env_for_item(ov0)).returncode
+        elif not sys.stdin.isatty():
+            stdin_bytes = sys.stdin.buffer.read()
+        else:
+            stdin_bytes = b""
+
+    for cmd, overrides in runnable_items:
+        proc = subprocess.run(cmd, cwd=str(repo_root), input=stdin_bytes, env=_env_for_item(overrides))
         if proc.returncode != 0:
             return proc.returncode
     return 0
@@ -404,17 +648,9 @@ def main(argv: list[str] | None = None) -> int:
         if not raw[1].strip():
             sys.stderr.write("BLOCKED (fail-closed): --repo-root must not be empty or whitespace.\n")
             return 1
-        if os.name == "nt":
-            norm_arg_rr = raw[1].replace("/", "\\")
-            if norm_arg_rr.startswith("\\\\") and not (
-                norm_arg_rr.startswith("\\\\?\\")
-                and len(norm_arg_rr) >= 7
-                and norm_arg_rr[4].isalpha()
-                and norm_arg_rr[5] == ":"
-                and norm_arg_rr[6] == "\\"
-            ):
-                sys.stderr.write("BLOCKED (fail-closed): --repo-root rejects Windows UNC or device path.\n")
-                return 1
+        if os.name == "nt" and _is_win_unc_path(raw[1]):
+            sys.stderr.write("BLOCKED (fail-closed): --repo-root rejects Windows UNC or device path.\n")
+            return 1
         explicit_repo_root = Path(raw[1])
         raw = raw[2:]
 
@@ -433,11 +669,15 @@ def main(argv: list[str] | None = None) -> int:
         runtime_dir_res = _assert_no_reparse_ancestors(runtime_dir)
         expected_wt_git_dir = _resolve_worktree_git_dir_direct(repo_root)
         expected_runtime_dir = (expected_wt_git_dir / "smard-hooks" / "runtime").resolve(strict=True)
-        if runtime_dir_res != expected_runtime_dir or this_file_res.parent != expected_runtime_dir:
+        if (
+            _norm_cmp_path(runtime_dir_res) != _norm_cmp_path(expected_runtime_dir)
+            or _norm_cmp_path(this_file_res.parent) != _norm_cmp_path(expected_runtime_dir)
+        ):
             sys.stderr.write(
                 f"[{stage}] BLOCKED (fail-closed): hook dispatcher must run strictly from {expected_runtime_dir}\n"
             )
             return 1
+        _validate_git_env_overrides(repo_root, expected_wt_git_dir)
     except Exception as exc:
         sys.stderr.write(f"[{stage}] BLOCKED (fail-closed): {exc}\n")
         return 1
@@ -462,12 +702,14 @@ def main(argv: list[str] | None = None) -> int:
     stdin_bytes: bytes | None
     if stage == "proc-receive":
         stdin_bytes = None
-    elif stage in {"pre-push", "post-rewrite", "reference-transaction", "pre-receive", "post-receive"} and not sys.stdin.isatty():
-        stdin_bytes = sys.stdin.buffer.read()
+    elif stage in _STDIN_PROTOCOL_STAGES:
+        stdin_bytes = sys.stdin.buffer.read() if not sys.stdin.isatty() else None
     else:
-        stdin_bytes = b""
+        stdin_bytes = None
 
-    rc = _run_chained_previous_hooks(cg, repo_root, stage, hook_args, stdin_bytes)
+    rc = _run_chained_previous_hooks(
+        cg, repo_root, stage, hook_args, stdin_bytes, wt_git_dir=expected_wt_git_dir
+    )
     if rc != 0 or stage not in {"pre-commit", "pre-push"}:
         return rc
 
@@ -505,7 +747,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     try:
-        updates, only_deletions = _parse_pre_push_updates(cg, stdin_bytes)
+        updates, only_deletions = _parse_pre_push_updates(cg, stdin_bytes or b"")
     except RuntimeError as exc:
         sys.stderr.write(f"[pre-push] BLOCKED — {exc}\n")
         return 1

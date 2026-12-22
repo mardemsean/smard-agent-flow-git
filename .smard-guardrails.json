@@ -13,22 +13,7 @@
     "audited_generated_files": [
       "REFERENCIAS.md"
     ],
-    "legacy_transition_branches": {
-      "feat/v0.7.0-idd-deterministic-gates-templates": {
-        "max_reviewable_files": 110,
-        "max_changed_lines": 21500,
-        "expires_after_merge": true,
-        "allowed_base_sha": "a2f7595ae4e314c27903638939b290a6af8186c8",
-        "reason": "Founding v0.7.0 25-template + deterministic gate bootstrap PR #9 (+ stacked PR #11); expires automatically once main advances past a2f7595ae4e3."
-      },
-      "feat/deterministic-hooks-ci-guardrails": {
-        "max_reviewable_files": 20,
-        "max_changed_lines": 4500,
-        "expires_after_merge": true,
-        "allowed_base_sha": "31a6395eb2ea30d3b9e29907a790be7e35270eea",
-        "reason": "Stacked deterministic hooks & CI guardrails slice PR #11 onto PR #9; expires automatically once base advances past 31a6395eb2ea."
-      }
-    }
+    "legacy_transition_branches": {}
   },
   "protected_paths": [
     "docs/decisions/ADR-",
@@ -55,6 +40,10 @@
     "provider": "operator-local-env",
     "model": "",
     "effort": "max",
-    "block_severities": ["P0", "P1", "P2"]
+    "block_severities": [
+      "P0",
+      "P1",
+      "P2"
+    ]
   }
 }
