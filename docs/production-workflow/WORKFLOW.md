@@ -66,48 +66,7 @@ that did not take place.
 The boxes are working states, not departments or mandatory ceremonies. Returns
 may cross more than one box.
 
-```mermaid
-flowchart TD
-    A0["Pre-repository space: conversation and optional private memory"] --> A["Entry: discomfort, idea, problem or change"]
-    A --> B{"Is the intent mature enough?"}
-    B -- "No" --> C["Accompanied exploration"]
-    C --> D{"What do we need now?"}
-    D -- "Open possibilities" --> C
-    D -- "Confront a hypothesis" --> E["Grill me, research or reverse engineering"]
-    D -- "Experiment" --> F["Bounded prototype or experiment"]
-    D -- "Incubate or close" --> P["Pause, abandon or not build"]
-    E --> C
-    F --> G{"Does the learning sustain a direction?"}
-    G -- "No" --> C
-    G -- "Yes" --> H["Synthesize intent and boundaries"]
-    B -- "Yes: record origin and gaps" --> H
-    H --> I{"New product or change?"}
-    I -- "New product" --> Z["REQUIREMENT-ZERO"]
-    I -- "Change" --> R["requirement-NNNN"]
-    Z --> J["Preflight of decisions and risks"]
-    R --> J
-    J --> K{"Does a relevant uncertainty demand an experiment?"}
-    K -- "Yes" --> L["Prototype, premortem or temporal simulation"]
-    L --> M{"Is the intent still adequate?"}
-    M -- "No" --> H
-    M -- "We do not know yet" --> C
-    M -- "Yes" --> J
-    K -- "No: boundaries accepted" --> N["Ratify the requirement and record the necessary ADRs"]
-    N --> S["Specs and verifiable criteria"]
-    S --> Q{"Did a conflict or an unsupported decision emerge?"}
-    Q -- "Yes" --> J
-    Q -- "No" --> T["Tasks and execution mandate"]
-    T --> U["Implementation, PR, checks and review"]
-    U --> V{"Within the intent and the criteria?"}
-    V -- "No: execution defect" --> T
-    V -- "No: the intent must change" --> H
-    V -- "Yes" --> W["Merge and controlled delivery"]
-    W --> X["Observe use, operation and effects"]
-    X --> Y{"Do the outcome and the premises hold?"}
-    Y -- "Yes" --> O["Maintain and accompany"]
-    Y -- "No" --> A
-    P -- "Resumed on a new signal" --> A
-```
+![Visual overview (06-tube-map-shared): WORKFLOW](../assets/workflow-tube-map.png)
 
 **Legitimate shortcut:** pre-existing decisions, specs and tasks may lead directly
 to the corresponding state, provided the relevant requirements are ratified, the
@@ -238,8 +197,14 @@ and a new ratification. Do not rewrite the past to feign continuity.
 **Chain:** intent → requirement and its revision → decision, when necessary →
 spec criterion → task → PR/check → release → observation.
 One relation may have several destinations. Fixing a bug that restores an
-existing contract requires no new numbered requirement; changing the contract
-does.
+existing contract requires no new numbered requirement and **zero new ADR** (`R12`):
+instance-level non-conformances captured in a round's `CONFORMANCE-CHECKUP-R0X.md`
+append directly to the centralized *append-only* `BUG-TRIAGE-LEDGER.md` (under the
+5-axis causal ontology with `CONGENITAL`, `CARRYOVER`/`REOPENED`, economic gate
+`SKIP:DIRECT-FIX-CHEAPER` on Axis 5, and continuous-evaluation oracle on closure)
+and return straight to tasks; only a rule-level change generates an atomic
+`ADR-00X-<slug>.md`, and `REQUIREMENT.md` records the remaining delta between
+the latest approved `SPEC` and `INTENT.md` (`R11`).
 
 Use stable local IDs for criteria and tasks. Avoid duplicating the native content
 of Spec Kit or OpenSpec: keep references and a coverage map. The choice of

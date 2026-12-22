@@ -1,0 +1,45 @@
+{
+  "schema_version": "0.7.0",
+  "engines": [
+    {
+      "id": "gitleaks-cli",
+      "layer": "secret-scanning",
+      "pkg": "gitleaks",
+      "deterministic": 1,
+      "needs_gpu": 0,
+      "min_ram_mb": 64,
+      "domains": ["security", "git", "pre-commit", "ci"],
+      "forbidden": ["--no-verify"]
+    },
+    {
+      "id": "automated-reviewer-gate",
+      "layer": "automated-code-and-security-review",
+      "pkg": "operator-local-env",
+      "deterministic": 0,
+      "needs_gpu": 0,
+      "min_ram_mb": 128,
+      "domains": ["review", "pre-commit", "pre-push", "security", "qa"],
+      "forbidden": ["mcp_servers_enabled_in_review_sandbox", "web_search_enabled_in_review_sandbox"]
+    },
+    {
+      "id": "python-stdlib-sqlite-fts5",
+      "layer": "reference-knowledge-injection",
+      "pkg": "sqlite3",
+      "deterministic": 1,
+      "needs_gpu": 0,
+      "min_ram_mb": 32,
+      "domains": ["adr", "spec-governor", "indexing", "governance"],
+      "forbidden": ["unpinned_external_vector_service"]
+    },
+    {
+      "id": "python-stdlib-unittest",
+      "layer": "offline-verification",
+      "pkg": "unittest",
+      "deterministic": 1,
+      "needs_gpu": 0,
+      "min_ram_mb": 64,
+      "domains": ["testing", "templates", "guardrails", "tdd"],
+      "forbidden": ["mock_only_parity_claim"]
+    }
+  ]
+}

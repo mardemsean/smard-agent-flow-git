@@ -1,5 +1,7 @@
 # Methodology — from discomfort to production
 
+![Visual overview (14a-pipeline): METHODOLOGY](docs/assets/v2-methodology.png)
+
 **State:** design authorized for elaboration; operational details remain
 proposed wherever no explicit decision exists.
 **Scope:** this laboratory develops the method; its infrastructure does not
@@ -34,11 +36,16 @@ competing definition of the cycle.
 
 ## Documents that accompany maturation
 
-`REQUIREMENT-ZERO.MD` founds and accompanies the intent of the product between
-exploration and formalization. The `requirement-NNNN.md` files represent later
-changes, including proposed amendments to the foundation. ADRs record material
-decisions; specs establish verifiable contracts; tasks organize execution, they
-replace neither intent nor verification.
+`REQUIREMENT-ZERO.MD` (or `INTENT.md` + `REQUIREMENT-ZERO.md` in `v2`) founds
+and accompanies the intent of the product between exploration and formalization,
+written in authentic human prose for a human co-enunciator (`R11`). The
+`requirement-NNNN.md` files represent later changes to intent, while
+`REQUIREMENT.md` records candidly what still separates the latest approved
+`SPEC` from `INTENT.md`. Single-decision atomic `ADR-00X-<slug>.md` files record
+rule-level architectural decisions (`R12`); specs establish verifiable contracts;
+tasks organize execution; and deliverable complaints return directly to the
+production line through per-round `CONFORMANCE-CHECKUP-R0X.md` tick-forms and an
+*append-only* `BUG-TRIAGE-LEDGER.md` without polluting ADRs.
 
 The [documentary contract](docs/production-workflow/DOCUMENTARY-CONTRACT.md) is the
 source of triggers, responsibilities and evidence. The agent makes each document

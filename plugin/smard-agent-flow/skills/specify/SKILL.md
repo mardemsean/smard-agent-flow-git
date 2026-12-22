@@ -6,6 +6,8 @@ argument-hint: "[intent in free language, or the number of the requirement to re
 
 # /smard-agent-flow:specify
 
+![Visual overview (08-org-chart): SKILL](../../../../docs/assets/v2-plugin-smard-agent-flow-skills-specify-skill.png)
+
 Pointer. The policy lives in the method's repository (ROOT below); do not redefine it here.
 
 Precedence of the ROOT: `${user_config.method_repo}` if non-empty and existing; otherwise the packaged copy `${CLAUDE_PLUGIN_ROOT}/method`.
@@ -15,8 +17,8 @@ All relative paths below start from the ROOT. If neither exists, tell the operat
 
 1. `${CLAUDE_PLUGIN_ROOT}/skills/smard-agent-flow/SKILL.md`, section 1.
 2. The current ZERO or requirement, if one exists, and the pertinent exploration (AGENTS.md, row "Found or change an intent").
-3. `docs/production-workflow/templates/REQUIREMENT-ZERO.MD`
-4. `docs/production-workflow/templates/requirement-NNNN.md`
+3. For `v0.7.0+` / v2 repositories and new foundations: `docs/production-workflow/templates-v2/01-INTENT.md`, `docs/production-workflow/templates-v2/10-REQUIREMENT-ZERO.md`, and `docs/production-workflow/templates-v2/11-requirement-NNNN.md`.
+4. For existing legacy documents using the pre-v2 layout: `docs/production-workflow/templates/REQUIREMENT-ZERO.MD` and `docs/production-workflow/templates/requirement-NNNN.md`.
 5. `docs/production-workflow/DOCUMENTARY-CONTRACT.md`
 6. `docs/production-workflow/WORKFLOW.md` (states and decision tree)
 
