@@ -36,7 +36,8 @@ jobs:
           ARCHIVE="$RUNNER_TEMP/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           curl -sSfL -o "$ARCHIVE" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           echo "${GITLEAKS_SHA256}  ${ARCHIVE}" | sha256sum -c -
-          sudo tar -xzf "$ARCHIVE" -C /usr/local/bin gitleaks
+          sudo tar --no-same-owner --no-same-permissions -xzf "$ARCHIVE" -C /usr/bin gitleaks
+          sudo chmod 0755 /usr/bin/gitleaks
           rm -f "$ARCHIVE"
           gitleaks version
 
