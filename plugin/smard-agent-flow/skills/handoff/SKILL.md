@@ -96,6 +96,31 @@ same account from F1.
 - A re-WRITE of the same session moves the previous F1 to `handoff-archive/`
   with a UTC suffix. Nothing is deleted.
 
+## Board & Gatekeeper Routing (M4)
+
+A project-local board folder is normally git-ignored and therefore absent inside
+linked git worktrees. Pick the first configured route that applies; never create
+a board and never install a tool:
+
+1. **Central board with a gatekeeper (`smard-kanban`).** When `smard-kanban` is
+   on `PATH`, the operator keeps a central board outside individual repositories
+   so it is reachable from any git worktree. Route M4 strictly through the
+   gatekeeper (never call the underlying board tool directly to mutate a card):
+   - inspect active session card with `smard-kanban show` (or `smard-kanban start`
+     when none exists yet);
+   - on **WRITE**: write the redacted cold-start note (F1 path + cold-start card)
+     to a file, run `smard-kanban handoff --note-file <file>`, and copy the
+     emitted `card:` evidence line into the handoff header;
+   - on **READ**: run `smard-kanban board --status review`, then
+     `smard-kanban adopt <id>` for the card being continued. A refusal means
+     another agent holds the claim: stop and report `blocked` rather than
+     working around it.
+2. **Project board.** When no central gatekeeper is configured on `PATH` and the
+   project exposes its own task board, hand the card to review through that
+   board's configured tool and read back its status.
+3. **Unavailable board route.** Record the exact blocked reason in `card:` and
+   mark `M4` in `completeness: INCOMPLETE: M4` per rule 1.
+
 ## Failure ledger
 
 Failure mining turns a session's errors into structured lines for "What not to
