@@ -58,7 +58,7 @@ SHA.
 
 ### Tree of repository constitution
 
-![Visual overview (14a-pipeline-shared): DOCUMENTARY-CONTRACT](../assets/documentary-contract-pipeline.png)
+![Five-stage documentary contract pipeline from conversation to verified proof](../assets/documentary-contract-pipeline.png)
 
 Creating a repo, publishing content, changing visibility and granting access are
 distinct operations. Authorization of one does not presume the others. The

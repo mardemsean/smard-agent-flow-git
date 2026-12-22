@@ -66,7 +66,7 @@ that did not take place.
 The boxes are working states, not departments or mandatory ceremonies. Returns
 may cross more than one box.
 
-![Visual overview (06-tube-map-shared): WORKFLOW](../assets/workflow-tube-map.png)
+![London Underground transit map of the end-to-end SMard Agent Flow lifecycle](../assets/workflow-tube-map.png)
 
 **Legitimate shortcut:** pre-existing decisions, specs and tasks may lead directly
 to the corresponding state, provided the relevant requirements are ratified, the
