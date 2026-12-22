@@ -814,7 +814,10 @@ def main(argv: list[str] | None = None) -> int:
         updates, only_deletions = _parse_pre_push_updates(cg, stdin_bytes or b"")
         verify_remote_fn = getattr(cg, "verify_remote_target_identity", None)
         if callable(verify_remote_fn):
-            verify_remote_fn(repo_root, remote_name, remote_url, target_sha="HEAD")
+            head_probe = cg._git(repo_root, ["rev-parse", "--verify", "--end-of-options", "HEAD^{commit}"], check=False)
+            # verify_remote_target_identity enforces baseline + worktree + target commit identity (falling back to baseline + worktree only on unborn HEAD)
+            head_ref_arg = "HEAD" if head_probe.returncode == 0 else ("0" * 40)
+            verify_remote_fn(repo_root, remote_name, remote_url, target_sha=head_ref_arg)
             checked_shas = [u[1] for u in updates if not cg._is_zero_oid(u[1])]
             for l_sha in dict.fromkeys(checked_shas):
                 verify_remote_fn(repo_root, remote_name, remote_url, target_sha=l_sha)
