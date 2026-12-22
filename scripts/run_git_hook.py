@@ -626,14 +626,13 @@ def _resolve_pre_push_ranges(
             raise RuntimeError(
                 f"Fail-closed: base branch {default_base!r} is unavailable locally to enforce cumulative micro-PR limits; fetch {safe_remote or 'origin'}/{default_base}."
             )
-        # check_guardrails.py enforces BOTH incremental (remote_sha..local_sha) AND cumulative (cumulative_base_ref..local_sha) PR budgets;
-        # dual_reviewer.py reviews the newly pushed range (remote_sha..local_sha) since remote_sha was already reviewed when pushed.
-        guardrails_inc_and_cum_args = [
+        # Matches _resolve_pre_push_ranges -> tuple[list[list[str]], list[str]] unpacked as (guard_arg_sets, rev_base_args) in main():
+        # check_guardrails.py runs each arg list in guardrails_inc_and_cum_args; dual_reviewer.py runs the flat reviewer_incremental_args list.
+        guardrails_inc_and_cum_args: list[list[str]] = [
             ["--base-ref", remote_sha, "--exact-base"],
             ["--base-ref", cumulative_base_ref],
         ]
-        # Note: non-fast-forward rewinds were already rejected via merge-base --is-ancestor above; --exact-base keeps no-op/exact parity.
-        reviewer_incremental_args = ["--base-ref", remote_sha, "--exact-base"]
+        reviewer_incremental_args: list[str] = ["--base-ref", remote_sha, "--exact-base"]
         return guardrails_inc_and_cum_args, reviewer_incremental_args
 
     pushed_branch = remote_branch or (local_ref[len("refs/heads/") :] if local_ref.startswith("refs/heads/") else local_ref)
@@ -769,7 +768,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not updates:
         g_rc = subprocess.run(
-            [py, "-I", str(guardrails_py), *root_args, "--mode", "pre-push", "--require-gitleaks"],
+            [
+                py,
+                "-I",
+                str(guardrails_py),
+                *root_args,
+                "--mode",
+                "pre-push",
+                "--require-gitleaks",
+                "--remote-name",
+                remote_name,
+                "--remote-url",
+                remote_url,
+            ],
             cwd=str(repo_root),
             env=env,
         ).returncode
@@ -806,6 +817,10 @@ def main(argv: list[str] | None = None) -> int:
                 local_sha,
                 "--target-branch",
                 dest_branch,
+                "--remote-name",
+                remote_name,
+                "--remote-url",
+                remote_url,
                 *base_args,
             ]
             g_rc = subprocess.run(g_cmd, cwd=str(repo_root), env=env).returncode

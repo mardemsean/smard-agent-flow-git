@@ -1568,6 +1568,8 @@ def run_guardrails(
     target_branch: str = "",
     require_gitleaks: bool = False,
     exact_base: bool = False,
+    remote_name: str = "",
+    remote_url: str = "",
 ) -> tuple[bool, list[str], dict[str, Any]]:
     errors: list[str] = []
     stage_map: dict[str, str] = {}
@@ -1596,6 +1598,18 @@ def run_guardrails(
     else:
         target_sha = resolve_target_sha(repo_root, target_ref)
         cfg = load_config(repo_root, mode=mode, target_sha=target_sha)
+        if mode == "pre-push":
+            has_origin_cfg = _git(repo_root, ["config", "--get", "remote.origin.url"], check=False).returncode == 0
+            if remote_name.strip() or remote_url.strip() or has_origin_cfg:
+                try:
+                    verify_remote_target_identity(
+                        repo_root,
+                        remote_name.strip() or "origin",
+                        remote_url,
+                        target_sha=target_sha,
+                    )
+                except (RuntimeError, ValueError) as exc:
+                    errors.append(redact_personal_paths(str(exc)))
         resolved_base = resolve_base_ref(
             repo_root,
             base_ref,
@@ -2028,11 +2042,15 @@ def run_guardrails(
                         )
                     else:
                         allowed_oids: set[str] = set()
+                        checked_oids: set[str] = set()
                         oid_to_rel = {oid: rel for oid, rel in pending_hist}
                         for chk_line in chk.stdout.decode("ascii", errors="replace").splitlines():
+                            if not chk_line.strip():
+                                continue
                             chk_parts = chk_line.split()
                             if len(chk_parts) == 3 and chk_parts[1] == "blob" and chk_parts[2].isdigit():
                                 oid = chk_parts[0]
+                                checked_oids.add(oid)
                                 sz = int(chk_parts[2])
                                 if sz > MAX_FILE_BYTES:
                                     rel = oid_to_rel.get(oid, oid[:12])
@@ -2042,6 +2060,17 @@ def run_guardrails(
                                     )
                                 elif sz > 0:
                                     allowed_oids.add(oid)
+                            else:
+                                bad_oid = chk_parts[0] if chk_parts else "<unknown>"
+                                rel = oid_to_rel.get(bad_oid, bad_oid[:12])
+                                errors.append(
+                                    f"gitleaks pre-scan failed: missing or unreadable historical blob {bad_oid[:12]} ({redact_personal_paths(rel)})"
+                                )
+                        unchecked_oids = [oid for oid, _ in pending_hist if oid not in checked_oids]
+                        if unchecked_oids and not errors:
+                            errors.append(
+                                f"gitleaks pre-scan failed: {len(unchecked_oids)} historical blob(s) omitted by git cat-file --batch-check"
+                            )
                         fetch_list = [(oid, rel) for oid, rel in pending_hist if oid in allowed_oids]
                         if fetch_list:
                             batch_p = subprocess.run(
@@ -2068,16 +2097,31 @@ def run_guardrails(
                                 for dst_oid, hist_rel in fetch_list:
                                     nl = raw_stream.find(b"\n", pos)
                                     if nl == -1:
+                                        errors.append(
+                                            f"gitleaks pre-scan failed: truncated git cat-file --batch header at {dst_oid[:12]}"
+                                        )
                                         break
                                     hdr = raw_stream[pos:nl].decode("ascii", errors="replace").split()
                                     pos = nl + 1
-                                    if len(hdr) != 3 or hdr[1] != "blob" or not hdr[2].isdigit():
-                                        continue
+                                    if len(hdr) != 3 or hdr[0] != dst_oid or hdr[1] != "blob" or not hdr[2].isdigit():
+                                        errors.append(
+                                            f"gitleaks pre-scan failed: malformed git cat-file --batch record for {dst_oid[:12]}"
+                                        )
+                                        break
                                     blob_sz = int(hdr[2])
                                     if pos + blob_sz > stream_len:
+                                        errors.append(
+                                            f"gitleaks pre-scan failed: truncated git cat-file --batch body for {dst_oid[:12]}"
+                                        )
                                         break
                                     hist_blob = raw_stream[pos : pos + blob_sz]
-                                    pos += blob_sz + 1
+                                    if pos + blob_sz < stream_len and raw_stream[pos + blob_sz : pos + blob_sz + 1] == b"\n":
+                                        pos += blob_sz + 1
+                                    else:
+                                        errors.append(
+                                            f"gitleaks pre-scan failed: missing trailing newline in git cat-file --batch for {dst_oid[:12]}"
+                                        )
+                                        break
                                     if not hist_blob:
                                         continue
                                     hist_lbl = f"{hist_rel}@{dst_oid[:12]}"
@@ -2172,6 +2216,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--exact-base", action="store_true", help="Require --base-ref to be an ancestor of target (blocks rewinds).")
     parser.add_argument("--target-ref", default="HEAD", help="Explicit target commit for pre-push or CI.")
     parser.add_argument("--target-branch", default="", help="Explicit pushed branch name for pre-push.")
+    parser.add_argument("--remote-name", default="", help="Destination remote name for pre-push identity verification.")
+    parser.add_argument("--remote-url", default="", help="Destination remote URL for pre-push identity verification.")
     parser.add_argument("--require-gitleaks", action="store_true")
     parser.add_argument("--json", action="store_true", help="Emit structured JSON summary.")
     args = parser.parse_args(argv)
@@ -2199,6 +2245,8 @@ def main(argv: list[str] | None = None) -> int:
             target_branch=args.target_branch,
             require_gitleaks=bool(args.require_gitleaks or args.ci),
             exact_base=bool(args.exact_base),
+            remote_name=args.remote_name,
+            remote_url=args.remote_url,
         )
     except (RuntimeError, ValueError, TypeError, OSError) as exc:
         msg = redact_personal_paths(str(exc))

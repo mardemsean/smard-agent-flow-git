@@ -1193,7 +1193,10 @@ if (-not $HooksOnly) {
             } else {
                 $raw = [System.IO.File]::ReadAllText($s, [System.Text.Encoding]::UTF8)
                 $adapted = Convert-StarterLinks -Content $raw -RelativePrefixToTemplates $item.RelTpl
-                $relToRoot = if ($item.RelTpl -eq "TEMPLATES/v0.7.0") { "" } elseif ($item.RelTpl.EndsWith("/TEMPLATES/v0.7.0")) { $item.RelTpl.Substring(0, $item.RelTpl.Length - "TEMPLATES/v0.7.0".Length) } else { "" }
+                # $item.Dst is relative to $TargetRepo (e.g. "INTENT.md" depth 0 -> "assets/", "docs/decisions/INDEX.md" depth 2 -> "../../assets/")
+                $dstRelNorm = ($item.Dst -replace '\\', '/').Trim('/')
+                $dstParentDepth = if ($dstRelNorm.Contains('/')) { $dstRelNorm.Split('/').Length - 1 } else { 0 }
+                $relToRoot = "../" * $dstParentDepth
                 $adapted = $adapted.Replace("](../../assets/", "](${relToRoot}assets/")
                 if ($item.StripExampleRows) {
                     $adapted = [regex]::Replace($adapted, '(?m)^\| `EV-0001`.*$\r?\n?', '')
