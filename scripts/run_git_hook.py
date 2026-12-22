@@ -181,10 +181,52 @@ def _resolve_expected_common_dir(expected_wt_git_dir: Path, repo_root: Path) -> 
     return _assert_no_reparse_ancestors(cd_cand)
 
 
-def _validate_git_env_overrides(repo_root: Path, expected_wt_git_dir: Path) -> None:
-    for forbidden_var in ("GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"):
-        if forbidden_var in os.environ:
-            raise RuntimeError(f"SECURITY BLOCKED: {forbidden_var} environment override is forbidden.")
+_RECEIVE_QUARANTINE_STAGES = {
+    "pre-receive",
+    "update",
+    "proc-receive",
+    "post-receive",
+    "post-update",
+    "reference-transaction",
+    "push-to-checkout",
+}
+
+
+def _validate_git_env_overrides(repo_root: Path, expected_wt_git_dir: Path, *, stage: str = "pre-commit") -> None:
+    if stage in _RECEIVE_QUARANTINE_STAGES:
+        expected_common_q = _resolve_expected_common_dir(expected_wt_git_dir, repo_root)
+        expected_objs_norm = _norm_cmp_path(_assert_no_reparse_ancestors(expected_common_q / "objects"))
+        for single_q_var in ("GIT_OBJECT_DIRECTORY", "GIT_QUARANTINE_PATH"):
+            raw_q = os.environ.get(single_q_var)
+            if raw_q is not None:
+                if not raw_q.strip() or (
+                    os.name == "nt" and _is_win_unc_path(raw_q) and not _is_win_unc_path(str(repo_root))
+                ):
+                    raise RuntimeError(f"SECURITY BLOCKED: invalid {single_q_var} environment override.")
+                q_cand = Path(raw_q) if Path(raw_q).is_absolute() else (repo_root / raw_q)
+                res_q = _norm_cmp_path(_assert_no_reparse_ancestors(q_cand))
+                if not (res_q == expected_objs_norm or res_q.is_relative_to(expected_objs_norm)):
+                    raise RuntimeError(
+                        f"SECURITY BLOCKED: {single_q_var} ({res_q}) escapes repository objects dir ({expected_objs_norm})."
+                    )
+        raw_alt = os.environ.get("GIT_ALTERNATE_OBJECT_DIRECTORIES")
+        if raw_alt is not None:
+            alt_parts = [p for p in raw_alt.split(os.pathsep) if p.strip()]
+            if not alt_parts or len(alt_parts) != len(raw_alt.split(os.pathsep)):
+                raise RuntimeError("SECURITY BLOCKED: invalid GIT_ALTERNATE_OBJECT_DIRECTORIES environment override.")
+            for alt_item in alt_parts:
+                if os.name == "nt" and _is_win_unc_path(alt_item) and not _is_win_unc_path(str(repo_root)):
+                    raise RuntimeError("SECURITY BLOCKED: UNC entry in GIT_ALTERNATE_OBJECT_DIRECTORIES.")
+                a_cand = Path(alt_item) if Path(alt_item).is_absolute() else (repo_root / alt_item)
+                res_a = _norm_cmp_path(_assert_no_reparse_ancestors(a_cand))
+                if not (res_a == expected_objs_norm or res_a.is_relative_to(expected_objs_norm)):
+                    raise RuntimeError(
+                        f"SECURITY BLOCKED: GIT_ALTERNATE_OBJECT_DIRECTORIES entry ({res_a}) escapes ({expected_objs_norm})."
+                    )
+    else:
+        for forbidden_var in ("GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_QUARANTINE_PATH"):
+            if forbidden_var in os.environ:
+                raise RuntimeError(f"SECURITY BLOCKED: {forbidden_var} environment override is forbidden.")
 
     raw_git_dir = os.environ.get("GIT_DIR")
     if raw_git_dir:
@@ -374,6 +416,7 @@ def _build_legacy_invocation(
                             env_tokens.pop(0)
                             continue
                         if tok in {"-i", "--ignore-environment"}:
+                            env_overrides["__SMARD_CLEAR_ENV__"] = "1"
                             env_tokens.pop(0)
                             continue
                         if tok == "-S" and not seen_split:
@@ -482,6 +525,10 @@ def _run_chained_previous_hooks(
     ]
     env = cg.trusted_subproc_env(repo_root)
     env["SMARD_HOOK_CHAIN_ACTIVE"] = "1"
+    if stage in _RECEIVE_QUARANTINE_STAGES:
+        for q_key in ("GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_QUARANTINE_PATH"):
+            if q_key in os.environ:
+                env[q_key] = os.environ[q_key]
 
     runnable_items: list[tuple[list[str], dict[str, str]]] = []
     for cand in candidates:
@@ -512,9 +559,23 @@ def _run_chained_previous_hooks(
     def _env_for_item(overrides: dict[str, str]) -> dict[str, str]:
         if not overrides:
             return env
-        merged = dict(env)
+        if overrides.get("__SMARD_CLEAR_ENV__") == "1":
+            merged: dict[str, str] = {
+                "PATH": env["PATH"],
+                "SMARD_HOOK_CHAIN_ACTIVE": "1",
+            }
+            if os.name == "nt":
+                for sys_k in ("SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT"):
+                    if sys_k in env:
+                        merged[sys_k] = env[sys_k]
+            if stage in _RECEIVE_QUARANTINE_STAGES:
+                for q_key in ("GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_QUARANTINE_PATH"):
+                    if q_key in env:
+                        merged[q_key] = env[q_key]
+        else:
+            merged = dict(env)
         for k, v in overrides.items():
-            if k.upper() not in {"PATH", "SMARD_HOOK_CHAIN_ACTIVE"}:
+            if k != "__SMARD_CLEAR_ENV__" and k.upper() not in {"PATH", "SMARD_HOOK_CHAIN_ACTIVE"}:
                 merged[k] = v
         return merged
 
@@ -678,7 +739,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"[{stage}] BLOCKED (fail-closed): hook dispatcher must run strictly from {expected_runtime_dir}\n"
             )
             return 1
-        _validate_git_env_overrides(repo_root, expected_wt_git_dir)
+        _validate_git_env_overrides(repo_root, expected_wt_git_dir, stage=stage)
     except Exception as exc:
         sys.stderr.write(f"[{stage}] BLOCKED (fail-closed): {exc}\n")
         return 1
