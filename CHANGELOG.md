@@ -3,6 +3,23 @@
 Changes that reach the people who use SMard Agent Flow. The version number is the
 one in `plugin/smard-agent-flow/.claude-plugin/plugin.json`.
 
+## 0.7.0
+
+Prepared on 2026-12-22. Integrates Intent-Driven Development (IDD), deterministic
+guardrails, and unified visual documentation across harnesses.
+
+**New**
+
+- Twenty-five chained v2 workflow templates (`docs/production-workflow/templates-v2/`),
+  explicit `SPEC -> INTENT` gap tracking (`REQUIREMENT-ZERO.md`), atomic MADR
+  decisions (`docs/decisions/ADR-*`), and a 5-axis append-only conformance triage ledger.
+- Local SQLite FTS5 reference-knowledge resolution (`spec_governor/`) and atomic
+  repository bootstrap (`scripts/bootstrap-smard-repo.ps1`).
+- Deterministic Git hook and GitHub Actions PR gate (`scripts/check_guardrails.py`,
+  `scripts/run_git_hook.py`, `.github/workflows/pr-deterministic-gate.yml`) paired
+  with a provider-agnostic dual pre-commit/pre-push reviewer gate (`scripts/dual_reviewer.py`).
+- Light PNG visual diagram archetypes and updated Codex/multi-harness plugin packaging.
+
 ## 0.6.2
 
 Prepared on 2026-11-13. The first version offered as a release with installers.

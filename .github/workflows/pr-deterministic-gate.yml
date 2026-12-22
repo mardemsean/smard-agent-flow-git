@@ -1,0 +1,181 @@
+name: Deterministic PR Gate
+
+on:
+  pull_request:
+    branches: ["main", "feat/v0.7.0-idd-deterministic-gates-templates"]
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic-guardrails:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Gitleaks (SHA-256 Verified)
+        run: |
+          GITLEAKS_VERSION="8.24.2"
+          GITLEAKS_SHA256="fa0500f6b7e41d28791ebc680f5dd9899cd42b58629218a5f041efa899151a8e"
+          ARCHIVE="$RUNNER_TEMP/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$ARCHIVE" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  ${ARCHIVE}" | sha256sum -c -
+          sudo tar --no-same-owner --no-same-permissions -xzf "$ARCHIVE" -C /usr/bin gitleaks
+          sudo chmod 0755 /usr/bin/gitleaks
+          rm -f "$ARCHIVE"
+          gitleaks version
+
+      - name: Run Independent Unsuppressible Gitleaks Secret Scan (Diff + Raw Blobs)
+        env:
+          GH_EVENT_NAME: ${{ github.event_name }}
+          GH_BASE_REF: ${{ github.base_ref }}
+          GH_EVENT_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -e "$GITHUB_WORKSPACE/.gitleaks.toml" ] || [ -L "$GITHUB_WORKSPACE/.gitleaks.toml" ] || \
+             [ -e "$GITHUB_WORKSPACE/.gitleaksignore" ] || [ -L "$GITHUB_WORKSPACE/.gitleaksignore" ]; then
+            echo "BLOCKED: repository-controlled .gitleaks.toml / .gitleaksignore is forbidden." >&2
+            exit 1
+          fi
+          EMPTY_IGN="$(mktemp -d)"
+          trap 'rm -rf "$EMPTY_IGN"' EXIT
+          printf '[extend]\nuseDefault = true\n' > "$EMPTY_IGN/default-gitleaks.toml"
+          unset GITLEAKS_CONFIG GITLEAKS_CONFIG_TOML || true
+          if [ "$GH_EVENT_NAME" = "pull_request" ] && [ -n "$GH_BASE_REF" ]; then
+            LOG_ARGS=("origin/${GH_BASE_REF}..HEAD")
+            DIFF_RANGE="origin/${GH_BASE_REF}..HEAD"
+          elif [ "$GH_EVENT_NAME" = "push" ] && [ -n "$GH_EVENT_BEFORE" ] && [[ ! "$GH_EVENT_BEFORE" =~ ^0{40}(0{24})?$ ]]; then
+            LOG_ARGS=("${GH_EVENT_BEFORE}..HEAD")
+            DIFF_RANGE="${GH_EVENT_BEFORE}..HEAD"
+          elif [ "$GH_EVENT_NAME" = "push" ]; then
+            LOG_ARGS=("HEAD")
+            DIFF_RANGE=""
+          else
+            LOG_ARGS=("-1" "HEAD")
+            DIFF_RANGE="HEAD~1..HEAD"
+          fi
+          (
+            cd "$EMPTY_IGN"
+            git -C "$GITHUB_WORKSPACE" -c core.fsmonitor=false -c diff.external= log -p -m --full-diff --no-ext-diff --no-textconv "${LOG_ARGS[@]}" \
+              | gitleaks stdin --config "$EMPTY_IGN/default-gitleaks.toml" --redact --no-banner --ignore-gitleaks-allow --gitleaks-ignore-path "$EMPTY_IGN"
+            if [ -z "$DIFF_RANGE" ] || [ "${LOG_ARGS[0]}" = "-1" ] || git -C "$GITHUB_WORKSPACE" rev-parse --verify "${DIFF_RANGE%%..*}^{commit}" >/dev/null 2>&1; then
+              DIFF_TREE_OUT="$EMPTY_IGN/diff-tree.z"
+              git -C "$GITHUB_WORKSPACE" -c core.fsmonitor=false log -m --pretty=format: --raw --no-abbrev --no-renames --diff-filter=AM -z "${LOG_ARGS[@]}" > "$DIFF_TREE_OUT"
+              declare -A SEEN_OIDS=()
+              while IFS= read -r -d '' meta; do
+                while [[ "$meta" == $'\n'* || "$meta" == $'\r'* ]]; do meta="${meta#?}"; done
+                [[ -z "$meta" ]] && continue
+                [[ "$meta" == :* ]] || continue
+                IFS= read -r -d '' relpath || break
+                read -r src_mode dst_mode src_oid dst_oid status <<< "${meta#:}"
+                if [ "$dst_mode" != "120000" ] && [ "$dst_mode" != "160000" ] && [[ ! "$dst_oid" =~ ^0{40}(0{24})?$ ]] && [ -z "${SEEN_OIDS[$dst_oid]+x}" ]; then
+                  SEEN_OIDS["$dst_oid"]=1
+                  sz="$(git -C "$GITHUB_WORKSPACE" cat-file -s "$dst_oid")"
+                  if [ "$sz" -gt 0 ] && [ "$sz" -le 47185920 ]; then
+                    BLOB_TMP="$EMPTY_IGN/blob.bin"
+                    git -C "$GITHUB_WORKSPACE" cat-file blob "$dst_oid" > "$BLOB_TMP"
+                    gitleaks stdin --config "$EMPTY_IGN/default-gitleaks.toml" --redact --no-banner --ignore-gitleaks-allow --gitleaks-ignore-path "$EMPTY_IGN" < "$BLOB_TMP"
+                    BOM_HEX="$(head -c 4 "$BLOB_TMP" | od -An -tx1 | tr -d ' \n')"
+                    if [[ "$BOM_HEX" == fffe* ]] || [[ "$BOM_HEX" == feff* ]] || [[ "$BOM_HEX" == 0000feff ]]; then
+                      python3 -I -B -c 'import sys; raw = open(sys.argv[1], "rb").read(); enc = "utf-32" if raw.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")) else "utf-16"; sys.stdout.buffer.write(raw.decode(enc, errors="replace").encode("utf-8"))' "$BLOB_TMP" \
+                        | gitleaks stdin --config "$EMPTY_IGN/default-gitleaks.toml" --redact --no-banner --ignore-gitleaks-allow --gitleaks-ignore-path "$EMPTY_IGN"
+                    fi
+                    rm -f "$BLOB_TMP"
+                  fi
+                fi
+              done < "$DIFF_TREE_OUT"
+            fi
+          )
+
+      - name: Run Deterministic Repository Guardrails & Micro-PR Gate
+        env:
+          GH_EVENT_NAME: ${{ github.event_name }}
+          GH_BASE_REF: ${{ github.base_ref }}
+          GH_HEAD_REF: ${{ github.head_ref }}
+          GH_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          GH_EVENT_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          FOUNDING_MAIN_SHA="a2f7595ae4e314c27903638939b290a6af8186c8"
+          FOUNDING_STACK_BASE_SHA="31a6395eb2ea30d3b9e29907a790be7e35270eea"
+          if [ "$GH_EVENT_NAME" = "pull_request" ] && [ -n "$GH_BASE_REF" ]; then
+            BASE_SHA="$(git rev-parse --verify "origin/${GH_BASE_REF}^{commit}")"
+            if git cat-file -e "origin/${GH_BASE_REF}:scripts/check_guardrails.py" 2>/dev/null; then
+              GUARD_SCRIPT="$RUNNER_TEMP/trusted_base_check_guardrails.py"
+              git show "origin/${GH_BASE_REF}:scripts/check_guardrails.py" > "$GUARD_SCRIPT"
+            elif [ "$GH_HEAD_REPO" = "$GITHUB_REPOSITORY" ] && { \
+              { [ "$GH_HEAD_REF" = "feat/v0.7.0-idd-deterministic-gates-templates" ] && [ "$BASE_SHA" = "$FOUNDING_MAIN_SHA" ]; } || \
+              { [ "$GH_HEAD_REF" = "feat/deterministic-hooks-ci-guardrails" ] && { [ "$BASE_SHA" = "$FOUNDING_STACK_BASE_SHA" ] || [ "$BASE_SHA" = "$FOUNDING_MAIN_SHA" ]; }; }; \
+            }; then
+              FOUNDING_TXT_DIFF="$RUNNER_TEMP/founding-diff-names.z"
+              git -c core.quotePath=false diff --name-only --diff-filter=AM -z "origin/${GH_BASE_REF}..HEAD" > "$FOUNDING_TXT_DIFF"
+              while IFS= read -r -d '' relpath; do
+                if [[ "${relpath,,}" == *.txt ]]; then
+                  echo "BLOCKED: .txt file added/modified in founding PR tree: $relpath" >&2
+                  exit 1
+                fi
+              done < "$FOUNDING_TXT_DIFF"
+              GUARD_SCRIPT="$GITHUB_WORKSPACE/scripts/check_guardrails.py"
+              test -f "$GUARD_SCRIPT" && test ! -L "$GUARD_SCRIPT"
+            else
+              echo "BLOCKED (fail-closed): trusted scripts/check_guardrails.py missing from base branch origin/${GH_BASE_REF} ($BASE_SHA)." >&2
+              exit 1
+            fi
+            TARGET_BRANCH_ARGS=()
+            HELP_OUT="$(python -I -B "$GUARD_SCRIPT" --help 2>&1)"
+            if [[ "$HELP_OUT" == *--target-branch* ]]; then
+              TARGET_BRANCH_ARGS=(--target-branch "$GH_HEAD_REF")
+            fi
+            python -I -B "$GUARD_SCRIPT" --repo-root "$GITHUB_WORKSPACE" --ci --base-ref "origin/$GH_BASE_REF" "${TARGET_BRANCH_ARGS[@]}"
+          elif [ "$GH_EVENT_NAME" = "push" ] && [ -n "$GH_EVENT_BEFORE" ]; then
+            python -I -B "scripts/check_guardrails.py" --repo-root "$GITHUB_WORKSPACE" --ci --base-ref "$GH_EVENT_BEFORE" --exact-base
+          else
+            python -I -B "scripts/check_guardrails.py" --repo-root "$GITHUB_WORKSPACE" --ci
+          fi
+
+      - name: Rebuild & Query Spec Governor SQLite FTS5 Index
+        run: |
+          python -I -B spec_governor/indexer.py
+          python -I -B spec_governor/resolve.py --path scripts/check_guardrails.py --domain security --strict
+
+      - name: Run Offline Python Suites
+        run: |
+          set -euo pipefail
+          test -f "tests/verify_templates_v2.py"
+          python -I -B tests/verify_templates_v2.py
+          if [ -d "tests" ]; then
+            while IFS= read -r -d '' test_dir; do
+              python -I -B -m unittest discover -s "$test_dir" -p "test_*.py" -v
+            done < <(find tests -name 'test_*.py' -printf '%h\0' | sort -zu)
+          fi
+          if [ -f "plugin/codex/test_install.py" ]; then
+            python -I -B plugin/codex/test_install.py -v
+          fi
+
+      - name: Run Reference Register & PowerShell Plugin Verification
+        shell: pwsh
+        run: |
+          if (Test-Path "scripts/check-references.js") {
+            npm run check:references
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if (Test-Path "plugin/test.ps1") {
+            pwsh -NoProfile -File plugin/test.ps1
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

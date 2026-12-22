@@ -16,7 +16,8 @@ __pycache__/
 /dist/
 node_modules/
 
-# Local SQLite FTS5 index and operator-local engine overrides (SPECS-GOVERNOR)
+# Local SQLite FTS5 index and operator-local engine overrides (SPECS-GOVERNOR & Guardrails)
+.smard-guardrails.local.json
 .SPECS-GOVERNOR/
 spec_governor/catalog.local.json
 spec_governor/*.db

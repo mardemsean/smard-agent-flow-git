@@ -38,7 +38,7 @@ tags: ["smard-agent-flow", "v0.7.0", "pull-request-gate"]
 | Gate | Command | Expected | Status |
 | :--- | :--- | :--- | :---: |
 | Micro-PR, AST & Upstream Guardrails | `python -B scripts/check_guardrails.py --ci` | Exit `0` | `[ ]` |
-| Dual Codex Branch Review (`gpt-6.3-astra` `max`) | `python -B scripts/codex_dual_reviewer.py --stage pre-push` | `PASS` or non-blocking `WARN` receipt | `[ ]` |
+| Dual Automated Branch Review (`effort="max"`) | `python -B .git/smard-hooks/runtime/dual_reviewer.py --stage pre-push` | `PASS` or non-blocking `WARN` receipt | `[ ]` |
 | Spec Governor Indexer | `python -B spec_governor/indexer.py` | Valid `index.db` | `[ ]` |
 | Template Chain Verification (`templates-v2`) | `python -B tests/verify_templates_v2.py` | `0` failures | `[ ]` |
 | Offline Python Unit Suite | `python -B -m unittest discover -s tests -p "test_*.py" -v` | `0` failures | `[ ]` |

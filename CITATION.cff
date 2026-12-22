@@ -19,8 +19,8 @@ authors:
     email: smardlabs@mardemsean.org
     city: Natal
     country: BR
-version: 0.6.2
-date-released: "2026-11-13"
+version: 0.7.0
+date-released: "2026-12-22"
 license: MIT
 url: "https://github.com/mardemsean/smard-agent-flow-git"
 repository-code: "https://github.com/mardemsean/smard-agent-flow-git"
