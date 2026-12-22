@@ -84,22 +84,7 @@ governs everything". The dialogue is the human interface of the method; the
 engine may execute bounded segments after adequate commitments. A skill may help
 elaborate or present a document without that granting it release authority.
 
-```mermaid
-flowchart TD
-    A["Exploration in the dialogue; no mandatory repo"] --> B["Candidate document elaborated in plain sight"]
-    B --> C["Pin the revision and present the content in the chat"]
-    C --> D{"Human response"}
-    D -- "Correct or explore" --> B
-    D -- "Pause or not build" --> P["Preserve context without forcing execution"]
-    D -- "Ratify scope and revision" --> E["Receipt bound to the real manifestation"]
-    E --> F["Check revision, authority, mandate and open points"]
-    F -- "Divergence" --> B
-    F -- "Checked" --> G["Execute only the authorized segment"]
-    G --> H["Check artifacts; present every generated document"]
-    H --> I{"New commitment or material change?"}
-    I -- "Yes" --> B
-    I -- "No; still within the mandate" --> F
-```
+![Decision tree showing human review outcomes before any execution](../assets/human-review-decision-tree.png)
 
 ### One concrete passage
 
