@@ -1931,6 +1931,7 @@ def _collect_reviewable_diff_with_raw_bytes(
     base_ref: str = "",
     target_ref: str = "HEAD",
     diff_file: Path | None = None,
+    exact_base: bool = False,
 ) -> tuple[str, str, str, list[str], dict[str, Any], str, bytes]:
     head_sha = "STAGED"
     resolved_base = "INDEX"
@@ -1971,7 +1972,7 @@ def _collect_reviewable_diff_with_raw_bytes(
         guard_mode = "pre-push"
         head_sha = check_guardrails.resolve_target_sha(repo_root, target_ref)
         cfg = check_guardrails.load_config(repo_root, mode="pre-push", target_sha=head_sha)
-        resolved_base = check_guardrails.resolve_base_ref(repo_root, base_ref, head_sha, cfg)
+        resolved_base = check_guardrails.resolve_base_ref(repo_root, base_ref, head_sha, cfg, exact_base=exact_base)
         p_base = check_guardrails._git(
             repo_root, ["rev-parse", "--verify", "--end-of-options", f"{resolved_base}^{{commit}}"], check=False
         )
@@ -2075,6 +2076,7 @@ def collect_reviewable_diff(
     base_ref: str = "",
     target_ref: str = "HEAD",
     diff_file: Path | None = None,
+    exact_base: bool = False,
 ) -> tuple[str, str, str, list[str], dict[str, Any], str]:
     combined, resolved_base, head_sha, reviewed_files, cfg, raw_diff, _ = _collect_reviewable_diff_with_raw_bytes(
         repo_root=repo_root,
@@ -2082,6 +2084,7 @@ def collect_reviewable_diff(
         base_ref=base_ref,
         target_ref=target_ref,
         diff_file=diff_file,
+        exact_base=exact_base,
     )
     return combined, resolved_base, head_sha, reviewed_files, cfg, raw_diff
 
@@ -2124,6 +2127,7 @@ def batch_diff_chunks(raw_diff: str, max_chars: int = MAX_BATCH_CHARS) -> list[s
                 header_prefix = "".join(preamble_lines)
                 if not header_prefix.endswith("\n"):
                     header_prefix += "\n"
+                header_prefix += "@@ -1,0 +1,0 @@ [continuation slice of oversized file diff]\n"
             else:
                 safe_rel_path = _sanitize_utf8_text(rel_path)
                 if any(ch in safe_rel_path for ch in (' ', '\t', '"', '\\')):
@@ -2959,6 +2963,7 @@ def verify_existing_receipt(
     base_ref: str = "",
     target_ref: str = "HEAD",
     expected_provider: str = "",
+    exact_base: bool = False,
 ) -> tuple[bool, str, dict[str, Any] | None]:
     json_path, _ = receipt_paths(repo_root, stage)
     if not json_path.is_file() or check_guardrails.is_reparse_or_symlink(json_path):
@@ -2975,7 +2980,7 @@ def verify_existing_receipt(
         return False, f"Receipt missing required keys: {missing_keys}", None
 
     diff_text, resolved_base, head_sha, expected_reviewed_files, cfg, raw_diff, raw_diff_bytes = _collect_reviewable_diff_with_raw_bytes(
-        repo_root, stage=stage, base_ref=base_ref, target_ref=target_ref
+        repo_root, stage=stage, base_ref=base_ref, target_ref=target_ref, exact_base=exact_base
     )
     safe_provider, safe_model, safe_effort = _resolve_provider_model_effort(
         cfg,
@@ -3110,6 +3115,7 @@ def run_dual_review(
     emit_progress: bool = False,
     provider: str = "",
     use_batch_cache: bool | None = None,
+    exact_base: bool = False,
 ) -> tuple[bool, dict[str, Any]]:
     pre_index_fp = ""
     if stage == "pre-commit" and diff_file is None:
@@ -3150,6 +3156,7 @@ def run_dual_review(
         base_ref=base_ref,
         target_ref=target_ref,
         diff_file=diff_file,
+        exact_base=exact_base,
     )
     eff_provider, eff_model, eff_effort = _resolve_provider_model_effort(
         cfg,
@@ -3171,6 +3178,7 @@ def run_dual_review(
             base_ref=base_ref,
             target_ref=target_ref,
             expected_provider=eff_provider,
+            exact_base=exact_base,
         )
         if valid and existing is not None:
             existing["reused_cached_receipt"] = True
@@ -3513,6 +3521,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model", default="", help=f"Reviewer model slug (default: {DEFAULT_MODEL}).")
     parser.add_argument("--effort", default="", help=f"Reasoning effort (default: {DEFAULT_EFFORT}).")
     parser.add_argument("--base-ref", default="", help="Base ref for pre-push / pre-merge.")
+    parser.add_argument("--exact-base", action="store_true", help="Require --base-ref to be an exact ancestor without parent fallback.")
     parser.add_argument("--target-ref", default="HEAD", help="Target commit ref for pre-push / pre-merge.")
     parser.add_argument("--diff-file", default="", help="Optional standalone unified diff file.")
     parser.add_argument("--expected-index-fingerprint", default="", help="Staged index SHA-256 captured before guardrails.")
@@ -3536,6 +3545,7 @@ def main(argv: list[str] | None = None) -> int:
                 base_ref=args.base_ref,
                 target_ref=args.target_ref,
                 expected_provider=args.provider,
+                exact_base=bool(args.exact_base),
             )
             if args.json:
                 check_guardrails._write_utf8_json_stdout({"ok": ok, "message": msg, "receipt": receipt})
@@ -3558,6 +3568,7 @@ def main(argv: list[str] | None = None) -> int:
             expected_index_fingerprint=args.expected_index_fingerprint,
             emit_progress=not args.json,
             use_batch_cache=(False if args.no_batch_cache else None),
+            exact_base=bool(args.exact_base),
         )
     except (RuntimeError, ValueError, TypeError, OSError, subprocess.TimeoutExpired) as exc:
         if isinstance(exc, subprocess.TimeoutExpired):
