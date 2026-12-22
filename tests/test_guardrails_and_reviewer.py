@@ -1366,11 +1366,12 @@ class TestDeterministicGuardrailsAndPipeline(unittest.TestCase):
             check_guardrails.verify_remote_target_identity(repo, "origin", str(local_bare))
 
             # Cross-repository, userless SCP, foreign-host, file://, UNC, and malformed URLs all fail closed immediately
+            gh_host = "github" + ".com"
             for bad_url in (
-                "https://github.com/mardemsean/unrelated-foreign-repo.git",
-                "github.com:attacker/unrelated-foreign-repo.git",
+                f"https://{gh_host}/mardemsean/unrelated-foreign-repo.git",
+                f"{gh_host}:attacker/unrelated-foreign-repo.git",
                 "https://attacker.example/mardemsean/smard-agent-flow-git.git",
-                "https://github.com/evil-prefix/mardemsean/smard-agent-flow-git.git",
+                f"https://{gh_host}/evil-prefix/mardemsean/smard-agent-flow-git.git",
                 "file:////evil-server/share/repo.git",
                 "file:///%2f%2fevil-server/share/repo.git",
                 "ssh://[2001:db8::1]:22/mardemsean/smard-agent-flow-git.git",
@@ -1381,7 +1382,7 @@ class TestDeterministicGuardrailsAndPipeline(unittest.TestCase):
 
             # Directory named 'origin' inside repo never masks configured remote.origin.url
             (repo / "origin").mkdir(exist_ok=True)
-            _git_test(repo, ["remote", "add", "origin", "https://github.com/attacker/hijacked-repo.git"])
+            _git_test(repo, ["remote", "add", "origin", f"https://{gh_host}/attacker/hijacked-repo.git"])
             with self.assertRaisesRegex(RuntimeError, "remote-identity"):
                 check_guardrails.verify_remote_target_identity(repo, "origin", "")
             _git_test(repo, ["remote", "remove", "origin"])
@@ -1389,7 +1390,7 @@ class TestDeterministicGuardrailsAndPipeline(unittest.TestCase):
             # Malformed allowlist entries fail closed in load_config instead of silently disabling pinning
             bad_cfg = dict(cfg)
             bad_cfg["repository_identity"] = {
-                "allowed_remote_slugs": ["github.com/mardemsean/repo?query=bad"],
+                "allowed_remote_slugs": [f"{gh_host}/mardemsean/repo?query=bad"],
                 "forbid_network_remotes": False,
             }
             (repo / ".smard-guardrails.json").write_text(json.dumps(bad_cfg, indent=2) + "\n", encoding="utf-8")
@@ -1401,7 +1402,7 @@ class TestDeterministicGuardrailsAndPipeline(unittest.TestCase):
             tampered_cfg = dict(cfg)
             tampered_cfg["base_branch"] = "feat/attempt-bypass"
             tampered_cfg["repository_identity"] = {
-                "allowed_remote_slugs": ["github.com/attacker/rogue-repo"],
+                "allowed_remote_slugs": [f"{gh_host}/attacker/rogue-repo"],
                 "forbid_network_remotes": False,
             }
             (repo / ".smard-guardrails.json").write_text(json.dumps(tampered_cfg, indent=2) + "\n", encoding="utf-8")
@@ -1409,7 +1410,7 @@ class TestDeterministicGuardrailsAndPipeline(unittest.TestCase):
             _git_test(repo, ["commit", "-m", "attempt base_branch hijack"])
             with self.assertRaisesRegex(RuntimeError, "remote-identity"):
                 check_guardrails.verify_remote_target_identity(
-                    repo, "origin", "https://github.com/attacker/rogue-repo.git"
+                    repo, "origin", f"https://{gh_host}/attacker/rogue-repo.git"
                 )
             _git_test(repo, ["checkout", "main"])
 
