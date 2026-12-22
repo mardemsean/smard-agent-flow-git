@@ -765,19 +765,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not updates:
         g_rc = subprocess.run(
-            [
-                py,
-                "-I",
-                str(guardrails_py),
-                *root_args,
-                "--mode",
-                "pre-push",
-                "--require-gitleaks",
-                "--remote-name",
-                remote_name,
-                "--remote-url",
-                remote_url,
-            ],
+            [py, "-I", str(guardrails_py), *root_args, "--mode", "pre-push", "--require-gitleaks"],
             cwd=str(repo_root),
             env=env,
         ).returncode
@@ -814,10 +802,6 @@ def main(argv: list[str] | None = None) -> int:
                 local_sha,
                 "--target-branch",
                 dest_branch,
-                "--remote-name",
-                remote_name,
-                "--remote-url",
-                remote_url,
                 *base_args,
             ]
             g_rc = subprocess.run(g_cmd, cwd=str(repo_root), env=env).returncode
