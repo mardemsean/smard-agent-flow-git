@@ -36,6 +36,12 @@
     "packaging/windows/READ-ME-FIRST.txt"
   ],
   "self_contained_exempt_files": [],
+  "repository_identity": {
+    "allowed_remote_slugs": [
+      "github.com/mardemsean/smard-agent-flow-git"
+    ],
+    "forbid_network_remotes": false
+  },
   "reviewer_gate": {
     "provider": "operator-local-env",
     "model": "",

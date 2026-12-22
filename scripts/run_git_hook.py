@@ -751,16 +751,22 @@ def main(argv: list[str] | None = None) -> int:
             sys.stderr.write("[pre-commit] Note: optional local dual_reviewer.py not installed; deterministic guardrails passed.\n")
         return 0
 
+    remote_name = hook_args[0] if hook_args else "origin"
+    remote_url = hook_args[1] if len(hook_args) > 1 else ""
     try:
         updates, only_deletions = _parse_pre_push_updates(cg, stdin_bytes or b"")
-    except RuntimeError as exc:
+        verify_remote_fn = getattr(cg, "verify_remote_target_identity", None)
+        if callable(verify_remote_fn):
+            verify_remote_fn(repo_root, remote_name, remote_url, target_sha="HEAD")
+            checked_shas = [u[1] for u in updates if not cg._is_zero_oid(u[1])]
+            for l_sha in dict.fromkeys(checked_shas):
+                verify_remote_fn(repo_root, remote_name, remote_url, target_sha=l_sha)
+    except (RuntimeError, ValueError) as exc:
         sys.stderr.write(f"[pre-push] BLOCKED — {exc}\n")
         return 1
 
     if only_deletions:
         return 0
-
-    remote_name = hook_args[0] if hook_args else "origin"
     if not updates:
         g_rc = subprocess.run(
             [py, "-I", str(guardrails_py), *root_args, "--mode", "pre-push", "--require-gitleaks"],

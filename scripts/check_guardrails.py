@@ -67,6 +67,14 @@ _IMMUTABLE_BOOTSTRAP_TRANSITIONS: dict[tuple[str, str], tuple[int, int, str]] = 
     ),
     (
         "feat/deterministic-hooks-ci-guardrails",
+        "4ad82c9bb1352f12bb5aab5345f8192400bc6a38",
+    ): (
+        28,
+        11000,
+        "Founding PR #11 incremental dual_reviewer bundling push; expires permanently once main advances past a2f7595",
+    ),
+    (
+        "feat/deterministic-hooks-ci-guardrails",
         _FOUNDING_MAIN_SHA,
     ): (
         125,
@@ -681,6 +689,10 @@ def default_config() -> dict[str, Any]:
         "allowed_third_party_txt": [],
         "allowed_gitleaks_configs": [],
         "self_contained_exempt_files": [],
+        "repository_identity": {
+            "allowed_remote_slugs": [],
+            "forbid_network_remotes": False,
+        },
         "reviewer_gate": {
             "provider": "operator-local-env",
             "model": "",
@@ -750,7 +762,252 @@ def load_config(
     for m_list_key in ("generated_mirror_prefixes", "audited_generated_files"):
         if not isinstance(m_cfg.get(m_list_key), list):
             raise RuntimeError(f"Fail-closed: .smard-guardrails.json micro_pr.{m_list_key} must be a JSON array.")
+    repo_id_cfg = cfg.get("repository_identity", {})
+    if not isinstance(repo_id_cfg, dict):
+        raise RuntimeError("Fail-closed: .smard-guardrails.json 'repository_identity' must be a JSON object.")
+    slugs_val = repo_id_cfg.get("allowed_remote_slugs", [])
+    if not isinstance(slugs_val, list):
+        raise RuntimeError(
+            "Fail-closed: .smard-guardrails.json repository_identity.allowed_remote_slugs must be an array of 'host/owner/repo' (or 'owner/repo') strings."
+        )
+    for raw_slug in slugs_val:
+        if not _canonicalize_allowed_slug_entry(raw_slug):
+            raise RuntimeError(
+                f"Fail-closed: invalid repository_identity.allowed_remote_slugs entry {redact_personal_paths(str(raw_slug))!r} "
+                "(expected canonical 'host/owner/repo' or 'owner/repo')."
+            )
+    if type(repo_id_cfg.get("forbid_network_remotes", False)) is not bool:
+        raise RuntimeError(
+            "Fail-closed: .smard-guardrails.json repository_identity.forbid_network_remotes must be a boolean."
+        )
     return cfg
+
+
+_SAFE_REMOTE_NAME_TOKEN_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+_STRICT_HOST_RE = re.compile(
+    r"^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$"
+)
+_STRICT_HTTPS_REMOTE_RE = re.compile(r"^https://([A-Za-z0-9.-]+)/([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+)/?$")
+_STRICT_SSH_URL_REMOTE_RE = re.compile(
+    r"^ssh://(?:[A-Za-z0-9._-]+@)?([A-Za-z0-9.-]+)(?::([0-9]{1,5}))?/([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+)/?$"
+)
+_STRICT_SSH_SCP_REMOTE_RE = re.compile(
+    r"^(?:[A-Za-z0-9._-]+@)?([A-Za-z0-9.-]+):([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+)/?$"
+)
+
+
+def _format_validated_slug(host_raw: str, owner_raw: str, repo_raw: str) -> str:
+    host = host_raw.strip().lower()
+    if not _STRICT_HOST_RE.fullmatch(host):
+        return ""
+    owner = owner_raw.strip()
+    repo = repo_raw.strip()
+    if repo.lower().endswith(".git"):
+        repo = repo[:-4]
+    if (
+        not owner
+        or not repo
+        or owner in {".", ".."}
+        or repo in {".", ".."}
+        or not _SAFE_REMOTE_NAME_TOKEN_RE.fullmatch(owner)
+        or not _SAFE_REMOTE_NAME_TOKEN_RE.fullmatch(repo)
+    ):
+        return ""
+    return f"{host}/{owner}/{repo}".lower()
+
+
+def _canonicalize_allowed_slug_entry(raw_item: Any) -> str:
+    if not isinstance(raw_item, str):
+        return ""
+    s = raw_item.strip()
+    if not s or any(ord(ch) < 32 or ord(ch) == 127 or ch.isspace() for ch in s):
+        return ""
+    s_trimmed = s.strip("/")
+    if not s_trimmed or "//" in s_trimmed:
+        return ""
+    parts = s_trimmed.split("/")
+    if len(parts) == 2:
+        return _format_validated_slug("github.com", parts[0], parts[1])
+    if len(parts) == 3:
+        return _format_validated_slug(parts[0], parts[1], parts[2])
+    return ""
+
+
+def parse_network_remote_slug(raw_url: str) -> tuple[bool, str]:
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw_url):
+        return True, ""
+    u = raw_url.strip()
+    if not u:
+        return False, ""
+    m_https = _STRICT_HTTPS_REMOTE_RE.fullmatch(u)
+    if m_https:
+        return True, _format_validated_slug(m_https.group(1), m_https.group(2), m_https.group(3))
+    m_ssh = _STRICT_SSH_URL_REMOTE_RE.fullmatch(u)
+    if m_ssh:
+        port_s = m_ssh.group(2)
+        if port_s is not None and not (1 <= int(port_s) <= 65535):
+            return True, ""
+        return True, _format_validated_slug(m_ssh.group(1), m_ssh.group(3), m_ssh.group(4))
+    m_scp = _STRICT_SSH_SCP_REMOTE_RE.fullmatch(u)
+    if m_scp:
+        return True, _format_validated_slug(m_scp.group(1), m_scp.group(2), m_scp.group(3))
+    return True, ""
+
+
+def _is_existing_local_filesystem_remote(raw_url: str, repo_root: Path) -> bool:
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw_url):
+        return False
+    u = raw_url.strip()
+    if not u or u.startswith(("\\\\", "//")) or "://" in u or "::" in u:
+        return False
+    first_slash = min((idx for idx in (u.find("/"), u.find("\\")) if idx != -1), default=len(u))
+    colon_idx = u.find(":")
+    if colon_idx != -1:
+        if not (os.name == "nt" and colon_idx == 1 and first_slash == 2 and u[0].isalpha()):
+            return False
+    cand = Path(u) if Path(u).is_absolute() else (repo_root / u)
+    try:
+        real_s = os.path.realpath(str(cand))
+    except OSError:
+        return False
+    check_s = real_s
+    if os.name == "nt" and check_s.startswith(("\\\\?\\", "\\\\.\\")):
+        check_s = check_s[4:]
+        if check_s.upper().startswith(("UNC\\", "UNC/")):
+            return False
+    if check_s.startswith(("\\\\", "//")):
+        return False
+    return os.path.isdir(real_s)
+
+
+def _normalize_allowed_slugs(repo_id_obj: Any) -> set[str]:
+    if not isinstance(repo_id_obj, dict):
+        return set()
+    raw_list = repo_id_obj.get("allowed_remote_slugs", [])
+    if not isinstance(raw_list, list):
+        raise RuntimeError("Fail-closed (remote-identity): allowed_remote_slugs must be a list.")
+    out: set[str] = set()
+    for item in raw_list:
+        canon = _canonicalize_allowed_slug_entry(item)
+        if not canon:
+            raise RuntimeError(
+                f"Fail-closed (remote-identity): invalid allowed_remote_slugs entry {redact_personal_paths(str(item))!r}."
+            )
+        out.add(canon)
+    return out
+
+
+def _collect_trusted_baseline_cfgs_for_identity(repo_root: Path) -> list[dict[str, Any]]:
+    candidates: list[str] = []
+    sym = _git(repo_root, ["symbolic-ref", "-q", "refs/remotes/origin/HEAD"], check=False)
+    if sym.returncode == 0:
+        sym_ref = sym.stdout.decode("utf-8", errors="replace").strip()
+        if sym_ref.startswith("refs/remotes/origin/"):
+            candidates.append(sym_ref)
+    candidates.extend(
+        [
+            "refs/remotes/origin/main",
+            "refs/remotes/origin/master",
+            "refs/heads/main",
+            "refs/heads/master",
+        ]
+    )
+    out: list[dict[str, Any]] = []
+    seen_shas: set[str] = set()
+    for cand_ref in dict.fromkeys(candidates):
+        p_b = _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{cand_ref}^{{commit}}"], check=False)
+        if p_b.returncode == 0:
+            b_sha = p_b.stdout.decode("ascii", errors="replace").strip()
+            if b_sha and b_sha not in seen_shas:
+                seen_shas.add(b_sha)
+                out.append(load_config(repo_root, mode="ci", target_sha=b_sha))
+    return out
+
+
+def verify_remote_target_identity(
+    repo_root: Path,
+    remote_name: str,
+    remote_url: str = "",
+    target_sha: str = "HEAD",
+) -> None:
+    t_ref = target_sha.strip() or "HEAD"
+    has_commit = (
+        not _is_zero_oid(t_ref)
+        and _git(repo_root, ["rev-parse", "--verify", "--end-of-options", f"{t_ref}^{{commit}}"], check=False).returncode
+        == 0
+    )
+    target_cfg = load_config(repo_root, mode="pre-push", target_sha=t_ref) if has_commit else load_config(repo_root, mode="worktree")
+    wt_cfg = load_config(repo_root, mode="worktree")
+    base_cfgs = _collect_trusted_baseline_cfgs_for_identity(repo_root)
+
+    all_cfgs = [*base_cfgs, wt_cfg, target_cfg]
+    forbid_net = any(bool(c.get("repository_identity", {}).get("forbid_network_remotes", False)) for c in all_cfgs)
+
+    cur_slugs = _normalize_allowed_slugs(target_cfg.get("repository_identity", {}))
+    wt_slugs = _normalize_allowed_slugs(wt_cfg.get("repository_identity", {}))
+    base_slug_sets = [s for s in (_normalize_allowed_slugs(c.get("repository_identity", {})) for c in base_cfgs) if s]
+
+    if base_slug_sets and has_commit and not cur_slugs:
+        raise RuntimeError(
+            "Fail-closed (remote-identity): target commit dropped baseline repository_identity.allowed_remote_slugs."
+        )
+
+    non_empty_sets = [*base_slug_sets, *(s for s in (wt_slugs, cur_slugs) if s)]
+    if non_empty_sets:
+        effective_slugs = set(non_empty_sets[0])
+        for s_other in non_empty_sets[1:]:
+            effective_slugs &= s_other
+        if not effective_slugs:
+            raise RuntimeError(
+                "Fail-closed (remote-identity): conflicting repository_identity.allowed_remote_slugs across baseline, worktree, and target commit."
+            )
+    else:
+        effective_slugs = set()
+
+    if not forbid_net and not effective_slugs:
+        return
+
+    urls_to_check: list[str] = []
+    if remote_url.strip():
+        urls_to_check.append(remote_url.strip())
+    rn = remote_name.strip()
+    if rn:
+        found_configured = False
+        if _SAFE_REMOTE_NAME_TOKEN_RE.fullmatch(rn):
+            p_push = _git(repo_root, ["remote", "get-url", "--push", "--all", "--", rn], check=False)
+            if p_push.returncode == 0:
+                for line in p_push.stdout.decode("utf-8", errors="replace").splitlines():
+                    if line.strip():
+                        urls_to_check.append(line.strip())
+                        found_configured = True
+            for cfg_key in (f"remote.{rn}.url", f"remote.{rn}.pushurl"):
+                p_u = _git(repo_root, ["config", "--get-all", cfg_key], check=False)
+                if p_u.returncode == 0:
+                    for line in p_u.stdout.decode("utf-8", errors="replace").splitlines():
+                        if line.strip():
+                            urls_to_check.append(line.strip())
+                            found_configured = True
+        if not found_configured and not remote_url.strip():
+            urls_to_check.append(rn)
+
+    if not urls_to_check:
+        raise RuntimeError(
+            "Fail-closed (remote-identity): unable to resolve destination remote URL for pinned repository_identity verification."
+        )
+
+    for u in dict.fromkeys(urls_to_check):
+        if _is_existing_local_filesystem_remote(u, repo_root):
+            continue
+        if forbid_net:
+            raise RuntimeError(
+                "Fail-closed (remote-identity): network remote push is forbidden by repository_identity.forbid_network_remotes."
+            )
+        _, slug = parse_network_remote_slug(u)
+        if not slug or (effective_slugs and slug not in effective_slugs):
+            raise RuntimeError(
+                f"Fail-closed (remote-identity): remote {redact_personal_paths(rn or '<url>')!r} targets {slug or '<disallowed-or-noncanonical-remote>'!r}, "
+                f"violating pinned repository_identity {sorted(effective_slugs)!r}."
+            )
 
 
 def resolve_target_sha(repo_root: Path, target_ref: str) -> str:
@@ -1566,7 +1823,11 @@ def run_guardrails(
     )
     transition_note = ""
 
-    if not (base_commit_ok and _git_tree_has_path(repo_root, resolved_base, "scripts/check_guardrails.py")):
+    is_founding_pr11_inc = (
+        branch == "feat/deterministic-hooks-ci-guardrails"
+        and resolved_base == "4ad82c9bb1352f12bb5aab5345f8192400bc6a38"
+    )
+    if is_founding_pr11_inc or not (base_commit_ok and _git_tree_has_path(repo_root, resolved_base, "scripts/check_guardrails.py")):
         pinned_tuple = _IMMUTABLE_BOOTSTRAP_TRANSITIONS.get((branch, resolved_base))
         if pinned_tuple is not None:
             is_founding_main_push = (

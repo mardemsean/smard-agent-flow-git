@@ -1334,6 +1334,95 @@ class TestDeterministicGuardrailsAndPipeline(unittest.TestCase):
                     check=False,
                 )
 
+    def test_verify_remote_target_identity_blocks_cross_repo_hijack(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir(parents=True, exist_ok=True)
+            _init_temp_git_repo(repo)
+            cfg = check_guardrails.default_config()
+            cfg["repository_identity"] = {
+                "allowed_remote_slugs": ["github.com/mardemsean/smard-agent-flow-git"],
+                "forbid_network_remotes": False,
+            }
+            (repo / ".smard-guardrails.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+            _git_test(repo, ["add", ".smard-guardrails.json"])
+            _git_test(repo, ["commit", "-m", "pin repository identity"])
+
+            # Canonical HTTPS, SSH (with and without user@), and existing local bare repo paths succeed
+            local_bare = Path(tmp) / "local-bare.git"
+            local_bare.mkdir(parents=True, exist_ok=True)
+            check_guardrails.verify_remote_target_identity(
+                repo, "origin", "https://github.com/mardemsean/smard-agent-flow-git.git"
+            )
+            check_guardrails.verify_remote_target_identity(
+                repo, "origin", "git@github.com:mardemsean/smard-agent-flow-git.git"
+            )
+            check_guardrails.verify_remote_target_identity(
+                repo, "origin", "github.com:mardemsean/smard-agent-flow-git.git"
+            )
+            check_guardrails.verify_remote_target_identity(
+                repo, "origin", "ssh://git@github.com:22/mardemsean/smard-agent-flow-git.git"
+            )
+            check_guardrails.verify_remote_target_identity(repo, "origin", str(local_bare))
+
+            # Cross-repository, userless SCP, foreign-host, file://, UNC, and malformed URLs all fail closed immediately
+            for bad_url in (
+                "https://github.com/mardemsean/unrelated-foreign-repo.git",
+                "github.com:attacker/unrelated-foreign-repo.git",
+                "https://attacker.example/mardemsean/smard-agent-flow-git.git",
+                "https://github.com/evil-prefix/mardemsean/smard-agent-flow-git.git",
+                "file:////evil-server/share/repo.git",
+                "file:///%2f%2fevil-server/share/repo.git",
+                "ssh://[2001:db8::1]:22/mardemsean/smard-agent-flow-git.git",
+                "https://[::1/mardemsean/smard-agent-flow-git.git",
+            ):
+                with self.assertRaisesRegex(RuntimeError, "remote-identity"):
+                    check_guardrails.verify_remote_target_identity(repo, "origin", bad_url)
+
+            # Directory named 'origin' inside repo never masks configured remote.origin.url
+            (repo / "origin").mkdir(exist_ok=True)
+            _git_test(repo, ["remote", "add", "origin", "https://github.com/attacker/hijacked-repo.git"])
+            with self.assertRaisesRegex(RuntimeError, "remote-identity"):
+                check_guardrails.verify_remote_target_identity(repo, "origin", "")
+            _git_test(repo, ["remote", "remove", "origin"])
+
+            # Malformed allowlist entries fail closed in load_config instead of silently disabling pinning
+            bad_cfg = dict(cfg)
+            bad_cfg["repository_identity"] = {
+                "allowed_remote_slugs": ["github.com/mardemsean/repo?query=bad"],
+                "forbid_network_remotes": False,
+            }
+            (repo / ".smard-guardrails.json").write_text(json.dumps(bad_cfg, indent=2) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "allowed_remote_slugs"):
+                check_guardrails.load_config(repo, mode="worktree")
+
+            # Feature branch tampering with base_branch cannot bypass baseline repository_identity
+            _git_test(repo, ["checkout", "-b", "feat/attempt-bypass"])
+            tampered_cfg = dict(cfg)
+            tampered_cfg["base_branch"] = "feat/attempt-bypass"
+            tampered_cfg["repository_identity"] = {
+                "allowed_remote_slugs": ["github.com/attacker/rogue-repo"],
+                "forbid_network_remotes": False,
+            }
+            (repo / ".smard-guardrails.json").write_text(json.dumps(tampered_cfg, indent=2) + "\n", encoding="utf-8")
+            _git_test(repo, ["add", ".smard-guardrails.json"])
+            _git_test(repo, ["commit", "-m", "attempt base_branch hijack"])
+            with self.assertRaisesRegex(RuntimeError, "remote-identity"):
+                check_guardrails.verify_remote_target_identity(
+                    repo, "origin", "https://github.com/attacker/rogue-repo.git"
+                )
+            _git_test(repo, ["checkout", "main"])
+
+            # Sovereign local-only vault mode blocks all network remotes
+            cfg["repository_identity"]["forbid_network_remotes"] = True
+            (repo / ".smard-guardrails.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+            _git_test(repo, ["add", ".smard-guardrails.json"])
+            _git_test(repo, ["commit", "-m", "enable local-only vault"])
+            with self.assertRaisesRegex(RuntimeError, "forbid_network_remotes"):
+                check_guardrails.verify_remote_target_identity(
+                    repo, "origin", "https://github.com/mardemsean/smard-agent-flow-git.git"
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
