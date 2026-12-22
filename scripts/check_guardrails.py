@@ -1599,17 +1599,15 @@ def run_guardrails(
         target_sha = resolve_target_sha(repo_root, target_ref)
         cfg = load_config(repo_root, mode=mode, target_sha=target_sha)
         if mode == "pre-push":
-            has_origin_cfg = _git(repo_root, ["config", "--get", "remote.origin.url"], check=False).returncode == 0
-            if remote_name.strip() or remote_url.strip() or has_origin_cfg:
-                try:
-                    verify_remote_target_identity(
-                        repo_root,
-                        remote_name.strip() or "origin",
-                        remote_url,
-                        target_sha=target_sha,
-                    )
-                except (RuntimeError, ValueError) as exc:
-                    errors.append(redact_personal_paths(str(exc)))
+            try:
+                verify_remote_target_identity(
+                    repo_root,
+                    remote_name.strip() or "origin",
+                    remote_url,
+                    target_sha=target_sha,
+                )
+            except (RuntimeError, ValueError) as exc:
+                errors.append(redact_personal_paths(str(exc)))
         resolved_base = resolve_base_ref(
             repo_root,
             base_ref,

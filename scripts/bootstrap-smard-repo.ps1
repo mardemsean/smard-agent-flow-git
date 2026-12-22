@@ -610,7 +610,12 @@ function Test-IsSmardManagedHooksDir {
         $relPrefix = $wtBase + [System.IO.Path]::DirectorySeparatorChar
         if ($normDir.StartsWith($relPrefix, $cmpLocal)) {
             $tail = $normDir.Substring($relPrefix.Length).Replace('\', '/')
-            if ($tail -match '^[^/]+/smard-hooks/bin(/.*)?$') {
+            $isManagedTail = if ($IsWinPlatform) {
+                ($tail -imatch '^[^/]+/smard-hooks/bin(/.*)?$')
+            } else {
+                ($tail -cmatch '^[^/]+/smard-hooks/bin(/.*)?$')
+            }
+            if ($isManagedTail) {
                 return $true
             }
         }

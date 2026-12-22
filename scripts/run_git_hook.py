@@ -523,7 +523,7 @@ def _run_chained_previous_hooks(
         if stage == "proc-receive":
             cmd0, ov0 = runnable_items[0]
             return subprocess.run(cmd0, cwd=str(repo_root), env=_env_for_item(ov0)).returncode
-        if stage in _STDIN_PROTOCOL_STAGES:
+        elif stage in _STDIN_PROTOCOL_STAGES:
             if not sys.stdin.isatty():
                 stdin_bytes = sys.stdin.buffer.read()
             elif len(runnable_items) > 1:
@@ -534,12 +534,10 @@ def _run_chained_previous_hooks(
             else:
                 cmd0, ov0 = runnable_items[0]
                 return subprocess.run(cmd0, cwd=str(repo_root), env=_env_for_item(ov0)).returncode
-        elif len(runnable_items) == 1:
-            cmd0, ov0 = runnable_items[0]
-            return subprocess.run(cmd0, cwd=str(repo_root), env=_env_for_item(ov0)).returncode
-        elif not sys.stdin.isatty():
-            stdin_bytes = sys.stdin.buffer.read()
         else:
+            if len(runnable_items) == 1:
+                cmd0, ov0 = runnable_items[0]
+                return subprocess.run(cmd0, cwd=str(repo_root), env=_env_for_item(ov0)).returncode
             stdin_bytes = b""
 
     for cmd, overrides in runnable_items:
