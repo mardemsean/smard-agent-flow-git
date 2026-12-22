@@ -381,13 +381,12 @@ def _build_legacy_invocation(
                             env_tokens.pop(0)
                             if not env_tokens:
                                 raise FileNotFoundError("Unsupported env flag in legacy hook shebang: '-S'")
-                            if len(env_tokens) == 1:
-                                payload = env_tokens.pop(0)
-                                try:
-                                    split_payload = shlex.split(payload, posix=True)
-                                except ValueError:
-                                    split_payload = payload.split()
-                                env_tokens = split_payload + env_tokens
+                            payload = env_tokens.pop(0)
+                            try:
+                                split_payload = shlex.split(payload, posix=True)
+                            except ValueError:
+                                split_payload = payload.split()
+                            env_tokens = split_payload + env_tokens
                             continue
                         if tok.startswith("-S") and len(tok) > 2 and not seen_split:
                             seen_split = True
