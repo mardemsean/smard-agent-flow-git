@@ -31,11 +31,22 @@ class TestGuardrailsSanitized(unittest.TestCase):
         self.assertEqual(cfg["micro_pr"]["max_reviewable_files"], 20)
 
     def test_redacts_personal_profile_paths(self) -> None:
-        sample = "error at " + "C:\\" + "Users\\example\\secret\\file.py and /home/alice/key"
+        sample = "error at " + "C:\\" + "Users\\example\\secret\\file.py and " + "/home/" + "alice/key"
         redacted = check_guardrails.redact_personal_paths(sample)
         self.assertNotIn("example", redacted)
         self.assertNotIn("alice", redacted)
         self.assertIn("<redacted-personal-path>", redacted)
+
+    def test_templates_and_generator_have_zero_private_reviewer_identifiers(self) -> None:
+        targets = [
+            ROOT / "scripts" / "build_templates_v2.py",
+            ROOT / "docs" / "production-workflow" / "templates-v2" / "19-DETERMINISTIC-GUARDRAILS.md",
+            ROOT / "docs" / "production-workflow" / "templates-v2" / "20-PULL-REQUEST-TEMPLATE.md",
+        ]
+        for path in targets:
+            text = path.read_text(encoding="utf-8").lower()
+            for forbidden in ("muse-" + "wonder", "gpt-6.3-" + "astra", "codex_dual_" + "reviewer"):
+                self.assertNotIn(forbidden, text, f"Private identifier leaked in {path.name}")
 
     def test_guardrails_visual_is_real_binary_png(self) -> None:
         img = ROOT / "docs" / "assets" / "pr11-deterministic-guardrails-pipeline.png"

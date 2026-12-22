@@ -1060,9 +1060,8 @@ if (-not $HooksOnly) {
                 @{ path = "BUG-TRIAGE-LEDGER.md"; row_id_pattern = "\bEV-\d{3,4}\b" }
             )
             allowed_third_party_txt = @()
-            allowed_gitleaks_configs = @()
             self_contained_exempt_files = @()
-            codex_reviewer = @{
+            reviewer_gate = @{
                 provider = "operator-local-env"
                 model = ""
                 effort = "max"
