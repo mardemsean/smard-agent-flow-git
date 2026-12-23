@@ -167,6 +167,12 @@ jobs:
           if [ -f "plugin/codex/test_install.py" ]; then
             python -I -B plugin/codex/test_install.py -v
           fi
+          if [ -f "plugin/test_install_harnesses.py" ]; then
+            python -I -B plugin/test_install_harnesses.py -v
+          fi
+          if [ -f "plugin/smard-agent-flow/skills/rewrite-clear/tests/test_ste_check.py" ]; then
+            python -I -B plugin/smard-agent-flow/skills/rewrite-clear/tests/test_ste_check.py -v
+          fi
 
       - name: Run Reference Register & PowerShell Plugin Verification
         shell: pwsh
