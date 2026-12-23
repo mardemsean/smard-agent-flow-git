@@ -21,7 +21,9 @@ $bundle = Join-Path $PSScriptRoot 'smard-agent-flow\method'
 # Files the eight skills and the method router cite, plus the LICENSE that every copy must carry.
 # Paths are relative to the repo root.
 $files = @(
-    'AGENTS.md', 'METHODOLOGY.md', 'RULES.md', 'INDEX.md', 'README.md', 'LICENSE',
+    # Note: sync-method.ps1 writes byte-identical mirrors into plugin/smard-agent-flow/method/ in the same commit;
+    # .smard-guardrails.json filters generated_mirror_prefixes from review diffs while check_guardrails.py verifies SHA-256 parity.
+    'AGENTS.md', 'METHODOLOGY.md', 'RULES.md', 'INDEX.md', 'README.md', 'NEWS.md', 'templates\NEWS.md', 'LICENSE',
     'MISSION.md', 'MISSION.pt-BR.md', 'REFERENCIAS.md', 'docs\references\SUPERPAK-MANIFEST.json', 'docs\references\PROJECT-RELATIONS.json', 'docs\references\README.md', 'assets\author-card.png',
     'explore.md', 'specs.md', 'adrZERO.md', 'plugin\README.md', 'plugin\codex\README.md',
     '.claude\skills\grill-me\SKILL.md'
