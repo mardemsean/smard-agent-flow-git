@@ -10,7 +10,7 @@
   Kinds of target:
     claude-plugin       the canonical Claude Code layout, via plugin\install.ps1
     skill-pack          one self-contained skill folder <dest>\smard-agent-flow
-                        (router SKILL.md + skills-pack\ with the twelve skills +
+                        (router SKILL.md + skills-pack\ with the thirteen skills +
                         method\ + agents\ + plugin.json); the router text is
                         rewritten for harness neutrality at install time
     agents              copies agents\*.md into an agents directory
