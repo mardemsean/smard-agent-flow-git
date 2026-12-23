@@ -54,7 +54,7 @@ Check 'marketplace entry does not pin a second version' ($null -eq $entry[0].ver
 
 # --- skills ----------------------------------------------------------------------------------
 $skills = @(Get-ChildItem (Join-Path $src 'skills') -Directory | ForEach-Object { Join-Path $_.FullName 'SKILL.md' })
-Check 'twelve skills present' (@($skills).Count -eq 12) "found $(@($skills).Count)"
+Check 'thirteen skills present' (@($skills).Count -eq 13) "found $(@($skills).Count)"
 Check 'router skill exists' (Test-Path (Join-Path $src 'skills\smard-agent-flow\SKILL.md'))
 $bad = @()
 foreach ($s in $skills) {
