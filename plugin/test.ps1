@@ -54,7 +54,7 @@ Check 'marketplace entry does not pin a second version' ($null -eq $entry[0].ver
 
 # --- skills ----------------------------------------------------------------------------------
 $skills = @(Get-ChildItem (Join-Path $src 'skills') -Directory | ForEach-Object { Join-Path $_.FullName 'SKILL.md' })
-Check 'thirteen skills present' (@($skills).Count -eq 13) "found $(@($skills).Count)"
+Check 'fourteen skills present during rewrite-clear staging' (@($skills).Count -eq 14) "found $(@($skills).Count)"
 Check 'router skill exists' (Test-Path (Join-Path $src 'skills\smard-agent-flow\SKILL.md'))
 $bad = @()
 foreach ($s in $skills) {
@@ -106,10 +106,10 @@ Check 'no plugin/commands-user directory (non-standard)' (-not (Test-Path (Join-
 # The packaged copy is a byte copy of the canonical documents (SESSION-MEMORY.md legitimately names the three registers as non-existent); only the plugin's own skills are checked.
 Check 'no undefined memory names in plugin skills' (@(Get-ChildItem (Join-Path $src 'skills') -Recurse -File -Force | Select-String -Pattern 'cortex|hyperbrain-lesson|knowledge\.md').Count -eq 0)
 $exec = @(Get-ChildItem $src -Recurse -File -Force | Where-Object Extension -in '.ps1', '.cmd', '.bat', '.sh', '.js', '.py' |
-    Where-Object FullName -notmatch '[\\/]skills[\\/](coordinate|dont-speak-alien)[\\/]')
+    Where-Object FullName -notmatch '[\\/]skills[\\/](coordinate|dont-speak-alien|rewrite-clear)[\\/]')
 $agentsNonMd = @(Get-ChildItem (Join-Path $src 'agents') -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.Extension -ne '.md' -and $_.Name -ne '.gitkeep' })
 $reserved = @('hooks','scripts') | ForEach-Object { Get-ChildItem (Join-Path $src $_) -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object Name -ne '.gitkeep' }
-Check 'plugin ships no hooks or stray executables (agents are .md only; helper scripts confined to coordinate/dont-speak-alien skills)' (@($reserved).Count -eq 0 -and $exec.Count -eq 0 -and @($agentsNonMd).Count -eq 0)
+Check 'plugin ships no hooks or stray executables (agents are .md only; helper scripts confined to coordinate/dont-speak-alien/rewrite-clear skills)' (@($reserved).Count -eq 0 -and $exec.Count -eq 0 -and @($agentsNonMd).Count -eq 0)
 
 if ($Installed) {
     Check 'installed copy exists' (Test-Path (Join-Path $dest '.claude-plugin\plugin.json'))
