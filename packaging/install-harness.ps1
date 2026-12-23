@@ -75,7 +75,7 @@ function Test-IsOurs($folder) {
 
 function Write-Router-Skill($destDir) {
   # Router SKILL.md rewritten for harness neutrality: no ${CLAUDE_PLUGIN_ROOT}, no ${user_config}.
-  $router = Get-Content (Join-Path $payload 'skills\smard-agent-flow\SKILL.md') -Raw
+  $router = Get-Content (Join-Path $payload 'skills\start-flow\SKILL.md') -Raw
   $router = $router -replace '(?m)^- Precedence of the ROOT:.*$', @'
 - Precedence of the ROOT: a local clone of the method repository, if you have one
   and point this skill to it; otherwise the packaged copy "method" next to this
