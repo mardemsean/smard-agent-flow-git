@@ -9,6 +9,7 @@ Usage: ste_check.py FILE [--mode procedural|descriptive|auto] [--allow w,w] [--j
        ste_check.py --align EN_FILE PT_FILE
 Output: LINE:COL RULE SEVERITY message, then a summary line.
 Exit:   0 no errors, 1 errors (or misaligned), 2 usage or I/O error.
+Suite:  ../tests/test_ste_check.py (61 cross-platform cases).
 """
 import argparse
 import json
