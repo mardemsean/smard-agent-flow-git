@@ -47,7 +47,7 @@ forcing that discomfort into a form before it is ready.
 | --- | --- |
 | **The problem** | Spec kits and agentic flows assume the idea is already finished, and leave the human to brief, supervise, or approve. |
 | **What you get** | A cycle from exploration to observation that you can enter anywhere, documents elaborated in view, and three distinctions that never collapse. |
-| **How it ships** | A plugin for coding-agent harnesses: twelve namespaced skills and two read-only agents, plus the short entry command `/smard-agent-flow`. Created in Claude Code; today it operates in harnesses of twelve vendors. |
+| **How it ships** | A plugin for coding-agent harnesses: thirteen namespaced skills and two read-only agents, plus the short entry command `/smard-agent-flow`. Created in Claude Code; today it operates in harnesses of twelve vendors. |
 | **Who it is for** | People who build software with autonomous coding agents and want to stay at the origin of the choice. |
 | **What it does not do** | Replace your executor, install hooks or MCP servers, activate automations, or change any repository's review, merge, or deploy policy. |
 
@@ -157,7 +157,7 @@ or change any repository's review, merge, or deploy policy.
 | Piece | State | Source |
 | --- | --- | --- |
 | The method documents | In elaboration: design authorized for elaboration; operational details proposed where no explicit decision exists | [METHODOLOGY.md](METHODOLOGY.md) |
-| Plugin and marketplace | Packaged: twelve skills and two read-only agents; no hooks, no MCP servers | [plugin/README.md](plugin/README.md) |
+| Plugin and marketplace | Packaged: thirteen skills and two read-only agents; no hooks, no MCP servers | [plugin/README.md](plugin/README.md) |
 | Harnesses | In operation in harnesses of twelve vendors (statement of the operator, 2026-11-14). The installers of this release set it up for thirteen targets, among them Claude Code, Kimi Code, JetBrains Junie, IBM Bob, Hermes, Grok, Cursor, Windsurf, Codex, Antigravity, Kilo, OpenCode and Copilot | [plugin/README.md](plugin/README.md) |
 | Installers (Windows setup, ZIP, Node.js) | First release: checked on Linux and under Wine, then run on a real Windows machine; the setup offers a picker of harnesses. winget manifest prepared, not submitted | [plugin/README.md](plugin/README.md) |
 | Precompact hook and automatic session recovery | Not implemented | [specs.md](specs.md), [SESSION-MEMORY.md](docs/production-workflow/SESSION-MEMORY.md) |
@@ -275,7 +275,7 @@ written out here.
 **ABNT (NBR 6023)**
 
 > MARDEM, Sean. **SMard Agent Flow**: from discomfort to production. Version
-> 0.7.0. Natal: SMard Labs, 2026. Available at:
+> 0.8.0. Natal: SMard Labs, 2026. Available at:
 > https://github.com/mardemsean/smard-agent-flow-git. Accessed on: 14 Nov. 2026.
 
 Replace the date after "Accessed on:" with the day you consulted the repository.
@@ -283,16 +283,16 @@ In the text, under NBR 10520: (Mardem, 2026) or Mardem (2026).
 
 | Style | Reference |
 | --- | --- |
-| APA 7 | Mardem, S. (2026). *SMard Agent Flow: From discomfort to production* (Version 0.7.0) [Computer software]. SMard Labs. https://github.com/mardemsean/smard-agent-flow-git |
-| Chicago (author-date) | Mardem, Sean. 2026. *SMard Agent Flow: From Discomfort to Production*. V. 0.7.0. SMard Labs. https://github.com/mardemsean/smard-agent-flow-git. |
-| IEEE | S. Mardem, *SMard Agent Flow: From Discomfort to Production*, version 0.7.0. SMard Labs, 2026. [Online]. Available: https://github.com/mardemsean/smard-agent-flow-git |
-| MLA 9 | Mardem, Sean. *SMard Agent Flow: From Discomfort to Production*. Version 0.7.0, SMard Labs, 2026, github.com/mardemsean/smard-agent-flow-git. |
+| APA 7 | Mardem, S. (2026). *SMard Agent Flow: From discomfort to production* (Version 0.8.0) [Computer software]. SMard Labs. https://github.com/mardemsean/smard-agent-flow-git |
+| Chicago (author-date) | Mardem, Sean. 2026. *SMard Agent Flow: From Discomfort to Production*. V. 0.8.0. SMard Labs. https://github.com/mardemsean/smard-agent-flow-git. |
+| IEEE | S. Mardem, *SMard Agent Flow: From Discomfort to Production*, version 0.8.0. SMard Labs, 2026. [Online]. Available: https://github.com/mardemsean/smard-agent-flow-git |
+| MLA 9 | Mardem, Sean. *SMard Agent Flow: From Discomfort to Production*. Version 0.8.0, SMard Labs, 2026, github.com/mardemsean/smard-agent-flow-git. |
 
 ```bibtex
 @software{mardem_smard_agent_flow_2026,
   author    = {Mardem, Sean},
   title     = {{SMard Agent Flow}: from discomfort to production},
-  version   = {0.7.0},
+  version   = {0.8.0},
   year      = {2026},
   month     = nov,
   publisher = {SMard Labs},

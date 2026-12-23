@@ -808,7 +808,7 @@ class InstallTests(unittest.TestCase):
         (wrong_mp_dir / '.agents' / 'plugins').mkdir(parents=True)
         (wrong_mp_dir / 'plugins' / adapter.NAME / '.codex-plugin').mkdir(parents=True)
         (wrong_mp_dir / 'plugins' / adapter.NAME / '.codex-plugin' / 'plugin.json').write_bytes(
-            adapter.encode({'name': adapter.NAME, 'version': '0.7.0-codex.3', 'skills': './skills/'})
+            adapter.encode({'name': adapter.NAME, 'version': '0.8.0-codex.3', 'skills': './skills/'})
         )
         (wrong_mp_dir / '.agents' / 'plugins' / 'marketplace.json').write_bytes(
             adapter.encode(
@@ -827,7 +827,7 @@ class InstallTests(unittest.TestCase):
         (escaping_src_dir / '.agents' / 'plugins').mkdir(parents=True)
         (escaping_src_dir / 'plugins' / adapter.NAME / '.codex-plugin').mkdir(parents=True)
         (escaping_src_dir / 'plugins' / adapter.NAME / '.codex-plugin' / 'plugin.json').write_bytes(
-            adapter.encode({'name': adapter.NAME, 'version': '0.7.0-codex.3', 'skills': './skills/'})
+            adapter.encode({'name': adapter.NAME, 'version': '0.8.0-codex.3', 'skills': './skills/'})
         )
         (escaping_src_dir / '.agents' / 'plugins' / 'marketplace.json').write_bytes(
             adapter.encode(
@@ -1080,7 +1080,7 @@ class InstallTests(unittest.TestCase):
         bad_native_manifest_dir = Path(self.temp.name) / 'bad-native-manifest-mp'
         shutil.copytree(self.ready_dir, bad_native_manifest_dir)
         (bad_native_manifest_dir / 'plugins' / adapter.NAME / '.codex-plugin' / 'plugin.json').write_bytes(
-            adapter.encode({'name': 'wrong-plugin-name', 'version': '0.7.0-codex.3', 'skills': './skills/'})
+            adapter.encode({'name': 'wrong-plugin-name', 'version': '0.8.0-codex.3', 'skills': './skills/'})
         )
         with self.assertRaises(ValueError) as cm_bad_native:
             adapter.install(bad_native_manifest_dir, lambda argv, **kw: subprocess.CompletedProcess(argv, 0, '{}', ''))
@@ -1142,7 +1142,7 @@ class InstallTests(unittest.TestCase):
         (multi_plugin_dir / '.agents' / 'plugins').mkdir(parents=True)
         (multi_plugin_dir / 'plugins' / adapter.NAME / '.codex-plugin').mkdir(parents=True)
         (multi_plugin_dir / 'plugins' / adapter.NAME / '.codex-plugin' / 'plugin.json').write_bytes(
-            adapter.encode({'name': adapter.NAME, 'version': '0.7.0-codex.3', 'skills': './skills/'})
+            adapter.encode({'name': adapter.NAME, 'version': '0.8.0-codex.3', 'skills': './skills/'})
         )
         (multi_plugin_dir / '.agents' / 'plugins' / 'marketplace.json').write_bytes(
             adapter.encode(

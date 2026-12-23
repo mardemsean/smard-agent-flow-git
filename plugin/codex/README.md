@@ -2,7 +2,7 @@
 
 ![Visual overview (21-trade-off): README](../../docs/assets/v2-plugin-codex-readme.png)
 
-This adapter packages all twelve canonical skills and their resources as a
+This adapter packages all thirteen canonical skills and their resources as a
 native Codex plugin. The source remains `../smard-agent-flow`; no fork of the
 method's policies is maintained. Python 3.10+ and a Codex CLI with `plugin`
 commands are required. The build is platform independent; native CLI execution
@@ -37,7 +37,7 @@ Claude-only root variables are resolved at build time to this installation's
 packaged method. No `user_config.method_repo` override is assumed in Codex.
 
 Start a new Codex session to refresh skill discovery. Select the namespaced plugin
-skill offered by the client (for example `smard-agent-flow:handoff`); a particular
+skill offered by the client (for example `smard-agent-flow:handoff-ledger`); a particular
 slash-command UI is not assumed. Existing duplicate standalone skill copies are
 left intact. Installation/enabling does not prove hot reload in an existing chat.
 
