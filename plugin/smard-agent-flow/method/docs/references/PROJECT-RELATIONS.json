@@ -135,7 +135,7 @@
           "activity": "adapted and exercised",
           "account": "The portable Flow handoff draws on the standalone handoff and the implementation maintained in the SMard skills collection. The lineage review compared M3–M5 and exercised the context reminder with synthetic inputs. The link identifies the public description of this restricted-access source.",
           "evidence": [
-            "plugin/smard-agent-flow/skills/handoff/SKILL.md",
+            "plugin/smard-agent-flow/skills/handoff-ledger/SKILL.md",
             "docs/production-workflow/SESSION-MEMORY.md"
           ],
           "recorded_on": "2026-12-02"
