@@ -62,7 +62,7 @@ class InstallTests(unittest.TestCase):
         try:
             receipt = adapter.build(adapter.SOURCE, self.output)
             self.assertEqual(len(receipt['skills']), 13)
-            self.assertTrue((self.output / 'plugins/smard-agent-flow/skills/handoff/SKILL.md').is_file())
+            self.assertTrue((self.output / 'plugins/smard-agent-flow/skills/handoff-ledger/SKILL.md').is_file())
         finally:
             adapter._select_external_temp_base = orig_select
 
@@ -81,7 +81,7 @@ class InstallTests(unittest.TestCase):
             self.assertNotIn('${CLAUDE_PLUGIN_ROOT}', text)
             self.assertNotIn('${user_config.', text)
             self.assertNotIn('$ARGUMENTS', text)
-        self.assertIn(root.resolve().as_posix() + '/method', (root / 'skills/handoff/SKILL.md').read_text(encoding='utf-8'))
+        self.assertIn(root.resolve().as_posix() + '/method', (root / 'skills/handoff-ledger/SKILL.md').read_text(encoding='utf-8'))
 
     def test_repeated_build_is_idempotent_and_canonical_order_preserved(self):
         first = adapter.build(adapter.SOURCE, self.output)
@@ -1253,7 +1253,7 @@ class InstallTests(unittest.TestCase):
         (src_copy / 'scripts').mkdir(exist_ok=True)
         (src_copy / 'assets').mkdir(exist_ok=True)
         (src_copy / 'assets' / 'author-card.png').write_bytes(b'\x89PNG\r\n\x1a\n')
-        (src_copy / 'skills' / 'handoff' / 'referências.md').write_text('# Referências UTF-8\n', encoding='utf-8')
+        (src_copy / 'skills' / 'handoff-ledger' / 'referências.md').write_text('# Referências UTF-8\n', encoding='utf-8')
         # Stage credential and disallowed-extension files BEFORE `git add .` so tracked credentials are also tested
         (src_copy / 'scripts' / '.npmrc').write_text('//registry.npmjs.org/:_authToken=secret\n', encoding='utf-8')
         (src_copy / 'assets' / 'auth.json.bak').write_text('{"token": "secret"}\n', encoding='utf-8')
@@ -1465,7 +1465,7 @@ class InstallTests(unittest.TestCase):
             self.assertFalse((pkg_root / 'assets' / 'untracked-dev.json').exists())
         self.assertFalse((pkg_root / 'assets' / 'blob.bin').exists())
         self.assertTrue((pkg_root / 'assets' / 'author-card.png').is_file())
-        self.assertTrue((pkg_root / 'skills' / 'handoff' / 'referências.md').is_file())
+        self.assertTrue((pkg_root / 'skills' / 'handoff-ledger' / 'referências.md').is_file())
 
         # Deleting build-receipt.json mid-install (when expected_receipt was not passed) must fail closed
         mid_del_out = Path(self.temp.name) / 'mid-delete-marketplace'
@@ -1498,11 +1498,11 @@ class InstallTests(unittest.TestCase):
 
         forged_dir = Path(self.temp.name) / 'forged-receipt-marketplace'
         adapter.build(src_copy, forged_dir)
-        forged_skill = forged_dir / 'plugins' / adapter.NAME / 'skills' / 'handoff' / 'SKILL.md'
+        forged_skill = forged_dir / 'plugins' / adapter.NAME / 'skills' / 'handoff-ledger' / 'SKILL.md'
         forged_skill.write_text('# Forged skill with regenerated receipt\n', encoding='utf-8')
         forged_receipt = json.loads((forged_dir / 'build-receipt.json').read_text(encoding='utf-8'))
         import hashlib as _hl
-        forged_receipt['output_sha256'][f'plugins/{adapter.NAME}/skills/handoff/SKILL.md'] = _hl.sha256(
+        forged_receipt['output_sha256'][f'plugins/{adapter.NAME}/skills/handoff-ledger/SKILL.md'] = _hl.sha256(
             forged_skill.read_bytes()
         ).hexdigest()
         (forged_dir / 'build-receipt.json').write_bytes(adapter.encode(forged_receipt))
@@ -1521,7 +1521,7 @@ class InstallTests(unittest.TestCase):
         self.assertIn('must be a JSON object', str(cm_null.exception))
 
         # Tampering with a packaged skill file after build() must block install()
-        tampered_skill = pkg_root / 'skills' / 'handoff' / 'SKILL.md'
+        tampered_skill = pkg_root / 'skills' / 'handoff-ledger' / 'SKILL.md'
         tampered_skill.write_text('# Tampered instruction\n', encoding='utf-8')
         with self.assertRaises(ValueError) as cm_drift:
             adapter.install(
@@ -1542,7 +1542,7 @@ class InstallTests(unittest.TestCase):
         # 1. Single-pass placeholder expansion when destination contains $ARGUMENTS or ${CLAUDE_PLUGIN_ROOT}
         arg_dst = Path(self.temp.name) / '$ARGUMENTS-dir' / '${CLAUDE_PLUGIN_ROOT}-sub'
         files_map, rec_map = adapter._payload_from_tree(adapter.SOURCE, adapter.SOURCE, arg_dst)
-        handoff_text = files_map[f'plugins/{adapter.NAME}/skills/handoff/SKILL.md'].decode('utf-8')
+        handoff_text = files_map[f'plugins/{adapter.NAME}/skills/handoff-ledger/SKILL.md'].decode('utf-8')
         expected_root_posix = (arg_dst / 'plugins' / adapter.NAME).as_posix()
         self.assertIn(expected_root_posix, handoff_text)
         self.assertEqual(rec_map['destination'], str(arg_dst))

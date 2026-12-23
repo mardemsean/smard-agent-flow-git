@@ -4001,7 +4001,7 @@ def _payload_from_tree(
         and out_rel[len(prefix_skills) :].count('/') == 1
         and out_rel.endswith('/SKILL.md')
     )
-    if len(skill_names) < 10 or 'handoff' not in skill_names:
+    if len(skill_names) < 10 or 'handoff-ledger' not in skill_names:
         raise ValueError('Incomplete upstream skill pack')
     for relative in ('AGENTS.md', 'METHODOLOGY.md', 'RULES.md', 'INDEX.md',
                      'docs/production-workflow/SESSION-MEMORY.md'):
@@ -5047,7 +5047,7 @@ def _validate_install_destination_boundary(
         and rel_k[len(prefix_skills) :].count('/') == 1
         and rel_k.endswith('/SKILL.md')
     )
-    if len(packaged_skills) < 10 or 'handoff' not in packaged_skills:
+    if len(packaged_skills) < 10 or 'handoff-ledger' not in packaged_skills:
         raise ValueError('Installation destination has incomplete packaged skill pack')
     for req_contract in (
         'AGENTS.md',
