@@ -29,7 +29,7 @@ RED (no skill, Sonnet, 2026-10-24): volume 2.5 times the source, 59 mechanical e
 | B (pt README text) | 9 | 0 | ok | 281 to 324 (max 337) | 3,968 | page |
 
 REFACTOR (this release): the quote rule above (A.en.md now gives 0 errors) and the paragraph rule in `SKILL.md` (the STE block may split a source paragraph, and the Portuguese block mirrors the STE block).
-Tests: `bash plugin/smard-agent-flow/skills/dont-speak-alien/tests/test_ste_check.sh` ends with ALL PASS.
+Tests: `python -I -B plugin/smard-agent-flow/skills/rewrite-clear/tests/test_ste_check.py` (renamed from `dont-speak-alien` in v0.8.0) ends with OK.
 
 ## 4. Decision and removal
 

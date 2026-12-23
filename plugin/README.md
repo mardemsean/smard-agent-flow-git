@@ -10,9 +10,9 @@ The plugin was created in Claude Code and operates today in harnesses of twelve 
 operator, 2026-11-14). This document covers what this repository ships: the plugin in the Claude Code plugin
 format, its marketplace, and installers for Claude Code and Codex.
 
-Twelve namespaced skills (`/smard-agent-flow:smard-agent-flow`, `:clarify`, `:specify`, `:preflight`, `:constitution`,
-`:tasks`, `:implement`, `:analyze`, `:converge`, `:handoff`, `:coordinate`, `:dont-speak-alien`) plus the short entry command `/smard-agent-flow`.
-The plugin is a pointer to the method: it installs no hooks and no MCP servers, executes nothing by itself (the `coordinate` and `dont-speak-alien` skills ship helper scripts the session runs explicitly), and ships two read-only agents (coordinate-surveyor, coordinate-reviewer) used by `:coordinate`.
+Thirteen namespaced skills (`/smard-agent-flow:start-flow`, `:explore`, `:governance-constitute`, `:retrofit`, `:intent-crystallize`,
+`:architecture-decide`, `:contract-sign`, `:audit`, `:implement`, `:converge`, `:coordinate`, `:handoff-ledger`, `:rewrite-clear`) plus the short entry command `/smard-agent-flow`.
+The plugin is a pointer to the method: it installs no hooks and no MCP servers, executes nothing by itself (the `coordinate` and `rewrite-clear` skills ship helper scripts the session runs explicitly), and ships two read-only agents (coordinate-surveyor, coordinate-reviewer) used by `:coordinate`.
 
 ## Install
 

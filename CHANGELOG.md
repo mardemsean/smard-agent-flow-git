@@ -3,6 +3,12 @@
 Changes that reach the people who use SMard Agent Flow. The version number is the
 one in `plugin/smard-agent-flow/.claude-plugin/plugin.json`.
 
+## 0.8.0
+
+- Rewrote all thirteen protocol skills in Literate Programming human prose (`RULES.md` R11) with 7-dimensional narrative, semantic, intertextual, technical, architectural, programmatic, and epistemic coherence.
+- Founded `/smard-agent-flow:retrofit` for bidirectional brownfield onboarding (read-only archaeology, ostensive retroactive drafting across `01..18`, and forward deterministic hook lock) and canonicalized the 13-skill roster (`start-flow`, `explore`, `governance-constitute`, `retrofit`, `intent-crystallize`, `architecture-decide`, `contract-sign`, `audit`, `implement`, `converge`, `coordinate`, `handoff-ledger`, `rewrite-clear`).
+- Replaced UNIX-only `sed`/`wc` and external `cdnjs` CDN references in `rewrite-clear` with cross-platform `python -I -B` verification, self-contained zero-CDN offline HTML5 output, and a 61-case Python STE regression suite, and mandated root `NEWS.md` injection (`templates/NEWS.md`) across governed repositories.
+
 ## 0.7.0
 
 Prepared on 2026-12-22. Integrates Intent-Driven Development (IDD), deterministic
