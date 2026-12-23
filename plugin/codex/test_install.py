@@ -30,7 +30,7 @@ class InstallTests(unittest.TestCase):
 
     def test_all_skills_and_resources_are_carried(self):
         receipt = adapter.build(adapter.SOURCE, self.output)
-        self.assertEqual(len(receipt['skills']), 14)
+        self.assertEqual(len(receipt['skills']), 13)
         root = self.output / 'plugins/smard-agent-flow'
         tracked_set = adapter._discover_git_tracked_source_relpaths(adapter.SOURCE)
         expected_skill_dirs = sorted(
@@ -43,7 +43,7 @@ class InstallTests(unittest.TestCase):
         actual_skill_dirs = sorted(p.name for p in (root / 'skills').iterdir() if p.is_dir())
         self.assertEqual(actual_skill_dirs, expected_skill_dirs)
         self.assertTrue((root / 'skills/coordinate/assets/situation.schema.json').is_file())
-        self.assertTrue((root / 'skills/dont-speak-alien/reference/ste-rules.md').is_file())
+        self.assertTrue((root / 'skills/rewrite-clear/reference/ste-rules.md').is_file())
         for rel in adapter._collect_packaged_source_relpaths(adapter.SOURCE, tracked_set):
             if rel.parts[0] != 'skills':
                 continue
@@ -61,7 +61,7 @@ class InstallTests(unittest.TestCase):
         adapter._select_external_temp_base = lambda _: pycache_tmp
         try:
             receipt = adapter.build(adapter.SOURCE, self.output)
-            self.assertEqual(len(receipt['skills']), 14)
+            self.assertEqual(len(receipt['skills']), 13)
             self.assertTrue((self.output / 'plugins/smard-agent-flow/skills/handoff/SKILL.md').is_file())
         finally:
             adapter._select_external_temp_base = orig_select
