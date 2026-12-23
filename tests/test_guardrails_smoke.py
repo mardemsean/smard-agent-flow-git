@@ -90,6 +90,37 @@ class TestGuardrailsSanitized(unittest.TestCase):
         self.assertTrue(img.is_file(), f"Missing visual PNG: {img}")
         self.assertEqual(img.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
 
+    def test_mandatory_root_news_md_and_template_present_and_protected(self) -> None:
+        news_root = ROOT / "NEWS.md"
+        news_tpl = ROOT / "templates" / "NEWS.md"
+        self.assertTrue(news_root.is_file(), "Root NEWS.md must exist")
+        self.assertTrue(news_tpl.is_file(), "Canonical templates/NEWS.md must exist")
+        tpl_txt = news_tpl.read_text(encoding="utf-8")
+        self.assertIn("# {{PROJECT_SLUG}} 0.1.0", tpl_txt)
+        for sec in (
+            "## Breaking changes",
+            "## API changes",
+            "## New features",
+            "## Major changes",
+            "## Minor changes and fixes",
+            "## Bug fixes",
+            "## Other user-facing changes",
+            "## Documentation",
+            "## Performance and code quality improvements",
+            "## Dependency related changes",
+            "## Infrastructure",
+            "## CI",
+            "## Testing",
+            "## Internals",
+            "## Ecosystem integration and adoption",
+            "## Other",
+        ):
+            self.assertIn(sec, tpl_txt, f"Missing section {sec} in templates/NEWS.md")
+        cfg = json.loads((ROOT / ".smard-guardrails.json").read_text(encoding="utf-8"))
+        self.assertIn("NEWS.md", cfg["protected_paths"])
+        bs_txt = (ROOT / "scripts" / "bootstrap-smard-repo.ps1").read_text(encoding="utf-8")
+        self.assertIn('Dst = "NEWS.md"', bs_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

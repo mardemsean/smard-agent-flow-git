@@ -19,6 +19,7 @@
     "docs/decisions/ADR-",
     "REFERENCES/",
     "INTENT.md",
+    "NEWS.md",
     "REPOSITORY-CONSTITUTION.md",
     "upstream_manifest.json"
   ],

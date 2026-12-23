@@ -801,7 +801,8 @@ $starterFiles = @(
     @{ Src = "docs\production-workflow\templates-v2\20-PULL-REQUEST-TEMPLATE.md"; Dst = ".github\PULL_REQUEST_TEMPLATE.md"; RelTpl = "../TEMPLATES/v0.7.0" },
     @{ Src = "docs\production-workflow\templates-v2\22-CONFORMANCE-CHECKUP.md"; Dst = "CONFORMANCE-CHECKUP-R01.md"; RelTpl = "TEMPLATES/v0.7.0" },
     @{ Src = "docs\production-workflow\templates-v2\23-BUG-TRIAGE-LEDGER.md"; Dst = "BUG-TRIAGE-LEDGER.md"; RelTpl = "TEMPLATES/v0.7.0"; StripExampleRows = $true },
-    @{ Src = "docs\production-workflow\templates-v2\assets\conformance-checkup-tick-form.html"; Dst = "work\conformance-checkup-tick-form.html"; RawCopy = $true }
+    @{ Src = "docs\production-workflow\templates-v2\assets\conformance-checkup-tick-form.html"; Dst = "work\conformance-checkup-tick-form.html"; RawCopy = $true },
+    @{ Src = "templates\NEWS.md"; Dst = "NEWS.md"; ProjectSlugSub = $true }
 )
 foreach ($stItem in $starterFiles) {
     $stSrc = Join-Path $FlowRoot $stItem.Src
@@ -1167,6 +1168,7 @@ if (-not $HooksOnly) {
                 "docs/decisions/ADR-",
                 "REFERENCES/",
                 "INTENT.md",
+                "NEWS.md",
                 "REPOSITORY-CONSTITUTION.md",
                 "upstream_manifest.json"
             )
@@ -1195,6 +1197,10 @@ if (-not $HooksOnly) {
         if (-not (Test-HealthyExistingFile $d)) {
             if ($item.RawCopy) {
                 Copy-AtomicFile -RootGuard $TargetRepo -Source $s -Destination $d -ExcludedRoots $ExcludedExecRoots
+            } elseif ($item.ProjectSlugSub) {
+                $raw = [System.IO.File]::ReadAllText($s, [System.Text.Encoding]::UTF8)
+                $adapted = $raw.Replace('{{PROJECT_SLUG}}', $ProjectSlug)
+                Write-AtomicContent -RootGuard $TargetRepo -Destination $d -Content $adapted -ExcludedRoots $ExcludedExecRoots
             } else {
                 $raw = [System.IO.File]::ReadAllText($s, [System.Text.Encoding]::UTF8)
                 $adapted = Convert-StarterLinks -Content $raw -RelativePrefixToTemplates $item.RelTpl
@@ -1223,7 +1229,7 @@ state: "draft"
 ---
 # Spec-Kit Memory Constitution Pointer — $ProjectSlug
 
-1. Follow ``INTENT.md`` (append-only) -> ``REPOSITORY-CONSTITUTION.md`` -> ``docs/decisions/INDEX.md`` -> ``upstream_manifest.json``.
+1. Follow ``INTENT.md`` (append-only) -> ``REPOSITORY-CONSTITUTION.md`` -> ``NEWS.md`` -> ``docs/decisions/INDEX.md`` -> ``upstream_manifest.json``.
 2. Run ``python spec_governor/resolve.py --path <target>`` before editing adapters or workflows.
 3. Enforce immutable ``.git/smard-hooks`` (``check_guardrails.py`` + optional local ``dual_reviewer.py`` + ``gitleaks``) before every commit and PR push.
 "@
