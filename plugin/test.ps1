@@ -55,7 +55,7 @@ Check 'marketplace entry does not pin a second version' ($null -eq $entry[0].ver
 # --- skills ----------------------------------------------------------------------------------
 $skills = @(Get-ChildItem (Join-Path $src 'skills') -Directory | ForEach-Object { Join-Path $_.FullName 'SKILL.md' })
 Check 'thirteen skills present' (@($skills).Count -eq 13) "found $(@($skills).Count)"
-Check 'router skill exists' (Test-Path (Join-Path $src 'skills\smard-agent-flow\SKILL.md'))
+Check 'router skill exists' (Test-Path (Join-Path $src 'skills\start-flow\SKILL.md'))
 $bad = @()
 foreach ($s in $skills) {
     if (-not (Test-Path $s)) { $bad += "$s missing"; continue }
@@ -69,8 +69,8 @@ foreach ($s in $skills) {
 Check 'every skill has frontmatter with name = folder and description, no BOM' (@($bad).Count -eq 0) ($bad -join '; ')
 
 # every repo path the method skill points to must exist at the root AND in the packaged copy
-$text = [IO.File]::ReadAllText((Join-Path $src 'skills\smard-agent-flow\SKILL.md'))
-$paths = [regex]::Matches($text, '`((?:docs/|[A-Z]+\.md)[^`]*)`') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+$text = [IO.File]::ReadAllText((Join-Path $src 'skills\start-flow\SKILL.md'))
+$paths = [regex]::Matches($text, '`((?:docs/|templates/|\.claude/skills/|[A-Z][A-Z0-9_-]*\.md)[^`]*)`') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
 $missing = @()
 foreach ($p in $paths) {
     foreach ($one in ($p -split ',\s*')) {
@@ -79,6 +79,9 @@ foreach ($p in $paths) {
     }
 }
 Check "all $(@($paths).Count) referenced repo paths exist at the root and in the packaged copy" (@($missing).Count -eq 0) ($missing -join '; ')
+$routedSkills = [regex]::Matches($text, '/smard-agent-flow:([a-z0-9-]+)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+$missingSkills = @($routedSkills | Where-Object { -not (Test-Path (Join-Path $src "skills\$_\SKILL.md")) })
+Check "all $(@($routedSkills).Count) skills dispatched by start-flow exist in plugin/smard-agent-flow/skills" (@($missingSkills).Count -eq 0) ($missingSkills -join '; ')
 
 # --- packaged copy of the method -------------------------------------------------------------
 $four = @('AGENTS.md', 'METHODOLOGY.md', 'RULES.md', 'INDEX.md') | ForEach-Object { Test-Path (Join-Path $src 'method' $_) }

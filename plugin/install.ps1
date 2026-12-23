@@ -6,7 +6,7 @@
     /plugin marketplace add mardemsean/smard-agent-flow-git     (or the local clone path)
     /plugin install smard-agent-flow@smard-agent-flow-marketplace
   This script is the fallback that needs no marketplace. It installs two things, because a plugin skill is always namespaced:
-    1. the plugin folder  -> <config>\skills\smard-agent-flow      (loads as smard-agent-flow@skills-dir; skills /smard-agent-flow:smard-agent-flow, :clarify, ...)
+    1. the plugin folder  -> <config>\skills\smard-agent-flow      (loads as smard-agent-flow@skills-dir; skills /smard-agent-flow:start-flow, :explore, ...)
     2. the user command   -> <config>\commands\smard-agent-flow.md (the short entry point /smard-agent-flow, source: .claude\commands at the repo root)
   <config> is $env:CLAUDE_CONFIG_DIR when set, else $env:USERPROFILE\.claude.
   Before copying it refreshes the packaged copy of the method (sync-method.ps1) and proves it has no drift.
@@ -61,7 +61,7 @@ if ($Uninstall) {
 
 # --- preflight -------------------------------------------------------------------------------
 if (-not (Test-OurPlugin $src)) { throw "Plugin source not found or not smard-agent-flow: $src" }
-if (-not (Test-Path (Join-Path $src 'skills\smard-agent-flow\SKILL.md'))) { throw 'Source skill skills\smard-agent-flow\SKILL.md is missing.' }
+if (-not (Test-Path (Join-Path $src 'skills\start-flow\SKILL.md'))) { throw 'Source skill skills\start-flow\SKILL.md is missing.' }
 if (-not (Test-Path $cmdSrc)) { throw "User command source not found: $cmdSrc" }
 $sync = Join-Path $PSScriptRoot 'sync-method.ps1'
 if (Test-Path $sync) {
@@ -102,7 +102,7 @@ if (-not $WhatIfPreference) {
     Write-Host ''
     Write-Host 'Next: start a NEW Claude Code session (or run /reload-plugins), then use:'
     Write-Host '  /smard-agent-flow           short entry point (user command)'
-    Write-Host '  /smard-agent-flow:smard-agent-flow    the plugin skill (always namespaced)'
+    Write-Host '  /smard-agent-flow:start-flow    the plugin skill (always namespaced)'
     Write-Host 'Proof that it loads, in your own terminal:'
     Write-Host "  claude plugin validate `"$dest`" --strict"
     Write-Host '  claude plugin list'
