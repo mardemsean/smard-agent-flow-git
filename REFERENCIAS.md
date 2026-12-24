@@ -185,6 +185,10 @@ SMARD LABS. **smard-ledger-handoff**. 4.2.0. 2026. Software. Public description 
 
 The portable Flow handoff draws on the standalone handoff and the implementation maintained in the SMard skills collection. The lineage review compared M3–M5 and exercised the context reminder with synthetic inputs. The link identifies the public description of this restricted-access source.
 
+SPECDD CONTRIBUTORS. **SpecDD**. 2026. Software or documentation repository. Available at: <https://github.com/specdd/specdd/tree/ebca560ca78d37caeb0604c2c1efae1a30c97c46>. Accessed on: 24 Dec 2026.
+
+Adapted the source-adjacent .sdd specification grammar, path-based authority resolution model, and level-specific how-to authoring guides into the fifteen-role SMard Agent Flow ontological specification standard (adding strict @Symbol hygiene, pre-operation write-authority snapshots, specs-plugin, and specs-mcp).
+
 VAN DEN BREEMEN, Robert; ADR-KIT CONTRIBUTORS. **adr-kit**. 2026. Software or documentation repository. Available at: <https://github.com/rvdbreemen/adr-kit/tree/9d5eab729f56669d6cf12a17604e71eba5c62b68>. Accessed on: 2 Dec 2026.
 
 The ADR review compared the document map, decision template and retrieval behaviour. The proposed retrieval pilot records an open empirical question. Consultation and critique establish credit regardless of whether the tool is adopted.
