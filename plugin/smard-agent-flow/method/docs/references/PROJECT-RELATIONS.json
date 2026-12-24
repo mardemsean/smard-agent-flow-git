@@ -757,6 +757,26 @@
         }
       ],
       "inspected_commit": "5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c"
+    },
+    {
+      "title": "SpecDD",
+      "author": "SPECDD CONTRIBUTORS",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/specdd/specdd",
+      "year": "2026",
+      "accessed": "2026-12-24",
+      "inspected_commit": "ebca560ca78d37caeb0604c2c1efae1a30c97c46",
+      "relations": [
+        {
+          "activity": "adapted",
+          "account": "Adapted the source-adjacent .sdd specification grammar, path-based authority resolution model, and level-specific how-to authoring guides into the fifteen-role SMard Agent Flow ontological specification standard (adding strict @Symbol hygiene, pre-operation write-authority snapshots, specs-plugin, and specs-mcp).",
+          "evidence": [
+            "docs/production-workflow/spec-ontology/specs-root-project.md",
+            "https://github.com/specdd/specdd/tree/ebca560ca78d37caeb0604c2c1efae1a30c97c46/web/content/how-to/write-specs-by-level"
+          ],
+          "recorded_on": "2026-12-24"
+        }
+      ]
     }
   ],
   "open_attributions": [
