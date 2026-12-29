@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "reviewer-output.schema.json",
   "title": "reviewer output",
-  "description": "One coordinate-reviewer pass over a retake plan and its situation report: at most eight ranked findings in four fixed classes, and a verdict. The rule that verdict fail requires a reserved finding is checked by tests/run_reviewer_sample.sh, since JSON Schema cannot express it here.",
+  "description": "One SMard-Coordinate-Reviewer pass over a retake plan and its situation report: at most eight ranked findings in four fixed classes, and a verdict. The rule that verdict fail requires a reserved finding is checked by tests/run_reviewer_sample.sh, since JSON Schema cannot express it here.",
   "type": "object",
   "additionalProperties": false,
   "required": ["findings", "verdict"],

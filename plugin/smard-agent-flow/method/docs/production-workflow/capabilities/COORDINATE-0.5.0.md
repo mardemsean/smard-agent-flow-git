@@ -10,8 +10,8 @@
 | ID / type | Purpose and trigger | Origin / version | Location and scope | Real state / evidence | Responsible |
 | --- | --- | --- | --- | --- | --- |
 | `coordinate` / skill | Survey the sessions of a multi-session project, propose a retake plan, and record the operator's election | Plugin 0.5.0 | `plugin/smard-agent-flow/skills/coordinate/` | Proposed, available and verified in the plugin's tests | The operator |
-| `coordinate-surveyor` / agent | Read-only survey that returns a tagged situation report; model `claude-opus-5-5`, chosen by the measurement of 2026-10-24 | Plugin 0.5.0 | `plugin/smard-agent-flow/agents/coordinate-surveyor.md` | Proposed, available and verified in the plugin's tests | The operator |
-| `coordinate-reviewer` / agent | Read-only review of the retake plan; model `inherit`, pending a second measurement | Plugin 0.5.0 | `plugin/smard-agent-flow/agents/coordinate-reviewer.md` | Proposed, available and verified in the plugin's tests; model choice pending | The operator |
+| `SMard-Coordinate-Surveyor` / agent | Read-only survey that returns a tagged situation report; originally shipped in Plugin 0.5.0 as `coordinate-surveyor`, renamed and compacted in 0.9.0-dev | Plugin 0.5.0 (renamed 0.9.0-dev) | `plugin/smard-agent-flow/agents/SMard-Coordinate-Surveyor.md` | Proposed, available and verified in the plugin's tests | The operator |
+| `SMard-Coordinate-Reviewer` / agent | Read-only review of the retake plan; originally shipped in Plugin 0.5.0 as `coordinate-reviewer`, renamed and compacted in 0.9.0-dev | Plugin 0.5.0 (renamed 0.9.0-dev) | `plugin/smard-agent-flow/agents/SMard-Coordinate-Reviewer.md` | Proposed, available and verified in the plugin's tests; model choice pending | The operator |
 
 Authorization of use is recorded separately; none is inferred from these states.
 
@@ -23,7 +23,7 @@ Authorization of use is recorded separately; none is inferred from these states.
 **Authorizations required and delegated limits:** the operator elects; the operator's words are quoted in the election record. No agent ratifies for the operator.
 **Secrets:** none handled or stored.
 **Installation, registration and ownership of the files:** ships with the plugin; the skill directory and the two agents belong to the plugin.
-**Resume, update, removal and preservation of data:** remove by deleting the skill directory `plugin/smard-agent-flow/skills/coordinate/`, the two agents `plugin/smard-agent-flow/agents/coordinate-surveyor.md` and `coordinate-reviewer.md`, and the `coordinate` rows in `AGENTS.md`, `INDEX.md`, the method skill (`plugin/smard-agent-flow/skills/smard-agent-flow/SKILL.md`) and `plugin/README.md`, and by reverting the `plugin.json` version bump; data written by ELECT stays in the project.
+**Resume, update, removal and preservation of data:** remove by deleting the skill directory `plugin/smard-agent-flow/skills/coordinate/`, the two agents `plugin/smard-agent-flow/agents/SMard-Coordinate-Surveyor.md` and `SMard-Coordinate-Reviewer.md`, and the `coordinate` rows in `AGENTS.md`, `INDEX.md`, the method skill (`plugin/smard-agent-flow/skills/start-flow/SKILL.md`) and `plugin/README.md`, and by reverting the `plugin.json` version bump; data written by ELECT stays in the project.
 **Verified compatibility and evidence of operation:** Claude Code plugin format; the full model id in the agent frontmatter is documented by Claude Code. Evidence: `skills/coordinate/tests/TEST-GREEN-2026-10-24.md`.
 **Positive/negative tests and regression, when executable:** `test_schemas.sh`, `test_render.sh`, `run_surveyor_fixture.sh selftest`, `run_reviewer_sample.sh validate`, all under `skills/coordinate/tests/`.
 **How the generated documents will be presented in the chat:** a link to the HTML + React page; the chat carries the answer and the next action only.

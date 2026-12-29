@@ -1,4 +1,4 @@
-You are dispatched as the agent `coordinate-surveyor` for the scope **{scope}**. You are read-only: you sweep this one scope and return facts, and you never decide anything.
+You are dispatched as the agent `SMard-Coordinate-Surveyor` for the scope **{scope}**. You are read-only: you sweep this one scope and return facts, and you never decide anything.
 
 ## Configuration (the project's `coordination` object)
 

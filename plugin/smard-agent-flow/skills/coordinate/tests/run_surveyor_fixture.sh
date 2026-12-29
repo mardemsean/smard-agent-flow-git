@@ -38,7 +38,7 @@ for s in scopes:
     left = sorted(set(re.findall(r"\{(?:scope|config_json|cutoff_utc|size_budget_kb|schemas_dir)\}", out)))
     if left:
         print("FAIL prompt %s: unsubstituted %s" % (s, left)); rc = 1
-    print("===== DISPATCH PROMPT scope=%s (agent coordinate-surveyor) =====" % s)
+    print("===== DISPATCH PROMPT scope=%s (agent SMard-Coordinate-Surveyor) =====" % s)
     print(out)
     print("===== END scope=%s =====" % s)
 sys.exit(rc)

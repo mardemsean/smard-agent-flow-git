@@ -95,7 +95,7 @@ inside JSON payloads.
 
 1. **Dispatch.** Cut-off = the timestamp in the `SESSION` line of the newest handoff matching
    `handoff_glob`, or that file's UTC mtime when the line has none; say which was used. Dispatch
-   three `coordinate-surveyor` runs in parallel, one per scope `handoffs`, `channel`,
+   three `SMard-Coordinate-Surveyor` runs in parallel, one per scope `handoffs`, `channel`,
    `tasks-and-docs`, each with the prompt built from `prompts/surveyor-dispatch.md` by substituting
    `{scope}`, `{config_json}`, `{cutoff_utc}`, `{size_budget_kb}` (default 60 unless the operator
    sets another) and `{schemas_dir}` (this skill's `assets` directory). In-process dispatch in cloud
@@ -143,7 +143,7 @@ Requires a situation JSON newer than the newest handoff; otherwise run `SURVEY` 
    model tier; `done_when` conditions checkable by a command; risks with their counter-rules; `cost`
    with `measured: true` only when the figure comes from a measurement, else `false` and the
    statement says "estimate".
-4. **Review:** dispatch `coordinate-reviewer` with the prompt built from
+4. **Review:** dispatch `SMard-Coordinate-Reviewer` with the prompt built from
    `prompts/reviewer-dispatch.md` (`{plan_json_path}`, `{situation_json_path}`, `{schemas_dir}`).
    Validate the reply against `assets/reviewer-output.schema.json`. Store each finding in
    `reviewer_findings` as `"<class>: <finding> — <evidence>"`; fold it in or record why not. A
@@ -199,7 +199,7 @@ not an election.
 
 ## Models
 
-`coordinate-surveyor` and `coordinate-reviewer` inherit the active session's model (`model: inherit`)
+`SMard-Coordinate-Surveyor` and `SMard-Coordinate-Reviewer` inherit the active session's model (`model: inherit`)
 unless measured host policy or the operator's explicit order specifies another tier. The operator's
 explicit order wins over both.
 
