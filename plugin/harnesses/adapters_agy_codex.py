@@ -88,6 +88,7 @@ def install_antigravity(
         plugin_root=safe_root,
         method_root=method_root,
         skills_root=skills_root,
+        harness='antigravity',
     )
     agent_stats = sync_owned_tree(agents_root, agent_expected, dry_run=dry_run)
 
@@ -161,6 +162,7 @@ def verify_antigravity(bundle: SourceBundle, agy_root: Path) -> dict[str, Any]:
             plugin_root=safe_root,
             method_root=method_root,
             skills_root=skills_root,
+            harness='antigravity',
         ).items()
     }
     agents_check = verify_tree_digests(agents_root, expected_agents, check_no_unresolved_md=True)
@@ -326,6 +328,7 @@ def install_codex(
         plugin_root=runtime_dir,
         method_root=method_root,
         skills_root=skills_root,
+        harness='codex',
     )
     agent_stats = sync_owned_tree(agents_root, agent_expected, dry_run=dry_run)
 
@@ -464,6 +467,7 @@ def verify_codex(bundle: SourceBundle, codex_home: Path) -> dict[str, Any]:
             plugin_root=runtime_dir,
             method_root=method_root,
             skills_root=skills_root,
+            harness='codex',
         ).items()
     }
     agents_check = verify_tree_digests(agents_root, expected_agents, check_no_unresolved_md=True)

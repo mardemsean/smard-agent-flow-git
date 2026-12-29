@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from typing import Any
 
+from harnesses.agent_frontmatter import translate_agent_markdown
 from harnesses.fs_safety import (
     CANONICAL_SKILLS, EXPECTED_TEMPLATES_V2_COUNT, LEGACY_RENAMED_SKILLS, METHOD_COMPAT_ALIAS,
     METHOD_CORE_DOCS, MUSE_SUPPORTED_MANIFEST_FIELDS, PLUGIN_NAME, SYNCED_MANIFEST_FIELDS,
@@ -215,16 +216,17 @@ def build_expected_skill_files(
 
 
 def build_expected_agent_files(
-    bundle: SourceBundle, *, plugin_root: Path, method_root: Path, skills_root: Path,
+    bundle: SourceBundle, *, plugin_root: Path, method_root: Path, skills_root: Path, harness: str = 'claude',
 ) -> dict[str, bytes]:
     """Compute exact expected file contents for installed agent definitions."""
     expected: dict[str, bytes] = {}
     for rel, src_path in bundle.agent_paths.items():
         raw = read_regular_bytes(src_path)
-        expected[rel] = (
-            rewrite_markdown_bytes(raw, plugin_root=plugin_root, method_root=method_root, skills_root=skills_root)
-            if rel.lower().endswith('.md') else raw
-        )
+        if rel.lower().endswith('.md'):
+            rewritten = rewrite_markdown_bytes(raw, plugin_root=plugin_root, method_root=method_root, skills_root=skills_root)
+            expected[rel] = translate_agent_markdown(rewritten, harness=harness)
+        else:
+            expected[rel] = raw
     return expected
 
 
