@@ -1,11 +1,11 @@
-# Manual protocol: `coordinate-surveyor` on fixture-1
+# Manual protocol: `SMard-Coordinate-Surveyor` on fixture-1
 
 The dispatch needs the Agent tool, so it is run by a main session; the checks are mechanical.
 
 1. From the repository root, print the three prompts:
    `bash skills/coordinate/tests/run_surveyor_fixture.sh prompts`
    Each block between `===== DISPATCH PROMPT scope=<s>` and `===== END scope=<s>` is one prompt; no line may start with `FAIL`.
-2. For each scope, dispatch the agent `coordinate-surveyor` (read-only) with that block as the prompt.
+2. For each scope, dispatch the agent `SMard-Coordinate-Surveyor` (read-only) with that block as the prompt.
 3. Save each reply, unchanged, as `skills/coordinate/tests/captures/<s>.json` for `<s>` in `handoffs`, `channel`, `tasks-and-docs`.
 4. Run `bash skills/coordinate/tests/run_surveyor_fixture.sh validate`. Expected: two `PASS` lines per scope (schema; sourced verified facts and matching scope), exit 0. A missing capture prints `SKIP <s>: capture missing`.
 5. Run `bash skills/coordinate/tests/run_surveyor_fixture.sh selftest`. Expected: the malformed capture in `tests/fixtures/captures-bad/` is rejected and the sample in `tests/fixtures/captures-sample/` is accepted. It also builds a padded copy of fixture-1 in a temporary directory, in which `HANDOFF.coordinator-2026-10-05.md` is padded past 60 KB, prints the `handoffs` prompt for that copy and asserts that the prompt carries the 60 KB budget and the size rule.

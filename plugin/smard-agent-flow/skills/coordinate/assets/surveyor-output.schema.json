@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "surveyor-output.schema.json",
   "title": "surveyor output",
-  "description": "One coordinate-surveyor sweep of one scope: facts only, files changed after the cut-off, open questions.",
+  "description": "One SMard-Coordinate-Surveyor sweep of one scope: facts only, files changed after the cut-off, open questions.",
   "type": "object",
   "additionalProperties": false,
   "required": ["scope", "facts", "changed_after_cutoff", "open_questions"],

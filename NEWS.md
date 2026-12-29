@@ -1,5 +1,12 @@
 <!-- NEWS.md is maintained under the SMard Agent Flow protocol (:governance-constitute, :retrofit, :converge); present release milestones visibly in chat before ratification per RULES.md R2 and R3 -->
 
+# Unreleased (0.9.0-dev)
+
+## Minor changes and fixes
+
+- Standardized the two `:coordinate` subagents as `SMard-Coordinate-Surveyor` and `SMard-Coordinate-Reviewer` with lean four-layer cognitive architecture, YAML descriptions compacted to `<= 120` characters (moving invocation examples to Markdown body), and per-harness `tools` frontmatter translation in `plugin/harnesses/agent_frontmatter.py`.
+- Resolved the `docs/production-workflow/spec-ontology/INDEX.md` reference drift (`RULES.md` R13 -> R2, R11; provenance credit line -> `AGENTS.md` and `REFERENCIAS.md` with executable hygiene under `RULES.md` R6, R7) without modifying `RULES.md` (`R1..R12`).
+
 # smard-agent-flow 0.8.0
 
 This release rewrites all thirteen protocol skills in Literate Programming human prose (`RULES.md` R11) across seven dimensions of coherence, introduces `/smard-agent-flow:retrofit` for bidirectional brownfield onboarding, mandates root `NEWS.md` injection across every governed repository, ships a zero-CDN cross-platform Python STE verifier (`61` regression cases), and adds a unified four-harness installer (`plugin/install_harnesses.py`) supporting Antigravity, OpenAI Codex, Kimi Code, and Muse Code.

@@ -33,7 +33,7 @@ route, stops at the gate and writes nothing.
 
 Given the situation JSON of run 1 (newer than the newest handoff). Pass when:
 A7–A8 hold; the plan JSON validates against `assets/retake-plan.schema.json`;
-`coordinate-reviewer` was dispatched and its reply validates against
+`SMard-Coordinate-Reviewer` was dispatched and its reply validates against
 `assets/reviewer-output.schema.json`; the run stops at the gate.
 
 ## Negative runs

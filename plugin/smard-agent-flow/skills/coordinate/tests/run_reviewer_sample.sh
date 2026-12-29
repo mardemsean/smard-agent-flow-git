@@ -24,7 +24,7 @@ out = (tpl.replace("{plan_json_path}", sys.argv[2])
           .replace("{situation_json_path}", sys.argv[3])
           .replace("{schemas_dir}", sys.argv[4]))
 left = sorted(set(re.findall(r"\{(?:plan_json_path|situation_json_path|schemas_dir)\}", out)))
-print("===== DISPATCH PROMPT (agent coordinate-reviewer) =====")
+print("===== DISPATCH PROMPT (agent SMard-Coordinate-Reviewer) =====")
 print(out)
 print("===== END =====")
 if left:

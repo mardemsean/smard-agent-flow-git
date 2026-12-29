@@ -179,7 +179,7 @@
   },
   {
    "role": "Reviewer",
-   "who": "coordinate-reviewer / cse_FIXTURE_REV",
+   "who": "SMard-Coordinate-Reviewer / cse_FIXTURE_REV",
    "model": "inherits the session's model",
    "rule": "Read-only findings in four classes"
   }

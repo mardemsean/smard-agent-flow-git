@@ -83,8 +83,8 @@ def _create_synthetic_source(base_dir: Path, version: str = '0.8.0') -> tuple[Pa
 
     agents_dir = src / 'agents'
     agents_dir.mkdir(parents=True)
-    (agents_dir / 'coordinate-reviewer.md').write_text(
-        '---\nname: coordinate-reviewer\n---\n\nReviewer prompt.\n',
+    (agents_dir / 'SMard-Coordinate-Reviewer.md').write_text(
+        '---\nname: SMard-Coordinate-Reviewer\ndescription: Read-only adversarial reviewer for :coordinate retake plans.\n---\n\nReviewer prompt.\n',
         encoding='utf-8',
     )
 
