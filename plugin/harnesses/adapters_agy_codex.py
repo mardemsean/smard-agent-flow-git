@@ -8,6 +8,7 @@ import re
 import sys
 from typing import Any
 
+from harnesses.agent_frontmatter import build_antigravity_hooks_config
 from harnesses.bundle_sync import (
     _build_synced_plugin_manifest,
     _check_resolved_skill_references_exist,
@@ -114,12 +115,25 @@ def install_antigravity(
     )
     compat_stats = sync_owned_tree(skills_root / METHOD_COMPAT_ALIAS, compat_expected, dry_run=dry_run)
 
+    hooks_path = safe_root / 'hooks.json'
+    expected_hooks = build_antigravity_hooks_config(skills_root)
+    if dry_run:
+        hooks_changed = True
+        if _is_regular_file_nofollow(hooks_path):
+            try:
+                hooks_changed = (_read_json_dict_strict(hooks_path) != expected_hooks)
+            except (ValueError, OSError, json.JSONDecodeError):
+                hooks_changed = True
+    else:
+        hooks_changed = atomic_write_json(hooks_path, expected_hooks)
+
     return {
         'harness': 'antigravity',
         'root': str(safe_root),
         'version': bundle.version,
         'dry_run': dry_run,
         'manifest_changed': manifest_changed,
+        'hooks_changed': hooks_changed,
         'method': method_stats,
         'agents': agent_stats,
         'skills': skill_stats,
@@ -201,9 +215,23 @@ def verify_antigravity(bundle: SourceBundle, agy_root: Path) -> dict[str, Any]:
     )
     errors.extend(ref_errors)
 
+    hooks_path = safe_root / 'hooks.json'
+    hooks_ok = False
+    if not _is_regular_file_nofollow(hooks_path):
+        errors.append(f'Missing Antigravity hooks.json: {hooks_path}')
+    else:
+        try:
+            if _read_json_dict_strict(hooks_path) != build_antigravity_hooks_config(skills_root):
+                errors.append(f'Antigravity hooks.json drift detected: {hooks_path}')
+            else:
+                hooks_ok = True
+        except (ValueError, OSError, json.JSONDecodeError) as exc:
+            errors.append(f'Invalid Antigravity hooks.json: {exc}')
+
     all_skills_ok = all(chk['ok'] for chk in skill_checks.values()) and compat_check['ok']
     ok = (
         manifest_ok
+        and hooks_ok
         and method_check['ok']
         and templates_check['ok']
         and agents_check['ok']

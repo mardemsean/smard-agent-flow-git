@@ -68,16 +68,23 @@ never a defect to patch with an empty placeholder file or a bureaucratic complet
   empty file for an untriggered template (`R5`), waive a broken `12-DOCUMENTARY-RATIFICATION.md` `SHA-256`
   without human ruling (`R3`), or auto-invoke `/smard-agent-flow:implement` (`disable-model-invocation: true`).
 
-## Epistemic Discipline & Verification Oracle
+## Verification Oracle & Custody Subagent (`SMard-Documentary-Custody-Auditor`)
 
-Cite exact `file:line` or digest proof and mark every finding with `[operator-ratified: "<verbatim quote>"]`,
-`[verified-this-run: <cmd> -> <out>]`, `[carried-forward from <src>]`, or
-`[inference — draft pending human ruling]`. Apply `fill-before-waive` on all readable evidence and flag
-circular self-mocking tests (Anti-SCAR).
+On harnesses that load plugin `agents/` (Claude Code, Antigravity, Codex, Kimi Code), `:audit` may delegate the inspection to **`SMard-Documentary-Custody-Auditor`** (`plugin/smard-agent-flow/agents/SMard-Documentary-Custody-Auditor.md`), which declares zero `edit_file` / `Edit` tool and restricts `write_file` / `Write` strictly to one external `.md` report inside the session scratch directory or the operator-configured deliverables folder (`SMARD_AUDIT_DELIVERABLES_DIR` / root `agent-deliverables-to-sean`). On Antigravity, the installed `hooks.json` binds **`scripts/audit_custody_guard.py`** as a `PreToolUse` guard (`< 5 ms`, real `sys.executable`) that denies `edit_file`, any `write_file` outside scratch/deliverables or non-`.md`, and mutating shell verbs/redirections while `SMard-Documentary-Custody-Auditor` runs.
 
-**Verification Oracle (`pwsh` / POSIX):** Run read-only digest verification with quoted single-token path arguments
-(`python -I -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "<file>"`),
-`python -I -B spec_governor/resolve.py --path "<target>" --domain "<domain>"` (when present), `npm run check:references`
-(when present), and confirm `git status --porcelain` shows zero working-tree mutations.
+**Muse Code Inline Fallback:** Because `adapter_muse.py` intentionally strips `agents/` from the Muse bundle, Muse Code executes this `SKILL.md` inline under the exact same read-only contract and pre/post snapshot check below.
+
+**Dirty-Tree-Safe Pre/Post `SHA-256` Snapshot (Mandatory):** Plain `git status --porcelain` text stays identical if an already-modified (`M`) or untracked (`??`) file is silently overwritten. Capture and compare raw status plus every listed file's `SHA-256` digest:
+
+```powershell
+# Before inspection (hold JSON in memory or save strictly outside the audited repo):
+$before = python -I -B "${CLAUDE_PLUGIN_ROOT}/skills/audit/scripts/audit_custody_guard.py" --snapshot "<repo_root>"
+# After inspection:
+$after = python -I -B "${CLAUDE_PLUGIN_ROOT}/skills/audit/scripts/audit_custody_guard.py" --snapshot "<repo_root>"
+```
+
+Or save the entry snapshot outside the audited repository and pass `--compare "<external_before.json>"` (exit `0` only when `status_sha256` and every `M`/`??` raw file digest match byte-for-byte).
+
+**Other Read-Only Checks (`pwsh` / POSIX):** Cite exact `file:line` or digest proof and mark every finding with `[operator-ratified: "<verbatim quote>"]`, `[verified-this-run: <cmd> -> <out>]`, `[carried-forward from <src>]`, or `[inference — draft pending human ruling]`. Apply `fill-before-waive` on all readable evidence and flag circular self-mocking tests (Anti-SCAR). Run raw digest checks with quoted single-token paths (`python -I -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "<file>"`), `python -I -B spec_governor/resolve.py --path "<target>" --domain "<domain>"` (when present), and `npm run check:references` (when present).
 
 Operator input: $ARGUMENTS
