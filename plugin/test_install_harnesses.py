@@ -539,9 +539,45 @@ class MultiHarnessInstallTest(unittest.TestCase):
     def test_06_public_repo_sanitization_no_personal_paths(self) -> None:
         import re
         win_home_re = re.compile(r'(?i)[A-Z]:[/\\]Users[/\\]')
-        for fname in ('install_harnesses.py', 'test_install_harnesses.py', 'harnesses/fs_safety.py', 'harnesses/bundle_sync.py', 'harnesses/adapters_agy_codex.py', 'harnesses/adapter_kimi.py', 'harnesses/adapter_muse.py'):
+        for fname in ('install_harnesses.py', 'test_install_harnesses.py', 'harnesses/fs_safety.py', 'harnesses/agent_frontmatter.py', 'harnesses/bundle_sync.py', 'harnesses/adapters_agy_codex.py', 'harnesses/adapter_kimi.py', 'harnesses/adapter_muse.py'):
             txt = (SCRIPT_DIR / fname).read_text(encoding='utf-8')
             self.assertIsNone(win_home_re.search(txt), msg=f'Hardcoded user path found in {fname}')
+
+    def test_07_agent_frontmatter_translation_per_harness(self) -> None:
+        from harnesses.agent_frontmatter import translate_agent_markdown
+
+        sample = (
+            b'---\n'
+            b'name: sample-auditor\n'
+            b'description: Read-only audit witness for test verification.\n'
+            b'model: inherit\n'
+            b'color: cyan\n'
+            b'tools: ["Read", "Grep", "Glob", "Bash", "Write", "WebSearch", "mcp__remote-devices__device_list_dir"]\n'
+            b'---\n\n'
+            b'Body stays byte-identical.\n'
+        )
+        self.assertEqual(translate_agent_markdown(sample, harness='claude'), sample)
+
+        agy = translate_agent_markdown(sample, harness='antigravity').decode('utf-8')
+        self.assertIn('mainAgent: true\n', agy)
+        self.assertIn('subagent: true\n', agy)
+        self.assertIn('commandExecutionPolicy: auto\n', agy)
+        self.assertIn('  - read_file\n  - run_command\n  - manage_task\n  - write_file\n  - search_web\n  - send_message\n', agy)
+        self.assertNotIn('edit_file', agy)
+        self.assertNotIn('mcp__remote-devices__', agy)
+        self.assertNotIn('color:', agy)
+        self.assertTrue(agy.endswith('Body stays byte-identical.\n'))
+
+        codex = translate_agent_markdown(sample, harness='codex').decode('utf-8')
+        self.assertIn('tools: ["read", "search", "shell", "write", "web_search"]', codex)
+        self.assertNotIn('mcp__remote-devices__', codex)
+
+        kimi = translate_agent_markdown(sample, harness='kimi').decode('utf-8')
+        self.assertIn('tools: ["ReadFile", "Grep", "Glob", "Shell", "WriteFile", "SearchWeb"]', kimi)
+        self.assertNotIn('StrReplaceFile', kimi)
+
+        with self.assertRaises(ValueError):
+            translate_agent_markdown(sample, harness='unknown-harness')
 
 
 if __name__ == '__main__':

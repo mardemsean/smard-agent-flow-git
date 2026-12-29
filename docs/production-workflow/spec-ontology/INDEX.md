@@ -2,7 +2,7 @@
 
 Every specification in a repository governed by **SMard Agent Flow** is a binding, source-adjacent engineering contract rather than passive prose. To eliminate flat, ticket-shaped, or ambiguous specifications, the protocol classifies specifications across **fifteen ontological levels**, pairing source-adjacent `.sdd` contracts with durable Markdown specification dossiers (`docs/specs/<subject>.specs-<role>.md` or `specs-<role>.md`) whenever narrative design reasoning accompanies local rules.
 
-## Information-Guided Ontological `Grill-Me` Protocol (Zero Premature Background Work & Anti-Modelomorphism Law — `RULES.md` R13)
+## Information-Guided Ontological `Grill-Me` Protocol (Zero Premature Background Work & Anti-Modelomorphism Law — `RULES.md` R2, R11)
 
 Whenever an Operator expresses intent to create a software system or major capability (for example, *"build a messaging application similar to WhatsApp"*), agents **MUST NOT** launch background metaplans, silent web/codebase sweeps, autonomous technology picks, specification drafts, or code implementation.
 
@@ -45,4 +45,4 @@ Before creating or sealing any definitive foundational document in a repository 
 1. **Durable Subject Over Ticket Prose:** Describe the resulting subject that endures in the codebase (`Purpose` and `Must` state invariants and outcomes, never task verbs such as `"implement"`, `"migrate"`, or `"adopt"`).
 2. **Relevance Gate & Counterfactual Prohibitions:** Keep an entry only when removing it would change a reasonable implementation, authority check, or verification test. Retain a `Must not` clause only when an implementer could satisfy every `Must` and still commit that plausible local boundary error.
 3. **Strict `.sdd` Syntax Hygiene:** Never list `.sdd` files in `Owns` or `Can modify` (use `References`), prefix every code symbol with `@Symbol`, wrap only minimal exact literals or inline expressions in backticks, and start explicit paths with `./`, `../`, or `/` (`~/` is invalid).
-4. **Provenance Credit (`RULES.md` R7):** Levels `root-project` through `policy` adapt and tighten the open-source **SpecDD** authoring guides (`https://github.com/specdd/specdd`, commit `ebca560ca78d37caeb0604c2c1efae1a30c97c46`, Apache License 2.0), extended with `specs-plugin`, `specs-mcp`, pre-operation write-authority snapshots, and `HOMUS-FIATIVUM` ratification custody for **SMard Agent Flow**.
+4. **Provenance Credit (`AGENTS.md` and `REFERENCIAS.md`, with executable hygiene under `RULES.md` R6, R7):** Levels `root-project` through `policy` adapt and tighten the open-source **SpecDD** authoring guides (`https://github.com/specdd/specdd`, commit `ebca560ca78d37caeb0604c2c1efae1a30c97c46`, Apache License 2.0), extended with `specs-plugin`, `specs-mcp`, pre-operation write-authority snapshots, and `HOMUS-FIATIVUM` ratification custody for **SMard Agent Flow**.
