@@ -316,11 +316,18 @@ class MultiHarnessInstallTest(unittest.TestCase):
                 for marker in ih.UNRESOLVED_PLACEHOLDERS:
                     self.assertNotIn(marker, txt, msg=f'Unresolved {marker} in {md}')
 
-        # Verify Antigravity preserved sibling skill + user plugin.json fields + created method alias
+        # Verify Antigravity preserved sibling skill + user plugin.json fields + created method alias + hooks.json
         self.assertTrue((self.agy_root / 'skills' / 'smard-ledger-handoff' / 'SKILL.md').is_file())
         agy_manifest = json.loads((self.agy_root / 'plugin.json').read_text(encoding='utf-8'))
         self.assertEqual(agy_manifest['version'], expected_version)
         self.assertEqual(agy_manifest['suggestedPrompts'], ['Keep this custom prompt'])
+        agy_hooks = json.loads((self.agy_root / 'hooks.json').read_text(encoding='utf-8'))
+        self.assertIn('smard-agent-flow-audit-custody', agy_hooks)
+        auditor_agy = self.agy_root / 'agents' / 'SMard-Documentary-Custody-Auditor.md'
+        if auditor_agy.is_file():
+            aud_txt = auditor_agy.read_text(encoding='utf-8')
+            self.assertIn('  - write_file\n', aud_txt)
+            self.assertNotIn('  - edit_file\n', aud_txt)
         agy_method_alias = (self.agy_root / 'skills' / 'method' / 'SKILL.md').read_text(encoding='utf-8')
         self.assertIn('\nname: method\n', agy_method_alias.replace('\r\n', '\n'))
 

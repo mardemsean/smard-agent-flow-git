@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import re
+import sys
 from typing import Any
 
 from harnesses.fs_safety import _FRONTMATTER_RE, SourceBundleError
@@ -200,3 +202,26 @@ def translate_agent_markdown(raw: bytes, *, harness: str) -> bytes:
     closing = '---' + (newline if fm_match.group(3).endswith(('\n', '\r')) else '')
     rebuilt = f'---{newline}' + newline.join(out_lines) + f'{newline}{closing}{body}'
     return rebuilt.encode('utf-8')
+
+
+def build_antigravity_hooks_config(skills_root: Path) -> dict[str, Any]:
+    """Build deterministic Antigravity hooks.json config for the :audit PreToolUse custody guard."""
+    py_exe = str(Path(sys.executable).resolve())
+    guard_script = (skills_root / 'audit' / 'scripts' / 'audit_custody_guard.py').as_posix()
+    return {
+        'smard-agent-flow-audit-custody': {
+            'enabled': True,
+            'PreToolUse': [
+                {
+                    'matcher': 'write_file|edit_file|run_command',
+                    'hooks': [
+                        {
+                            'type': 'command',
+                            'command': f'"{py_exe}" -I -B "{guard_script}"',
+                            'timeout': 5,
+                        }
+                    ],
+                }
+            ],
+        }
+    }
