@@ -17,6 +17,7 @@ Invariants:
 
 from __future__ import annotations
 
+import importlib
 import importlib.util
 import json
 import os
@@ -47,7 +48,43 @@ _Q: Final[Any] = _load_quarantine()
 WAVE3_COMMANDS: Final[tuple[str, ...]] = (
     "specs-help", "specs-guides", "specs-grill", "specs-explain", "specs-size", "specs-doctor", "specs-promote",
 )
+_COMMAND_MODULES: Final[tuple[tuple[str, str, str], ...]] = (
+    ("specs-help", "spec_governor.specs_menu_docs", "run_help"),
+    ("specs-guides", "spec_governor.specs_menu_docs", "run_guides"),
+    ("specs-explain", "spec_governor.specs_menu_docs", "run_explain"),
+    ("specs-grill", "spec_governor.specs_grill", "run_grill"),
+    ("specs-size", "spec_governor.specs_size", "run_size"),
+    ("specs-doctor", "spec_governor.specs_doctor", "run_doctor"),
+    ("specs-promote", "spec_governor.specs_promotion", "run_promote"),
+)
 ALL_COMMANDS: Final[tuple[str, ...]] = ("quarantine-check", *WAVE3_COMMANDS)
+
+
+def _load_wave3_module(module_name: str) -> Any:
+    """Import a Wave 3 sibling module; raise ModuleNotFoundError if absent."""
+    if module_name in sys.modules:
+        return sys.modules[module_name]
+    target = Path(__file__).resolve().parent / f"{module_name.rsplit('.', 1)[-1]}.py"
+    if not os.path.islink(target) and target.is_file():
+        spec = importlib.util.spec_from_file_location(module_name, target)
+        if spec is None or spec.loader is None:
+            raise ModuleNotFoundError(module_name)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[module_name] = mod
+        spec.loader.exec_module(mod)
+        return mod
+    return importlib.import_module(module_name)
+
+
+def _dispatch_wave3_command(command: str, repo_root: Path, rest: list[str]) -> int:
+    """Call the standardized (repo_root, argv) -> int Wave 3 handler directly."""
+    mod_name, fn_name = next((m, f) for c, m, f in _COMMAND_MODULES if c == command)
+    try:
+        fn = getattr(_load_wave3_module(mod_name), fn_name)
+    except ModuleNotFoundError:
+        _write_json({"ok": False, "code": "WAVE3_PENDING", "command": command, "message": f"Command '{command}' is reserved for Wave 3 integration."})
+        return 2
+    return int(fn(repo_root, rest))
 
 
 def _write_json(payload: dict[str, Any]) -> None:
@@ -77,8 +114,15 @@ def dispatch_command(
         res = _Q.check_quarantine_wall(repo_root, args if args else None)
         return (0 if res["ok"] else 1), res
     if command in WAVE3_COMMANDS:
-        msg = f"Command '{command}' is reserved for Wave 3 integration."
-        return 2, {"ok": False, "code": "WAVE3_PENDING", "command": command, "message": msg}
+        mod_name, fn_name = next((m, f) for c, m, f in _COMMAND_MODULES if c == command)
+        try:
+            mod = _load_wave3_module(mod_name)
+        except ModuleNotFoundError:
+            return 2, {"ok": False, "code": "WAVE3_PENDING", "command": command, "message": f"Command '{command}' is reserved for Wave 3 integration."}
+        if command == "specs-promote" and hasattr(mod, "promote_payload"):
+            return mod.promote_payload(repo_root, args)
+        rc = int(getattr(mod, fn_name)(repo_root, args))
+        return rc, {"ok": rc == 0, "code": "DISPATCHED" if rc == 0 else "COMMAND_FAILED", "command": command}
     return 1, {"ok": False, "code": "UNKNOWN_COMMAND", "command": command}
 
 
@@ -114,6 +158,8 @@ def main(argv: list[str] | None = None) -> int:
         cmd, extra = rest[0], [a for a in rest[1:] if a != "--"]
         if cmd not in ALL_COMMANDS:
             raise ValueError(f"Unknown command: {cmd}")
+        if cmd in WAVE3_COMMANDS:
+            return _dispatch_wave3_command(cmd, Path(root_str).resolve(), extra)
         code, payload = dispatch_command(cmd, Path(root_str).resolve(), extra_args=extra)
     except (ValueError, OSError) as exc:
         code, payload = 2, {"ok": False, "code": "CLI_INPUT_ERROR", "message": str(exc)}

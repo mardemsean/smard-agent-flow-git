@@ -143,7 +143,11 @@ jobs:
             fi
             python -I -B "$GUARD_SCRIPT" --repo-root "$GITHUB_WORKSPACE" --ci --base-ref "origin/$GH_BASE_REF" "${TARGET_BRANCH_ARGS[@]}"
           elif [ "$GH_EVENT_NAME" = "push" ] && [ -n "$GH_EVENT_BEFORE" ]; then
-            python -I -B "scripts/check_guardrails.py" --repo-root "$GITHUB_WORKSPACE" --ci --base-ref "$GH_EVENT_BEFORE" --exact-base
+            if [[ "$GH_EVENT_BEFORE" =~ ^0{40}(0{24})?$ ]]; then
+              python -I -B "scripts/check_guardrails.py" --repo-root "$GITHUB_WORKSPACE" --ci --base-ref "origin/main"
+            else
+              python -I -B "scripts/check_guardrails.py" --repo-root "$GITHUB_WORKSPACE" --ci --base-ref "$GH_EVENT_BEFORE" --exact-base
+            fi
           else
             python -I -B "scripts/check_guardrails.py" --repo-root "$GITHUB_WORKSPACE" --ci
           fi
