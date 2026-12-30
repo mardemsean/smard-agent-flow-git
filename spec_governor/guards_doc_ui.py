@@ -82,8 +82,8 @@ _NEON_FORBIDDEN_TOKENS: Final[tuple[str, ...]] = (
     "hero-tron",
 )
 _STICKY_RULE_RE: Final[re.Pattern[str]] = re.compile(
-    r"position\s*:\s*sticky\b[^;}]*top\s*:\s*0(?:px|em|rem|%)?(?![0-9.])"
-    r"|top\s*:\s*0(?:px|em|rem|%)?(?![0-9.])[^;}]*position\s*:\s*sticky\b",
+    r"position\s*:\s*sticky\b[^}]*top\s*:\s*0(?:px|em|rem|%)?(?![0-9.])"
+    r"|top\s*:\s*0(?:px|em|rem|%)?(?![0-9.])[^}]*position\s*:\s*sticky\b",
     re.IGNORECASE,
 )
 _STICKY_BLOCK_RE: Final[re.Pattern[str]] = re.compile(r"\{([^}]*)\}|style\s*=\s*[\"']([^\"']*)[\"']", re.IGNORECASE)
