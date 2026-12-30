@@ -22,8 +22,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Final
 
-_AGENT_PREFIXES: Final[tuple[str, ...]] = ("ANTIGRAVITY_", "CODEX_", "KIMI_", "MUSE_")
-_AGENT_EXACT: Final[frozenset[str]] = frozenset({"CLAUDECODE", "CLAUDE_CODE", "CI", "GITHUB_ACTIONS", "SMARD_AGENT", "AGENT_SESSION"})
+_AGENT_PREFIXES: Final[tuple[str, ...]] = ("ANTIGRAVITY_", "CODEX_", "KIMI_", "MUSE_", "CLAUDE_CODE_")
+_AGENT_RUNTIME_SUFFIXES: Final[tuple[str, ...]] = (
+    "_AGENT", "_SESSION", "_SESSION_ID", "_CONVERSATION_ID", "_THREAD_ID",
+    "_TRAJECTORY_ID", "_RUN_ID", "_EXEC_ID", "_SANDBOX", "_SANDBOX_NETWORK_DISABLED",
+    "_LS_ADDRESS", "_CSRF_TOKEN", "_ENTRYPOINT", "_SSE_PORT", "_CI",
+    "_AGENTAPI_EXE", "_MANAGED_BY_NPM", "_INTERNAL_ORIGINATOR_OVERRIDE",
+    "_CREDENTIAL_SCOPE", "_SOURCE_METADATA",
+)
+_AGENT_EXACT: Final[frozenset[str]] = frozenset({
+    "CLAUDECODE", "CLAUDE_CODE", "CURSOR_AGENT", "CI", "GITHUB_ACTIONS",
+    "SMARD_AGENT", "AGENT_SESSION", "SMARD_HOOK_CHAIN_ACTIVE",
+})
 _ITERATIONS: Final[int] = 600_000
 _MIN_PASSWORD_LEN: Final[int] = 8
 _BG_NAVY: Final[str] = "#030917"
@@ -54,12 +64,20 @@ def default_verifier_path() -> Path:
     return Path.home() / ".smaf" / "promoter_verifier.json"
 
 
+def _is_agent_runtime_key(key: str) -> bool:
+    """Return True only for active agent/CI runtime markers, not static config paths."""
+    up = key.upper()
+    if up in _AGENT_EXACT:
+        return True
+    return up.startswith(_AGENT_PREFIXES) and up.endswith(_AGENT_RUNTIME_SUFFIXES)
+
+
 def detect_agent_environment(env: Mapping[str, str] | None = None) -> tuple[str, ...]:
-    """Return sorted env variable names identifying an agent or CI runtime."""
+    """Return sorted env variable names identifying an active agent or CI runtime."""
     src = os.environ if env is None else env
     return tuple(sorted(
         str(k) for k, v in src.items()
-        if str(v).strip() and (str(k).upper() in _AGENT_EXACT or str(k).upper().startswith(_AGENT_PREFIXES))
+        if str(v).strip() and _is_agent_runtime_key(str(k))
     ))
 
 
@@ -92,18 +110,20 @@ def _open_tk_prompt(title: str, context: str, *, confirm: bool) -> tuple[str, st
     root.title(title)
     root.configure(bg=_BG_NAVY)
     root.resizable(False, False)
-    font = ("TkDefaultFont", 15)
-    tk.Label(root, text=context or title, bg=_BG_NAVY, fg=_FG_ACCENT, font=font, wraplength=480, justify="left").pack(padx=18, pady=(16, 10))
+    font = ("Segoe UI", 16) if os.name == "nt" else ("TkDefaultFont", 16)
+    tk.Label(root, text=context or title, bg=_BG_NAVY, fg=_FG_ACCENT, font=font, wraplength=520, justify="left").pack(padx=18, pady=(16, 10))
     tk.Label(root, text="Password:", bg=_BG_NAVY, fg=_FG_TEXT, font=font).pack(anchor="w", padx=18)
     pw_entry = tk.Entry(root, show="*", width=30, font=font, bg=_FG_BTN, fg=_FG_TEXT, insertbackground=_FG_TEXT)
     pw_entry.pack(padx=18, pady=(2, 10))
-    pw_entry.focus_set()
     cf_entry = tk.Entry(root, show="*", width=30, font=font, bg=_FG_BTN, fg=_FG_TEXT, insertbackground=_FG_TEXT) if confirm else None
     if cf_entry is not None:
         tk.Label(root, text="Confirm password:", bg=_BG_NAVY, fg=_FG_TEXT, font=font).pack(anchor="w", padx=18)
         cf_entry.pack(padx=18, pady=(2, 10))
 
-    def _submit(_event: Any = None) -> None:
+    def _submit(event: Any = None) -> None:
+        if cf_entry is not None and event is not None and root.focus_get() is pw_entry and not cf_entry.get():
+            cf_entry.focus_set()
+            return
         result[0] = (pw_entry.get(), cf_entry.get() if cf_entry is not None else pw_entry.get())
         root.destroy()
 
@@ -113,7 +133,10 @@ def _open_tk_prompt(title: str, context: str, *, confirm: bool) -> tuple[str, st
     tk.Button(bar, text="Cancel", command=root.destroy, bg=_FG_BTN, fg=_FG_TEXT, font=font, width=12).pack(side="left", padx=8)
     root.bind("<Return>", _submit)
     root.bind("<Escape>", lambda _e: root.destroy())
+    root.lift()
+    root.attributes("-topmost", True)
     root.grab_set()
+    pw_entry.focus_force()
     root.mainloop()
     return result[0]
 

@@ -94,12 +94,32 @@ class TestSpecsPromotionMechanism3A(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             repo, verifier = self._init_repo_and_verifier(Path(td), "HumanOnly2026!")
             (repo / "specs" / "drafts" / "api-DRAFT.md").write_bytes(b"# API\n")
-            for key, val in (("ANTIGRAVITY_LS_ADDRESS", "1"), ("CODEX_SANDBOX", "1"), ("CI", "true")):
+            for key, val in (
+                ("ANTIGRAVITY_LS_ADDRESS", "1"), ("ANTIGRAVITY_AGENT", "1"), ("ANTIGRAVITY_CONVERSATION_ID", "abc"),
+                ("CODEX_SANDBOX", "1"), ("CODEX_THREAD_ID", "t1"), ("KIMI_SESSION_ID", "k1"),
+                ("MUSE_AGENT", "1"), ("CLAUDE_CODE_ENTRYPOINT", "cli"), ("CI", "true"),
+            ):
                 rc, out = _PR.promote_payload(
                     repo, ["specs/drafts/api-DRAFT.md", "--verifier", str(verifier)],
                     password_reader=lambda _t, _c, _cf: "HumanOnly2026!", env={key: val},
                 )
                 self.assertEqual((rc, out["code"]), (2, "AGENT_PROMOTION_FORBIDDEN"), key)
+            static_human_env = {
+                "CODEX_HOME": str(Path(td) / ".codex"),
+                "KIMI_SHELL_PATH": str(Path(td) / "bin" / "bash"),
+                "KIMI_HOME": str(Path(td) / ".kimi"),
+                "MUSE_CONFIG_DIR": str(Path(td) / ".muse"),
+                "CLAUDE_CODE_EXECUTABLE": str(Path(td) / "bin" / "claude"),
+                "CLAUDE_CODE_GIT_BASH_PATH": str(Path(td) / "bin" / "bash"),
+                "SMARD_MODELS_ROOT": str(Path(td) / "models"),
+            }
+            self.assertEqual(_PW.detect_agent_environment(static_human_env), ())
+            rc_ok, out_ok = _PR.promote_payload(
+                repo, ["--init-password", "--verifier", str(verifier)],
+                password_reader=lambda _t, _c, cf: ("HumanOnly2026!", "HumanOnly2026!") if cf else "HumanOnly2026!",
+                env=static_human_env,
+            )
+            self.assertEqual((rc_ok, out_ok["code"]), (0, "VERIFIER_INITIALIZED"))
             with mock.patch.dict("os.environ", {"ANTIGRAVITY_LS_ADDRESS": "1"}, clear=False):
                 d_rc, d_out = _CLI.dispatch_command("specs-promote", repo, extra_args=["specs/drafts/api-DRAFT.md"])
             self.assertEqual((d_rc, d_out["code"]), (2, "AGENT_PROMOTION_FORBIDDEN"))
