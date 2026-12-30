@@ -114,6 +114,20 @@ $agentsNonMd = @(Get-ChildItem (Join-Path $src 'agents') -File -Recurse -Force -
 $reserved = @('hooks','scripts') | ForEach-Object { Get-ChildItem (Join-Path $src $_) -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object Name -ne '.gitkeep' }
 Check 'plugin ships no stray executables (agents are .md only; helper scripts confined to coordinate/rewrite-clear/audit skills)' (@($reserved).Count -eq 0 -and $exec.Count -eq 0 -and @($agentsNonMd).Count -eq 0)
 
+$pyCmd = if (Get-Command python -ErrorAction SilentlyContinue) { 'python' } elseif (Get-Command python3 -ErrorAction SilentlyContinue) { 'python3' } else { $null }
+$specsCli = Join-Path $repo 'spec_governor\smaf_specs.py'
+if ($pyCmd -and (Test-Path $specsCli)) {
+    & $pyCmd -I -B $specsCli --repo-root $repo specs-help --json *> $null
+    Check 'smaf_specs.py specs-help --json exits 0' ($LASTEXITCODE -eq 0)
+    $docJson = (& $pyCmd -I -B $specsCli --repo-root $repo specs-doctor --json 2>$null) -join "`n"
+    $docOk = ($LASTEXITCODE -eq 0)
+    try { $docOk = $docOk -and (($docJson | ConvertFrom-Json).ok -eq $true) } catch { $docOk = $false }
+    Check 'smaf_specs.py specs-doctor --json exits 0 and ok=true' $docOk
+} else {
+    Check 'smaf_specs.py specs-help --json exits 0' $false 'python or smaf_specs.py missing'
+    Check 'smaf_specs.py specs-doctor --json exits 0 and ok=true' $false 'python or smaf_specs.py missing'
+}
+
 if ($Installed) {
     Check 'installed copy exists' (Test-Path (Join-Path $dest '.claude-plugin\plugin.json'))
     $a = Get-ChildItem $src  -Recurse -File -Force | Sort-Object FullName | ForEach-Object { '{0} {1}' -f $_.FullName.Substring($src.Length), (Get-FileHash $_.FullName).Hash }

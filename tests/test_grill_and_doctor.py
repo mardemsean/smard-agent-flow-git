@@ -49,6 +49,8 @@ def _seed_healthy_repo(root: Path) -> tuple[Path, Path]:
     drafts, docs_specs = root / "specs" / "drafts", root / "docs" / "specs"
     drafts.mkdir(parents=True); docs_specs.mkdir(parents=True)
     (drafts / "pending-DRAFT.md").write_bytes(b"# Pending Draft\n")
+    (root / "specs" / ".gitkeep").write_bytes(b"")
+    (docs_specs / ".gitkeep").write_bytes(b"")
     promoted, sdd, ds_doc = root / "specs" / "api.md", root / "specs" / "contract.sdd", docs_specs / "mod.specs-api.md"
     promoted.write_bytes(b"# Promoted API\nSee [contract](./contract.sdd).\n"); _write_receipt(promoted)
     sdd.write_bytes(VALID_SDD.encode("utf-8")); _write_receipt(sdd)

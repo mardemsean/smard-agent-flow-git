@@ -173,6 +173,8 @@ def _check_docs_specs_receipts(repo_root: Path) -> list[str]:
         dirs[:] = sorted(d for d in dirs if d not in _SKIP_DIRS and d.lower() != "drafts")
         for fname in sorted(files):
             full = Path(cur) / fname; rel = full.relative_to(repo_root).as_posix()
+            if fname.lower() == ".gitkeep":
+                continue
             if fname.lower().endswith(".receipt.json"):
                 ok, msg = _QUAR.validate_receipt_3a(full.read_bytes())
                 if not ok: errs.append(f"{rel}: {msg}")

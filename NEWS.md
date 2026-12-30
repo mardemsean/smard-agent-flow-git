@@ -1,9 +1,15 @@
 <!-- NEWS.md is maintained under the SMard Agent Flow protocol (:governance-constitute, :retrofit, :converge); present release milestones visibly in chat before ratification per RULES.md R2 and R3 -->
 
-# Unreleased (0.9.0-dev)
+# smard-agent-flow 0.9.0
+
+Released on `2026-12-30`. This release seals the four foundational pillars of SMard Agent Flow `v0.9.0` across specification ontology, lifecycle gates, skill architecture, and deterministic CLI tooling while preserving full compatibility with `0.8.1` and earlier releases.
 
 ## New features
 
+- **Sixteenth ontological role and ten how-to guides:** Added `specs-event` (`docs/production-workflow/spec-ontology/specs-event.md`), `HELPER.md`, and ten clean-room transversal guides (`docs/production-workflow/spec-ontology/how-to/01..10`) covering `.sdd` grammar, brownfield triage, refactoring/co-moves, deprecation, authz/idempotency, observability/limits, design smells, `specs-explain` pre-edit resolution, negative testing, and cross-harness smoke checks.
+- **Gate 1 through Gate 7 lifecycle, templates 26/27, and drift sensors:** Added `GATE-BASED-INTERFACE-FIRST-SDLC.md` and `PHASE-D-INTERFACE-FIRST-PROTOTYPING.md`, extended `templates-v2` from `25` to `27` with `26-RISK-RAID-CONSTRAINTS.md` and `27-SUNSET-MIGRATION.md`, wired per-module `REQUIREMENT`/`SPEC-DRIFT` traceability sensors, and added `.smard-drift-policy.json` anti-exfiltration controls.
+- **Fifteen canonical skills:** Added `/smard-agent-flow:specs-forge` (quarantined `-DRAFT` forging, `7` `specs-*` commands, and 5-lens blind Gate 3 review) and `/smard-agent-flow:specs-contract-sign` (Mechanism 3A receipt verification and immutable `18-SPECS-TASKS-BRIDGE.md`), retained `contract-sign` as a backward-compatible alias, upgraded transversal skills (`coordinate`, `handoff-ledger`, `rewrite-clear`), and routed all `15` skills from `start-flow`.
+- **Seven unified `smaf_specs.py` commands and Mechanism 3A promotion:** Shipped `specs-help`, `specs-guides`, `specs-grill` (including self-validated commercial-neutral `--visual-svg` wireframes `< 40 KB` and `>= 20px`), `specs-explain`, `specs-size`, `specs-doctor` (full read-only health, `.sdd`, link, quarantine, global nonce-uniqueness, and orphan audit, ignoring `.gitkeep` markers), and human-only `specs-promote` under Mechanism 3A (local password window with interactive terminal fallback and open `SHA-256` JSON receipts).
 - Codified the seven Antepilot structural contracts (`F1`–`F7-c`) across `RULES.md` (`R1`, `R2`, `R7`, `R10`, `R11` — preserving `R1`–`R12`), `docs/production-workflow/SESSION-MEMORY.md` (§8 deterministic two-word core tag, TTS cleanup, and 45-day cross-workspace `Session Miner -> Session Classifier` JSON schema), seven `templates-v2` records (`02`, `04`, `05`, `13`, `14`, `16`, `19`), and nine lifecycle skills (`start-flow`, `explore`, `governance-constitute`, `architecture-decide`, `contract-sign`, `implement`, `converge`, `handoff-ledger`, `rewrite-clear`), wired to `python -I -B spec_governor/v090_guards.py`.
 
 ## Minor changes and fixes

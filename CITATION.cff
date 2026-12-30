@@ -19,8 +19,8 @@ authors:
     email: smardlabs@mardemsean.org
     city: Natal
     country: BR
-version: 0.8.1
-date-released: "2026-12-24"
+version: 0.9.0
+date-released: "2026-12-30"
 license: MIT
 url: "https://github.com/mardemsean/smaf"
 repository-code: "https://github.com/mardemsean/smaf"
