@@ -90,7 +90,7 @@ without executable behavior demands no application test suite.
 
 **Founding Code Quality Invariants (`F6-a`, `F6-b`, `F6-c`):** Enforce three
 structural standards from method entry onward, verified through
-`python -I -B -m spec_governor.v090_guards` alongside language tooling:
+`python -I -B spec_governor/v090_guards.py` alongside language tooling:
 - **`F6-a` (SOTA Human Code Comments):** Every source file must explain module
   purpose and invariants at the top, public interface contracts (inputs,
   outputs, error conditions, and mutual obligations), and rationale for

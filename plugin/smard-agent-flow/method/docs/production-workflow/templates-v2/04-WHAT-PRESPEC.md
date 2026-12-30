@@ -51,7 +51,7 @@ tags: ["smard-agent-flow", "v0.7.0", "pre-specification"]
 
 Every source file introduced under this specification must enforce three
 founding invariants from entry onward, verified via
-`python -I -B -m spec_governor.v090_guards`:
+`python -I -B spec_governor/v090_guards.py`:
 
 - **`F6-a` — SOTA Human Comments:** File-top purpose and invariants, public
   interface contracts (inputs, outputs, errors, mutual obligations), and

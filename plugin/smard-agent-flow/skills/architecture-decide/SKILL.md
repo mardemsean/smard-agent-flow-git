@@ -85,7 +85,7 @@ Tag every material assertion with `[operator-ratified: "<verbatim quote>"]`,
 
 **Verification Oracle (`pwsh` / POSIX):** Verify single-decision atomicity, `Proposed` draft state until
 exact byte `SHA-256` ratification (`python -I -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" <adr>`),
-`python -I -B spec_governor/indexer.py`, `python -I -B -m spec_governor.v090_guards` (and
+`python -I -B spec_governor/indexer.py`, `python -I -B spec_governor/v090_guards.py` (and
 `python -I -B scripts/check_guardrails.py` if present) exiting `0`,
 and `npm run check:references` exiting `0` in a method clone.
 

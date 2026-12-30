@@ -92,6 +92,6 @@ Mark every obligation, capability state, and principle derivation with explicit 
 **Verification oracle (cross-platform `pwsh` and POSIX):** confirm every written draft is UTF-8 without BOM with
 `state: "draft"` until ratified; when deterministic bootstrap was explicitly authorized and run, verify
 `git config --get core.hooksPath`, `python -I -B scripts/check_guardrails.py`, `python -I -B spec_governor/indexer.py`,
-and `python -I -B -m spec_governor.v090_guards` exit `0` against real workspace state.
+and `python -I -B spec_governor/v090_guards.py` exit `0` against real workspace state.
 
 Operator input: $ARGUMENTS

@@ -40,7 +40,7 @@ Paths in this file resolve relative to this skill's directory
   processing-effort principle of Relevance Theory by Sperber & Wilson, 1986/1995), isolate any
   question on the final line, and strip inline `U+0060` backticks before TTS synthesis (distinct
   from Portuguese grammatical crase). Verify contract alignment via
-  `python -I -B -m spec_governor.v090_guards` when active.
+  `python -I -B spec_governor/v090_guards.py` when active.
 
 ## Trigger and source
 

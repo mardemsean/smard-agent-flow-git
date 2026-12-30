@@ -78,7 +78,7 @@ Run cross-platform verification in Win32 `pwsh` or POSIX `sh` before presenting 
 python -I -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "<artifact>"
 python -I -B scripts/check_guardrails.py --ci                 # when provisioned: enforces append-only ledger & micro-PR bounds
 python -I -B spec_governor/indexer.py                         # when provisioned: validates spec and atomic ADR index integrity
-python -I -B -m spec_governor.v090_guards                     # validates F3-a/b/c visual checks and F1-F7-c contract gates
+python -I -B spec_governor/v090_guards.py                      # validates F3-a/b/c visual checks and F1-F7-c contract gates
 ```
 
 Present visibly in chat: (1) commitment-by-commitment confrontation against `18-SPECS-TASKS-BRIDGE.md`

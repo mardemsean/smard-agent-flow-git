@@ -90,6 +90,6 @@ Tag every substantive claim in syntheses and draft records across four provenanc
 **Verification oracle (cross-platform `pwsh` and POSIX):** whenever a triggered exploration draft is persisted after
 visible chat presentation, verify UTF-8 without BOM, confirm `state: "draft"` and `ratification_receipt: "pending"`, and
 run `python -I -B scripts/check_guardrails.py`, `python -I -B spec_governor/indexer.py`, and
-`python -I -B -m spec_governor.v090_guards` when active in the workspace.
+`python -I -B spec_governor/v090_guards.py` when active in the workspace.
 
 Operator input: $ARGUMENTS

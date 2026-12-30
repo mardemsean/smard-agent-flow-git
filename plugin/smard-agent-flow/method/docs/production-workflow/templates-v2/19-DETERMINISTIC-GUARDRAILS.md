@@ -41,7 +41,7 @@ tags: ["smard-agent-flow", "v0.7.0", "deterministic-gates"]
 | Protected Deletions, Append-Only & `.txt` Ban | `scripts/check_guardrails.py` | Deleting ADR/`REFERENCES/`/ledger rows or adding `.txt` doc | `1` |
 | Dual Automated Review (`pre-commit` & `pre-push`) | `dual_reviewer.py` (`operator-local-env`) | `BLOCK` or any `P0`/`P1`/`P2` finding from parallel code + security reviewers (`effort="max"`) | `1` |
 | Secret Scan | `gitleaks git . --redact` | Any credential or secret leak detected | `1` |
-| Antepilot Contracts (`F1`–`F7-c`) | `python -I -B -m spec_governor.v090_guards` | Missing `F1` receipt, `< 7` options without justification, audience/cell/font breach, `F4`/`F5` hygiene breach, `F6-a/b/c` violation, or `F7-a/b/c` gate violation | `1` |
+| Antepilot Contracts (`F1`–`F7-c`) | `python -I -B spec_governor/v090_guards.py` | Missing `F1` receipt, `< 7` options without justification, audience/cell/font breach, `F4`/`F5` hygiene breach, `F6-a/b/c` violation, or `F7-a/b/c` gate violation | `1` |
 
 ## 3. Zero-Bypass Rule
 

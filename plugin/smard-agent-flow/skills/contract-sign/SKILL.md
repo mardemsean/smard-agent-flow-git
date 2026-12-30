@@ -87,6 +87,6 @@ recording every deferral explicitly as `PHASE-DEFERRED` in `17-REQUIREMENT-GAP.m
 
 **Verification Oracle (`pwsh` / POSIX):** Confirm zero copied spec/task bodies in `18-SPECS-TASKS-BRIDGE.md`
 (`R6`), record exact byte digests with quoted single-token path arguments via `python -I -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "<file>"`,
-and verify `python -I -B spec_governor/indexer.py` and `python -I -B -m spec_governor.v090_guards` exit `0` when `spec_governor/` is present.
+and verify `python -I -B spec_governor/indexer.py` and `python -I -B spec_governor/v090_guards.py` exit `0` when `spec_governor/` is present.
 
 Operator input: $ARGUMENTS

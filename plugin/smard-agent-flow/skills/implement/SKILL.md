@@ -73,7 +73,7 @@ Execute the pertinent checks in Win32 `pwsh` or POSIX `sh` before claiming a sli
 python -I -B spec_governor/resolve.py --path "<target>"      # when spec_governor/ exists in the target repository
 <target-area-test-command>                                    # witness Red failure first on fixes, then Green pass
 python -I -B scripts/check_guardrails.py --ci                 # when provisioned: enforces <= 20 files and <= 800 changed lines
-python -I -B -m spec_governor.v090_guards                     # enforces F1-F7-c code, UI, dialog, and session invariants
+python -I -B spec_governor/v090_guards.py                      # enforces F1-F7-c code, UI, dialog, and session invariants
 python -I -B scripts/dual_reviewer.py --stage pre-push        # or scripts/codex_dual_reviewer.py when provisioned
 gitleaks git . --redact                                       # confirms zero credential or secret leaks
 ```

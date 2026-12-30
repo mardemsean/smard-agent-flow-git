@@ -268,7 +268,7 @@ _TEMPLATE_REQUIRED_MARKERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     (
         "16-SPEC-NATIVE.md",
         (
-            "python -I -B -m spec_governor.v090_guards",
+            "python -I -B spec_governor/v090_guards.py",
             "F1",
             "F2",
             "F3-a/b/c",
@@ -281,7 +281,7 @@ _TEMPLATE_REQUIRED_MARKERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     (
         "19-DETERMINISTIC-GUARDRAILS.md",
         (
-            "python -I -B -m spec_governor.v090_guards",
+            "python -I -B spec_governor/v090_guards.py",
             "F1",
             "F2",
             "F3-a/b/c",

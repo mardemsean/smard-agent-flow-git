@@ -51,7 +51,7 @@ Related work: `{{INTENT_AND_REQ_IDS}}`
 
 ## 5. Verification Oracle & Append-Only Changelog
 
-- **Executable Verification Commands:** `python -I -B -m spec_governor.v090_guards` `[plus feature-specific test commands and expected outputs]`
+- **Executable Verification Commands:** `python -I -B spec_governor/v090_guards.py` `[plus feature-specific test commands and expected outputs]`
 
 ### Antepilot Guardrail Checklist (`F1`–`F7-c`)
 
