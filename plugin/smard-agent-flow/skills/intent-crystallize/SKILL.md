@@ -4,7 +4,7 @@ description: Crystallize lived human discomfort and matured perception into the 
 argument-hint: "[human intent in natural language, or requirement-NNNN to propose]"
 ---
 
-# `/smard-agent-flow:intent-crystallize` — Authorial Intent & Product Commitment
+# `/smard-agent-flow:intent-crystallize`: Authorial Intent & Product Commitment
 
 ## Why This Stage Exists
 
@@ -51,12 +51,44 @@ If neither exists, inform the operator and stop. Before drafting, read from `ROO
    - `[inference — draft pending human ruling]` — agent synthesis or boundary proposal awaiting human decision.
 4. **`Fill-Before-Waive` & Governance Indexing:** Never create empty template shells to feign maturity (`RULES.md` R5); surface open doubts candidly for human judgment. Where `spec_governor` is present, update the FTS5 index after ratification via `python -I -B spec_governor/indexer.py` (inspectable with `python -I -B spec_governor/resolve.py`).
 
+## Four-Plane Specification Control: Intent, Architecture, Behavioral Contract, Verification
+
+Judge every draft commitment across four distinct specification planes rather than one polished prose
+artifact, and show explicitly where each plane is proven or still open before requesting ratification:
+
+| Plane | Canonical Carrier and Question Answered | Required Evidence and Non-Substitution Rule |
+| :--- | :--- | :--- |
+| **Intent** | `01-INTENT.md` and `10-REQUIREMENT-ZERO.md` / `11-requirement-NNNN.md`: which lived discomfort, horizon, and non-goals justify this commitment? | Authentic authorial prose and human ratification bound to raw byte `SHA-256` in `12-DOCUMENTARY-RATIFICATION.md` (`R3`); never inferred from code, mockups, or green tests. |
+| **Architecture** | `13-PREFLIGHT.md` and atomic `14-ADR-MADR.md` rulings (`ADR-00X-<slug>.md`): which rule-level boundaries, substrates, and trade-offs govern the solution? | Accepted ADR digest, `Applies To` globs, and `spec_governor/resolve.py` lookup when provisioned; never settled by UI labels or inline comments. |
+| **Behavioral contract** | `16-SPEC-NATIVE.md` (or a Mechanism 3A promoted contract) plus candid `17-REQUIREMENT-GAP.md`: which observable `Must` / `Must not` behaviors are promised in this cut, and which delta remains? | Stable clause UIDs, independent primary oracles (Anti-SCAR), and open `SHA-256` promotion receipt when promoted; never padded with unratified scope. |
+| **Verification** | `18-SPECS-TASKS-BRIDGE.md` and bound test/oracle entries: how will each clause be falsified and empirically proven? | Traceable chain `spec UID -> code symbol -> test identifier -> command output` with positive and negative checks (`R7`) actually executed, never self-mocked. |
+
+Enforce bidirectional traceability `Intent -> Architecture -> Behavioral Contract -> Verification` and
+back: every behavioral clause traces to a ratified intent entry and applicable architectural ruling, and
+every verification oracle tests a declared clause rather than its own fixture. Surface any cross-plane
+contradiction or missing link visibly in chat (`R2`) and carry it as a candid delta in `17-REQUIREMENT-GAP.md`
+or an open row in `docs/production-workflow/templates-v2/26-RISK-RAID-CONSTRAINTS.md`, never by silently
+narrowing `01-INTENT.md`.
+
+**Non-Promotable Assumption Quarantine (`[ASSUMPTION]`):** Every supposition tagged `[ASSUMPTION]`, marked
+unverified, untested, or provisional, or carried only as `[inference — draft pending human ruling]` is
+**strictly non-promotable**. Until discharged, it must never be stated as ratified fact, have a `-DRAFT`
+quarantine suffix stripped, enter `specs/` or `docs/specs/` under Mechanism 3A, or count as satisfying a
+Gate 1, Gate 2, or Gate 3 exit criterion. An assumption is discharged only by **either** (a) direct empirical
+confirmation executed and observed in this run, recorded as `[verified-this-run: <cmd> -> <out>]` with a
+reproducible command and captured output, **or** (b) explicit human ratification
+`[operator-ratified: "<verbatim quote>"]` bound to the exact byte `SHA-256` sealed in
+`12-DOCUMENTARY-RATIFICATION.md`. Track each open assumption in `26-RISK-RAID-CONSTRAINTS.md` with a stable
+`ASM-NN` identifier, owner, falsification trigger, and verification probe. An agent can never discharge its
+own assumption by restating it confidently, citing another unverified note, or passing a self-authored mock.
+
 ## Stop / Refuse Before Acting If
 
 - Any edit would rewrite, delete, or overwrite earlier entries in `01-INTENT.md`, or replace direct human prose with robotic "for-agents-only" boilerplate (`RULES.md` R11).
 - The proposal lacks explicit human approval bound to its raw byte `SHA-256` in `12-DOCUMENTARY-RATIFICATION.md`: never infer ratification from silence, file creation, green CI, or PR merges, and never self-inject an approval or `resume` verdict (`RULES.md` R3).
 - Any byte in a ratified `01-INTENT.md`, `10-REQUIREMENT-ZERO.md`, or `11-requirement-NNNN.md` changes after sealing: treat the edit as material by default (`RULES.md` R3) and require fresh ratification unless the human explicitly declares it editorial.
 - The draft smuggles rule-level stack or architectural rulings into `10-REQUIREMENT-ZERO.md` instead of routing them to `:architecture-decide` (`13-PREFLIGHT.md` + atomic `14-ADR-MADR.md`, `RULES.md` R12), or tries to invoke `:implement` (`disable-model-invocation: true`, human-invoked only after `:contract-sign`).
+- Any `[ASSUMPTION]` or otherwise unverified premise is promoted into a binding contract or gate exit claim before empirical confirmation or explicit human ratification, a pending `intent_certification_receipt` under `F1` is bypassed, or a contradiction across the intent, architecture, behavioral contract, and verification planes is hidden rather than disclosed.
 
 ## Verification Oracle
 

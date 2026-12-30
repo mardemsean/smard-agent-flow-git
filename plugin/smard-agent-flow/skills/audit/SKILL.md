@@ -4,7 +4,7 @@ description: Perform an independent, strictly read-only custody audit across the
 argument-hint: "[chain, requirement, bridge, or PR scope to audit]"
 ---
 
-# /smard-agent-flow:audit — Independent Read-Only Chain Custody
+# /smard-agent-flow:audit: Independent Read-Only Chain Custody
 
 Precedence of the ROOT: `${user_config.method_repo}` if non-empty and existing; otherwise the packaged copy `${CLAUDE_PLUGIN_ROOT}/method`. Every
 relative path below starts at `ROOT`. If neither exists, inform the human operator and stop.
@@ -61,6 +61,63 @@ never a defect to patch with an empty placeholder file or a bureaucratic complet
    (plus legacy `docs/production-workflow/templates/PREFLIGHT-ADR.md` and `docs/production-workflow/templates/SPECS-TASKS-BRIDGE.md` on pre-v2 lineages).
 2. Surface every material conflict explicitly in chat (`AGENTS.md`), never resolving it silently; when
    `spec_governor/resolve.py` exists, run read-only `python -I -B spec_governor/resolve.py --path "<target>" --domain "<domain>"` checks (always passing every path/domain placeholder as a single quoted argv token so spaced paths work in `pwsh` and POSIX `sh`).
+
+## Orphan Custody, Mechanism 3A Open Receipts, and Tripartite Distance
+
+Add these three strictly read-only checks to every full custody audit. Emit their results in chat or solely
+in the permitted external `.md` audit report described below; never write, repair, quarantine, or delete
+anything inside the audited repository (`:audit` mutates zero bytes on target disk).
+
+1. **Orphan File Check (Three Classes Plus Unpaired Sidecars):** Enumerate and cite exact paths (and `file:line`
+   where applicable) for: (a) source files inside declared `Owns` / module scope that no ratified or promoted
+   spec clause UID governs; (b) spec files or clause UIDs referenced by nothing in the module specification
+   graph, bridge, or `15-ADR-INDEX.md` / index graph; (c) test files or test cases asserting no known ratified
+   clause UID; and (d) orphaned `.receipt.json` sidecars with no matching promoted contract, or promoted
+   contracts lacking their expected receipt sidecar. For each orphan report its class, evidence of missing
+   linkage, and a proposed human owner, and include the proposed orphan-listing delta for the module's
+   `SPEC-DRIFT.md` in the report. Never auto-delete an orphan, never edit `SPEC-DRIFT.md` to make a count look
+   clean, and never treat an untriggered `R5` template absence as an orphan defect.
+2. **Open `SHA-256` Receipt Verification Under Mechanism 3A:** Inspect every open receipt at
+   `specs/<name>.receipt.json` and every ontological dossier receipt at
+   `docs/specs/<subject>.specs-<role>.receipt.json`. These receipts are open audit data committed to Git and
+   verified without any OpenSSH key pair, SSH signature, or external signer infrastructure: Mechanism 3A rests
+   on human local password confirmation (local password window or interactive TTY fallback) plus deterministic
+   raw-byte digests. For each receipt verify read-only:
+   - Its paired promoted contract exists (`specs/<name>.md` or `docs/specs/<subject>.specs-<role>.md`) and its
+     freshly recomputed raw-byte `SHA-256` (no line-ending normalization) equals `promoted_sha256`.
+   - Required fields are present and well-formed (with `mechanism` optional per `.smard-drift-policy.json`; when present, identifying `3A`): `draft_sha256` (64 hex chars),
+     `promoted_sha256` (64 hex chars), `promoted_at_utc` in ISO-8601 UTC, human presence `mode`, a single-use
+     `nonce` that appears in **no other** receipt across both receipt trees (zero replay), and
+     `prev_receipt_sha256` linking to the prior receipt's digest (or filename per schema) with genesis `null`
+     and no broken or cyclic amendment chain.
+   - Quarantine and post-promotion integrity: the source `specs/drafts/<name>-DRAFT.md` no longer survives as a
+     promoted duplicate in quarantine (leaving the draft in place alongside its promoted contract is a finding
+     to report, never to clean up yourself), and no promoted contract carries post-receipt byte edits without a
+     newer human promotion receipt.
+   When `spec_governor/smaf_specs.py` is provisioned, also run read-only
+   `python -I -B spec_governor/smaf_specs.py specs-doctor` and record its exit code and output; regardless of tool presence,
+   independently recompute digests and cross-check receipt pairing and nonce uniqueness with `python -I -B`
+   inline Python (always `-I -B` so interpreter runs write zero bytecode files to the audited tree).
+3. **Tripartite Distance `Intent -> Specs -> Delivered Software` (`SPEC-DRIFT.md` per Module):** Measure and
+   report both hops separately for every audited module rather than collapsing them into one green percentage:
+   - **Hop 1: `Intent -> Specs` (authorial horizon to contracted clauses):** Compare `01-INTENT.md` and active
+     ratified `10-REQUIREMENT-ZERO.md` / `11-requirement-NNNN.md` commitments against ratified or Mechanism 3A
+     promoted spec clauses, cross-checking the candid delta declared in `17-REQUIREMENT-GAP.md` (`REQUIREMENT.md`)
+     and the module-local `REQUIREMENT.md`. Report ratified intent commitments with no governing clause and any
+     spec clause that silently narrows or contradicts authorial intent.
+   - **Hop 2: `Specs -> Delivered Software` (contracted clauses to verified behavior):** Inspect each module's
+     `SPEC-DRIFT.md` (structured after `templates/SPEC-DRIFT-TEMPLATE.md` where that template is provisioned) and
+     classify clauses by the five explicit sensor states from `templates/SPEC-DRIFT-TEMPLATE.md`: `PASS`, `FAIL`, `SKIPPED_EXPLICIT`, `UNVERIFIED`, and
+     `ERROR`. Verify each row's origin chain `spec UID -> code symbol -> test identifier -> command output`
+     against a real CommonMark origin node (file path, H1 to H3 heading chain, line span or `@Symbol`) and, when
+     present, `.smaf/traceability.json` and module `REQUIREMENT.md`.
+   - **Coverage Formula and Honesty Rules:** Recompute module coverage as exact integer ratio `P / (M - X)`,
+     where `M` is the count of ratified mandatory clause UIDs (`Must` and `Must not`) in module scope, `X` counts
+     only clauses excluded by explicit human-approved `PHASE-DEFERRED` or waiver records carrying authority and
+     a review trigger (an agent can never self-approve an exclusion), and `P` counts clauses in `M - X` that are
+     `PASS` with code present and passing independent verification this run. When `M - X` equals `0`, report
+     the score as `undefined` (never `1.0` or `100%`). Report the orphan count alongside the score, never inside
+     the ratio. Report stale `SPEC-DRIFT.md` entries as findings with recomputed values; never edit them in place.
 
 ## Stop / Refuse Before Acting If
 
