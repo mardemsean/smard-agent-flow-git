@@ -34,7 +34,9 @@ hooks — strictly under human authorization (`RULES.md` R8).
   - `docs/production-workflow/templates-v2/07-CAPABILITIES-INTEGRATIONS.md` — verified provenance, permissions, effects, and removal procedure for any adopted skill, MCP, or adapter;
   - `docs/production-workflow/templates-v2/08-UPSTREAM-MANIFEST.md` — pinned upstream open-source references, tags, and license obligations;
   - `docs/production-workflow/templates-v2/09-SPEC-GOVERNOR.md` — deterministic FTS5 index and custody scope;
-  - Root `NEWS.md` (instantiated from `templates/NEWS.md` with project slug substitution) — mandatory reverse-chronological release narrative (`# <project-slug> <X.Y.Z>`) covering applicable technical sections without multi-author acknowledgment blocks in solo-maintainer repositories.
+  - Root `NEWS.md` (instantiated from `templates/NEWS.md` with project slug substitution) — mandatory reverse-chronological release narrative (`# <project-slug> <X.Y.Z>`) covering applicable technical sections without multi-author acknowledgment blocks in solo-maintainer repositories;
+  - Root `STATE.md` (instantiated from `templates/STATE-TEMPLATE.md` when triggered) — compact operational snapshot capped at `5` active lines with `mutable_timestamp_lines: 0` (no `Last updated:` or `updated_at:` churn);
+  - Root `GLOSSARY.md` (instantiated from `templates/GLOSSARY-TEMPLATE.md` when domain terminology warrants pinning) — canonical terms, operational definitions, aliases, and a mandatory linted `Avoid` section keeping human prose and code identifiers aligned.
 - **Downstream cataphoras (`──►` where this act leads):** Advances to `/smard-agent-flow:intent-crystallize`
   (`01-INTENT.md`, `10-REQUIREMENT-ZERO.md`) once the constitutional proposal is drafted (and ratified via
   `12-DOCUMENTARY-RATIFICATION.md` before binding enforcement); **or redirects immediately to
