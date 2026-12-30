@@ -50,6 +50,10 @@ Paths in this file resolve relative to this skill's directory
 | `Esclareça: <text>` | That text |
 | `Esclareça:` with a quote or an attachment | The quoted or attached text |
 
+### Pre-Edit Authority Clarification (`specs-explain`)
+
+When the operator asks for a plain explanation before approving file edits (or passes output from `specs-explain`), rewrite the resolved `.sdd` authority boundaries (`Owns`, `Can modify`, `Forbids`, and conflict flags) into plain short sentences stating what will change, what remains protected, and why the edit is authorized — without inventing missing authority or altering any path literal.
+
 The source may be English or Portuguese. A Portuguese source goes `pt → STE en → literal pt`, so
 the final Portuguese differs from the original wording; the header states this pipeline (see Output
 recipe).
@@ -147,7 +151,7 @@ Count the characters of the two blocks together.
 9. Monospace `<pre>` and `<code>` blocks preserving the logical text of every exempt token, path, and command while strictly HTML-entity escaping all source-derived and generated text (`&` -> `&amp;`, `<` -> `&lt;`, `>` -> `&gt;`, `"` -> `&quot;`, `'` -> `&#39;`) across every HTML text node and attribute — never interpolate raw unescaped input into the artifact DOM.
 10. The verbatim Output recipe footer placed at the bottom of `<main>`.
 
-## Quick reference — the ten most frequent mechanical violations
+## Quick reference: the ten most frequent mechanical violations
 
 | Checker rule | Violation | STE-conformant form |
 | --- | --- | --- |

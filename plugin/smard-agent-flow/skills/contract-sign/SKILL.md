@@ -1,10 +1,12 @@
 ---
 name: contract-sign
-description: Translate ratified human intent and accepted atomic ADRs into verifiable behavioral specs, a candid Spec-to-Intent gap disclosure, and a bounded execution bridge before implementation.
+description: Backward-compatible v0.8.1 alias redirecting new Gate 3 signing workflows to /smard-agent-flow:specs-contract-sign while preserving F1..F7-c contract gates.
 argument-hint: "[ratified requirement, active ADRs, and execution scope]"
 ---
 
-# /smard-agent-flow:contract-sign — The Honest Execution Pact
+# /smard-agent-flow:contract-sign: Compatibility Alias for specs-contract-sign
+
+> **Compatibility Alias (v0.9.0):** `contract-sign` remains active so existing v0.8.1 prompts and workflows continue to resolve cleanly. For all new flows, invoke `/smard-agent-flow:specs-forge` to draft quarantined specifications (`specs/drafts/<name>-DRAFT.md`) and `/smard-agent-flow:specs-contract-sign` to verify the Mechanism 3A open `SHA-256` receipt and emit the immutable `18-SPECS-TASKS-BRIDGE.md`.
 
 Precedence of the ROOT: `${user_config.method_repo}` if non-empty and existing; otherwise the packaged copy `${CLAUDE_PLUGIN_ROOT}/method`. Every
 relative path below starts at `ROOT`. If neither exists, inform the human operator and stop.
@@ -46,7 +48,7 @@ contracting separates execution into three distinct, non-duplicative instruments
   `/smard-agent-flow:retrofit`, or `BREACH` / scope-remediation cycles returning from
   `/smard-agent-flow:converge`. If specification surfaces an unruled architectural fork, step back to
   `/smard-agent-flow:architecture-decide` rather than smuggling a hidden rule into a task list.
-- `──►` **Downstream Cataphoras:** Once the human co-enunciator ratifies the spec, gap ledger, and bridge
+- `──►` **Downstream Cataphoras:** Route new Gate 3 drafting to `/smard-agent-flow:specs-forge` and receipt-backed signing to `/smard-agent-flow:specs-contract-sign` (preserving `F1` through `F7-c` gates). Once the human co-enunciator ratifies the spec, gap ledger, and bridge
   in `12-DOCUMENTARY-RATIFICATION.md`, route first to `/smard-agent-flow:audit` for read-only pre-execution
   custody verification. Because `/smard-agent-flow:implement` carries `disable-model-invocation: true`,
   never trigger it autonomously; instruct the human operator explicitly how to invoke

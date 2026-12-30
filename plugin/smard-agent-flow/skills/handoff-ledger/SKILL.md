@@ -250,7 +250,13 @@ Add a header line: `phase-3: reviewed <UTC> | <n> attacks, <n> fixed, <n> accept
 
 ## Redaction pass
 
-Before writing any handoff file, scan for secrets, tokens, emails, credentials, and personal data. Replace hits with `<redacted: kind>`. A floor, not proof.
+Before writing any handoff file (`F1`–`F4`), execute a **two-stage anti-exfiltration filter** (deterministic pattern pass followed by manual semantic review of quoted excerpts) and replace every match with `<redacted: kind>`:
+
+1. **Credentials and Secrets:** API keys, OAuth/bearer tokens, private keys, password hashes, webhook signing secrets, and inline credentials.
+2. **Protected Local Files:** Raw contents or copied values from `.env*`, `promoter_verifier.json`, local keystore/vault files, or authentication caches.
+3. **Sensitive Personal Paths and PII:** Machine-specific user profile directories, emails, phone numbers, account IDs, and private conversation transcripts (`R9`).
+
+A passing scan is a minimum floor, never proof of total absence; when any protected value is detected in tool output or drafts, abort persistence until scrubbed and re-verified.
 
 ## Chain log (M2)
 

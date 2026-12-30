@@ -37,6 +37,8 @@ CANONICAL_SKILLS: tuple[str, ...] = (
     'intent-crystallize',
     'retrofit',
     'rewrite-clear',
+    'specs-contract-sign',
+    'specs-forge',
     'start-flow',
 )
 LEGACY_RENAMED_SKILLS: tuple[str, ...] = (
