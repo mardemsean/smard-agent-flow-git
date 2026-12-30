@@ -5,7 +5,7 @@ argument-hint: "[ratified bridge and bounded segment to execute]"
 disable-model-invocation: true
 ---
 
-# /smard-agent-flow:implement — Disciplined Craftsmanship Under Bounded Autonomy
+# /smard-agent-flow:implement: Disciplined Craftsmanship Under Bounded Autonomy
 
 Every earlier act on the methodological arc — *Unnamed Discomfort -> Crystallized `INTENT.md` ->
 Constitutional & Architectural Rulings -> Signed Mandate -> **Deterministic Red-Green Execution** ->
@@ -45,6 +45,58 @@ Precedence of the ROOT: `${user_config.method_repo}` if non-empty and existing; 
 2. **Execute Strictly via Red-Green-Refactor (`RULES.md` R7):** For bugfixes, reproduce and witness the failing assertion or contract violation first (`Red`) before writing the repair (`Green`). For behavioral additions or changes, write and execute proportional positive and negative test coverage validated against primary sources or independent real oracles (Anti-SCAR: never validate solely against a self-authored mock, and never present an unexecuted test as evidence).
 3. **Honor Deterministic Pre-Commit & Micro-PR Guardrails (`19-DETERMINISTIC-GUARDRAILS.md`):** Commit and prepare Pull Requests (`docs/production-workflow/templates-v2/20-PULL-REQUEST-TEMPLATE.md`) strictly under `python -I -B scripts/check_guardrails.py` (micro-PR budgets of `<= 20` reviewable files and `<= 800` changed lines, thin-adapter AST ceilings, append-only ledger protection, and zero `.txt` documentation files), pass `gitleaks git . --redact` with zero leaks, and clear automated dual Code + Security review (`scripts/dual_reviewer.py`, or `scripts/codex_dual_reviewer.py` on legacy-bootstrapped hooks). Passing `--no-verify`, mutating hook scripts, or weakening assertions is permanently forbidden.
 4. **Preserve Surgical Interruption & Lifecycle Separation (`RULES.md` R4, R8):** Upon a material conflict with `01-INTENT.md`, a new operational risk, or a scope boundary, halt **only** the affected slice while continuing independent authorized tasks. Keep commit, Pull Request, review, merge, and deploy strictly separate (`R8`); version completed working rounds on dedicated feature branches when authorized without mutating production surfaces.
+
+## Implementation Modes: satisfy, preserve, localized-fix
+
+Declare exactly one explicit implementation mode for each bounded slice or micro-PR before the first code
+edit, cite the mode in the slice's mapping to `18-SPECS-TASKS-BRIDGE.md`, and repeat it in the Pull Request body
+(`20-PULL-REQUEST-TEMPLATE.md`) and chat execution report. Every mode obeys the same `F1`-`F7-c` invariants,
+active atomic ADRs, `resolve.py` preflight, Red-Green proof, and human-only ratification rules (`R3`).
+
+| Mode | Purpose and Authorized Boundary | Mandatory Proof and Ceilings |
+| :--- | :--- | :--- |
+| **`satisfy`** | Implement or extend ratified behavioral clauses so delivered behavior meets the acceptance criteria and `Done when` checks of the signed bridge. | Only paths inside signed `Owns` / `Can modify` scope; micro-PR ceilings `<= 20` reviewable files and `<= 800` changed lines (or tighter bridge scope profile); new Red-Green positive and negative coverage plus updated clause traceability. Zero speculative features outside bridge coverage. |
+| **`preserve`** | Protect existing ratified behavior, public interfaces, and invariants while refactoring internals, restructuring code, or hardening non-functional mechanisms. | External behavioral contract stays unchanged: all pre-existing tests pass **without weakening or deleting assertions**, plus regression checks witnessing the preserved contract. Zero new feature behavior, zero protected negative-test removal, and standard `<= 20` / `<= 800` (or tighter profile) ceilings. |
+| **`localized-fix`** | Repair one witnessed instance-level defect or regression at its minimal causal locus under an already-ratified rule; never redesigns policy or rule-level architecture. | Witnessed Red failure first and deposited regression oracle on closure; stricter default ceiling of `<= 5` reviewable files and `<= 200` changed lines (honoring the `localized-fix` scope profile in `.smard-guardrails.json` when present, never exceeding `<= 20` / `<= 800`); secret scan (`gitleaks`) and `require_human_ratification` stay active. Log under `22-CONFORMANCE-CHECKUP.md` and `23-BUG-TRIAGE-LEDGER.md`, never an instance ADR (`R12`). |
+
+Do not mix modes silently inside one micro-PR. Moving from `localized-fix` or `preserve` into `satisfy` (or
+expanding a `localized-fix` slice beyond its file/line ceilings) requires stopping that slice and obtaining
+explicit human authorization bound to a ratified bridge covering the wider scope (`R3`, `R4`). Where
+`.smard-guardrails.json` defines a scope profile for the active mode, enforce that profile's
+`max_reviewable_files`, `max_changed_lines`, `secrets_scan`, and `gitleaks_required` settings in addition to
+the general micro-PR guardrails.
+
+## The Four-Rung Failure Ladder
+
+When a test, build, probe, or runtime check fails during execution, climb these four rungs strictly in order.
+Never skip rung 1 to guess a fix, and never climb past rung 2 by editing specifications or widening scope on
+your own authority:
+
+1. **Reproduce in Isolation:** Reduce the failure to the smallest deterministic command, single test case, and
+   minimal input that still triggers it. Re-run it from a clean state and capture exact command, working
+   directory, environment prerequisites, exit code, and stderr/stdout as `[verified-this-run: <cmd> -> <out>]`.
+   Distinguish a real deterministic defect from stale build artifacts, test ordering coupling, or missing local
+   dependencies. If the failure cannot be reproduced within the bridge's bounded attempt budget, halt that
+   slice and report the non-reproducible evidence rather than applying speculative edits.
+2. **Fix Inside the Signed Scope:** Only when the isolated failure is witnessed, apply the smallest causal
+   repair strictly inside the signed bridge paths, the declared mode ceilings above, active ADRs, and `F6-a/b/c`
+   code invariants. Prove `Red` to `Green` on the failing oracle and run neighboring positive, negative, and
+   protected denial tests plus `python -I -B scripts/check_guardrails.py` so the repair creates no regression.
+3. **Escalate for Spec Adjustment When the Failure Exposes a Contract Gap:** If the failure comes from a silent,
+   ambiguous, or contradictory behavioral contract (`UNDERSPECIFIED` variance in `16-SPEC-NATIVE.md` or
+   `18-SPECS-TASKS-BRIDGE.md`) rather than local code behavior, **stop editing code for that slice**. Present
+   the proposed contract delta visibly in chat (`R2`), update the proposed human-prose gap in `17-REQUIREMENT-GAP.md`
+   (`REQUIREMENT.md`), and route back to `/smard-agent-flow:contract-sign` (or to
+   `/smard-agent-flow:architecture-decide` if a rule-level atomic ADR is required under `R12`). Resume coding
+   only after fresh human ratification seals the revised spec and bridge byte `SHA-256` in
+   `12-DOCUMENTARY-RATIFICATION.md` (`R3`). Never rewrite a promoted or ratified spec merely to match broken code.
+4. **Stop and Request Human Deliberation Instead of Widening Scope Silently:** If closing the failure requires
+   touching paths outside `Owns` / `Can modify`, exceeding file, line, cost, timeout, or attempt limits, changing
+   ratified intent or architecture, weakening protected negative tests, disabling hooks, or using `--no-verify`,
+   **halt only the affected slice** (`R4`) while independent authorized slices continue. Preserve full diagnostic
+   evidence and present the human operator with concrete bounded options (for example: ratify a scope amendment,
+   authorize a bounded spike, defer via an explicit `PHASE-DEFERRED` record, or abandon the approach) and wait
+   for the human's explicit ruling before touching that slice again.
 
 ## Intertextual Links in the Protocol
 
