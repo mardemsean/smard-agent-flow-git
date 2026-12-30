@@ -301,7 +301,7 @@ class MultiHarnessInstallTest(unittest.TestCase):
             self.assertTrue(v['ok'], msg=f'{target} verify failed: {json.dumps(v, indent=2)}')
             self.assertEqual(v['version'], expected_version)
             self.assertEqual(v['skills_verified'], 13)
-            self.assertEqual(v['templates_v2_verified'], 25)
+            self.assertEqual(v['templates_v2_verified'], 27)
 
         # Verify 0 unresolved placeholders across all installed skill Markdown files in all 4 harnesses
         skill_roots = [
@@ -403,7 +403,7 @@ class MultiHarnessInstallTest(unittest.TestCase):
         rc_bad_tpl, rep_bad_tpl = self._run_main_json(['--harnesses', 'antigravity', '--verify-only'])
         self.assertEqual(rc_bad_tpl, 1)
         self.assertFalse(rep_bad_tpl['verify']['antigravity']['ok'])
-        self.assertEqual(rep_bad_tpl['verify']['antigravity']['templates_v2_verified'], 24)
+        self.assertEqual(rep_bad_tpl['verify']['antigravity']['templates_v2_verified'], 26)
 
         # Inject unresolved placeholder into Kimi skill -> verification must fail
         kimi_clarify = self.kimi_home / 'skills' / 'explore' / 'SKILL.md'

@@ -30,6 +30,7 @@ CANONICAL_TEMPLATES_V2: tuple[str, ...] = (
     '18-SPECS-TASKS-BRIDGE.md', '19-DETERMINISTIC-GUARDRAILS.md', '20-PULL-REQUEST-TEMPLATE.md',
     '21-LEARNING-DELIVERY.md', '22-CONFORMANCE-CHECKUP.md', '23-BUG-TRIAGE-LEDGER.md',
     '24-COORDINATE-SITUATION.md', '25-PASSAGE-HANDOFF.md',
+    '26-RISK-RAID-CONSTRAINTS.md', '27-SUNSET-MIGRATION.md',
 )
 _ABS_BACKTICK_PATH_RE = re.compile(
     r'`((?:[A-Za-z]:[/\\]|/(?:Users|home|tmp|var|private|opt|etc|mnt|srv|root)/)[^`\r\n]+)`'
@@ -445,7 +446,7 @@ def verify_tree_digests(
 
 
 def verify_templates_v2(method_dir: Path, bundle: SourceBundle) -> dict[str, Any]:
-    """Verify SHA-256 of all 25 canonical templates-v2 Markdown files inside *method_dir*."""
+    """Verify SHA-256 of all 27 canonical templates-v2 Markdown files inside *method_dir*."""
     safe_method = assert_safe_path(method_dir)
     missing: list[str] = []
     mismatched: list[str] = []

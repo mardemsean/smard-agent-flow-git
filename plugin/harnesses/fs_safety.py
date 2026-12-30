@@ -54,7 +54,7 @@ METHOD_COMPAT_ALIAS = 'method'
 METHOD_ROUTER_SKILL = 'start-flow'
 METHOD_CORE_DOCS: tuple[str, ...] = ('AGENTS.md', 'METHODOLOGY.md', 'RULES.md', 'INDEX.md')
 TEMPLATES_V2_REL = Path('docs') / 'production-workflow' / 'templates-v2'
-EXPECTED_TEMPLATES_V2_COUNT = 25
+EXPECTED_TEMPLATES_V2_COUNT = 27
 
 UNRESOLVED_PLACEHOLDERS: tuple[str, ...] = (
     '${CLAUDE_PLUGIN_ROOT}',
