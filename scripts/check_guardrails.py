@@ -1651,6 +1651,160 @@ def _check_draft_quarantine_entry(
         errors.append(f"{rel}: promoted file under specs/ requires a 64-hex 3A ratification receipt or sidecar")
 
 
+def _load_drift_policy_doc(repo_root: Path) -> dict[str, Any]:
+    """Load .smard-drift-policy.json best-effort, returning {} when absent."""
+    try:
+        cand = repo_root / ".smard-drift-policy.json"
+        if not (_lexists(cand) and not is_reparse_or_symlink(cand) and cand.is_file()):
+            return {}
+        data = strict_json_loads(cand.read_bytes().decode("utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+def _find_denial_tests(text: str) -> frozenset[str]:
+    """Collect test_denial_*/test_forbid_* function names defined in Python source."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return frozenset()
+    found = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith(("test_denial_", "test_forbid_"))}
+    return frozenset(found)
+
+def _check_denial_skip_in_text(rel: str, text: str, errors: list[str]) -> None:
+    """Reject skip or expectedFailure markers on denial tests inside one Python blob."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) or not node.name.startswith(("test_denial_", "test_forbid_")):
+            continue
+        for dec in node.decorator_list:
+            func = dec.func if isinstance(dec, ast.Call) else dec
+            label = func.attr if isinstance(func, ast.Attribute) else (func.id if isinstance(func, ast.Name) else "")
+            if label in ("skip", "skipIf", "skipUnless", "expectedFailure"):
+                errors.append(f"{rel}: denial test '{node.name}' must not carry a skip/expectedFailure marker")
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Raise) and isinstance(sub.exc, ast.Call):
+                ef = sub.exc.func
+                elbl = ef.attr if isinstance(ef, ast.Attribute) else (ef.id if isinstance(ef, ast.Name) else "")
+                if elbl == "SkipTest":
+                    errors.append(f"{rel}: denial test '{node.name}' must not raise SkipTest")
+
+def _check_denial_removal(rel: str, old_text: str, new_text: str, errors: list[str]) -> None:
+    """Reject removal of denial tests between base and reviewed blob text."""
+    for name in sorted(_find_denial_tests(old_text) - _find_denial_tests(new_text)):
+        errors.append(f"{rel}: denial test '{name}' was removed without operator approval")
+
+def _check_barrel_encapsulation(rel: str, text: str, errors: list[str]) -> None:
+    """Reject private _internal/__private imports (static or importlib) across boundaries."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return
+    root = rel.replace("\\", "/").split("/")[0].lower()
+    for node in ast.walk(tree):
+        targets: list[tuple[list[str], bool]] = []
+        if isinstance(node, ast.ImportFrom) and node.module:
+            segs, names = node.module.split("."), [a.name for a in node.names]
+            targets.append((segs, any(s.startswith("_") for s in segs[1:]) or any(n.split(".")[0].startswith("_") for n in names)))
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                segs = alias.name.split(".")
+                targets.append((segs, any(s.startswith("_") for s in segs[1:])))
+        elif isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+            fn = node.func
+            lbl = fn.attr if isinstance(fn, ast.Attribute) else (fn.id if isinstance(fn, ast.Name) else "")
+            if lbl == "import_module":
+                segs = node.args[0].value.split(".")
+                targets.append((segs, any(s.startswith("_") for s in segs[1:])))
+        for segs, hit in targets:
+            if hit and segs and segs[0].lower() != root:
+                errors.append(f"{rel}: private barrel import '{segs[0]}' crosses module boundary")
+
+def _seed_existing_nonces(
+    repo_root: Path, mode: str, target_sha: str, stage_map: dict[str, str], blobs: dict[str, bytes],
+    seen_nonce: dict[str, str], errors: list[str],
+) -> None:
+    """Seed seen_nonce from both changed blobs and pre-existing *.receipt.json files."""
+    sources: dict[str, bytes] = dict(blobs)
+    if stage_map or (target_sha and target_sha != "INDEX"):
+        for tracked in _all_tracked_paths_in_target(repo_root, mode, target_sha, stage_map):
+            if tracked.replace("\\", "/").lower().endswith(".receipt.json") and tracked not in sources:
+                raw_t = _git_blob_bytes(repo_root, mode, tracked, target_sha, stage_map)
+                if raw_t is not None:
+                    sources[tracked] = raw_t
+    if repo_root.is_dir():
+        for base_sub in ("specs", "docs/specs"):
+            sub_dir = repo_root / base_sub
+            if sub_dir.is_dir():
+                for rcpt in sorted(sub_dir.rglob("*.receipt.json")):
+                    rel_r = rcpt.relative_to(repo_root).as_posix()
+                    if rel_r not in sources and rcpt.is_file():
+                        sources[rel_r] = rcpt.read_bytes()
+    for rel, raw in sorted(sources.items()):
+        if not rel.replace("\\", "/").lower().endswith(".receipt.json"):
+            continue
+        try:
+            nonce = strict_json_loads(raw.decode("utf-8")).get("nonce")
+        except (UnicodeDecodeError, ValueError, AttributeError):
+            continue
+        if isinstance(nonce, str) and nonce:
+            if nonce in seen_nonce:
+                errors.append(f"{rel}: duplicate receipt nonce {nonce!r} already used by {seen_nonce[nonce]}")
+            else:
+                seen_nonce[nonce] = rel
+
+def _check_three_zone_receipt_chain(
+    repo_root: Path, mode: str, target_sha: str, stage_map: dict[str, str], changed_entries: list[tuple[str, str]],
+    blobs: dict[str, bytes], errors: list[str], base_sha: str = "", base_ok: bool = False,
+) -> None:
+    """Enforce three zones, receipt hash match, nonce uniqueness, barrel, denial."""
+    drift = _load_drift_policy_doc(repo_root)
+    seen_nonce: dict[str, str] = {}
+    _seed_existing_nonces(repo_root, mode, target_sha, stage_map, blobs, seen_nonce, errors)
+    promoted: list[str] = []
+    for status, rel in changed_entries:
+        if status == "D":
+            continue
+        low = rel.replace("\\", "/").lower()
+        in_z2 = low.startswith(("specs/", "docs/specs/"))
+        in_excl = low.startswith(("specs/drafts/", "specs/receipts/", "docs/specs/drafts/", "docs/specs/receipts/"))
+        if in_z2 and not in_excl and not low.endswith(".receipt.json"):
+            promoted.append(rel)
+    for rel in promoted:
+        raw = blobs.get(rel)
+        if raw is None:
+            continue
+        sidecar = Path(rel.replace("\\", "/")).with_suffix(".receipt.json").as_posix()
+        receipt_raw = blobs.get(sidecar) or blobs.get(sidecar.lower()) or _git_blob_bytes(repo_root, mode, sidecar, target_sha, stage_map)
+        if receipt_raw is None:
+            errors.append(f"{rel}: missing sidecar 3A receipt '{sidecar}'")
+            continue
+        try:
+            match = strict_json_loads(receipt_raw.decode("utf-8")).get("promoted_sha256") == hashlib.sha256(raw).hexdigest()
+        except (UnicodeDecodeError, ValueError, AttributeError):
+            match = False
+        if not match:
+            errors.append(f"{rel}: promoted_sha256 receipt does not match SHA-256 of promoted bytes")
+    barrel_cfg = drift.get("barrel_encapsulation", {})
+    barrel_on = isinstance(barrel_cfg, dict) and bool(barrel_cfg.get("enforced", False))
+    for rel, raw in blobs.items():
+        if not rel.lower().endswith(".py"):
+            continue
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        if barrel_on:
+            _check_barrel_encapsulation(rel, text, errors)
+        _check_denial_skip_in_text(rel, text, errors)
+        if base_ok and rel.lower().startswith("tests/") and _git_tree_has_path(repo_root, base_sha, rel):
+            old_raw = _git_blob_bytes(repo_root, "ci", rel, base_sha, {})
+            if old_raw is not None:
+                _check_denial_removal(rel, old_raw.decode("utf-8", errors="replace"), text, errors)
+
 def _all_tracked_paths_in_target(repo_root: Path, mode: str, target_sha: str, stage_map: dict[str, str]) -> list[str]:
     if mode == "pre-commit":
         return sorted(stage_map.keys())
@@ -1875,6 +2029,9 @@ def run_guardrails(
 
         if rel not in exempt_self:
             _scan_text_for_personal_paths(text, rel, errors)
+
+    _check_three_zone_receipt_chain(repo_root, mode, target_sha, stage_map, changed_entries,
+        dict(added_or_modified_blobs), errors, resolved_base, base_commit_ok)
 
     if ".smard-guardrails.json" in changed_paths:
         for tracked_rel in _all_tracked_paths_in_target(repo_root, mode, target_sha, stage_map):

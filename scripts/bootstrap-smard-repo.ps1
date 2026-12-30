@@ -788,6 +788,8 @@ $managedRuntimeFiles = @(
     "scripts\check_guardrails.py",
     "scripts\dual_reviewer.py",
     "scripts\run_git_hook.py",
+    "scripts\hooks\block_agent_draft_promotion.py",
+    ".smard-drift-policy.json",
     "spec_governor\catalog.json",
     "spec_governor\indexer.py",
     "spec_governor\resolve.py",
