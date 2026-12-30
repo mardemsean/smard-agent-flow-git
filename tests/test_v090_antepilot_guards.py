@@ -312,7 +312,7 @@ class TestV090AntepilotGuards(unittest.TestCase):
         )
 
     def test_f7b_busd_preflight_order(self) -> None:
-        """Require prior BUS-D preflight record and reject already-ratified topics."""
+        """Require prior BUS-D preflight record and reject ratified topics in list or dict schemas."""
         html = '<div data-handshake-topic="panel-ui"></div>'
         self.assertEqual(
             _G.validate_f7b_busd_preflight_order("<div>no attr</div>", {}).code,
@@ -320,6 +320,11 @@ class TestV090AntepilotGuards(unittest.TestCase):
         )
         self.assertEqual(
             _G.validate_f7b_busd_preflight_order(html, {"ratified_topics": ["panel-ui"]}).code,
+            "F7B_DUPLICATE_RATIFIED_TOPIC",
+        )
+        dict_ratified = {"ratified_topics": {"panel-ui": {"status": "RATIFIED"}}}
+        self.assertEqual(
+            _G.validate_f7b_busd_preflight_order(html, dict_ratified).code,
             "F7B_DUPLICATE_RATIFIED_TOPIC",
         )
         self.assertEqual(
@@ -331,53 +336,56 @@ class TestV090AntepilotGuards(unittest.TestCase):
             _G.validate_f7b_busd_preflight_order(html, wrong_session, session_id="s-me").code,
             "F7B_MISSING_PREFLIGHT_ORDER",
         )
-        good_state = {"busd_preflight_checks": [{"topic_key": "panel-ui", "session_id": "s-me"}]}
-        self.assertTrue(_G.validate_f7b_busd_preflight_order(html, good_state, session_id="s-me").ok)
+        dict_wrong_sess = {"busd_preflight_checks": {"panel-ui": {"sessions": ["s-other"]}}}
+        self.assertEqual(
+            _G.validate_f7b_busd_preflight_order(html, dict_wrong_sess, session_id="s-me").code,
+            "F7B_MISSING_PREFLIGHT_ORDER",
+        )
+        dict_ok = {"ratified_topics": {}, "busd_preflight_checks": {"panel-ui": {"sessions": ["s-me"]}}}
+        self.assertTrue(_G.validate_f7b_busd_preflight_order(html, dict_ok, session_id="s-me").ok)
+        list_scoped = {"busd_preflight_checks": ["s-me:panel-ui"]}
+        self.assertTrue(_G.validate_f7b_busd_preflight_order(html, list_scoped, session_id="s-me").ok)
 
     def test_f7c_carbon_sovereignty(self) -> None:
-        """Block unauthorized Carbon subagents, negated prompts, and Carbon Low main chat."""
-        self.assertEqual(
-            _G.validate_f7c_carbon_sovereignty("helium-xhigh", "Audit now", requested_subagent_model="carbon-high").code,
-            "F7C_UNAUTHORIZED_CARBON_SUBAGENT",
-        )
-        self.assertEqual(
-            _G.validate_f7c_carbon_sovereignty("helium-xhigh", "Nao use carbon", requested_subagent_model="carbon-high").code,
-            "F7C_UNAUTHORIZED_CARBON_SUBAGENT",
-        )
-        self.assertEqual(
-            _G.validate_f7c_carbon_sovereignty("gemini-4-carbon-low", "Continue normally").code,
-            "F7C_MAIN_CHAT_CARBON_LOW_BLOCKED",
-        )
+        """Block unauthorized Carbon subagents, negated or interrogative prompts, and Carbon Low chat."""
+        for bad_prompt in ("Audit now", "Nao use carbon", "O modelo carbon esta bloqueado?"):
+            self.assertEqual(
+                _G.validate_f7c_carbon_sovereignty("helium-xhigh", bad_prompt, requested_subagent_model="carbon-high").code,
+                "F7C_UNAUTHORIZED_CARBON_SUBAGENT",
+            )
+        for bad_low in ("Continue normally", "Por que estou em carbon low?", "N\u00e3o autorizo usar carbon low."):
+            self.assertEqual(
+                _G.validate_f7c_carbon_sovereignty("gemini-4-carbon-low", bad_low).code,
+                "F7C_MAIN_CHAT_CARBON_LOW_BLOCKED",
+            )
         self.assertTrue(
-            _G.validate_f7c_carbon_sovereignty("gemini-4-carbon-low", "Run in carbon low explicitly").ok
+            _G.validate_f7c_carbon_sovereignty(
+                "gemini-4-carbon-low", "Autorizo prosseguir em Carbon (Low) nesta tarefa"
+            ).ok
         )
-        self.assertTrue(
-            _G.validate_f7c_carbon_sovereignty("carbon-low", "Batch scribe", is_subagent=True).ok
-        )
+        self.assertTrue(_G.validate_f7c_carbon_sovereignty("carbon-low", "Batch scribe", is_subagent=True).ok)
         self.assertTrue(
             _G.validate_f7c_carbon_sovereignty("helium-xhigh", "Launch carbon scribe", requested_subagent_model="carbon-low").ok
         )
 
     def test_cli_entrypoint_smoke(self) -> None:
-        """Verify CLI returns exit 0 on pass and exit 1 with JSON payload on violation."""
+        """Verify CLI handles isolated UTF-8 stdin/stdout and returns exact exit codes."""
         ok_proc = subprocess.run(
-            [sys.executable, "-I", "-B", str(_CLI_PATH), "f7-a", "--input", "-"],
-            input="Checkpoint OK",
-            text=True,
+            [sys.executable, "-I", "-B", str(_CLI_PATH), "f5-tag", "--input", "-"],
+            input="\u25b8 \U0001f916\U0001f916\U0001f6f8 Agents Factory: pronto.".encode("utf-8"),
             capture_output=True,
             check=False,
         )
         self.assertEqual(ok_proc.returncode, 0)
-        self.assertTrue(json.loads(ok_proc.stdout)["ok"])
+        self.assertTrue(json.loads(ok_proc.stdout.decode("utf-8"))["ok"])
         bad_proc = subprocess.run(
             [sys.executable, "-I", "-B", str(_CLI_PATH), "f7-a", "--input", "-"],
-            input="Visible handoff leak",
-            text=True,
+            input=b"Visible handoff leak",
             capture_output=True,
             check=False,
         )
         self.assertEqual(bad_proc.returncode, 1)
-        self.assertEqual(json.loads(bad_proc.stdout)["code"], "F7A_HANDOFF_VOCAB_LEAK")
+        self.assertEqual(json.loads(bad_proc.stdout.decode("utf-8"))["code"], "F7A_HANDOFF_VOCAB_LEAK")
 
     def test_dogfood_self_compliance(self) -> None:
         """Audit all new v0.9.0 Python modules against F6-a, F6-b, and F6-c."""
