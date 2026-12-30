@@ -14,8 +14,9 @@ const bibliography = fs.readFileSync(bibliographyFile, 'utf8');
 const mirror = 'plugin/smard-agent-flow/method/';
 const start = '<!-- project-relations:begin -->';
 const end = '<!-- project-relations:end -->';
-const self = 'github.com/mardemsean/smard-agent-flow-git';
-const known = new Set([self]);
+const self = 'github.com/mardemsean/smaf';
+const legacySelf = 'github.com/mardemsean/smard-agent-flow-git';
+const known = new Set([self, legacySelf]);
 const errors = [];
 
 function check(condition, message) {

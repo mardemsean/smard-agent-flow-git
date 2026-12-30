@@ -3,7 +3,7 @@
   Sets the smard-agent-flow plugin up for Claude Code without a marketplace (Windows, PowerShell 7).
 .DESCRIPTION
   Preferred route on any machine: the marketplace at the repository root
-    /plugin marketplace add mardemsean/smard-agent-flow-git     (or the local clone path)
+    /plugin marketplace add mardemsean/smaf     (or the local clone path)
     /plugin install smard-agent-flow@smard-agent-flow-marketplace
   This script is the fallback that needs no marketplace. It installs two things, because a plugin skill is always namespaced:
     1. the plugin folder  -> <config>\skills\smard-agent-flow      (loads as smard-agent-flow@skills-dir; skills /smard-agent-flow:start-flow, :explore, ...)

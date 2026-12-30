@@ -3,7 +3,7 @@
     "smard-agent-flow-marketplace": {
       "source": {
         "source": "github",
-        "repo": "mardemsean/smard-agent-flow-git"
+        "repo": "mardemsean/smaf"
       }
     }
   },

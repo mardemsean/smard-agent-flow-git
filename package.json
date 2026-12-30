@@ -1,14 +1,14 @@
 {
   "name": "smard-agent-flow",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "SMard Agent Flow, from discomfort to production. This package sets the smard-agent-flow plugin up for Claude Code.",
   "license": "MIT",
   "author": "SMard Labs",
-  "homepage": "https://github.com/mardemsean/smard-agent-flow-git#readme",
+  "homepage": "https://github.com/mardemsean/smaf#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mardemsean/smard-agent-flow-git.git"
+    "url": "git+https://github.com/mardemsean/smaf.git"
   },
   "bin": {
     "smard-agent-flow": "packaging/npm/smard-agent-flow.js"

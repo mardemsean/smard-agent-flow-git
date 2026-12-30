@@ -1,5 +1,5 @@
 ---
-description: Entry doorway to the smard-agent-flow-git method (Discomfort -> INTENT -> Social Object). Resolves the canonical method ROOT and delegates routing to /smard-agent-flow:start-flow without redefining policy.
+description: Entry doorway to the smaf method (Discomfort -> INTENT -> Social Object). Resolves the canonical method ROOT and delegates routing to /smard-agent-flow:start-flow without redefining policy.
 ---
 
 # /smard-agent-flow — Doorway to the Method
@@ -10,7 +10,7 @@ stays brief. When an entry command rewrites governance rules in miniature, the c
 orientation immediately to `/smard-agent-flow:start-flow` (`skills/smard-agent-flow/skills/start-flow/SKILL.md`), which
 inspects real project maturity along the arc from unnamed discomfort to `INTENT.md` and software tested in social use.
 
-Public canonical repository: `mardemsean/smard-agent-flow-git`.
+Public canonical repository: `mardemsean/smaf`.
 
 ## 1. Resolve `ROOT` and Delegate (First Match Wins)
 
@@ -19,7 +19,7 @@ Public canonical repository: `mardemsean/smard-agent-flow-git`.
    present on disk, falling back to `${CLAUDE_PLUGIN_ROOT}/method`.
 2. **Active clone of the method repository:** When the plugin is not loaded and the working directory contains
    `AGENTS.md`, `METHODOLOGY.md`, `RULES.md`, `INDEX.md`, and `docs/production-workflow/`, set `ROOT` to the current
-   working directory (as in local or cloud sessions of `mardemsean/smard-agent-flow-git`) and read
+   working directory (as in local or cloud sessions of `mardemsean/smaf`) and read
    `plugin/smard-agent-flow/skills/start-flow/SKILL.md` directly at that `ROOT`.
 3. **Installed user plugin directory:** Otherwise inspect `CLAUDE_CONFIG_DIR` (defaulting to `~/.claude`) and read
    `skills/smard-agent-flow/skills/start-flow/SKILL.md`, using `skills/smard-agent-flow/method/` there as `ROOT`.

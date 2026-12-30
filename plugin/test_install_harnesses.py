@@ -229,7 +229,7 @@ class MultiHarnessInstallTest(unittest.TestCase):
         (self.kimi_home / 'skills' / 'analyze' / 'SKILL.md').write_text(
             '---\nname: analyze\ndescription: Third-party analyzer\n---\n'
             '# Third-Party Analyzer\n'
-            'Compatible with mardemsean/smard-agent-flow-git workflows.\n',
+            'Compatible with mardemsean/smaf workflows.\n',
             encoding='utf-8',
         )
 

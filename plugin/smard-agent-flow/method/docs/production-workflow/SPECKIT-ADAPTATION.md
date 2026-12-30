@@ -1,6 +1,6 @@
 # Adaptation to Spec Kit — the passage between conversation and execution
 
-**Repository constituted by human decision:** `mardemsean/smard-agent-flow-git` (originally cited in the earlier handoff as `smard-agent-flow-kit`).
+**Repository constituted by human decision:** `mardemsean/smaf` (originally cited in the earlier handoff as `smard-agent-flow-kit`).
 **State:** corrected preflight and integration proposal, not an implementation.
 **Origin:** human request of 2026-10-16 to correct the end-to-end passage, after
 reading the 10:37 handoff, the PONTE map and the adversarial opinion.

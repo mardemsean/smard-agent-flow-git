@@ -1,19 +1,26 @@
 {
   "name": "smard-agent-flow",
   "displayName": "SMard Agent Flow",
-  "version": "0.8.0",
-  "description": "Routes the work of agents through the smard-agent-flow-git method (from discomfort to production): points to the documentary contract, the template and the right rules for each action, without redefining policy.",
+  "version": "0.8.1",
+  "description": "Routes the work of agents through the smaf method (from discomfort to production): points to the documentary contract, the template and the right rules for each action, without redefining policy.",
   "author": {
     "name": "SMard Labs"
   },
-  "repository": "https://github.com/mardemsean/smard-agent-flow-git",
+  "repository": "https://github.com/mardemsean/smaf",
   "license": "MIT",
-  "keywords": ["workflow", "method", "specs", "ratification", "handoff", "simplified-technical-english"],
+  "keywords": [
+    "workflow",
+    "method",
+    "specs",
+    "ratification",
+    "handoff",
+    "simplified-technical-english"
+  ],
   "userConfig": {
     "method_repo": {
       "type": "string",
       "title": "Method repository (optional)",
-      "description": "Local path of the smard-agent-flow-git clone. If empty, the skills use the copy of the method packaged in the plugin.",
+      "description": "Local path of the smaf clone. If empty, the skills use the copy of the method packaged in the plugin.",
       "sensitive": false,
       "required": false
     }
