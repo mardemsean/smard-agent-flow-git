@@ -74,6 +74,9 @@ contracting separates execution into three distinct, non-duplicative instruments
   (`R11`), relies on circular mocks without an independent oracle (`R7`), runs unimplemented Spec Kit
   automation, edits engine `state.json`/`inputs.json`, injects `resume`/`approve` (`R3`), or auto-invokes
   `/smard-agent-flow:implement` (`disable-model-invocation: true`).
+- The spec omits `RULES.md` R7/R11 visual and code invariants (`F3-a/b/c` `data-smaf-audience` commercial neutral
+  zero-neon UI, `<= 28` words / `<= 200` chars per cell, sticky `14px..24px` `2px`-step bar; `F6-a/b/c` SOTA human
+  comments, `<= 50` effective LOC/function AST ceiling, `0` mutable globals / generic `AppState` / `static mut`).
 
 ## Epistemic Discipline & Verification Oracle
 
@@ -84,6 +87,6 @@ recording every deferral explicitly as `PHASE-DEFERRED` in `17-REQUIREMENT-GAP.m
 
 **Verification Oracle (`pwsh` / POSIX):** Confirm zero copied spec/task bodies in `18-SPECS-TASKS-BRIDGE.md`
 (`R6`), record exact byte digests with quoted single-token path arguments via `python -I -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "<file>"`,
-and verify `python -I -B spec_governor/indexer.py` exits `0` when `spec_governor/` is present.
+and verify `python -I -B spec_governor/indexer.py` and `python -I -B -m spec_governor.v090_guards` exit `0` when `spec_governor/` is present.
 
 Operator input: $ARGUMENTS

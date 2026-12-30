@@ -70,6 +70,10 @@ already-ratified rule is an **instance-level conformance defect**—it never des
   stop and route to `/smard-agent-flow:intent-crystallize` or `/smard-agent-flow:retrofit`.
 - The proposal bundles two or more distinct choices into one ADR, writes an ADR for an instance defect
   (`R12`), self-marks an ADR `Accepted`, injects `resume`/`approve` (`R3`), or edits product code.
+- Upstream `intent_certification_receipt` is still `"pending"` (`F1`); the option matrix omits Persuasion by
+  Clarification and Seven-Option Minimum Repertoire (`F2`: `>= 7` viable options or explicit finite-domain
+  justification, measured vs. estimated evidence, benefit/cost/risk, `0` pre-selected checkboxes); or an HTML
+  decision menu is emitted before `BUS-D` deduplication completes (`F7-b`).
 
 ## Epistemic Discipline & Verification Oracle
 
@@ -81,7 +85,8 @@ Tag every material assertion with `[operator-ratified: "<verbatim quote>"]`,
 
 **Verification Oracle (`pwsh` / POSIX):** Verify single-decision atomicity, `Proposed` draft state until
 exact byte `SHA-256` ratification (`python -I -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" <adr>`),
-`python -I -B spec_governor/indexer.py` (and `python -I -B scripts/check_guardrails.py` if present) exiting `0`,
+`python -I -B spec_governor/indexer.py`, `python -I -B -m spec_governor.v090_guards` (and
+`python -I -B scripts/check_guardrails.py` if present) exiting `0`,
 and `npm run check:references` exiting `0` in a method clone.
 
 Operator input: $ARGUMENTS

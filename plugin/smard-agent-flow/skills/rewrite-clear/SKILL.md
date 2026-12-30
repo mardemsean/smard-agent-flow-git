@@ -35,6 +35,12 @@ Paths in this file resolve relative to this skill's directory
 - Any prose claims a word is "approved" or "not approved" under an unshipped Part 2 dictionary,
   alters a closed-list exempt token, fetches external CDN scripts, or treats the clarity rewrite
   itself as ratifying a pending proposal (`RULES.md` R3).
+- Spoken or chat summaries violate `RULES.md` R11 `F4`: keep one graphic sentence per idea (`11..15`
+  words ideal, max `25` words — empirical formulation by Sean Mardem engaging only the general
+  processing-effort principle of Relevance Theory by Sperber & Wilson, 1986/1995), isolate any
+  question on the final line, and strip inline `U+0060` backticks before TTS synthesis (distinct
+  from Portuguese grammatical crase). Verify contract alignment via
+  `python -I -B -m spec_governor.v090_guards` when active.
 
 ## Trigger and source
 

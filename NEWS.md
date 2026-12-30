@@ -2,10 +2,15 @@
 
 # Unreleased (0.9.0-dev)
 
+## New features
+
+- Codified the seven Antepilot structural contracts (`F1`–`F7-c`) across `RULES.md` (`R1`, `R2`, `R7`, `R10`, `R11` — preserving `R1`–`R12`), `docs/production-workflow/SESSION-MEMORY.md` (§8 deterministic two-word core tag, TTS cleanup, and 45-day cross-workspace `Session Miner -> Session Classifier` JSON schema), seven `templates-v2` records (`02`, `04`, `05`, `13`, `14`, `16`, `19`), and nine lifecycle skills (`start-flow`, `explore`, `governance-constitute`, `architecture-decide`, `contract-sign`, `implement`, `converge`, `handoff-ledger`, `rewrite-clear`), wired to `python -I -B -m spec_governor.v090_guards`.
+
 ## Minor changes and fixes
 
 - Standardized the two `:coordinate` subagents as `SMard-Coordinate-Surveyor` and `SMard-Coordinate-Reviewer` with lean four-layer cognitive architecture, YAML descriptions compacted to `<= 120` characters (moving invocation examples to Markdown body), and per-harness `tools` frontmatter translation in `plugin/harnesses/agent_frontmatter.py`.
 - Resolved the `docs/production-workflow/spec-ontology/INDEX.md` reference drift (`RULES.md` R13 -> R2, R11; provenance credit line -> `AGENTS.md` and `REFERENCIAS.md` with executable hygiene under `RULES.md` R6, R7) without modifying `RULES.md` (`R1..R12`).
+- Replaced the legacy hardcoded B-drive path in `docs/production-workflow/SESSION-MEMORY.md` with portable `$HYPERBRAIN_ROOT/DIAMONDS/INDICE.md` to satisfy the self-contained repository gate.
 
 # smard-agent-flow 0.8.0
 

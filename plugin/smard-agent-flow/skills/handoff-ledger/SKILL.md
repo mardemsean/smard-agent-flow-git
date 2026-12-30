@@ -46,6 +46,9 @@ All relative `(ROOT)` paths below resolve from the active ROOT. If neither exist
   function instead of recording the explicit gap (`RULES.md` R5, R10).
 - A writer attempts to invoke a size or `N/A` waiver without first executing `Phase 2: fill before waive`, or attempts to declare
   `completeness: COMPLETE` while any `M1`–`M5` step, `Mode VERIFY`, or `Phase 3` check remains open.
+- A visible `PreInvocation` or `PostInvocation` hook banner exposes `handoff` vocabulary (`F7-a`, `RULES.md` R10), or a continuity `WRITE`
+  executes inline in a bloated main context instead of being delegated silently to a clean, isolated subagent (without hiding hook existence in
+  technical logs or removing legitimate references inside continuity documents themselves).
 
 ## Modes
 
@@ -186,7 +189,7 @@ blocked `RESUME` or a successful run that found zero new lessons.
 - [ ] Chain log has this link's lines.
 - [ ] Every state line is tagged.
 - [ ] `"What not to retry"` section present (even if `"none"`).
-- [ ] Redaction pass returns no hits (no secrets, tokens, emails, credentials).
+- [ ] `Redaction pass` returns no hits (no secrets, tokens, emails, credentials).
 
 ## Phase 2: fill before waive (portable)
 
@@ -334,5 +337,6 @@ scan: <summary> [verified-this-run]
 ## What this skill does not do
 
 - It does not install tools, enable plugins, or edit harness settings.
+- [ ] `F5` / `F7-a` (`SESSION-MEMORY.md` §8, `RULES.md` R10): session tag drops `"Sessão"`/`"Session"`, TTS prefix strips `▸` and emojis, and visible hook banners omit `handoff` vocabulary.
 - It does not commit or push, nor fabricate empty `sledge-handoff.md` or `DIAMOND.md` files.
 - Use the board, HYPERBRAIN and deliverables destinations configured for this host. An unavailable integration appears in the affected step's verdict.

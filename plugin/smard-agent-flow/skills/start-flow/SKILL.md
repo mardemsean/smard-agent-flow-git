@@ -60,7 +60,15 @@ Stop / Refuse before acting if:
   post-ratification byte edit as "merely editorial" without an express human ruling, inject `resume` or `approve`
   autonomously (`RULES.md` R3), file an ADR for an instance-level defect instead of the conformance checkup and
   bug-triage ledger (`RULES.md` R12), or auto-trigger `/smard-agent-flow:implement` without an explicit human
-  command (`disable-model-invocation: true`).
+  command (`disable-model-invocation: true`);
+- **Antepilot entry gates (`RULES.md` R1, R2, R7, R10, R11):** any attempt to emit stack/crate matrices or
+  `04-WHAT-PRESPEC.md` before `intent_certification_receipt` is confirmed (`F1`); offer binary or pre-checked
+  menus instead of Persuasion by Clarification and Seven-Option Minimum Repertoire (`F2`, zero pre-selected);
+  omit founding code invariants (`F6-a` SOTA human comments, `F6-b` `<= 50` effective LOC/function AST,
+  `F6-c` zero mutable globals/generic `AppState`/`static mut`); exceed `F4` single-sentence hygiene (`11..15`
+  words, max `25`, final-line question, zero inline `U+0060` to TTS) or `F5` two-word tag format without
+  `"Sessão"`/`"Session"`; emit an HTML menu before `BUS-D` completes (`F7-b`); or run `Carbon (Low)` in primary
+  interactive chat without explicit human command (`F7-c`).
 
 ## 4. Epistemic Provenance and Verification Oracle
 
@@ -76,6 +84,7 @@ provenance tiers:
 **Verification oracle (cross-platform `pwsh` and POSIX):** before routing, inspect primary disk state directly:
 
 - `git status --short --branch` (when inside a Git worktree, to detect uncommitted brownfield reality);
-- `python -I -B scripts/check_guardrails.py` (when `.smard-guardrails.json` is present, to verify active custody).
+- `python -I -B scripts/check_guardrails.py` (when `.smard-guardrails.json` is present, to verify active custody);
+- `python -I -B -m spec_governor.v090_guards` (when checking `F1`–`F7-c` contractual invariants).
 
 Operator input: $ARGUMENTS
