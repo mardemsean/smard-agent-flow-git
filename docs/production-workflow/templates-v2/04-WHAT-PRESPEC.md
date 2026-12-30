@@ -30,6 +30,8 @@ tags: ["smard-agent-flow", "v0.7.0", "pre-specification"]
 
 ![Visual overview (22-wbs): 04-WHAT-PRESPEC](../../assets/v2-docs-production-workflow-templates-v2-04-what-prespec.png)
 
+- **Intent Certification Receipt (F1 Gate — must not be pending):** `intent_certification_receipt: "[confirmed-receipt-id]"`
+- **Artifact Audience Classification (F3-a: commercial-product | personal-operator-report | headless-cli):** `data-smaf-audience="[commercial-product | personal-operator-report | headless-cli]"`
 - **Primary Actors:** `[Human principal, agent harnesses, scheduled/CLI entrypoints]`
 - **System Boundary:** `[Inputs accepted and observable outputs guaranteed]`
 
@@ -44,6 +46,23 @@ tags: ["smard-agent-flow", "v0.7.0", "pre-specification"]
 
 - **Out of Scope in This Cycle:** `[Named deferrals]`
 - **Open Architectural Forks:** `[Choices deferred to Preflight / ADR]`
+
+## 4. Founding Code Quality Invariants (F6-a | F6-b | F6-c)
+
+Every source file introduced under this specification must enforce three
+founding invariants from entry onward, verified via
+`python -I -B -m spec_governor.v090_guards`:
+
+- **`F6-a` — SOTA Human Comments:** File-top purpose and invariants, public
+  interface contracts (inputs, outputs, errors, mutual obligations), and
+  rationale for non-obvious decisions. Rust modules include
+  `#![deny(missing_docs)]` alongside semantic review.
+- **`F6-b` — `<= 50` Effective LOC/Function AST:** Verified via AST parsing and
+  static linting, excluding docstrings, comments, blank lines, and `@generated`
+  files (test-function policy stated explicitly).
+- **`F6-c` — Zero Mutable Globals & Zero Generic `AppState`:** No global or
+  universal mutable state variables (`0` generic `AppState`, `0` `static mut`),
+  clearly distinguished from immutable constants per language.
 
 ---
 

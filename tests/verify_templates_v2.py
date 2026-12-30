@@ -193,6 +193,121 @@ _FLOWCHART_KEYWORDS = {
     "style", "classDef", "class", "click", "linkStyle", "direction",
 }
 
+_FORBIDDEN_PHRASES = (
+    "Seven-Option Archetype",
+    "Arquétipo das Sete Opções",
+)
+
+_TEMPLATE_REQUIRED_MARKERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "02-EXPLORATION.md",
+        (
+            "Intent Certification Checkpoint (F1 Gate)",
+            "intent_certified",
+            "certified_intent_summary",
+            "intent_certification_receipt",
+        ),
+    ),
+    (
+        "04-WHAT-PRESPEC.md",
+        (
+            "Intent Certification Receipt (F1 Gate",
+            "intent_certification_receipt",
+            "commercial-product",
+            "personal-operator-report",
+            "headless-cli",
+            "F6-a",
+            "F6-b",
+            "F6-c",
+            "<= 50",
+            "AppState",
+            "static mut",
+        ),
+    ),
+    (
+        "05-REPOSITORY-CONSTITUTION.md",
+        (
+            "P4. SOTA Human Code Comments (F6-a)",
+            "P5. 50-Line Function AST Ceiling (F6-b)",
+            "P6. Zero Mutable Global State (F6-c)",
+            "#![deny(missing_docs)]",
+        ),
+    ),
+    (
+        "13-PREFLIGHT.md",
+        (
+            "Persuasion by Clarification and Seven-Option Minimum Repertoire",
+            "Measured vs. Estimated Evidence",
+            "Cost & Risk",
+            "Finite-Domain Justification",
+            "| Option 1 (Recommended) |",
+            "| Option 2 |",
+            "| Option 3 |",
+            "| Option 4 |",
+            "| Option 5 |",
+            "| Option 6 |",
+            "| Option 7 |",
+        ),
+    ),
+    (
+        "14-ADR-MADR.md",
+        (
+            "Persuasion by Clarification and Seven-Option Minimum Repertoire",
+            "Measured vs. Estimated Evidence",
+            "Cost & Risk",
+            "Finite-Domain Justification",
+            "| Option 1 (Recommended) |",
+            "| Option 2 |",
+            "| Option 3 |",
+            "| Option 4 |",
+            "| Option 5 |",
+            "| Option 6 |",
+            "| Option 7 |",
+        ),
+    ),
+    (
+        "16-SPEC-NATIVE.md",
+        (
+            "python -I -B -m spec_governor.v090_guards",
+            "F1",
+            "F2",
+            "F3-a/b/c",
+            "F4",
+            "F5",
+            "F6-a/b/c",
+            "F7-a/b/c",
+        ),
+    ),
+    (
+        "19-DETERMINISTIC-GUARDRAILS.md",
+        (
+            "python -I -B -m spec_governor.v090_guards",
+            "F1",
+            "F2",
+            "F3-a/b/c",
+            "F4",
+            "F5",
+            "F6-a/b/c",
+            "F7-a/b/c",
+        ),
+    ),
+)
+
+
+def _validate_antepilot_template_text(name: str, text: str, markers: tuple[str, ...]) -> None:
+    """Assert mandatory Antepilot contract markers exist and banned terminology is absent.
+
+    Checks exact structural clauses for templates governing F1 through F7-c without
+    mutating repository state, so both positive and in-memory negative tests reuse one oracle.
+    """
+    lowered = text.lower()
+    for banned in _FORBIDDEN_PHRASES:
+        if banned.lower() in lowered:
+            raise AssertionError(f"{name} contains forbidden terminology: {banned!r}")
+    for marker in markers:
+        if marker not in text:
+            raise AssertionError(f"{name} missing required Antepilot contract marker: {marker!r}")
+
 
 def _parse_frontmatter(text: str) -> dict[str, str]:
     m = re.match(r"^---\s*\n(.*?)\n---\s*\n", text, flags=re.S)
@@ -355,6 +470,44 @@ class TestTemplatesV2(unittest.TestCase):
 
             self.assertEqual(diagram_files, 25, f"Expected all 25 templates to carry a PNG diagram, got {diagram_files}")
             self.assertGreaterEqual(total_diagrams, 25, f"Expected at least 25 binary PNG diagrams, got {total_diagrams}")
+
+    def test_antepilot_contract_markers_positive(self) -> None:
+        """Verify all canonical and mirrored templates enforce F1 through F7-c contract clauses."""
+        for tpl_dir in _resolve_tpl_dirs(self.root):
+            for fname, markers in _TEMPLATE_REQUIRED_MARKERS:
+                text = _read_regular_utf8_nofollow(tpl_dir / fname)
+                _validate_antepilot_template_text(f"{tpl_dir.name}/{fname}", text, markers)
+            for md_file in self._assert_clean_template_tree(tpl_dir):
+                text = _read_regular_utf8_nofollow(md_file)
+                for banned in _FORBIDDEN_PHRASES:
+                    self.assertNotIn(banned.lower(), text.lower(), f"{md_file.name} contains banned phrase {banned!r}")
+
+    def test_antepilot_contract_markers_negative_mutations(self) -> None:
+        """Confirm in-memory regressions fail validation for dropped clauses, binary tables, or banned names."""
+        tpl_dir = _resolve_tpl_dirs(self.root)[0]
+        for fname, markers in _TEMPLATE_REQUIRED_MARKERS:
+            original = _read_regular_utf8_nofollow(tpl_dir / fname)
+            mutated = original.replace(markers[0], "", 1)
+            with self.assertRaises(AssertionError, msg=f"Missing clause {markers[0]!r} in {fname} must fail"):
+                _validate_antepilot_template_text(fname, mutated, markers)
+
+        preflight_text = _read_regular_utf8_nofollow(tpl_dir / "13-PREFLIGHT.md")
+        binary_table = re.sub(
+            r"\| Option 3 \|.*?\| Option 7 \|[^\n]*\n",
+            "",
+            preflight_text,
+            flags=re.S,
+        )
+        preflight_markers = dict(_TEMPLATE_REQUIRED_MARKERS)["13-PREFLIGHT.md"]
+        with self.assertRaises(AssertionError, msg="Binary 2-option table in 13-PREFLIGHT.md must fail"):
+            _validate_antepilot_template_text("13-PREFLIGHT.md", binary_table, preflight_markers)
+
+        adr_text = _read_regular_utf8_nofollow(tpl_dir / "14-ADR-MADR.md")
+        adr_markers = dict(_TEMPLATE_REQUIRED_MARKERS)["14-ADR-MADR.md"]
+        with self.assertRaises(AssertionError, msg="Banned English phrase must fail"):
+            _validate_antepilot_template_text("14-ADR-MADR.md", adr_text + "\nSeven-Option Archetype\n", adr_markers)
+        with self.assertRaises(AssertionError, msg="Banned Portuguese phrase must fail"):
+            _validate_antepilot_template_text("14-ADR-MADR.md", adr_text + "\nArquétipo das Sete Opções\n", adr_markers)
 
 
 if __name__ == "__main__":

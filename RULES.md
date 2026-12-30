@@ -12,6 +12,15 @@ Do not demand a product name, repo, branch, issue, stack or briefing to begin an
 exploration. Use a provisional technical identifier when the tool needs one. Do
 not create external resources or grant access by inference.
 
+**Intent Certification Gate (`F1`):** Do not emit technology matrices, package
+or crate tables, executable architecture plans, or `04-WHAT-PRESPEC` before
+interviewing the human one question at a time, presenting a visible synthesis of
+understood intent, and receiving explicit human confirmation recorded in
+`intent_certification_receipt` (value distinct from `"pending"`). The human may
+confirm, correct, or reject the synthesis; only confirmation unlocks forward
+design. Certified intent records confirmation at that moment in the flow, not
+infallibility or permanent immutability.
+
 ## R2. Document with the human, never behind their back
 
 Before creating or altering a document, state in the chat its name, purpose,
@@ -23,6 +32,18 @@ Distinguish human contribution, evidence, interpretation and the agent's
 suggestion. Do not invent decisions, research, consensus or ratifications. Keep
 gaps and disagreements identified. Apply the protocol of the
 [documentary contract](docs/production-workflow/DOCUMENTARY-CONTRACT.md).
+
+**Persuasion by Clarification and Seven-Option Minimum Repertoire (`F2`):** For
+specification, component, language, back-end, front-end, database, and
+architectural choices, persuade solely through transparent clarification rather
+than omission or biased framing: translate technical criteria into plain
+language for a critical decision-maker, separate measured evidence explicitly
+from estimates, disclose benefit, cost, and risk for every candidate, keep zero
+pre-selected checkboxes or options, and present at least seven real, viable
+alternatives (one justified primary proposal plus at least six viable
+alternatives). When a concrete domain genuinely admits fewer than seven viable
+options, state that finite-domain justification explicitly instead of fabricating
+strawmen.
 
 ## R3. Separate drafting from commitment
 
@@ -67,6 +88,24 @@ positive and negative coverage; fixes must demonstrate the defect and the absenc
 of regression. Do not present an unexecuted test as evidence. Documentation
 without executable behavior demands no application test suite.
 
+**Founding Code Quality Invariants (`F6-a`, `F6-b`, `F6-c`):** Enforce three
+structural standards from method entry onward, verified through
+`python -I -B -m spec_governor.v090_guards` alongside language tooling:
+- **`F6-a` (SOTA Human Code Comments):** Every source file must explain module
+  purpose and invariants at the top, public interface contracts (inputs,
+  outputs, error conditions, and mutual obligations), and rationale for
+  non-obvious decisions. In Rust, include `#![deny(missing_docs)]` paired with
+  semantic review (the compiler attribute checks presence on public items only
+  and never replaces module-level or cross-language quality checks).
+- **`F6-b` (50-Line Function AST Ceiling):** Functions must stay within `50`
+  effective lines verified via AST parsing and static linting, excluding
+  docstrings, comments, blank lines, and `@generated` files (test-function
+  exemptions must be declared explicitly by policy rather than assumed).
+- **`F6-c` (Zero Mutable Global State):** Global or universal mutable state
+  variables are forbidden (`0` generic `AppState` containers, `0` `static mut`).
+  Distinguish mutable state strictly from immutable constants and enumerate the
+  forbidden constructs for each project language.
+
 ## R8. Separate integration, release and outcome
 
 PR, review, merge, build, deploy and observed benefit are distinct events.
@@ -92,6 +131,27 @@ not guarantee preservation and recovery, declare the limitation. Do not publish
 local memory, nor claim a hook is active merely because its contract was
 documented.
 
+**Session Identity, Hook Hygiene, Deduplication, and Model Sovereignty:**
+- **Multisemiotic Two-Word Session Tag and Two-Stage Flow (`F5`):** Open visible
+  turns with `▸ <Leading Emojis> <2-Word Core>: ` (for example,
+  `▸ 🤖🤖🛸 Agents Factory: `), keeping leading emojis outside word counts,
+  forbidding the word `"Sessão"` or `"Session"`, silencing `▸` and leading
+  emojis in TTS, tracking live title renames, and documenting the 45-day
+  cross-workspace `Session Miner -> Session Classifier` contract in
+  [SESSION-MEMORY](docs/production-workflow/SESSION-MEMORY.md).
+- **Hook Banner Hygiene (`F7-a`):** Keep `handoff` vocabulary out of visible
+  `PreInvocation` and `PostInvocation` hook banners without concealing hook
+  existence in technical logs or scrubbing legitimate terms from continuity
+  documents themselves. Delegate continuity `WRITE` runs (`smard-ledger-handoff`)
+  silently to a clean, isolated subagent.
+- **Coercive `BUS-D` Preflight Order (`F7-b`):** Complete `BUS-D` deduplication
+  by `Topic-Key` against `$SMARD_HANDSHAKE_DIR` before emitting any interactive
+  HTML decision menu, and reject duplicate menus.
+- **Human-Exclusive `Carbon` Sovereignty (`F7-c`):** Invoke `Carbon` only upon
+  explicit human command. If the primary interactive chat enters `Carbon (Low)`
+  without explicit human authorization, emit an immediate warning and block
+  progression until the operator decides explicitly.
+
 ## R11. Write for a human co-enunciator, never "for agents to parse"
 
 Every document written in natural language in a repository must be written as a
@@ -107,6 +167,26 @@ prohibited. Separate explicitly:
    that still separates the latest approved `SPEC` from the deliverable intended
    in `INTENT.md`, preventing green intermediate tests from feigning product
    completion.
+
+**Visual Audience Boundary, Table Ergonomics, and Single-Sentence TTS Hygiene:**
+- **Audience & Ergonomics (`F3-a`, `F3-b`, `F3-c`):** Classify every visual
+  artifact explicitly via `data-smaf-audience` (`commercial-product`,
+  `personal-operator-report`, or `headless-cli`). Multi-user commercial products
+  must use a sober, neutral light/dark UI with zero neon and independence from
+  the operator's private report palette. Keep HTML table cells (`<td>`/`<th>`) to
+  `<= 28` words and `<= 200` characters with no running prose paragraphs. Include
+  a persistent top font bar (`position: sticky; top: 0`) with `−` and `+`
+  controls covering `14px` to `24px` inclusively in `2px` steps.
+- **Single-Sentence Economy & TTS Hygiene (`F4`):** Write one graphic sentence
+  per idea, ideally `11..15` words and strictly capped at `25` words. These
+  word bounds and anti-prompt-fatigue rules are an empirical formulation by
+  Sean Mardem engaging only the general processing-effort principle of Relevance
+  Theory (Dan Sperber & Deirdre Wilson, 1986/1995), never attributing numerical
+  caps or prompt-fatigue rules to those authors. Maintain operational silence
+  between tool calls unless reporting new risk, failure, or a required decision,
+  isolate any question on the final line, and strip inline `U+0060` backticks
+  and raw Markdown before TTS synthesis (distinct from Portuguese grammatical
+  crase).
 
 ## R12. Separate constitutional decisions (atomic ADRs) from instance conformance (round checkups, append-only triage ledger, and immediate round PRs)
 

@@ -33,12 +33,20 @@ Related work: `{{INTENT_REQ_SPEC_IDS}}`
 
 - **Strict Decision Atomicity (`R12`):** Exactly **one** distinct architectural or directorial decision per `ADR-00X-<slug>.md` file. Bundling two different decisions into one ADR is forbidden.
 - **Normative-Level Axiom (Mined ASR):** An ADR is valid **only** for a *Rule-Level / Constitutional Judgment* (creating, revoking, or replacing a governing rule $R \mapsto R'$ for an entire class of future instances). An *Instance-Level Conformance Failure* (e.g., a crooked vector, broken link, or defective frame violating an already-ratified rule) belongs strictly in `CONFORMANCE-CHECKUP-R0X.md` -> `BUG-TRIAGE-LEDGER.md` and **never** generates an ADR.
-- **Forces & Evaluated Options:**
+- **Forces & Evaluated Options — Persuasion by Clarification and Seven-Option Minimum Repertoire (`F2`):**
 
-| Option | Upstream / Mechanism | Key Gain | Key Trade-Off | Verdict |
-| :--- | :--- | :--- | :--- | :--- |
-| Option A | `[...]` | `[...]` | `[...]` | `Selected` |
-| Option B | `[...]` | `[...]` | `[...]` | `Rejected` |
+| Option | Mechanism | Measured vs. Estimated Evidence | Benefit | Cost & Risk | Verdict |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Option 1 (Recommended) | `[...]` | `[Measured: ... | Estimated: ...]` | `[...]` | `[...]` | `Proposed` |
+| Option 2 | `[...]` | `[Measured: ... | Estimated: ...]` | `[...]` | `[...]` | `Pending` |
+| Option 3 | `[...]` | `[Measured: ... | Estimated: ...]` | `[...]` | `[...]` | `Pending` |
+| Option 4 | `[...]` | `[Measured: ... | Estimated: ...]` | `[...]` | `[...]` | `Pending` |
+| Option 5 | `[...]` | `[Measured: ... | Estimated: ...]` | `[...]` | `[...]` | `Pending` |
+| Option 6 | `[...]` | `[Measured: ... | Estimated: ...]` | `[...]` | `[...]` | `Pending` |
+| Option 7 | `[...]` | `[Measured: ... | Estimated: ...]` | `[...]` | `[...]` | `Pending` |
+
+- **Pre-Selected Checkboxes:** `0` (mandatory zero anticipation before human acceptance).
+- **Finite-Domain Justification (only when < 7 real options exist; zero strawmen):** `[N/A — 7 viable options listed, or explain domain ceiling candidly]`
 
 ![Visual overview (14c-proof-chain): 14-ADR-MADR](../../assets/v2-docs-production-workflow-templates-v2-14-adr-madr.png)
 

@@ -41,10 +41,21 @@ tags: ["smard-agent-flow", "v0.7.0", "deterministic-gates"]
 | Protected Deletions, Append-Only & `.txt` Ban | `scripts/check_guardrails.py` | Deleting ADR/`REFERENCES/`/ledger rows or adding `.txt` doc | `1` |
 | Dual Automated Review (`pre-commit` & `pre-push`) | `dual_reviewer.py` (`operator-local-env`) | `BLOCK` or any `P0`/`P1`/`P2` finding from parallel code + security reviewers (`effort="max"`) | `1` |
 | Secret Scan | `gitleaks git . --redact` | Any credential or secret leak detected | `1` |
+| Antepilot Contracts (`F1`–`F7-c`) | `python -I -B -m spec_governor.v090_guards` | Missing `F1` receipt, `< 7` options without justification, audience/cell/font breach, `F4`/`F5` hygiene breach, `F6-a/b/c` violation, or `F7-a/b/c` gate violation | `1` |
 
 ## 3. Zero-Bypass Rule
 
 - Agents are strictly forbidden from disabling hooks (`--no-verify`), mutating hook scripts to pass a check, or relaxing test assertions.
+
+## 4. Antepilot Verification Checklist (`F1`–`F7-c`)
+
+- [ ] `F1`: `intent_certification_receipt` verified before pre-spec or stack matrix.
+- [ ] `F2`: `Persuasion by Clarification and Seven-Option Minimum Repertoire` verified (`0` pre-selected, measured vs. estimated).
+- [ ] `F3-a/b/c`: `data-smaf-audience` commercial neutral boundary, `<= 28` words / `<= 200` chars per cell, sticky `14px..24px` (`2px` step) bar.
+- [ ] `F4`: `11..15` words ideal (max `25`), final-line question, zero inline `U+0060` to TTS.
+- [ ] `F5`: Multisemiotic two-word session tag (no `"Sessão"`/`"Session"`), TTS prefix cleanup, 45-day `Session Miner -> Session Classifier` schema.
+- [ ] `F6-a/b/c`: SOTA human comments (`#![deny(missing_docs)]` + semantic), `<= 50` effective LOC/function AST ceiling, `0` mutable globals / generic `AppState` / `static mut`.
+- [ ] `F7-a/b/c`: Clean hook banners (zero `handoff` leak), `BUS-D` before HTML menu, `Carbon` strictly human-exclusive.
 
 ---
 
