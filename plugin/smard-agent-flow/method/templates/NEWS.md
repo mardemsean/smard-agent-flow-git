@@ -2,7 +2,7 @@
 
 # {{PROJECT_SLUG}} 0.1.0
 
-This entry records the current or founding release narrative of `{{PROJECT_SLUG}}` under the SMard Agent Flow protocol (`mardemsean/smard-agent-flow-git`). Keep releases in reverse chronological order (`# {{PROJECT_SLUG}} <X.Y.Z>`, newest at the top, founding release at the bottom), open each release with a clear human-prose executive summary stating why the release exists and any measured empirical delta (or an explicit **Emergency release** post-mortem, reproducible snippet, and verified mitigation when issuing an urgent hotfix), link every bullet to its concrete Pull Request, issue, or delivery record (`(#NNN)` or `(DEL-NNNN)`), and retain only the sections below that carry real changes in that release (omitting empty sections and never adding multi-author acknowledgment blocks in solo-maintainer repositories).
+This entry records the current or founding release narrative of `{{PROJECT_SLUG}}` under the SMard Agent Flow protocol (`mardemsean/smaf`). Keep releases in reverse chronological order (`# {{PROJECT_SLUG}} <X.Y.Z>`, newest at the top, founding release at the bottom), open each release with a clear human-prose executive summary stating why the release exists and any measured empirical delta (or an explicit **Emergency release** post-mortem, reproducible snippet, and verified mitigation when issuing an urgent hotfix), link every bullet to its concrete Pull Request, issue, or delivery record (`(#NNN)` or `(DEL-NNNN)`), and retain only the sections below that carry real changes in that release (omitting empty sections and never adding multi-author acknowledgment blocks in solo-maintainer repositories).
 
 ## Breaking changes
 

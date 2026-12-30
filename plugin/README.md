@@ -19,7 +19,7 @@ The plugin is a pointer to the method: it installs no MCP servers, executes noth
 ### Marketplace (recommended, any machine with Claude Code)
 
 ```text
-/plugin marketplace add mardemsean/smard-agent-flow-git
+/plugin marketplace add mardemsean/smaf
 /plugin install smard-agent-flow@smard-agent-flow-marketplace
 ```
 
@@ -37,7 +37,7 @@ Add to `.claude/settings.json` in any repository where the method is used:
     "smard-agent-flow-marketplace": {
       "source": {
         "source": "github",
-        "repo": "mardemsean/smard-agent-flow-git"
+        "repo": "mardemsean/smaf"
       }
     }
   },
@@ -72,11 +72,9 @@ PowerShell 7 when present, otherwise with Windows PowerShell. `Uninstall.cmd` re
 
 ### Node.js
 
-```text
-npx github:mardemsean/smard-agent-flow-git
-```
+Requires [GitHub CLI (`gh`)](https://cli.github.com/) (`gh auth status --hostname github.com`) and Node.js `>= 18`. Set `$version` (PowerShell, e.g. `$version = "0.8.1"`) or `version` (POSIX `sh`, e.g. `version="0.8.1"`) to the exact downloaded release version, and `$nodeExe` (`nodeExe` on POSIX) to the absolute path of your trusted local Node.js binary (for example `$nodeExe = "C:\Program Files\nodejs\node.exe"` on Windows or `nodeExe="/usr/bin/node"` on POSIX), download `smard-agent-flow-<version>.tgz` to `"$tgzPath"` inside a dedicated private directory `"$privateDir"` on a local fixed drive writable only by your user account (and OS administrators, with no symlinks or junctions in its path), verify its GitHub release attestation (`gh release verify-asset "v$version" "$tgzPath" --repo github.com/mardemsean/smaf`) confirming exit code `0`, create a fresh empty subdirectory `"$privateDir\unpacked"` on Windows (`$null = New-Item -ItemType Directory -Path "$privateDir\unpacked" -ErrorAction Stop`) or `"$privateDir/unpacked"` on POSIX (`mkdir "$privateDir/unpacked"`) confirming directory creation succeeded before extracting that exact verified `"$tgzPath"` (`tar -xzf "$tgzPath" -C "$privateDir\unpacked"` on Windows; `version="0.8.1" && gh release verify-asset "v$version" "$tgzPath" --repo github.com/mardemsean/smaf && mkdir "$privateDir/unpacked" && tar -xzf "$tgzPath" -C "$privateDir/unpacked" && "$nodeExe" "$privateDir/unpacked/package/packaging/npm/smard-agent-flow.js"` on POSIX), confirming `tar` exits `0` before invoking `& "$nodeExe" "$privateDir\unpacked\package\packaging\npm\smard-agent-flow.js"` on Windows PowerShell (avoiding unpinned `npx github:...` fetches, project `.npmrc` `script-shell` lookups, and Windows `.cmd` shims).
 
-Or, with the package file of a release: `npm install -g .\smard-agent-flow-<version>.tgz`, then `smard-agent-flow`
+Pass `uninstall`, `--dry-run`, or `--help` directly as trailing arguments to `smard-agent-flow.js` in that verified invocation
 (`uninstall`, `--dry-run`, `--help`). The package is not on the npm registry: `package.json` is marked private
 until the owner decides to publish it there.
 

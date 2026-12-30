@@ -19,11 +19,11 @@ authors:
     email: smardlabs@mardemsean.org
     city: Natal
     country: BR
-version: 0.8.0
-date-released: "2026-12-22"
+version: 0.8.1
+date-released: "2026-12-24"
 license: MIT
-url: "https://github.com/mardemsean/smard-agent-flow-git"
-repository-code: "https://github.com/mardemsean/smard-agent-flow-git"
+url: "https://github.com/mardemsean/smaf"
+repository-code: "https://github.com/mardemsean/smaf"
 keywords:
   - coding agents
   - agentic harness

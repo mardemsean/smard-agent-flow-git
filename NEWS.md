@@ -12,6 +12,15 @@
 - Resolved the `docs/production-workflow/spec-ontology/INDEX.md` reference drift (`RULES.md` R13 -> R2, R11; provenance credit line -> `AGENTS.md` and `REFERENCIAS.md` with executable hygiene under `RULES.md` R6, R7) without modifying `RULES.md` (`R1..R12`).
 - Replaced the legacy hardcoded B-drive path in `docs/production-workflow/SESSION-MEMORY.md` with portable `$HYPERBRAIN_ROOT/DIAMONDS/INDICE.md` to satisfy the self-contained repository gate.
 
+# smard-agent-flow 0.8.1
+
+This patch release adds the `templates/AGENTS-TEMPLATE.md` and `templates/TICK-MENU-GRILL.md` bootstrap records, updates repository documentation and metadata to recognize both the canonical `mardemsean/smaf` slug and the existing `mardemsean/smard-agent-flow-git` remote slug (dual-slug compatibility), and hardens release-asset installation guidance with explicit `gh release verify-asset` attestation checks.
+
+## Minor changes and fixes
+
+- Added `templates/AGENTS-TEMPLATE.md` and `templates/TICK-MENU-GRILL.md` aligned with `RULES.md` `R2`, `R3`, `R11`, `F1` intent certification, `F2` Seven-Option Minimum Repertoire, `F3-b`/`F3-c` table/font-bar invariants, `F6-a`/`F6-b`/`F6-c` code invariants, and `F7-b` `BUS-D` `topic_key` preflight checks.
+- Updated `.smard-guardrails.json`, `scripts/check-references.js`, `CITATION.cff`, `package.json`, `plugin/smard-agent-flow/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.claude/settings.json`, `.claude/commands/smard-agent-flow.md`, `plugin/install.ps1`, `plugin/README.md`, `README.md`, `docs/production-workflow/SPECKIT-ADAPTATION.md`, and `templates/NEWS.md` for `0.8.1` dual-slug repository continuity and verified release-asset installation instructions.
+
 # smard-agent-flow 0.8.0
 
 This release rewrites all thirteen protocol skills in Literate Programming human prose (`RULES.md` R11) across seven dimensions of coherence, introduces `/smard-agent-flow:retrofit` for bidirectional brownfield onboarding, mandates root `NEWS.md` injection across every governed repository, ships a zero-CDN cross-platform Python STE verifier (`61` regression cases), and adds a unified four-harness installer (`plugin/install_harnesses.py`) supporting Antigravity, OpenAI Codex, Kimi Code, and Muse Code.

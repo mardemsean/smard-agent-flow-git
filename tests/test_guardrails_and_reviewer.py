@@ -1341,27 +1341,33 @@ class TestDeterministicGuardrailsAndPipeline(unittest.TestCase):
             _init_temp_git_repo(repo)
             cfg = check_guardrails.default_config()
             cfg["repository_identity"] = {
-                "allowed_remote_slugs": ["github.com/mardemsean/smard-agent-flow-git"],
+                "allowed_remote_slugs": [
+                    "github.com/mardemsean/smard-agent-flow-git",
+                    "github.com/mardemsean/smaf",
+                ],
                 "forbid_network_remotes": False,
             }
             (repo / ".smard-guardrails.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
             _git_test(repo, ["add", ".smard-guardrails.json"])
             _git_test(repo, ["commit", "-m", "pin repository identity"])
 
-            # Canonical HTTPS, SSH (with and without user@), and existing local bare repo paths succeed
+            # Canonical HTTPS, SSH (with and without user@), and existing local bare repo paths succeed (dual-slug)
             local_bare = Path(tmp) / "local-bare.git"
             local_bare.mkdir(parents=True, exist_ok=True)
             check_guardrails.verify_remote_target_identity(
                 repo, "origin", "https://github.com/mardemsean/smard-agent-flow-git.git"
             )
             check_guardrails.verify_remote_target_identity(
-                repo, "origin", "git@github.com:mardemsean/smard-agent-flow-git.git"
+                repo, "origin", "https://github.com/mardemsean/smaf.git"
             )
             check_guardrails.verify_remote_target_identity(
-                repo, "origin", "github.com:mardemsean/smard-agent-flow-git.git"
+                repo, "origin", "git@github.com:mardemsean/smaf.git"
             )
             check_guardrails.verify_remote_target_identity(
-                repo, "origin", "ssh://git@github.com:22/mardemsean/smard-agent-flow-git.git"
+                repo, "origin", "github.com:mardemsean/smaf.git"
+            )
+            check_guardrails.verify_remote_target_identity(
+                repo, "origin", "ssh://git@github.com:22/mardemsean/smaf.git"
             )
             check_guardrails.verify_remote_target_identity(repo, "origin", str(local_bare))
 
@@ -1370,12 +1376,12 @@ class TestDeterministicGuardrailsAndPipeline(unittest.TestCase):
             for bad_url in (
                 f"https://{gh_host}/mardemsean/unrelated-foreign-repo.git",
                 f"{gh_host}:attacker/unrelated-foreign-repo.git",
-                "https://attacker.example/mardemsean/smard-agent-flow-git.git",
-                f"https://{gh_host}/evil-prefix/mardemsean/smard-agent-flow-git.git",
+                "https://attacker.example/mardemsean/smaf.git",
+                f"https://{gh_host}/evil-prefix/mardemsean/smaf.git",
                 "file:////evil-server/share/repo.git",
                 "file:///%2f%2fevil-server/share/repo.git",
-                "ssh://[2001:db8::1]:22/mardemsean/smard-agent-flow-git.git",
-                "https://[::1/mardemsean/smard-agent-flow-git.git",
+                "ssh://[2001:db8::1]:22/mardemsean/smaf.git",
+                "https://[::1/mardemsean/smaf.git",
             ):
                 with self.assertRaisesRegex(RuntimeError, "remote-identity"):
                     check_guardrails.verify_remote_target_identity(repo, "origin", bad_url)
@@ -1421,7 +1427,7 @@ class TestDeterministicGuardrailsAndPipeline(unittest.TestCase):
             _git_test(repo, ["commit", "-m", "enable local-only vault"])
             with self.assertRaisesRegex(RuntimeError, "forbid_network_remotes"):
                 check_guardrails.verify_remote_target_identity(
-                    repo, "origin", "https://github.com/mardemsean/smard-agent-flow-git.git"
+                    repo, "origin", "https://github.com/mardemsean/smaf.git"
                 )
 
 
