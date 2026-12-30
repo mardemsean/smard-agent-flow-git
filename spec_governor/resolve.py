@@ -25,6 +25,8 @@ _RAW_HERE = Path(__file__).parent
 _RAW_REPO_ROOT = _RAW_HERE.parent
 _ACTIVE_ADR_STATUSES = {"accepted", "ratified", "active", "in_force"}
 _DRAFT_ADR_STATUSES = {"proposed", "draft"}
+AUTHORITY_PRECEDENCE = ("Forbids", "Can modify", "Owns", "Depends on")
+_MAX_BRACE_EXPANSIONS = 64
 
 
 def _load_indexer():
@@ -76,72 +78,102 @@ def _normalize_posix_relpath(raw: str, allow_glob: bool = False) -> str:
     return "/".join(stack)
 
 
-def _match_single_segment(seg: str, pat: str) -> bool:
-    """Linear/quadratic DP wildcard matcher (`*` and `?` within a single path segment — zero backtracking)."""
-    si = 0
-    pi = 0
-    star_idx = -1
-    match_si = 0
-    sn = len(seg)
-    pn = len(pat)
-    while si < sn:
-        if pi < pn and pat[pi] == "*":
-            star_idx = pi
-            match_si = si
-            pi += 1
-        elif pi < pn and (pat[pi] == "?" or pat[pi] == seg[si]):
-            si += 1
-            pi += 1
-        elif star_idx != -1:
-            pi = star_idx + 1
-            match_si += 1
-            si = match_si
+def _match_char_class(ch: str, expr: str) -> bool:
+    """Match one character against glob bracket expressions (abc, !a, a-z)."""
+    negated = expr.startswith(("!", "^"))
+    body, matched, i = (expr[1:] if negated else expr), False, 0
+    while i < len(body):
+        if i + 2 < len(body) and body[i + 1] == "-":
+            matched, i = matched or (body[i] <= ch <= body[i + 2]), i + 3
         else:
-            return False
-    while pi < pn and pat[pi] == "*":
-        pi += 1
-    return pi == pn
+            matched, i = matched or (body[i] == ch), i + 1
+    return (not matched) if negated else matched
+
+
+def _expand_brace_globs(pattern: str) -> list[str]:
+    """Expand bounded {a,b} brace alternatives in a glob (max 64 results)."""
+    queue, expanded = [pattern], []
+    while queue and len(expanded) < _MAX_BRACE_EXPANSIONS:
+        cur = queue.pop(0)
+        l_idx = cur.find("{")
+        r_idx = cur.find("}", l_idx + 1) if l_idx >= 0 else -1
+        if l_idx < 0 or r_idx < 0:
+            expanded.append(cur)
+            continue
+        pre, body, suf = cur[:l_idx], cur[l_idx + 1 : r_idx], cur[r_idx + 1 :]
+        for alt in body.split(","):
+            if len(queue) + len(expanded) < _MAX_BRACE_EXPANSIONS:
+                queue.append(f"{pre}{alt.strip()}{suf}")
+    return expanded
+
+
+def _match_single_segment(seg: str, pat: str) -> bool:
+    """DP wildcard matcher supporting `*`, `?`, and `[abc]`/`[!a]`/`[a-z]` classes."""
+    tokens, i = [], 0
+    while i < len(pat):
+        end = pat.find("]", i + 1) if pat[i] == "[" else -1
+        if end > i + 1:
+            tokens.append(("cls", pat[i + 1 : end]))
+            i = end + 1
+        else:
+            tokens.append((pat[i], ""))
+            i += 1
+    dp = [True] + [False] * len(seg)
+    for kind, arg in tokens:
+        nxt = [False] * (len(seg) + 1)
+        if kind == "*":
+            seen = False
+            for j in range(len(seg) + 1):
+                seen = seen or dp[j]
+                nxt[j] = seen
+        else:
+            for j in range(1, len(seg) + 1):
+                nxt[j] = dp[j - 1] and ((kind == "?") or (kind == "cls" and _match_char_class(seg[j - 1], arg)) or (kind == seg[j - 1]))
+        dp = nxt
+    return dp[len(seg)]
 
 
 def _match_posix_glob(rel_path: str, pattern: str) -> bool:
-    """Polynomial-time `O(S * P)` segment DP glob matcher supporting `*`, `?`, and `**` without regexes."""
+    """Polynomial-time segment DP matcher supporting `*`, `?`, `**`, `[abc]`, `{a,b}`, and `/`."""
     if "\r" in rel_path or "\n" in rel_path or "\x00" in rel_path:
         return False
+    norm_pat = pattern.replace("\\", "/")
+    norm_pat = f"{norm_pat}**" if norm_pat.endswith("/") else norm_pat
+    return any(_match_single_posix_glob(rel_path, p) for p in _expand_brace_globs(norm_pat))
+
+
+def _match_single_posix_glob(rel_path: str, pattern: str) -> bool:
+    """Match one brace-free POSIX glob pattern against rel_path."""
     pat = _normalize_posix_relpath(pattern, allow_glob=True)
     if pat in {"", "**", "**/*"}:
         return True
     path_segs = rel_path.split("/") if rel_path else []
-    raw_pat_segs = pat.split("/")
     pat_segs: list[str] = []
-    for ps in raw_pat_segs:
-        if ps == "**" and pat_segs and pat_segs[-1] == "**":
-            continue
-        pat_segs.append(ps)
-
-    n = len(path_segs)
-    m = len(pat_segs)
+    for ps in pat.split("/"):
+        if not (ps == "**" and pat_segs and pat_segs[-1] == "**"):
+            pat_segs.append(ps)
+    n, m = len(path_segs), len(pat_segs)
     dp = [[False] * (n + 1) for _ in range(m + 1)]
     dp[0][0] = True
-    for i in range(1, m + 1):
-        p_seg = pat_segs[i - 1]
+    for i, p_seg in enumerate(pat_segs, 1):
         if p_seg == "**":
-            run_true = False
+            seen = False
             for j in range(n + 1):
-                if dp[i - 1][j]:
-                    run_true = True
-                dp[i][j] = run_true
-        elif "**" in p_seg:
-            collapsed = p_seg
-            while "**" in collapsed:
-                collapsed = collapsed.replace("**", "*")
-            for j in range(1, n + 1):
-                if dp[i - 1][j - 1] and _match_single_segment(path_segs[j - 1], collapsed):
-                    dp[i][j] = True
+                seen = seen or dp[i - 1][j]
+                dp[i][j] = seen
         else:
+            col = p_seg.replace("**", "*")
+            while "**" in col:
+                col = col.replace("**", "*")
             for j in range(1, n + 1):
-                if dp[i - 1][j - 1] and _match_single_segment(path_segs[j - 1], p_seg):
-                    dp[i][j] = True
+                dp[i][j] = dp[i - 1][j - 1] and _match_single_segment(path_segs[j - 1], col)
     return dp[m][n]
+
+
+def resolve_authority_precedence(grants: dict[str, list[str]], rel_path: str) -> str | None:
+    """Return highest-precedence authority label: Forbids > Can modify > Owns > Depends on."""
+    norm = _normalize_posix_relpath(rel_path, allow_glob=False)
+    return next((lbl for lbl in AUTHORITY_PRECEDENCE if grants.get(lbl) and _matches_any_glob(norm, grants[lbl])), None)
 
 
 def _matches_any_glob(rel_path: str, globs: list[str]) -> bool:
