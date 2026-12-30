@@ -1,0 +1,70 @@
+# Verification contract template (copy to module or .smaf/verification.yaml).
+# Four planes: static/AST, unit/negative, integration/contract, runtime/headless.
+# Every check declares command, expected exit code, artifact, and negative-test flag.
+schema_version: "0.9.0"
+module_scope: "{{MODULE_SCOPE}}"
+fail_on_zero_tests: true
+
+planes:
+  static_ast:
+    - id: "guardrails-precommit"
+      kind: run
+      argv: ["python", "-I", "-B", "scripts/check_guardrails.py", "--mode", "pre-commit"]
+      expected_exit_code: 0
+      artifact: "reports/guardrails-precommit.log"
+      timeout_seconds: 120
+      negative_protection: false
+    - id: "sdd-rules"
+      kind: run
+      argv: ["python", "-I", "-B", "scripts/smaf_specs.py", "specs-check", "--all"]
+      expected_exit_code: 0
+      artifact: "reports/specs-check.log"
+      timeout_seconds: 120
+      negative_protection: false
+
+  unit_negative:
+    - id: "unit-fast"
+      kind: run
+      argv: ["python", "-I", "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]
+      expected_exit_code: 0
+      artifact: "reports/unit-fast.log"
+      timeout_seconds: 300
+      negative_protection: false
+    - id: "denial-silent-fallback"
+      kind: run
+      argv: ["python", "-I", "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_denial_silent_fallback.py", "-v"]
+      expected_exit_code: 0
+      artifact: "reports/denial-silent-fallback.log"
+      timeout_seconds: 120
+      negative_protection: true
+
+  integration_contract:
+    - id: "contract-roundtrip"
+      kind: run
+      argv: ["python", "-I", "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_contract_roundtrip.py", "-v"]
+      expected_exit_code: 0
+      artifact: "reports/contract-roundtrip.log"
+      timeout_seconds: 300
+      negative_protection: false
+    - id: "receipt-chain"
+      kind: run
+      argv: ["python", "-I", "-B", "scripts/smaf_specs.py", "specs-doctor"]
+      expected_exit_code: 0
+      artifact: "reports/specs-doctor.log"
+      timeout_seconds: 120
+      negative_protection: true
+
+  runtime_headless:
+    - id: "ui-offscreen"
+      kind: run
+      argv: ["python", "-I", "-B", "scripts/headless_render.py", "--module", "{{MODULE_SCOPE}}"]
+      expected_exit_code: 0
+      artifact: "reports/ui-offscreen.png"
+      timeout_seconds: 300
+      negative_protection: false
+    - id: "operator-confirmation"
+      kind: instructions
+      prompt: "Confirm 20px presbyopia floor and zero unsolicited desktop popups."
+      confirmation: required
+      artifact: "reports/operator-confirmation.md"
+      negative_protection: false

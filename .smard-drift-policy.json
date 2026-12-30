@@ -1,0 +1,86 @@
+{
+  "schema_version": "0.9.0",
+  "policy": "smard-drift-policy",
+  "scope": "repository-root",
+  "three_zones": {
+    "zone_1_draft_quarantine": {
+      "paths": ["specs/drafts/**"],
+      "suffix": "-DRAFT.md",
+      "rule": "All new or revised specs start here as drafts. Agents may write drafts but MUST NOT promote, copy, or rename them outside quarantine."
+    },
+    "zone_2_promoted_contracts": {
+      "paths": ["specs/**"],
+      "excludes": ["specs/drafts/**"],
+      "receipt_pattern": "specs/**/*.receipt.json",
+      "rule": "Promotion requires a valid 3A local-password SHA-256 receipt. No external key generation tooling is used or accepted."
+    },
+    "zone_3_implementation": {
+      "paths": ["src/**", "plugin/**", "scripts/**", "tests/**"],
+      "rule": "Production code and tests. Every behavioral change needs proportional positive and negative coverage."
+    },
+    "mixed_zone_rule": "Silent cross-zone promotion (draft to contract, or contract edit without receipt) is forbidden and fails closed in pre-commit and CI."
+  },
+  "promotion_mechanism": {
+    "name": "3A-local-password-sha256-receipt",
+    "local_verifier": "$HOME/.smaf/promoter_verifier.json",
+    "verifier_note": "Local-only credential verifier stored strictly outside Git. It is never committed, transmitted, or required in CI.",
+    "receipt_in_git": "specs/<name>.receipt.json",
+    "receipt_fields": [
+      "draft_sha256",
+      "promoted_sha256",
+      "nonce",
+      "promoted_at_utc",
+      "mode",
+      "prev_receipt_sha256"
+    ],
+    "modes": ["local-window", "interactive-terminal"],
+    "agent_promotion": "forbidden"
+  },
+  "role_write_scopes": {
+    "operator": ["zone_1", "zone_2", "zone_3"],
+    "agent": ["zone_1", "zone_3"],
+    "note": "Agents hold zero standing write scope over zone_2 contracts. Each promotion path re-verifies the receipt."
+  },
+  "stable_uids_and_aliases": {
+    "rule": "Spec, sensor, and receipt identifiers are stable across renames. Aliases resolve to one canonical UID.",
+    "registry": ".smaf/stable-uids.json",
+    "collision_policy": "Duplicate UID or alias collision fails closed and requires operator adjudication."
+  },
+  "amendment_hash_chain": {
+    "rule": "Each amendment receipt links to its predecessor via prev_receipt_sha256, forming an append-only hash chain.",
+    "genesis": "First receipt sets prev_receipt_sha256 to null.",
+    "verification": "specs-doctor recomputes draft_sha256 and promoted_sha256 from working-tree bytes and verifies nonce uniqueness."
+  },
+  "protected_negative_tests": {
+    "rule": "Denial and negative tests are protected: removing or shrinking them without operator approval fails closed.",
+    "signals": ["Must not", "Forbids", "denial_", "negative", "reject", "forbidden"],
+    "enforcement": ["pre-commit", "CI"]
+  },
+  "anti_exfiltration": {
+    "principle": "Block secrets, credentials, and sensitive workstation paths from Git and from unauthorized outbound transmission.",
+    "block_rules": [
+      "Block authentication tokens and bearer credentials.",
+      "Block passwords and password hashes in committed files.",
+      "Block private key material and key containers.",
+      "Block full contents of dotenv files.",
+      "Block the local promoter verifier file from Git and from transmission.",
+      "Block sensitive personal workstation paths (user profile, home directories).",
+      "Block unauthorized outbound transmission of draft specs or receipts."
+    ],
+    "path_patterns": [
+      "**/.env",
+      "**/.env.*",
+      "**/*.pem",
+      "**/*.key",
+      "**/promoter_verifier.json",
+      "**/.smaf/promoter_verifier.json"
+    ],
+    "content_patterns": [
+      "-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----",
+      "(?i)\\b(password|passwd|pwd)\\b\\s*[:=]",
+      "(?i)\\b(bearer|api[_-]?key|auth[_-]?token)\\b\\s*[:=]",
+      "(?i)-----BEGIN [A-Z ]*PRIVATE KEY-----",
+      "(?i)\\b[A-Z0-9_]*SECRET[A-Z0-9_]*\\b\\s*[:=]"
+    ]
+  }
+}
