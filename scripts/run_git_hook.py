@@ -826,23 +826,14 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if only_deletions:
+        sys.stderr.write("[pre-push] Note: delete-only ref update verified; skipping diff-range scan.\n")
         return 0
     if not updates:
-        g_rc = subprocess.run(
-            [py, "-I", str(guardrails_py), *root_args, "--mode", "pre-push", "--require-gitleaks"],
-            cwd=str(repo_root),
-            env=env,
-        ).returncode
-        if g_rc != 0:
-            return g_rc
-        if not has_reviewer:
-            sys.stderr.write("[pre-push] Note: optional local dual_reviewer.py not installed; deterministic guardrails passed.\n")
-            return 0
-        return subprocess.run(
-            [py, "-I", str(reviewer_py), *root_args, "--stage", "pre-push", "--reuse-valid-receipt"],
-            cwd=str(repo_root),
-            env=env,
-        ).returncode
+        sys.stderr.write(
+            "[pre-push] BLOCKED (fail-closed): empty or truncated ref stream on stdin "
+            "(verify real sys.executable shebang; refusing silent fallback to main scan).\n"
+        )
+        return 1
 
     for local_ref, local_sha, remote_ref, remote_sha in updates:
         try:

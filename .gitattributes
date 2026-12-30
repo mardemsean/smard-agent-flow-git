@@ -1,0 +1,37 @@
+# Deterministic LF normalization for cross-platform scripts, code, specs, and docs.
+* text=auto eol=lf
+
+*.py text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.ts text eol=lf
+*.jsx text eol=lf
+*.tsx text eol=lf
+*.rs text eol=lf
+*.go text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=lf
+*.md text eol=lf
+*.sdd text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+
+# Windows batch launchers require CRLF for cmd.exe compatibility.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary assets must never undergo newline conversion.
+*.png binary
+*.ico binary
+*.exe binary
+*.zip binary
+*.tgz binary
+*.pdf binary
+*.woff2 binary
+*.db binary
+*.sqlite binary
