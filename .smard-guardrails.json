@@ -44,6 +44,56 @@
     ],
     "forbid_network_remotes": false
   },
+  "scope_profiles": {
+    "localized-fix": {
+      "max_reviewable_files": 5,
+      "max_changed_lines": 200,
+      "secrets_scan": true,
+      "gitleaks_required": true,
+      "law14_liveness_floor": true,
+      "require_human_ratification": true
+    },
+    "express": {
+      "max_reviewable_files": 10,
+      "max_changed_lines": 400,
+      "secrets_scan": true,
+      "gitleaks_required": true,
+      "law14_liveness_floor": true,
+      "require_human_ratification": true
+    },
+    "mvp": {
+      "max_reviewable_files": 20,
+      "max_changed_lines": 800,
+      "secrets_scan": true,
+      "gitleaks_required": true,
+      "law14_liveness_floor": true,
+      "require_human_ratification": true
+    },
+    "refactor": {
+      "max_reviewable_files": 20,
+      "max_changed_lines": 800,
+      "secrets_scan": true,
+      "gitleaks_required": true,
+      "law14_liveness_floor": true,
+      "require_human_ratification": true
+    },
+    "security-patch": {
+      "max_reviewable_files": 12,
+      "max_changed_lines": 500,
+      "secrets_scan": true,
+      "gitleaks_required": true,
+      "law14_liveness_floor": true,
+      "require_human_ratification": true
+    },
+    "feature": {
+      "max_reviewable_files": 20,
+      "max_changed_lines": 800,
+      "secrets_scan": true,
+      "gitleaks_required": true,
+      "law14_liveness_floor": true,
+      "require_human_ratification": true
+    }
+  },
   "reviewer_gate": {
     "provider": "operator-local-env",
     "model": "",

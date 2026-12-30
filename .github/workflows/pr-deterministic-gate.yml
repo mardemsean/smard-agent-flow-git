@@ -2,9 +2,8 @@ name: Deterministic PR Gate
 
 on:
   pull_request:
-    branches: ["main", "feat/v0.7.0-idd-deterministic-gates-templates"]
   push:
-    branches: ["main"]
+    branches: ["main", "feat/**"]
 
 permissions:
   contents: read

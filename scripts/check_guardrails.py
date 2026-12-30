@@ -122,7 +122,38 @@ _FORBIDDEN_PATH_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 _SAFE_BRANCH_TOKEN_RE = re.compile(r"^[A-Za-z0-9._/-]{1,128}$")
 _FENCE_OPEN_RE = re.compile(r"^ {0,3}(?:(`{3,})[^`]*$|(~{3,}).*$)")
 _UNSAFE_LEDGER_REGEX_RE = re.compile(r"(?:\+|\*|\})\s*(?:\+|\*|\{)|\\[1-9]")
-_NO_BOM_EXTS = {".json", ".sh", ".yaml", ".yml", ".toml", ".py", ".md"}
+_NO_BOM_EXTS = frozenset(
+    {
+        ".json",
+        ".sh",
+        ".yaml",
+        ".yml",
+        ".toml",
+        ".py",
+        ".md",
+        ".sdd",
+        ".js",
+        ".mjs",
+        ".cjs",
+        ".ts",
+        ".jsx",
+        ".tsx",
+        ".rs",
+        ".go",
+        ".css",
+        ".html",
+    }
+)
+_SANITIZED_ENV_PREFIXES = ("GIT_CONFIG_", "SSH_ASKPASS")
+_SANITIZED_ENV_EXACT = frozenset(
+    {"NODE_OPTIONS", "GIT_ASKPASS", "GIT_SSH", "GIT_SSH_COMMAND", "GIT_CONFIG", "GIT_EXTERNAL_DIFF"}
+)
+_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+_RECEIPT_3A_MODES = frozenset({"local-window", "interactive-terminal"})
+_RECEIPT_3A_RE = re.compile(
+    r"""(?:ratification_receipt_sha256|"receipt_sha256"|receipt_sha256)\s*[:=]\s*["']?[0-9a-f]{64}["']?""",
+    re.IGNORECASE,
+)
 
 
 def _is_safe_branch_token(name: str) -> bool:
@@ -552,6 +583,10 @@ def trusted_subproc_env(repo_root: Path) -> dict[str, str]:
     env["PATH"] = sanitize_trusted_path(repo_root)
     for key in _REPO_REDIRECT_GIT_ENV_KEYS:
         env.pop(key, None)
+    # Strip caller-injected Git config/SSH askpass/Node loader overrides before spawning tools.
+    for key in list(env):
+        if key in _SANITIZED_ENV_EXACT or key.startswith(_SANITIZED_ENV_PREFIXES):
+            env.pop(key, None)
     if "GIT_INDEX_FILE" in env:
         idx_s = env["GIT_INDEX_FILE"].strip()
         keep_idx = False
@@ -584,6 +619,8 @@ def _git(repo_root: Path, args: list[str], check: bool = True) -> subprocess.Com
             "core.fsmonitor=false",
             "-c",
             "core.sshCommand=false",
+            "-c",
+            "protocol.ext.allow=never",
             "-c",
             "diff.external=",
             *args,
@@ -1551,6 +1588,69 @@ def _scan_text_for_personal_paths(text: str, rel: str, errors: list[str]) -> Non
                 return
 
 
+def _validate_3a_receipt_bytes(raw: bytes) -> str | None:
+    """Validate a 3A *.receipt.json payload against the canonical .smard-drift-policy schema.
+
+    Args:
+      raw: Raw UTF-8 bytes of the receipt JSON file.
+
+    Returns:
+      An error description string when invalid, or None when valid.
+    """
+    try:
+        data = strict_json_loads(raw.decode("utf-8", errors="strict"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        return f"invalid 3A receipt JSON ({exc})"
+    if not isinstance(data, dict):
+        return "3A receipt payload must be a JSON object"
+    for sha_key in ("draft_sha256", "promoted_sha256"):
+        val = data.get(sha_key)
+        if not isinstance(val, str) or not _HEX64_RE.fullmatch(val):
+            return f"3A receipt field '{sha_key}' must be a lowercase 64-hex SHA-256 string"
+    for req_str in ("nonce", "promoted_at_utc"):
+        val = data.get(req_str)
+        if not isinstance(val, str) or not val.strip():
+            return f"3A receipt field '{req_str}' must be a non-empty string"
+    if data.get("mode") not in _RECEIPT_3A_MODES:
+        return f"3A receipt field 'mode' must be one of {sorted(_RECEIPT_3A_MODES)}"
+    return None
+
+
+def _check_draft_quarantine_entry(
+    rel: str,
+    raw: bytes,
+    errors: list[str],
+    known_spec_paths: set[str] | frozenset[str] = frozenset(),
+) -> None:
+    """Enforce baseline specs/drafts/ quarantine and 3A receipt presence on promoted specs.
+
+    Args:
+      rel: Repository-relative POSIX path of the added or modified file.
+      raw: Raw Git blob bytes being validated.
+      errors: Mutable accumulator receiving human-readable failure messages.
+      known_spec_paths: Lowercase POSIX paths present in the reviewed tree/index.
+    """
+    rel_norm = rel.replace("\\", "/")
+    low_norm = rel_norm.lower()
+    name_low = Path(rel_norm).name.lower()
+    if Path(name_low).stem.endswith("-draft") and not low_norm.startswith("specs/drafts/"):
+        errors.append(f"{rel}: draft artifact *-DRAFT.* must remain quarantined under specs/drafts/")
+        return
+    if not low_norm.startswith("specs/") or low_norm.startswith(("specs/drafts/", "specs/receipts/")):
+        return
+    if name_low.endswith(".receipt.json"):
+        rcpt_err = _validate_3a_receipt_bytes(raw)
+        if rcpt_err is not None:
+            errors.append(f"{rel}: {rcpt_err}")
+        return
+    sidecar_low = Path(low_norm).with_suffix(".receipt.json").as_posix()
+    if sidecar_low in known_spec_paths:
+        return
+    text = raw.decode("utf-8", errors="ignore")
+    if not _RECEIPT_3A_RE.search(text):
+        errors.append(f"{rel}: promoted file under specs/ requires a 64-hex 3A ratification receipt or sidecar")
+
+
 def _all_tracked_paths_in_target(repo_root: Path, mode: str, target_sha: str, stage_map: dict[str, str]) -> list[str]:
     if mode == "pre-commit":
         return sorted(stage_map.keys())
@@ -1666,6 +1766,13 @@ def run_guardrails(
 
     changed_paths: set[str] = set()
     added_or_modified_blobs: list[tuple[str, bytes]] = []
+    has_specs_change = any(r.replace("\\", "/").lower().startswith("specs/") for st, r in changed_entries if st != "D")
+    known_spec_paths: set[str] = (
+        {p.replace("\\", "/").lower() for p in _all_tracked_paths_in_target(repo_root, mode, target_sha, stage_map)}
+        | {r.replace("\\", "/").lower() for st, r in changed_entries if st != "D"}
+        if has_specs_change
+        else set()
+    )
 
     for status, rel in changed_entries:
         path_err = _validate_safe_git_relpath(rel)
@@ -1710,6 +1817,7 @@ def run_guardrails(
             continue
 
         added_or_modified_blobs.append((rel, raw))
+        _check_draft_quarantine_entry(rel, raw, errors, known_spec_paths)
 
         if ext in _BINARY_EXTS and _is_genuine_binary_blob(raw):
             utf16_bin_check = _try_decode_utf16_text(raw)

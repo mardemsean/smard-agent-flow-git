@@ -207,6 +207,7 @@ _SAFE_VERSION_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _SAFE_MUSE_BIN_RE = re.compile(r"^muse-bin-[A-Za-z0-9._-]{1,64}\.exe$", re.IGNORECASE)
 _ALLOWED_PROVIDERS = {"muse", "codex", "kimi", "operator-local-env"}
 _ALLOWED_EFFORTS = {"low", "medium", "high", "xhigh", "max", "ultra"}
+_EFFORT_ORDER = ("none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra")
 _ALLOWED_MUSE_EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max"}
 _ALLOWED_KIMI_EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max"}
 
@@ -482,6 +483,40 @@ def _validate_model_and_effort(model: str, effort: str, provider: str = "") -> t
     return m, e
 
 
+def _effort_rank(effort: str) -> int:
+    """Return monotonic numeric rank for a recognized reasoning effort level."""
+    norm = (effort or "").strip().lower()
+    if norm in _EFFORT_ORDER:
+        return _EFFORT_ORDER.index(norm)
+    return -1
+
+
+def _enforce_monotonic_effort_floor(requested: str, floor: str) -> str:
+    """Reject any explicit reasoning effort weaker than the configured monotonic floor.
+
+    Args:
+      requested: Explicit effort requested by CLI, env, or caller argument.
+      floor: Configured baseline effort floor (defaults to DEFAULT_EFFORT).
+
+    Returns:
+      The effective validated effort level string.
+
+    Raises:
+      ValueError: When requested effort ranks below the configured monotonic floor.
+    """
+    eff_floor = (floor or DEFAULT_EFFORT).strip().lower()
+    eff_req = (requested or "").strip().lower()
+    if not eff_req:
+        return eff_floor
+    req_rank = _effort_rank(eff_req)
+    floor_rank = _effort_rank(eff_floor)
+    if req_rank >= 0 and floor_rank >= 0 and req_rank < floor_rank:
+        raise ValueError(
+            f"Monotonic effort floor violation: requested {eff_req!r} is below floor {eff_floor!r}."
+        )
+    return eff_req
+
+
 def _is_codex_family_slug(slug: str) -> bool:
     low = slug.strip().lower()
     return low.startswith(("gpt-", "o1", "o3", "o4", "codex"))
@@ -699,7 +734,9 @@ def _resolve_provider_model_effort(
             if not raw_model:
                 raw_model = disc_m
 
-    raw_effort = effort.strip() or env_effort or cfg_effort or DEFAULT_EFFORT
+    effort_floor = cfg_effort or DEFAULT_EFFORT
+    explicit_effort = effort.strip() or env_effort
+    raw_effort = _enforce_monotonic_effort_floor(explicit_effort, effort_floor)
 
     if eff_provider == "operator-local-env" or not raw_model:
         if allow_mock_placeholder:
@@ -2868,6 +2905,36 @@ def batch_cache_path(repo_root: Path) -> Path:
     return cp
 
 
+def _compute_content_addressed_cache_key(
+    reviewer: str,
+    effort: str,
+    patch: str,
+    block_severities: set[str],
+    stage: str = "pre-commit",
+    prompt_version: str = "v3",
+) -> str:
+    """Compute a provider- and model-agnostic SHA-256 verdict cache key from patch content.
+
+    Args:
+      reviewer: Logical reviewer role identifier.
+      effort: Normalized reasoning effort string.
+      patch: Unified diff patch payload under review.
+      block_severities: Set of blocking severity levels.
+      stage: Git lifecycle stage name.
+      prompt_version: Version stamp invalidating cache on rubric changes.
+
+    Returns:
+      Lowercase 64-hex SHA-256 digest independent of provider or model slug.
+    """
+    sevs_key = ",".join(sorted(block_severities))
+    schema_sha = hashlib.sha256(
+        _sanitize_utf8_text(json.dumps(VERDICT_SCHEMA, sort_keys=True, separators=(",", ":"))).encode("utf-8")
+    ).hexdigest()
+    patch_sha = hashlib.sha256(_sanitize_utf8_text(patch).encode("utf-8")).hexdigest()
+    raw = f"{prompt_version}-content\0{effort.strip().lower()}\0{stage}\0{reviewer}\0{sevs_key}\0{schema_sha}\0{patch_sha}"
+    return hashlib.sha256(_sanitize_utf8_text(raw).encode("utf-8")).hexdigest()
+
+
 def _compute_batch_cache_key(
     provider: str,
     model: str,
@@ -2878,7 +2945,16 @@ def _compute_batch_cache_key(
     stage: str = "pre-commit",
     batch_idx: int = 1,
     total_batches: int = 1,
+    provider_agnostic: bool = False,
 ) -> str:
+    if provider_agnostic:
+        return _compute_content_addressed_cache_key(
+            reviewer=reviewer,
+            effort=effort,
+            patch=patch,
+            block_severities=block_severities,
+            stage=stage,
+        )
     sevs_key = ",".join(sorted(block_severities))
     prompt_txt = _build_reviewer_prompt(
         reviewer=reviewer,
@@ -3116,6 +3192,7 @@ def run_dual_review(
     provider: str = "",
     use_batch_cache: bool | None = None,
     exact_base: bool = False,
+    provider_agnostic_cache: bool | None = None,
 ) -> tuple[bool, dict[str, Any]]:
     pre_index_fp = ""
     if stage == "pre-commit" and diff_file is None:
@@ -3372,6 +3449,8 @@ def run_dual_review(
             and os.environ.get("SMARD_NO_BATCH_CACHE", "").strip() != "1"
         )
     )
+    cfg_agnostic = bool(_extract_reviewer_cfg(check_guardrails.load_config(repo_root), repo_root=repo_root).get("provider_agnostic_cache", False))
+    eff_agnostic = cfg_agnostic if provider_agnostic_cache is None else bool(provider_agnostic_cache)
     cached_map = _load_batch_cache(repo_root) if eff_cache else {}
     cached_hits = 0
     cached_by_batch: dict[int, int] = {}
@@ -3392,6 +3471,7 @@ def run_dual_review(
                 stage=stage,
                 batch_idx=b_idx,
                 total_batches=len(batches),
+                provider_agnostic=eff_agnostic,
             )
             if eff_cache and c_key in cached_map:
                 cached_hits += 1
@@ -3527,6 +3607,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--expected-index-fingerprint", default="", help="Staged index SHA-256 captured before guardrails.")
     parser.add_argument("--reuse-valid-receipt", action="store_true")
     parser.add_argument("--no-batch-cache", action="store_true", help="Disable per-batch SHA-256 PASS cache.")
+    parser.add_argument(
+        "--provider-agnostic-cache",
+        action="store_true",
+        help="Reuse content-addressed PASS verdicts across providers and models at matching reasoning effort.",
+    )
     parser.add_argument("--verify-receipt", action="store_true", help="Verify existing receipt for target without re-running.")
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument("--json", action="store_true")
@@ -3569,6 +3654,7 @@ def main(argv: list[str] | None = None) -> int:
             emit_progress=not args.json,
             use_batch_cache=(False if args.no_batch_cache else None),
             exact_base=bool(args.exact_base),
+            provider_agnostic_cache=(True if args.provider_agnostic_cache else None),
         )
     except (RuntimeError, ValueError, TypeError, OSError, subprocess.TimeoutExpired) as exc:
         if isinstance(exc, subprocess.TimeoutExpired):
