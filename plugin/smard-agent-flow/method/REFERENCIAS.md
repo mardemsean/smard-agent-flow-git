@@ -161,6 +161,22 @@ sync command to distribute the refreshed canonical documents.
 
 ### Method, authorship and editorial decisions
 
+AWSLABS. **aidlc-workflows**. 2026. Software or documentation repository. Available at: <https://github.com/awslabs/aidlc-workflows/tree/abc458999cd90147ebcefb9b8ea0dc492c2984be>. Accessed on: 29 Dec 2026.
+
+SPDX: MIT-0 (MIT No Attribution, Copyright Amazon.com, Inc. or its affiliates). Inspected for traceability, scope profiles, review-finding continuity, and sensor truth-tables; no Bun/AWS/Kiro code copied and guard policies are never defaulted off.
+
+CODERROB. **ddd-kit**. 2025. Software or documentation repository. Available at: <https://github.com/Coderrob/ddd-kit/tree/4f3891026bb9b28d0207efc481ebc026a8baa023>. Accessed on: 29 Dec 2026.
+
+SPDX: GPL-3.0-only (LICENSE declares GNU GPL v3, conflicting with package.json:45 listing MIT). Strictly quarantined: zero code, tables, regexes, or schemas copied; cited only for high-level concepts of versioned UIDs and CLI/helper parity.
+
+DIMONSMART. **Intent-Driven-Development**. 2026. Software or documentation repository. Available at: <https://github.com/DimonSmart/Intent-Driven-Development/tree/5482bbb8fff3f8533db9078690c2e27c3b30c055>. Accessed on: 29 Dec 2026.
+
+SPDX: MIT declared in README.md and plugin metadata, no standalone LICENSE file on marketplace branch (v2.0.120). Strictly clean-room prose and code; zero PNG assets copied. Inspected for COSMIC E/X/R/W sizing (specs-size), counterfactual intent testing, and tripartite drift taxonomy.
+
+INTENT-DRIVEN TEMPLATE CONTRIBUTORS. **intent-driven-template**. 2026. Software or documentation repository. Available at: <https://github.com/intent-driven-dev/intent-driven-template/tree/70bd9429fe1242eb5ec1c6baaa92109d755f5ad7>. Accessed on: 29 Dec 2026.
+
+SPDX: MIT (LICENSE.md, Copyright (c) 2026 Intent-Driven Template Contributors). Inspected for three-zone commit isolation, declarative presets, and byte-immutable ADR supersession graphs; external vendor tool lock-in rejected.
+
 KOPP, Oliver; ARMATO, Jacopo et al.. **Markdown Architectural Decision Records (MADR)**. 2025. Software or documentation repository. Available at: <https://github.com/adr/madr/tree/0aeec91ad7d208ecc1e8244b4d8b73ee11aeb26d>. Accessed on: 15 Dec 2026.
 
 Consulted for single-decision architectural record structure in the v0.7.0 integration plan and template 14-ADR-MADR.md.
@@ -181,13 +197,21 @@ PROCIDA, Daniele. **Diátaxis**. 2026. Software or documentation repository. Ava
 
 The README review used its distinctions among reader needs to assess the placement of navigation, explanation and installation instructions.
 
+ROBOCO-IO. **awesome-vibecoding**. 2026. Software or documentation repository. Available at: <https://github.com/roboco-io/awesome-vibecoding/tree/72ef8f65de07e644f3699580d827bd7a6d7531eb>. Accessed on: 29 Dec 2026.
+
+SPDX: CC0-1.0 (Universal public-domain dedication for repository scripts/policies; linked external tools retain their own licenses). Inspected for deterministic anti-self-report risk tripwires and searched-vs-fetched evidence separation.
+
+SHUQIAN; SUKITLY. **agentic-docs-templates**. 2026. Software or documentation repository. Available at: <https://github.com/Sukitly/agentic-docs-templates/tree/7e11cb0ed629257196804e57b00c1c4b63c14741>. Accessed on: 29 Dec 2026.
+
+SPDX: MIT (Copyright (c) 2026 Shuqian). Inspected for single-fact ownership, reverse non-entry criteria, operational queues, and progressive brownfield documentation checks.
+
 SMARD LABS. **smard-ledger-handoff**. 4.2.0. 2026. Software. Public description of the work. Available at: <https://github.com/mardemsean/smard-agent-flow-git/blob/f741fb7282576a3f7c1b17997e6b5c5cff401fe0/plugin/smard-agent-flow/skills/handoff/SKILL.md>. Accessed on: 2 Dec 2026.
 
 The portable Flow handoff draws on the standalone handoff and the implementation maintained in the SMard skills collection. The lineage review compared M3–M5 and exercised the context reminder with synthetic inputs. The link identifies the public description of this restricted-access source.
 
-SPECDD CONTRIBUTORS. **SpecDD**. 2026. Software or documentation repository. Available at: <https://github.com/specdd/specdd/tree/ebca560ca78d37caeb0604c2c1efae1a30c97c46>. Accessed on: 24 Dec 2026.
+SPECDD CONTRIBUTORS. **SpecDD**. 2026. Software or documentation repository. Available at: <https://github.com/specdd/specdd/tree/7f7fe774d5942d08fa149c31cd0da5626bf33055>. Accessed on: 29 Dec 2026.
 
-Adapted the source-adjacent .sdd specification grammar, path-based authority resolution model, and level-specific how-to authoring guides into the fifteen-role SMard Agent Flow ontological specification standard (adding strict @Symbol hygiene, pre-operation write-authority snapshots, specs-plugin, and specs-mcp).
+SPDX: Apache-2.0 (LICENSE, no NOTICE file). Earlier consultation pinned ebca560ca78d37caeb0604c2c1efae1a30c97c46 (2026-12-24); v0.9.0 updates the clean-room pin to 7f7fe774d5942d08fa149c31cd0da5626bf33055, adding the sixteenth ontological role specs-event.md and preserving MIT licensing for SMard Agent Flow.
 
 VAN DEN BREEMEN, Robert; ADR-KIT CONTRIBUTORS. **adr-kit**. 2026. Software or documentation repository. Available at: <https://github.com/rvdbreemen/adr-kit/tree/9d5eab729f56669d6cf12a17604e71eba5c62b68>. Accessed on: 2 Dec 2026.
 
