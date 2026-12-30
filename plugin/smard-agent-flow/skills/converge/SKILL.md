@@ -35,6 +35,7 @@ Precedence of the ROOT: `${user_config.method_repo}` if non-empty and existing; 
 - **Conflated lifecycle events or fabricated observation (`RULES.md` R3, R8, R9):** The assessment treats a green CI run, a technical PR review, or a merge as product ratification or observed benefit; substitutes agent conjecture or simulation for empirical post-release signals; or initiates a PR, merge, deploy, or visibility change without explicit human authorization in force (`resume`/`approve` verdicts remain exclusive to the human operator).
 - **Unanchored artifact or silent contract mutation (`RULES.md` R2, R3):** No concrete round deliverable, revision, or exact byte `SHA-256` is identified for inspection, or the agent attempts to alter `18-SPECS-TASKS-BRIDGE.md`, `17-REQUIREMENT-GAP.md`, or `12-DOCUMENTARY-RATIFICATION.md` silently (any post-ratification byte edit invalidates ratification unless the human expressly declares it editorial).
 - **ADR pollution or ledger tampering (`RULES.md` R12):** An instance-level defect is drafted as an `ADR-00X-<slug>.md` file, historical rows in `BUG-TRIAGE-LEDGER.md` are overwritten or deleted, or a `CARRYOVER`, `REOPENED`, or `REGRESSION` defect transitions to `CLOSED` without depositing a reusable verification oracle.
+- **Visual checkup or hook-hygiene breach (`RULES.md` R10, R11):** A delivered visual artifact violates `F3-a/b/c` (`data-smaf-audience` commercial neutral zero-neon UI, `<= 28` words / `<= 200` chars per cell, sticky `14px..24px` `2px`-step bar) or visible hook banners leak `handoff` vocabulary (`F7-a`).
 
 ## The Three Convergence Instruments (`RULES.md` R8, R11, R12)
 
@@ -77,6 +78,7 @@ Run cross-platform verification in Win32 `pwsh` or POSIX `sh` before presenting 
 python -I -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "<artifact>"
 python -I -B scripts/check_guardrails.py --ci                 # when provisioned: enforces append-only ledger & micro-PR bounds
 python -I -B spec_governor/indexer.py                         # when provisioned: validates spec and atomic ADR index integrity
+python -I -B -m spec_governor.v090_guards                     # validates F3-a/b/c visual checks and F1-F7-c contract gates
 ```
 
 Present visibly in chat: (1) commitment-by-commitment confrontation against `18-SPECS-TASKS-BRIDGE.md`

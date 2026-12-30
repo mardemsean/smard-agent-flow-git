@@ -65,7 +65,15 @@ Stop / Refuse before acting if:
   its name, trigger, and substantive content in chat beforehand (`RULES.md` R2, R5);
 - An operator's conversational answer during an interview or a working spike is treated as formal documentary
   ratification (`docs/production-workflow/templates-v2/12-DOCUMENTARY-RATIFICATION.md`), as permission to mutate
-  production surfaces, or as an execution mandate (`RULES.md` R3, R9).
+  production surfaces, or as an execution mandate (`RULES.md` R3, R9);
+- **Antepilot gates (`RULES.md` R1, R2, R7, R10, R11):** emitting crate/package tables, technology matrices, or
+  `04-WHAT-PRESPEC.md` before `intent_certification_receipt` replaces `"pending"` (`F1`); presenting binary or
+  pre-selected menus instead of Persuasion by Clarification and Seven-Option Minimum Repertoire (`F2`, measured
+  vs. estimated, `>= 7` viable options or finite-domain justification, `0` pre-selected); omitting `F6-a/b/c`
+  founding invariants when entering specification; violating `F4`/`F5` (`11..15` words, max `25`, final-line
+  question, zero inline `U+0060` to TTS, `▸ <Emojis> <2-Word Core>:` without `"Sessão"`/`"Session"`); opening
+  an HTML menu before `BUS-D` completes (`F7-b`); or running `Carbon (Low)` in primary chat without explicit
+  human authorization (`F7-c`).
 
 ## 4. Epistemic Discipline and Verification Oracle
 
@@ -81,6 +89,7 @@ Tag every substantive claim in syntheses and draft records across four provenanc
 
 **Verification oracle (cross-platform `pwsh` and POSIX):** whenever a triggered exploration draft is persisted after
 visible chat presentation, verify UTF-8 without BOM, confirm `state: "draft"` and `ratification_receipt: "pending"`, and
-run `python -I -B scripts/check_guardrails.py` and `python -I -B spec_governor/indexer.py` when active in the workspace.
+run `python -I -B scripts/check_guardrails.py`, `python -I -B spec_governor/indexer.py`, and
+`python -I -B -m spec_governor.v090_guards` when active in the workspace.
 
 Operator input: $ARGUMENTS

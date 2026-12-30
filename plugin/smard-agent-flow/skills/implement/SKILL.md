@@ -37,6 +37,7 @@ Precedence of the ROOT: `${user_config.method_repo}` if non-empty and existing; 
 - **Unratified or post-ratification-edited mandate (`RULES.md` R3):** No ratified `18-SPECS-TASKS-BRIDGE.md` with a matching byte-exact `12-DOCUMENTARY-RATIFICATION.md` (`SHA-256`) exists, or any byte of the bridge or governing spec changed after ratification without a fresh human ratification (never classify a post-ratification edit as "merely editorial" on your own).
 - **Scope, assurance, or engine-verdict breach (`RULES.md` R3, R4):** The requested slice exceeds the authorized paths, cost, timeout, or attempt limits in the mandate; the active assurance mode restricts execution to assisted drafting; or an operation would send `resume`/`approve` verdicts or mutate engine control files (`state.json`, `inputs.json`), which belong exclusively to the human operator.
 - **Normative-level confusion (`RULES.md` R12):** Execution hits a silent architectural boundary and attempts to improvise policy in code or file an ADR for an instance bug, rather than routing rule-level gaps to `:architecture-decide` and instance defects to `22-CONFORMANCE-CHECKUP.md` and `23-BUG-TRIAGE-LEDGER.md`.
+- **Visual or founding code invariant breach (`RULES.md` R7, R11):** Generated UI omits `data-smaf-audience` commercial neutral zero-neon styling (`F3-a`), violates cell ceilings (`<= 28` words / `<= 200` chars, `F3-b`) or sticky `14px..24px` (`2px` step) bar (`F3-c`), or source code omits SOTA human comments (`F6-a`, `#![deny(missing_docs)]` in Rust + semantic check), exceeds `50` effective LOC/function AST ceiling (`F6-b`), or introduces mutable globals / generic `AppState` / `static mut` (`F6-c`).
 
 ## Architectural & Deterministic Execution Flow
 
@@ -72,6 +73,7 @@ Execute the pertinent checks in Win32 `pwsh` or POSIX `sh` before claiming a sli
 python -I -B spec_governor/resolve.py --path "<target>"      # when spec_governor/ exists in the target repository
 <target-area-test-command>                                    # witness Red failure first on fixes, then Green pass
 python -I -B scripts/check_guardrails.py --ci                 # when provisioned: enforces <= 20 files and <= 800 changed lines
+python -I -B -m spec_governor.v090_guards                     # enforces F1-F7-c code, UI, dialog, and session invariants
 python -I -B scripts/dual_reviewer.py --stage pre-push        # or scripts/codex_dual_reviewer.py when provisioned
 gitleaks git . --redact                                       # confirms zero credential or secret leaks
 ```

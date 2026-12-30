@@ -74,7 +74,11 @@ Stop / Refuse before acting if:
 - A proposed constitution attempts to replace `RULES.md`, `METHODOLOGY.md`, or `INTENT.md` (`RULES.md` R6), marks a
   draft `in force` without a human `12-DOCUMENTARY-RATIFICATION.md` receipt, classifies a post-ratification byte edit as
   "merely editorial" unilaterally, self-injects `resume` / `approve` (`RULES.md` R3), or files an ADR for an instance
-  defect instead of `22-CONFORMANCE-CHECKUP.md` and `23-BUG-TRIAGE-LEDGER.md` (`RULES.md` R12).
+  defect instead of `22-CONFORMANCE-CHECKUP.md` and `23-BUG-TRIAGE-LEDGER.md` (`RULES.md` R12);
+- Visual or code baselines omit `RULES.md` R7/R11 founding checks: `data-smaf-audience` neutral zero-neon commercial UI
+  boundary (`F3-a`), table cell ceiling (`<= 28` words / `<= 200` chars, `F3-b`), sticky `14px..24px` (`2px` step) bar
+  (`F3-c`), SOTA human comments with `#![deny(missing_docs)]` in Rust plus semantic check (`F6-a`), `<= 50` effective
+  LOC/function AST ceiling (`F6-b`), or zero mutable global state / generic `AppState` / `static mut` (`F6-c`).
 
 ## 4. Epistemic Discipline and Verification Oracle
 
@@ -87,7 +91,7 @@ Mark every obligation, capability state, and principle derivation with explicit 
 
 **Verification oracle (cross-platform `pwsh` and POSIX):** confirm every written draft is UTF-8 without BOM with
 `state: "draft"` until ratified; when deterministic bootstrap was explicitly authorized and run, verify
-`git config --get core.hooksPath`, `python -I -B scripts/check_guardrails.py`, and `python -I -B spec_governor/indexer.py`
-exit `0` against real workspace state.
+`git config --get core.hooksPath`, `python -I -B scripts/check_guardrails.py`, `python -I -B spec_governor/indexer.py`,
+and `python -I -B -m spec_governor.v090_guards` exit `0` against real workspace state.
 
 Operator input: $ARGUMENTS
