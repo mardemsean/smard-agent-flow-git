@@ -160,7 +160,7 @@ def promote_payload(
     active_env = os.environ if env is None else env
     markers = _PW.detect_agent_environment(active_env)
     if markers:
-        return 2, {"ok": False, "code": "AGENT_PROMOTION_FORBIDDEN", "message": f"Blocked agent markers: {list(markers)}"}
+        return 2, {"ok": False, "code": "AGENT_PROMOTION_FORBIDDEN", "message": f"Blocked active agent markers: {list(markers)}. Run specs-promote in a standalone terminal outside agent sessions."}
     try:
         opts = _parse_promote_args(argv)
         verifier = Path(opts["verifier"]) if opts["verifier"] else _PW.default_verifier_path()
