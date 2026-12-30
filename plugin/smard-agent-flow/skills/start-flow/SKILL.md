@@ -85,6 +85,6 @@ provenance tiers:
 
 - `git status --short --branch` (when inside a Git worktree, to detect uncommitted brownfield reality);
 - `python -I -B scripts/check_guardrails.py` (when `.smard-guardrails.json` is present, to verify active custody);
-- `python -I -B -m spec_governor.v090_guards` (when checking `F1`–`F7-c` contractual invariants).
+- `python -I -B spec_governor/v090_guards.py` (when checking `F1`–`F7-c` contractual invariants).
 
 Operator input: $ARGUMENTS

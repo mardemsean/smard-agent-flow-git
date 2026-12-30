@@ -783,6 +783,9 @@ $managedRuntimeFiles = @(
     "spec_governor\catalog.json",
     "spec_governor\indexer.py",
     "spec_governor\resolve.py",
+    "spec_governor\guards_doc_ui.py",
+    "spec_governor\guards_code_runtime.py",
+    "spec_governor\v090_guards.py",
     ".github\workflows\pr-deterministic-gate.yml",
     "tests\verify_templates_v2.py"
 )

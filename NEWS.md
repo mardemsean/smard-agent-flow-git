@@ -4,7 +4,7 @@
 
 ## New features
 
-- Codified the seven Antepilot structural contracts (`F1`–`F7-c`) across `RULES.md` (`R1`, `R2`, `R7`, `R10`, `R11` — preserving `R1`–`R12`), `docs/production-workflow/SESSION-MEMORY.md` (§8 deterministic two-word core tag, TTS cleanup, and 45-day cross-workspace `Session Miner -> Session Classifier` JSON schema), seven `templates-v2` records (`02`, `04`, `05`, `13`, `14`, `16`, `19`), and nine lifecycle skills (`start-flow`, `explore`, `governance-constitute`, `architecture-decide`, `contract-sign`, `implement`, `converge`, `handoff-ledger`, `rewrite-clear`), wired to `python -I -B -m spec_governor.v090_guards`.
+- Codified the seven Antepilot structural contracts (`F1`–`F7-c`) across `RULES.md` (`R1`, `R2`, `R7`, `R10`, `R11` — preserving `R1`–`R12`), `docs/production-workflow/SESSION-MEMORY.md` (§8 deterministic two-word core tag, TTS cleanup, and 45-day cross-workspace `Session Miner -> Session Classifier` JSON schema), seven `templates-v2` records (`02`, `04`, `05`, `13`, `14`, `16`, `19`), and nine lifecycle skills (`start-flow`, `explore`, `governance-constitute`, `architecture-decide`, `contract-sign`, `implement`, `converge`, `handoff-ledger`, `rewrite-clear`), wired to `python -I -B spec_governor/v090_guards.py`.
 
 ## Minor changes and fixes
 
