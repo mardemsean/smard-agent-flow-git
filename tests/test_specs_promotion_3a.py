@@ -286,7 +286,7 @@ class TestSpecsDialogAndFallback(unittest.TestCase):
             with mock.patch.object(_PW, "_has_human_tty", return_value=False):
                 with mock.patch.object(_PW.sys, "stderr", err_buf):
                     with self.assertRaises(PermissionError):
-                        _PW._prompt_secret("T", "C", confirm=True, mode="auto", env={}, password_reader=None)
+                        _PW._prompt_secret("T", "C", confirm=True, mode="auto", env={"DISPLAY": ":0"}, password_reader=None)
         written = "".join(c.args[0] for c in err_buf.write.call_args_list)
         self.assertIn("Janela gráfica falhou (RuntimeError: no display)", written)
 
