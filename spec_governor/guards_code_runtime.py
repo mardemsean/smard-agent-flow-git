@@ -60,9 +60,16 @@ _TOPIC_ATTR_RE: Final[re.Pattern[str]] = re.compile(
 _CARBON_RE: Final[re.Pattern[str]] = re.compile(r"\bcarbon\b", re.IGNORECASE)
 _CARBON_LOW_RE: Final[re.Pattern[str]] = re.compile(r"carbon[\s\-_(]*low\b", re.IGNORECASE)
 _CARBON_DENY_RE: Final[re.Pattern[str]] = re.compile(
-    r"\b(?:n[aã]o|never|don'?t|do\s+not|jamais|sem|proibid[oa]|no)\s+(?:\w+\s+){0,2}carbon\b",
+    r"\b(?:n[aã]o|never|don'?t|do\s+not|jamais|sem|proibid[oa]|no)\b[^.!?\n]*\bcarbon\b",
     re.IGNORECASE,
 )
+_CARBON_AUTH_VERB_RE: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:autorizo|autorizado|use|usar|prosseguir|prossiga|rode|rodar|execute|executar"
+    r"|lance|lan[cç]ar|dispare|disparar|ative|ativar|mude\s+para|troque\s+para"
+    r"|allow|enable|run|proceed|authorize|switch\s+to|launch)\b",
+    re.IGNORECASE,
+)
+_SENTENCE_SEG_RE: Final[re.Pattern[str]] = re.compile(r"[^.!?\n]+[.!?\n]*")
 _RUST_DENY_DOCS_RE: Final[re.Pattern[str]] = re.compile(r"#!\[\s*deny\s*\(\s*missing_docs\s*\)\s*\]")
 _RUST_PUB_RE: Final[re.Pattern[str]] = re.compile(
     r"^\s*pub(?:\([^)]*\))?\s+(?:async\s+)?(?:fn|struct|enum|trait)\s+(\w+)"
@@ -444,13 +451,55 @@ def validate_f7a_hook_banner_sanitization(
 def _topic_matches(entry: Any, topic: str, session_id: str) -> bool:
     """Check whether a bus_state list entry matches topic and optional session_id."""
     if isinstance(entry, str):
-        return entry.strip() == topic
+        raw = entry.strip()
+        return raw == topic or (bool(session_id) and raw == f"{session_id}:{topic}")
     if isinstance(entry, dict):
         key = str(entry.get("topic_key") or entry.get("topic") or "").strip()
         if key != topic:
             return False
         rec_session = str(entry.get("session_id") or "").strip()
         return not (session_id and rec_session and rec_session != session_id)
+    return False
+
+
+def _is_topic_ratified(ratified: Any, topic: str) -> bool:
+    """Return True if topic exists in dict- or list-shaped ratified_topics."""
+    if isinstance(ratified, dict):
+        return topic in ratified
+    if isinstance(ratified, (list, tuple, set, frozenset)):
+        return any(_topic_matches(item, topic, "") for item in ratified)
+    return False
+
+
+def _has_preflight_record(checks: Any, topic: str, session_id: str) -> bool:
+    """Return True if topic has a matching dict- or list-shaped BUS-D preflight record."""
+    if isinstance(checks, dict):
+        if topic not in checks:
+            return False
+        entry = checks[topic]
+        if session_id and isinstance(entry, dict):
+            sessions = entry.get("sessions")
+            if isinstance(sessions, (list, tuple, set, frozenset)) and len(sessions) > 0:
+                return session_id in sessions
+            rec_session = str(entry.get("session_id") or "").strip()
+            if rec_session:
+                return rec_session == session_id
+        return True
+    if isinstance(checks, (list, tuple, set, frozenset)):
+        return any(_topic_matches(item, topic, session_id) for item in checks)
+    return False
+
+
+def _has_explicit_carbon_authorization(prompt: str, model_re: re.Pattern[str]) -> bool:
+    """Require an affirmative, non-interrogative, non-negated command authorizing model_re."""
+    for raw_seg in _SENTENCE_SEG_RE.findall(prompt or ""):
+        seg = raw_seg.strip()
+        if not seg or seg.rstrip().endswith("?"):
+            continue
+        if not model_re.search(seg) or _CARBON_DENY_RE.search(seg):
+            continue
+        if _CARBON_AUTH_VERB_RE.search(seg):
+            return True
     return False
 
 
@@ -477,19 +526,15 @@ def validate_f7b_busd_preflight_order(
             code="F7B_MISSING_PREFLIGHT_ORDER",
             errors=("Menu HTML must declare a non-empty data-handshake-topic attribute.",),
         )
-    ratified = bus_state.get("ratified_topics") if isinstance(bus_state, dict) else ()
-    if isinstance(ratified, (list, tuple, set, frozenset)) and any(
-        _topic_matches(item, topic, "") for item in ratified
-    ):
+    ratified = bus_state.get("ratified_topics") if isinstance(bus_state, dict) else None
+    if _is_topic_ratified(ratified, topic):
         return GuardVerdict(
             ok=False,
             code="F7B_DUPLICATE_RATIFIED_TOPIC",
             errors=(f"Topic '{topic}' is already ratified; duplicate menu blocked by BUS-D.",),
         )
-    checks = bus_state.get("busd_preflight_checks") if isinstance(bus_state, dict) else ()
-    if not isinstance(checks, (list, tuple, set, frozenset)) or not any(
-        _topic_matches(item, topic, session_id) for item in checks
-    ):
+    checks = bus_state.get("busd_preflight_checks") if isinstance(bus_state, dict) else None
+    if not _has_preflight_record(checks, topic, session_id):
         return GuardVerdict(
             ok=False,
             code="F7B_MISSING_PREFLIGHT_ORDER",
@@ -517,16 +562,15 @@ def validate_f7c_carbon_sovereignty(
       GuardVerdict failing with F7C_UNAUTHORIZED_CARBON_SUBAGENT or F7C_MAIN_CHAT_CARBON_LOW_BLOCKED.
     """
     prompt = operator_prompt or ""
-    denied = bool(_CARBON_DENY_RE.search(prompt))
     if requested_subagent_model and _CARBON_RE.search(requested_subagent_model):
-        if denied or not _CARBON_RE.search(prompt):
+        if not _has_explicit_carbon_authorization(prompt, _CARBON_RE):
             return GuardVerdict(
                 ok=False,
                 code="F7C_UNAUTHORIZED_CARBON_SUBAGENT",
                 errors=("Agents cannot launch Carbon subagents without explicit operator command.",),
             )
     if not is_subagent and _CARBON_LOW_RE.search(active_model or ""):
-        if denied or not _CARBON_LOW_RE.search(prompt):
+        if not _has_explicit_carbon_authorization(prompt, _CARBON_LOW_RE):
             return GuardVerdict(
                 ok=False,
                 code="F7C_MAIN_CHAT_CARBON_LOW_BLOCKED",

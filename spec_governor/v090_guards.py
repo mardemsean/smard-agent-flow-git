@@ -83,10 +83,24 @@ _CHECKS: Final[tuple[str, ...]] = (
 
 
 def _read_text(path_arg: str) -> str:
-    """Read UTF-8 text from a file path or stdin when '-' is passed."""
+    """Read UTF-8 text from a file path or raw UTF-8 stdin bytes when '-' is passed."""
     if path_arg == "-":
+        buf = getattr(sys.stdin, "buffer", None)
+        if buf is not None:
+            return buf.read().decode("utf-8", errors="strict").lstrip("\ufeff")
         return sys.stdin.read()
     return Path(path_arg).read_text(encoding="utf-8-sig")
+
+
+def _write_utf8_json_stdout(payload: dict[str, Any]) -> None:
+    """Emit UTF-8 JSON bytes directly so python -I never fails under cp1252."""
+    encoded = (json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8")
+    out_buf = getattr(sys.stdout, "buffer", None)
+    if out_buf is not None:
+        out_buf.write(encoded)
+        out_buf.flush()
+    else:
+        sys.stdout.write(encoded.decode("utf-8"))
 
 
 def _dispatch_check(args: argparse.Namespace) -> Any:
@@ -166,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         verdict = GuardVerdict(ok=False, code="CLI_INPUT_ERROR", errors=(str(exc),))
     payload = {"ok": verdict.ok, "code": verdict.code, "errors": list(verdict.errors)}
-    sys.stdout.write(json.dumps(payload, ensure_ascii=False) + "\n")
+    _write_utf8_json_stdout(payload)
     return 0 if verdict.ok else 1
 
 
