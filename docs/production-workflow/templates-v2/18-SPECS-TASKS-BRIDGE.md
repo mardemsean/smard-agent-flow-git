@@ -48,6 +48,12 @@ tags: ["smard-agent-flow", "v0.7.0", "execution-bridge"]
 
 - **Discovery -> Impact -> Treatment:** `[local_fix | spec_revision | new_ADR | reopen_ZERO]`
 
+## 5. Post-Promotion Task Immutability Lock
+
+- **Immutable Signed Tasks:** Once a governing contract is promoted under Mechanism 3A with its open `.receipt.json` sidecar, every canonical task row linked to that contract in this bridge is **byte-immutable**.
+- **Prohibited Direct Mutation:** Agents and executors MUST NOT edit, drop, or reinterpret a signed task criterion after 3A promotion.
+- **Amendment Path:** Any task change requires opening a fresh draft under `specs/drafts/<name>-DRAFT.md`, passing blind five-lens review, and completing a new human 3A promotion linking `prev_receipt_sha256`.
+
 ---
 
 <!-- smard-doc-chain:start -->

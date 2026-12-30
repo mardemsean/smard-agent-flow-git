@@ -446,6 +446,66 @@ def _strict_json_loads(raw_text: str, source_label: str) -> Any:
         raise ValueError(f"Invalid strict JSON in {source_label}: {exc}") from exc
 
 
+def _is_quarantined_draft_rel(rel_path: str) -> bool:
+    """Return True for paths under specs/drafts/ that must never index as active contracts."""
+    return rel_path.replace("\\", "/").lower().startswith("specs/drafts/")
+
+
+def _extract_applies_when(frontmatter: str, clean_body: str) -> list[str]:
+    """Extract Applies when conditions from YAML frontmatter or a ## Applies when section."""
+    items: list[str] = []
+    if frontmatter:
+        m = re.search(r"(?m)^applies_when:[ \t]*(.+?)[ \t]*$", frontmatter)
+        if m:
+            raw = m.group(1).strip()
+            if raw.startswith("["):
+                parsed = _strict_json_loads(raw, "frontmatter applies_when")
+                if isinstance(parsed, list):
+                    items.extend(str(x).strip() for x in parsed if str(x).strip())
+            elif raw:
+                items.append(raw.strip("\"'"))
+    sec = re.search(r"(?ims)^#{2,3}[ \t]+`?Applies when`?[^\n]*\n(.*?)(?=^#{2,3}[ \t]+|\Z)", clean_body)
+    if sec:
+        for hit in re.findall(r"^[ \t]*-[ \t]*`?([^`\n]+)`?", sec.group(1), flags=re.M):
+            if hit.strip() and hit.strip() not in items:
+                items.append(hit.strip())
+    return items
+
+
+def _collect_promoted_artifacts_and_aliases(
+    root_res: Path,
+    adrs: list[dict[str, Any]],
+) -> tuple[list[tuple[str, str, str, str, str]], list[tuple[str, str]]]:
+    """Collect active ARTIFACTS (excluding specs/drafts/) and stable UID ALIASES."""
+    artifacts: list[tuple[str, str, str, str, str]] = [
+        (a["id"], "adr", a["path"], a["status"], json.dumps(a.get("applies_when", []), allow_nan=False))
+        for a in adrs
+        if not _is_quarantined_draft_rel(a["path"])
+    ]
+    aliases: list[tuple[str, str]] = []
+    specs_dir = _find_unique_case_insensitive_child_dir(root_res, "specs")
+    if specs_dir is not None:
+        for cur, dirs, files in os.walk(specs_dir):
+            dirs[:] = [d for d in dirs if d.lower() != "drafts"]
+            for fname in sorted(files):
+                if fname.lower().endswith(".receipt.json"):
+                    continue
+                fp = Path(cur) / fname
+                rel = fp.relative_to(root_res).as_posix()
+                if _is_quarantined_draft_rel(rel) or Path(fname.lower()).stem.endswith("-draft") or _is_reparse_or_symlink(fp):
+                    continue
+                artifacts.append((f"spec:{rel}", "spec", rel, "promoted", "[]"))
+    uid_file = root_res / ".smaf" / "stable-uids.json"
+    if _is_regular_file_nofollow(uid_file):
+        raw = _read_regular_file_nofollow(uid_file)
+        if not raw.startswith(b"\xef\xbb\xbf"):
+            data = _strict_json_loads(raw.decode("utf-8", errors="strict"), str(uid_file))
+            raw_aliases = data.get("aliases", {}) if isinstance(data, dict) else {}
+            if isinstance(raw_aliases, dict):
+                aliases.extend((str(k), str(v)) for k, v in sorted(raw_aliases.items()))
+    return artifacts, aliases
+
+
 def _parse_adr_markdown(path: Path, root_res: Path) -> dict[str, Any]:
     safe_path = _ensure_contained_regular_file(path, root_res)
     rel = safe_path.relative_to(root_res).as_posix()
@@ -520,6 +580,7 @@ def _parse_adr_markdown(path: Path, root_res: Path) -> dict[str, Any]:
         "title": title,
         "status": status,
         "scopes": scopes,
+        "applies_when": _extract_applies_when(frontmatter, clean_body),
         "decision": decision,
         "path": rel,
     }
@@ -650,8 +711,20 @@ def build_index(
                         title TEXT NOT NULL,
                         status TEXT NOT NULL,
                         scopes TEXT NOT NULL,
+                        applies_when TEXT NOT NULL DEFAULT '[]',
                         decision TEXT NOT NULL,
                         path TEXT NOT NULL
+                    );
+                    CREATE TABLE ARTIFACTS (
+                        uid TEXT PRIMARY KEY,
+                        kind TEXT NOT NULL,
+                        path TEXT NOT NULL,
+                        status TEXT NOT NULL,
+                        applies_when TEXT NOT NULL
+                    );
+                    CREATE TABLE ALIASES (
+                        alias TEXT PRIMARY KEY,
+                        canonical_uid TEXT NOT NULL
                     );
                     CREATE TABLE TARGET_FILES (
                         adr_id TEXT NOT NULL,
@@ -674,12 +747,13 @@ def build_index(
                 )
                 for adr in adrs:
                     con.execute(
-                        "INSERT INTO ADRS (id, title, status, scopes, decision, path) VALUES (?, ?, ?, ?, ?, ?)",
+                        "INSERT INTO ADRS (id, title, status, scopes, applies_when, decision, path) VALUES (?, ?, ?, ?, ?, ?, ?)",
                         (
                             adr["id"],
                             adr["title"],
                             adr["status"],
                             json.dumps(adr["scopes"], allow_nan=False),
+                            json.dumps(adr.get("applies_when", []), allow_nan=False),
                             adr["decision"],
                             adr["path"],
                         ),
@@ -689,6 +763,15 @@ def build_index(
                             "INSERT INTO TARGET_FILES (adr_id, glob_pattern) VALUES (?, ?)",
                             (adr["id"], glob_pat),
                         )
+                artifacts, aliases = _collect_promoted_artifacts_and_aliases(root_res, adrs)
+                con.executemany(
+                    "INSERT INTO ARTIFACTS (uid, kind, path, status, applies_when) VALUES (?, ?, ?, ?, ?)",
+                    artifacts,
+                )
+                con.executemany(
+                    "INSERT INTO ALIASES (alias, canonical_uid) VALUES (?, ?)",
+                    aliases,
+                )
                 for eng in engines:
                     eng_id = str(eng["id"]).strip()
                     layer_val = eng.get("layer", "")
@@ -753,6 +836,8 @@ def build_index(
     return {
         "status": "INDEXED",
         "adrs": len(adrs),
+        "artifacts": len(artifacts),
+        "aliases": len(aliases),
         "engines": len(engines),
         "db": safe_db.relative_to(root_res).as_posix(),
     }
