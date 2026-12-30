@@ -1,5 +1,5 @@
 ---
-Version: 0.8.1
+Version: 0.9.0
 Website: https://github.com/mardemsean/smaf
 Changelog: https://github.com/mardemsean/smaf/blob/main/NEWS.md
 Copyright: 2026 Sean Mardem and SMard Labs®️
@@ -186,7 +186,7 @@ Antigravity (Gemini), Kilo Code, OpenCode and GitHub Copilot.
 
 **The short way.** Download `SMardAgentFlow-Setup-<version>.exe` from the
 [latest release](https://github.com/mardemsean/smaf/releases/latest)
-into a private directory on a local fixed drive writable only by your user account (and OS administrators, with no symlinks or junctions in its path), set `$version` to the exact release version you downloaded (for example `$version = "0.8.1"`) and `$exePath` to that downloaded installer's absolute path (for example `$exePath = "$env:LOCALAPPDATA\smaf-stage\SMardAgentFlow-Setup-$version.exe"`), verify its GitHub release attestation (`gh release verify-asset "v$version" "$exePath" --repo github.com/mardemsean/smaf`), and launch `& "$exePath"` only when `$? -and $LASTEXITCODE -eq 0`. The setup lists the harnesses it finds on your computer
+into a private directory on a local fixed drive writable only by your user account (and OS administrators, with no symlinks or junctions in its path), set `$version` to the exact release version you downloaded (for example `$version = "0.9.0"`) and `$exePath` to that downloaded installer's absolute path (for example `$exePath = "$env:LOCALAPPDATA\smaf-stage\SMardAgentFlow-Setup-$version.exe"`), verify its GitHub release attestation (`gh release verify-asset "v$version" "$exePath" --repo github.com/mardemsean/smaf`), and launch `& "$exePath"` only when `$? -and $LASTEXITCODE -eq 0`. The setup lists the harnesses it finds on your computer
 (already ticked); confirm or adjust, and it installs the plugin into each one
 you keep. It asks for no administrator password and only copies files into
 your own settings folders. Then open a new session of the harness and invoke
@@ -195,8 +195,8 @@ the `smard-agent-flow` skill (in Claude Code: `/smard-agent-flow`).
 | Other ways | How |
 | --- | --- |
 | Inside Claude Code | Add the marketplace and install the plugin (the two commands below). |
-| Node.js | Set `$version` (`$version = "0.8.1"` in PowerShell or `version="0.8.1"` in POSIX `sh`), `$privateDir` (your private owner-only local folder), `$tgzPath` (the downloaded tarball's absolute path inside `$privateDir`), and `$nodeExe` (your trusted local Node.js binary path, e.g. `"C:\Program Files\nodejs\node.exe"` on Windows or `nodeExe="/usr/bin/node"` on POSIX), verify `gh release verify-asset "v$version" "$tgzPath" --repo github.com/mardemsean/smaf` (`$? -and $LASTEXITCODE -eq 0`), create a fresh empty `"$privateDir\unpacked"` folder (`$null = New-Item -ItemType Directory -Path "$privateDir\unpacked" -ErrorAction Stop`, confirming creation succeeded) before extracting `"$tgzPath"` (`tar -xzf "$tgzPath" -C "$privateDir\unpacked"`) and confirming `tar` exits `0`, then invoke `& "$nodeExe" "$privateDir\unpacked\package\packaging\npm\smard-agent-flow.js"` on Windows PowerShell (`version="0.8.1" && gh release verify-asset "v$version" "$tgzPath" --repo github.com/mardemsean/smaf && mkdir "$privateDir/unpacked" && tar -xzf "$tgzPath" -C "$privateDir/unpacked" && "$nodeExe" "$privateDir/unpacked/package/packaging/npm/smard-agent-flow.js"` on POSIX `sh`; sets up Claude Code — details in [plugin/README.md](plugin/README.md)) |
-| ZIP | Download `smard-agent-flow-<version>-windows.zip` from the release, to an explicit `$zipPath` inside a private owner-only local directory `$privateDir` on a fixed drive (no symlinks, junctions, or `%` characters), set `$version` to that downloaded release version (e.g. `"0.8.1"`), verify `gh release verify-asset "v$version" "$zipPath" --repo github.com/mardemsean/smaf` (`$? -and $LASTEXITCODE -eq 0`) before extraction, extract `"$zipPath"` into a **fresh, empty** subdirectory `"$privateDir\unpacked"`, confirm extraction succeeded without errors, and invoke the PowerShell installer directly without `cmd.exe` via `pwsh -NoProfile -ExecutionPolicy Bypass -File "$privateDir\unpacked\smard-agent-flow-$version-windows\files\packaging\install-harness.ps1" -All` when PowerShell 7 (`pwsh`) is installed, or `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$privateDir\unpacked\smard-agent-flow-$version-windows\files\packaging\install-harness.ps1" -All` on Windows PowerShell 5.1 when `pwsh` is not installed (or `-Harness <id>` for a single harness) (every detected harness) or the `Install-<harness>.cmd` of your choice. |
+| Node.js | Set `$version` (`$version = "0.9.0"` in PowerShell or `version="0.9.0"` in POSIX `sh`), `$privateDir` (your private owner-only local folder), `$tgzPath` (the downloaded tarball's absolute path inside `$privateDir`), and `$nodeExe` (your trusted local Node.js binary path, e.g. `"C:\Program Files\nodejs\node.exe"` on Windows or `nodeExe="/usr/bin/node"` on POSIX), verify `gh release verify-asset "v$version" "$tgzPath" --repo github.com/mardemsean/smaf` (`$? -and $LASTEXITCODE -eq 0`), create a fresh empty `"$privateDir\unpacked"` folder (`$null = New-Item -ItemType Directory -Path "$privateDir\unpacked" -ErrorAction Stop`, confirming creation succeeded) before extracting `"$tgzPath"` (`tar -xzf "$tgzPath" -C "$privateDir\unpacked"`) and confirming `tar` exits `0`, then invoke `& "$nodeExe" "$privateDir\unpacked\package\packaging\npm\smard-agent-flow.js"` on Windows PowerShell (`version="0.9.0" && gh release verify-asset "v$version" "$tgzPath" --repo github.com/mardemsean/smaf && mkdir "$privateDir/unpacked" && tar -xzf "$tgzPath" -C "$privateDir/unpacked" && "$nodeExe" "$privateDir/unpacked/package/packaging/npm/smard-agent-flow.js"` on POSIX `sh`; sets up Claude Code — details in [plugin/README.md](plugin/README.md)) |
+| ZIP | Download `smard-agent-flow-<version>-windows.zip` from the release, to an explicit `$zipPath` inside a private owner-only local directory `$privateDir` on a fixed drive (no symlinks, junctions, or `%` characters), set `$version` to that downloaded release version (e.g. `"0.9.0"`), verify `gh release verify-asset "v$version" "$zipPath" --repo github.com/mardemsean/smaf` (`$? -and $LASTEXITCODE -eq 0`) before extraction, extract `"$zipPath"` into a **fresh, empty** subdirectory `"$privateDir\unpacked"`, confirm extraction succeeded without errors, and invoke the PowerShell installer directly without `cmd.exe` via `pwsh -NoProfile -ExecutionPolicy Bypass -File "$privateDir\unpacked\smard-agent-flow-$version-windows\files\packaging\install-harness.ps1" -All` when PowerShell 7 (`pwsh`) is installed, or `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$privateDir\unpacked\smard-agent-flow-$version-windows\files\packaging\install-harness.ps1" -All` on Windows PowerShell 5.1 when `pwsh` is not installed (or `-Harness <id>` for a single harness) (every detected harness) or the `Install-<harness>.cmd` of your choice. |
 | winget | Manifest prepared as `SMardLabs.SMardAgentFlow`; not yet in the winget community repository. |
 
 ```text
@@ -284,7 +284,7 @@ written out here.
 **ABNT (NBR 6023)**
 
 > MARDEM, Sean. **SMard Agent Flow**: from discomfort to production. Version
-> 0.8.1. Natal: SMard Labs, 2026. Available at:
+> 0.9.0. Natal: SMard Labs, 2026. Available at:
 > https://github.com/mardemsean/smaf. Accessed on: 14 Nov. 2026.
 
 Replace the date after "Accessed on:" with the day you consulted the repository.
@@ -292,16 +292,16 @@ In the text, under NBR 10520: (Mardem, 2026) or Mardem (2026).
 
 | Style | Reference |
 | --- | --- |
-| APA 7 | Mardem, S. (2026). *SMard Agent Flow: From discomfort to production* (Version 0.8.1) [Computer software]. SMard Labs. https://github.com/mardemsean/smaf |
-| Chicago (author-date) | Mardem, Sean. 2026. *SMard Agent Flow: From Discomfort to Production*. V. 0.8.1. SMard Labs. https://github.com/mardemsean/smaf. |
-| IEEE | S. Mardem, *SMard Agent Flow: From Discomfort to Production*, version 0.8.1. SMard Labs, 2026. [Online]. Available: https://github.com/mardemsean/smaf |
-| MLA 9 | Mardem, Sean. *SMard Agent Flow: From Discomfort to Production*. Version 0.8.1, SMard Labs, 2026, github.com/mardemsean/smaf. |
+| APA 7 | Mardem, S. (2026). *SMard Agent Flow: From discomfort to production* (Version 0.9.0) [Computer software]. SMard Labs. https://github.com/mardemsean/smaf |
+| Chicago (author-date) | Mardem, Sean. 2026. *SMard Agent Flow: From Discomfort to Production*. V. 0.9.0. SMard Labs. https://github.com/mardemsean/smaf. |
+| IEEE | S. Mardem, *SMard Agent Flow: From Discomfort to Production*, version 0.9.0. SMard Labs, 2026. [Online]. Available: https://github.com/mardemsean/smaf |
+| MLA 9 | Mardem, Sean. *SMard Agent Flow: From Discomfort to Production*. Version 0.9.0, SMard Labs, 2026, github.com/mardemsean/smaf. |
 
 ```bibtex
 @software{mardem_smard_agent_flow_2026,
   author    = {Mardem, Sean},
   title     = {{SMard Agent Flow}: from discomfort to production},
-  version   = {0.8.1},
+  version   = {0.9.0},
   year      = {2026},
   month     = dec,
   publisher = {SMard Labs},

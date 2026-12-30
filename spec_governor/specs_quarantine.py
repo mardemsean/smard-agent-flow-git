@@ -216,6 +216,8 @@ def check_quarantine_wall(repo_root: Path, rel_paths: list[str] | None = None) -
     for rel in candidates:
         low = rel.lower()
         name_low = Path(low).name
+        if name_low == ".gitkeep":
+            continue
         if Path(name_low).stem.endswith("-draft") and not low.startswith(_DRAFT_PREFIX):
             errors.append(f"{rel}: draft *-DRAFT.* is quarantined to specs/drafts/.")
             continue

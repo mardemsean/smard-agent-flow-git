@@ -87,7 +87,7 @@ class TestSpecsQuarantineAndGovernor(unittest.TestCase):
             self.assertEqual(dst.read_text(encoding="utf-8"), "new")
 
     def test_quarantine_wall_and_cli_dispatch(self) -> None:
-        """Block unquarantined drafts and unreceipted specs; return exit 2 on Wave 3 slots."""
+        """Block unquarantined drafts and unreceipted specs; verify all 7 specs-* commands wired."""
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             (repo / "specs" / "drafts").mkdir(parents=True)
@@ -111,8 +111,9 @@ class TestSpecsQuarantineAndGovernor(unittest.TestCase):
             self.assertFalse(_Q.check_quarantine_wall(repo, ["specs/auth.md"])["ok"])
             bad_cli = subprocess.run([sys.executable, "-I", "-B", str(_SG_DIR / "smaf_specs.py"), "quarantine-check", "--repo-root", str(repo), "../escape"], capture_output=True, check=False)
             self.assertEqual((bad_cli.returncode, json.loads(bad_cli.stdout.decode("utf-8"))["code"]), (2, "CLI_INPUT_ERROR"))
-        proc = subprocess.run([sys.executable, "-I", "-B", str(_SG_DIR / "smaf_specs.py"), "specs-doctor"], capture_output=True, check=False)
-        self.assertEqual((proc.returncode, json.loads(proc.stdout.decode("utf-8"))["code"]), (2, "WAVE3_PENDING"))
+        proc = subprocess.run([sys.executable, "-I", "-B", str(_SG_DIR / "smaf_specs.py"), "specs-help", "--json"], capture_output=True, check=False)
+        payload = json.loads(proc.stdout.decode("utf-8"))
+        self.assertEqual((proc.returncode, payload["ok"], payload["parity"]["ok"], len(payload["commands"])), (0, True, True, 7))
 
     def test_resolve_glob_classes_braces_and_precedence(self) -> None:
         """Support [abc], [a-z], [!x], {a,b}, trailing '/', and authority precedence."""
