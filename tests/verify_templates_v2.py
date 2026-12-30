@@ -198,6 +198,11 @@ _FORBIDDEN_PHRASES = (
     "Arquétipo das Sete Opções",
 )
 
+_V090_EXTENSION_TEMPLATES: tuple[str, ...] = (
+    "26-RISK-RAID-CONSTRAINTS.md",
+    "27-SUNSET-MIGRATION.md",
+)
+
 _TEMPLATE_REQUIRED_MARKERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     (
         "02-EXPLORATION.md",
@@ -337,10 +342,17 @@ class TestTemplatesV2(unittest.TestCase):
             if not _is_reparse_or_symlink(p) and p.is_file() and p.suffix == ".md"
         )
 
+    def _split_core_and_ext_templates(self, tpl_dir: Path) -> tuple[list[Path], list[Path]]:
+        all_md = self._assert_clean_template_tree(tpl_dir)
+        ext_set = set(_V090_EXTENSION_TEMPLATES)
+        core = [p for p in all_md if p.name not in ext_set]
+        ext = [p for p in all_md if p.name in ext_set]
+        return core, ext
+
     def test_exact_25_markdown_templates_and_html_tick_form_zero_txt(self) -> None:
         expected_prefixes = [f"{i:02d}-" for i in range(1, 26)]
         for tpl_dir in _resolve_tpl_dirs(self.root):
-            md_files = self._assert_clean_template_tree(tpl_dir)
+            md_files, _ = self._split_core_and_ext_templates(tpl_dir)
             txt_files = [p.name for p in tpl_dir.rglob("*") if p.is_file() and p.suffix.lower() == ".txt"]
             self.assertEqual(len(txt_files), 0, f"Forbidden .txt files in {tpl_dir}: {txt_files}")
             self.assertEqual(len(md_files), 25, f"Expected 25 .md templates in {tpl_dir}, got {len(md_files)}")
@@ -374,18 +386,19 @@ class TestTemplatesV2(unittest.TestCase):
 
     def test_yaml_headers_blocks_2_to_5_and_hamiltonian_chain(self) -> None:
         for tpl_dir in _resolve_tpl_dirs(self.root):
-            md_files = self._assert_clean_template_tree(tpl_dir)
-            by_name = {p.name: p for p in md_files}
+            md_files, ext_files = self._split_core_and_ext_templates(tpl_dir)
+            by_name = {p.name: p for p in md_files + ext_files}
             next_map: dict[str, str] = {}
             prev_map: dict[str, str] = {}
 
-            for p in md_files:
+            for p in md_files + ext_files:
                 text = _read_regular_utf8_nofollow(p)
                 fm = _parse_frontmatter(text)
                 missing = REQUIRED_YAML_KEYS - set(fm.keys())
                 self.assertEqual(missing, set(), f"{p.name} missing frontmatter keys: {missing}")
                 self.assertNotIn("file_sha256", fm, f"{p.name} must not contain self-referential file_sha256")
-                self.assertEqual(fm["version"], "0.7.0", f"{p.name} version != 0.7.0")
+                expected_ver = "0.9.0" if p in ext_files else "0.7.0"
+                self.assertEqual(fm["version"], expected_ver, f"{p.name} version != {expected_ver}")
 
                 body = re.sub(r"^---\s*\n.*?\n---\s*\n", "", text, count=1, flags=re.S)
                 body_no_fences, _ = _strip_fenced_blocks_and_extract_mermaid(body)
@@ -413,8 +426,9 @@ class TestTemplatesV2(unittest.TestCase):
                     re.search(rf"Next Document \(`next_doc`\):\*\*\s*\[[^\]]+\]\({re.escape(next_doc)}\)", footer_txt),
                     f"{p.name} footer missing explicit Next Document link to {next_doc}",
                 )
-                next_map[p.name] = next_doc
-                prev_map[p.name] = prev_doc
+                if p in md_files:
+                    next_map[p.name] = next_doc
+                    prev_map[p.name] = prev_doc
 
             for doc_name, nxt in next_map.items():
                 self.assertEqual(
@@ -435,10 +449,10 @@ class TestTemplatesV2(unittest.TestCase):
     def test_at_least_15_diagrams_and_accessibility_limits(self) -> None:
         img_re = re.compile(r"!\[([^\]]*)\]\(([^)\s]+\.png)\)")
         for tpl_dir in _resolve_tpl_dirs(self.root):
-            md_files = self._assert_clean_template_tree(tpl_dir)
+            md_files, ext_files = self._split_core_and_ext_templates(tpl_dir)
             diagram_files = 0
             total_diagrams = 0
-            for p in md_files:
+            for p in md_files + ext_files:
                 text = _read_regular_utf8_nofollow(p)
                 body = re.sub(r"^---\s*\n.*?\n---\s*\n", "", text, count=1, flags=re.S)
                 non_fenced, mermaid_blocks = _strip_fenced_blocks_and_extract_mermaid(body)
@@ -447,6 +461,8 @@ class TestTemplatesV2(unittest.TestCase):
                     0,
                     f"{p.name} must not contain raw Mermaid blocks (use binary PNG diagrams for public GitHub mobile/desktop rendering)",
                 )
+                if p in ext_files:
+                    continue
                 imgs = img_re.findall(non_fenced)
                 if not imgs:
                     continue

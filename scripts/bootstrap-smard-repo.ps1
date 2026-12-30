@@ -750,7 +750,15 @@ Assert-SafeContainedPath -RootPath $FlowRoot -CandidatePath $TplSrc
 if (-not (Test-Path -LiteralPath $TplSrc -PathType Container)) {
     throw "FAIL-CLOSED: v0.7.0 templates directory not found at $TplSrc"
 }
-$srcMdTemplates = @(Get-ChildItem -LiteralPath $TplSrc -Filter "*.md" -File -Force | Sort-Object Name)
+$allSrcMdTemplates = @(Get-ChildItem -LiteralPath $TplSrc -Filter "*.md" -File -Force | Sort-Object Name)
+$srcMdTemplates = @($allSrcMdTemplates | Where-Object { $_.Name -match '^(?:0[1-9]|1[0-9]|2[0-5])-' })
+$extMdTemplates = @($allSrcMdTemplates | Where-Object { $_.Name -in @("26-RISK-RAID-CONSTRAINTS.md", "27-SUNSET-MIGRATION.md") })
+if ($extMdTemplates.Count -ne ($allSrcMdTemplates.Count - $srcMdTemplates.Count)) {
+    throw "FAIL-CLOSED: unexpected template filename outside 01-..25- core or 26-..27- v0.9.0 extensions in '$TplSrc'."
+}
+foreach ($extTpl in $extMdTemplates) {
+    Assert-SafeContainedPath -RootPath $FlowRoot -CandidatePath $extTpl.FullName
+}
 if ($srcMdTemplates.Count -ne 25) {
     throw "FAIL-CLOSED: expected exact 25 v0.7.0 Markdown templates in '$TplSrc', found $($srcMdTemplates.Count)."
 }
@@ -1100,7 +1108,7 @@ if (-not $HooksOnly) {
     }
 
     $tplDest = Join-Path $TargetRepo "TEMPLATES\v0.7.0"
-    foreach ($srcFile in $srcMdTemplates) {
+    foreach ($srcFile in ($srcMdTemplates + $extMdTemplates)) {
         $dstFile = Join-Path $tplDest $srcFile.Name
         Assert-SafeContainedPath -RootPath $TargetRepo -CandidatePath $dstFile
         if (Test-HealthyExistingFile $dstFile) {
