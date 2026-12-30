@@ -28,10 +28,23 @@ tags: ["smard-agent-flow", "v0.7.0", "preflight-simulation"]
 
 ## 1. Candidate Options & Real Constraints
 
-| Option | Benefit | Cost & Drawback | Evidence / Gap | Reversibility |
+Under **Persuasion by Clarification and Seven-Option Minimum Repertoire (`F2`)**,
+present plain-language criteria, separate measured facts from estimates, keep
+zero pre-selected checkboxes, and provide at least seven genuine viable options
+(one justified proposal plus six viable alternatives).
+
+| Option | Benefit | Cost & Risk | Measured vs. Estimated Evidence | Reversibility |
 | :--- | :--- | :--- | :--- | :---: |
-| Option A (Recommended) | `[...]` | `[...]` | `[...]` | `[High / Med / Low]` |
-| Option B (Status Quo / Delay) | `[...]` | `[...]` | `[...]` | `[High]` |
+| Option 1 (Recommended) | `[...]` | `[...]` | `[Measured: ... | Estimated: ...]` | `[High / Med / Low]` |
+| Option 2 | `[...]` | `[...]` | `[Measured: ... | Estimated: ...]` | `[High / Med / Low]` |
+| Option 3 | `[...]` | `[...]` | `[Measured: ... | Estimated: ...]` | `[High / Med / Low]` |
+| Option 4 | `[...]` | `[...]` | `[Measured: ... | Estimated: ...]` | `[High / Med / Low]` |
+| Option 5 | `[...]` | `[...]` | `[Measured: ... | Estimated: ...]` | `[High / Med / Low]` |
+| Option 6 | `[...]` | `[...]` | `[Measured: ... | Estimated: ...]` | `[High / Med / Low]` |
+| Option 7 | `[...]` | `[...]` | `[Measured: ... | Estimated: ...]` | `[High / Med / Low]` |
+
+- **Pre-Selected Checkboxes:** `0` (mandatory zero anticipation before human selection).
+- **Finite-Domain Justification (only when < 7 real options exist; zero strawmen):** `[N/A — 7 viable options listed, or explain domain ceiling candidly]`
 
 ![Visual overview (20-quadrant): 13-PREFLIGHT](../../assets/v2-docs-production-workflow-templates-v2-13-preflight.png)
 

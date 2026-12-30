@@ -40,6 +40,9 @@ tags: ["smard-agent-flow", "v0.7.0", "constitution"]
 | `P1. Intent Precedes Spec` | `[INTENT.md append-only ledger]` | `[SMard-Agent-Flow IDD]` |
 | `P2. Self-Contained Tree` | `[Relative paths only; zero external worktrees]` | `[House Law 07]` |
 | `P3. Zero-Secret Hygiene` | `[gitleaks 0 leaks; DPAPI/env isolation]` | `[House Law 05]` |
+| `P4. SOTA Human Code Comments (F6-a)` | `[Top-of-file invariants, API contracts, non-obvious rationale; #![deny(missing_docs)] in Rust plus semantic check]` | `[RULES.md R7 / F6-a]` |
+| `P5. 50-Line Function AST Ceiling (F6-b)` | `[<= 50 effective LOC per function via AST + linter, excluding docstrings, comments, blanks, and @generated files]` | `[RULES.md R7 / F6-b]` |
+| `P6. Zero Mutable Global State (F6-c)` | `[0 generic AppState containers, 0 static mut; distinct from immutable constants]` | `[RULES.md R7 / F6-c]` |
 
 ## 3. Operations & Authority Matrix
 

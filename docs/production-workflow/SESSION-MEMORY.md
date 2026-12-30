@@ -15,7 +15,7 @@ marked as open stays reserved to the operator]:
 | File | Observed function | Evidence |
 | --- | --- | --- |
 | `sledge-handoff.md` | Intentional end-of-session handoff: cold start, Basis, Verify block, "What not to retry" (classes E0–E7), intents, ledger JSON; written in duplicate (project root, deliverables, HTML for the operator, HYPERBRAIN). Probable reference to the skill `smard-ledger-handoff` [deduction; the name "sledge" does not appear in the skill — confirm with the operator] | The skill's `SKILL.md` (M1–M5, F1–F4); instinct `handoff-as-file` |
-| `DIAMOND.md` | Lesson crystallized from a tool-call or code error ("a tool-call or code error becomes a DIAMOND"), mined deterministically (error_miner, classes E0–E7) and indexed in `B:\DIAMONDS\INDICE.md` | `B:\DIAMONDS\INDICE.md` |
+| `DIAMOND.md` | Lesson crystallized from a tool-call or code error ("a tool-call or code error becomes a DIAMOND"), mined deterministically (error_miner, classes E0–E7) and indexed in `$HYPERBRAIN_ROOT/DIAMONDS/INDICE.md` | `$HYPERBRAIN_ROOT/DIAMONDS/INDICE.md` |
 
 **Not yet defined:** the relations and detailed content of each record. Do not
 deduce responsibilities beyond what is evidenced above, do not merge files and do
@@ -167,3 +167,93 @@ references its consumers cannot access.
 
 Do not fill in these decisions by assumption. The obligation of continuity is
 recognized; its executable integration remains pending.
+
+## 8. Multisemiotic Session Tag, TTS Normalization, and Two-Stage Miner -> Classifier Contract (F5)
+
+This contract standardizes visible session labels, spoken-channel hygiene, and
+cross-workspace session grouping over a 45-day rolling window without leaking
+local machine paths into versioned repositories.
+
+### 8.1 Deterministic Two-Word Core Algorithm
+
+Given a live session title `raw_title` (re-read dynamically when the operator
+renames a conversation):
+
+1. Trim leading and trailing whitespace; return empty string if empty.
+2. Match a leading sequence of emoji/symbol code points
+   (`U+10000..U+10FFFF`, `U+2190..U+2BFF`, variation selector `U+FE0F`, zero-width
+   joiner `U+200D`, and intervening whitespace). Strip whitespace between leading
+   emojis to form `leading_emojis`; treat the remainder as `rest`.
+3. Split `rest` once before the first conjunction or delimiter
+   (`and`, `e`, `&`, `:`, `-`, `/`, `|`, `—`, case-insensitive). If the head
+   segment contains at least two whitespace-delimited tokens, tokenize that
+   head; otherwise tokenize `rest`.
+4. Walk tokens in order, appending each token and counting significant words
+   excluding stop words (`de`, `do`, `da`, `dos`, `das`, `of`, `the`, `for`).
+   Stop once two significant words are collected to form `two_word_core`.
+5. Never prepend `"Sessão"` or `"Session"`, and never count `leading_emojis`
+   toward sentence word ceilings (`F4`). Format the visible prefix as:
+   `▸ <leading_emojis> <two_word_core>: ` (for example,
+   `▸ 🤖🤖🛸 Agents Factory: `). If `leading_emojis` is empty, emit
+   `▸ <two_word_core>: `.
+
+### 8.2 TTS Normalization Rule
+
+Keep `▸` and `leading_emojis` intact on screen for rapid visual scanning across
+parallel sessions. Before sending any turn text to speech synthesis (`TTS`),
+strip the leading `▸` marker, strip emoji/symbol sequences matching the leading
+prefix, remove inline `U+0060` backtick characters and raw Markdown delimiters
+(`F4`), and speak only the clean `two_word_core` followed by the concise body
+text. This rule never alters the Portuguese grammatical crase.
+
+### 8.3 Two-Stage `Session Miner -> Session Classifier` JSON Schema
+
+The **Session Miner** inspects context, paths, and topics across sessions from
+the last 45 days (`cross_workspace: true`, detecting related work even when
+opened in separate directories) and emits `miner_report`. The **Session
+Classifier** consumes `miner_report` and emits `classifier_plan` assigning
+consistent thematic emojis and two-word cores across sibling sessions. Renaming
+the live conversation title requires explicit human consent
+(`requires_title_rename_consent: true`).
+
+```json
+{
+  "miner_report": {
+    "schema_version": "0.9.0",
+    "generated_at": "YYYY-MM-DDTHH:MM:SS-03:00",
+    "window_days": 45,
+    "cross_workspace": true,
+    "clusters": [
+      {
+        "cluster_id": "CL-001",
+        "topic_summary": "Short human-readable summary of shared initiative",
+        "affinity_score": 0.92,
+        "evidence_signals": ["shared_repo_slug", "shared_spec_ids"],
+        "sessions": [
+          {
+            "session_id": "opaque-session-id",
+            "workspace_label": "repo-or-topic-label",
+            "raw_title": "Original conversation title",
+            "last_active_at": "YYYY-MM-DDTHH:MM:SS-03:00"
+          }
+        ]
+      }
+    ]
+  },
+  "classifier_plan": {
+    "schema_version": "0.9.0",
+    "source_miner_report_at": "YYYY-MM-DDTHH:MM:SS-03:00",
+    "assignments": [
+      {
+        "cluster_id": "CL-001",
+        "session_id": "opaque-session-id",
+        "thematic_emojis": "🤖🤖🛸",
+        "two_word_core": "Agents Factory",
+        "display_tag": "▸ 🤖🤖🛸 Agents Factory: ",
+        "tts_spoken_prefix": "Agents Factory: ",
+        "requires_title_rename_consent": true
+      }
+    ]
+  }
+}
+```

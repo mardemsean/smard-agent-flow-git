@@ -54,6 +54,18 @@ tags: ["smard-agent-flow", "v0.7.0", "exploration"]
 - **Human-Recognized Direction:** `[...]`
 - **Next Move Chosen:** `[continue | incubate | experiment | formalize ZERO | close without building]`
 
+### Intent Certification Checkpoint (F1 Gate)
+
+No technology matrix, package or crate table, executable architecture, or
+`04-WHAT-PRESPEC.md` may be issued until a one-question-at-a-time interview is
+completed, the synthesis below is shown to the human, and explicit confirmation
+replaces `"pending"`. Certified intent reflects confirmation at this moment,
+not infallibility or permanent immutability.
+
+- **intent_certified:** `false` `[set true only after explicit human confirmation]`
+- **certified_intent_summary:** `[Plain-language summary of confirmed human intent]`
+- **intent_certification_receipt:** `"pending"` `[replace with human confirmation receipt]`
+
 ---
 
 <!-- smard-doc-chain:start -->
