@@ -207,6 +207,89 @@ class TestSpecsPromotionMechanism3A(unittest.TestCase):
             rc_t, out_t = _PR.promote_payload(repo, ["specs/drafts/race-DRAFT.md", "--verifier", str(verifier)], password_reader=racy, env={})
             self.assertEqual((rc_t, out_t["code"], draft.is_file()), (1, "DRAFT_MODIFIED_CONCURRENTLY", True))
 
+class _FakeWidget:
+    """Headless mock widget capturing Tkinter configuration and focus state."""
+
+    def __init__(self, **kw: Any) -> None:
+        self.kw: dict[str, Any] = dict(kw)
+        self.val: str = ""
+        self.focused: bool = False
+
+    def pack(self, **_kw: Any) -> None: ...
+    def configure(self, **kw: Any) -> None: self.kw.update(kw)
+    def get(self) -> str: return self.val
+    def focus_set(self) -> None: self.focused = True
+    def focus_force(self) -> None: self.focused = True
+
+
+class _FakeTkRoot(_FakeWidget):
+    """Headless mock Tk root driving validation and show/hide assertions."""
+
+    def __init__(self, state: dict[str, Any]) -> None:
+        super().__init__()
+        self._st = state
+
+    def title(self, _t: str) -> None: ...
+    def resizable(self, _a: bool, _b: bool) -> None: ...
+    def bind(self, seq: str, fn: Any) -> None: self._st["binds"][seq] = fn
+    def update_idletasks(self) -> None: ...
+    def winfo_reqwidth(self) -> int: return 540
+    def winfo_reqheight(self) -> int: return 300
+    def winfo_screenwidth(self) -> int: return 1920
+    def winfo_screenheight(self) -> int: return 1080
+    def geometry(self, _g: str) -> None: ...
+    def deiconify(self) -> None: ...
+    def lift(self) -> None: ...
+    def attributes(self, *_a: Any) -> None: ...
+    def grab_set(self) -> None: ...
+    def focus_get(self) -> Any: return self._st["entries"][0]
+    def destroy(self) -> None: self._st["destroyed"] = True
+
+    def mainloop(self) -> None:
+        btns, ents, lbls = self._st["buttons"], self._st["entries"], self._st["labels"]
+        btns["Confirmar"].kw["command"]()
+        assert not self._st["destroyed"] and "AVISO:" in lbls[-1].kw["text"]
+        btns["Mostrar senha"].kw["command"]()
+        assert ents[0].kw["show"] == "" and ents[1].kw["show"] == ""
+        assert btns["Mostrar senha"].kw["text"] == "Ocultar senha"
+        btns["Mostrar senha"].kw["command"]()
+        assert ents[0].kw["show"] == "*" and ents[1].kw["show"] == "*"
+        ents[0].val, ents[1].val = "SovereignPass9!", "SovereignPass9!"
+        btns["Confirmar"].kw["command"]()
+        assert self._st["destroyed"]
+
+
+class TestSpecsDialogAndFallback(unittest.TestCase):
+    """Verify headless dialog visual warnings, show/hide toggle, and GUI error logging."""
+
+    def test_dialog_visual_validation_show_password_and_explicit_gui_fallback(self) -> None:
+        """Dialog rejects empty/short/mismatch in-place, toggles visibility, logs GUI error."""
+        self.assertIn("AVISO:", _PW._validate_dialog_input("", "", confirm=True))
+        self.assertIn("8 caracteres", _PW._validate_dialog_input("1234567", "1234567", confirm=True))
+        self.assertIn("Confirmar senha", _PW._validate_dialog_input("Sovereign1!", "", confirm=True))
+        self.assertIn("não coincidem", _PW._validate_dialog_input("Sovereign1!", "Sovereign2!", confirm=True))
+        self.assertEqual(_PW._validate_dialog_input("Sovereign1!", "Sovereign1!", confirm=True), "")
+        self.assertIn("AVISO:", _PW._validate_dialog_input("", "", confirm=False))
+        state: dict[str, Any] = {"entries": [], "buttons": {}, "labels": [], "binds": {}, "destroyed": False}
+        fake_tk = mock.Mock()
+        fake_tk.Tk.side_effect = lambda: _FakeTkRoot(state)
+        fake_tk.Frame.side_effect = lambda _p, **kw: _FakeWidget(**kw)
+        fake_tk.Label.side_effect = lambda _p, **kw: (state["labels"].append(_FakeWidget(**kw)) or state["labels"][-1])
+        fake_tk.Entry.side_effect = lambda _p, **kw: (state["entries"].append(_FakeWidget(**kw)) or state["entries"][-1])
+        fake_tk.Button.side_effect = lambda _p, **kw: state["buttons"].setdefault(kw["text"], _FakeWidget(**kw))
+        with mock.patch.dict("sys.modules", {"tkinter": fake_tk}):
+            ans = _PW._open_tk_prompt("Teste", "Contexto", confirm=True)
+        self.assertEqual(ans, ("SovereignPass9!", "SovereignPass9!"))
+        self.assertIn("<KP_Enter>", state["binds"])
+        err_buf = mock.Mock()
+        with mock.patch.object(_PW, "_open_tk_prompt", side_effect=RuntimeError("no display")):
+            with mock.patch.object(_PW, "_has_human_tty", return_value=False):
+                with mock.patch.object(_PW.sys, "stderr", err_buf):
+                    with self.assertRaises(PermissionError):
+                        _PW._prompt_secret("T", "C", confirm=True, mode="auto", env={}, password_reader=None)
+        written = "".join(c.args[0] for c in err_buf.write.call_args_list)
+        self.assertIn("Janela gráfica falhou (RuntimeError: no display)", written)
+
 
 if __name__ == "__main__":
     unittest.main()

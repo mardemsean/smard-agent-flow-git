@@ -17,6 +17,7 @@ import json
 import os
 import secrets
 import sys
+import time
 from collections.abc import Callable, Mapping
 from datetime import datetime, timezone
 from pathlib import Path
@@ -40,6 +41,10 @@ _BG_NAVY: Final[str] = "#030917"
 _FG_TEXT: Final[str] = "#eafcff"
 _FG_ACCENT: Final[str] = "#fcee0a"
 _FG_BTN: Final[str] = "#0a1c3a"
+_FG_CYAN: Final[str] = "#00f5ff"
+_FG_WARN: Final[str] = "#ff9429"
+_BG_WARN: Final[str] = "#2a0e24"
+_ENTER_DEBOUNCE_SEC: Final[float] = 0.35
 
 
 def _load_atomic_replace() -> Callable[..., None]:
@@ -101,42 +106,98 @@ def _derive_key(password: str, salt: bytes, iterations: int = _ITERATIONS) -> by
     return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
 
 
+def _validate_dialog_input(pw: str, cf: str, *, confirm: bool) -> str:
+    """Return a Portuguese visual warning when password input is incomplete or invalid."""
+    if not pw:
+        return "AVISO: digite sua senha antes de confirmar."
+    if confirm and len(pw) < _MIN_PASSWORD_LEN:
+        return f"AVISO: a senha precisa ter pelo menos {_MIN_PASSWORD_LEN} caracteres (atual: {len(pw)})."
+    if confirm and not cf:
+        return "AVISO: repita a senha no campo Confirmar senha."
+    if confirm and pw != cf:
+        return "AVISO: as duas senhas não coincidem. Confira usando Mostrar senha."
+    return ""
+
+
+def _center_tk_window(root: Any, focus_widget: Any) -> None:
+    """Center the Tk dialog on screen and bring it to foreground reliably."""
+    root.update_idletasks()
+    w = max(root.winfo_reqwidth(), 540)
+    h = max(root.winfo_reqheight(), 280)
+    sw = max(root.winfo_screenwidth(), w)
+    sh = max(root.winfo_screenheight(), h)
+    root.geometry(f"+{max(20, (sw - w) // 2)}+{max(20, (sh - h) // 2)}")
+    root.deiconify()
+    root.lift()
+    root.attributes("-topmost", True)
+    root.grab_set()
+    focus_widget.focus_force()
+
+
+def _build_tk_inputs(root: Any, tk: Any, context: str, title: str, confirm: bool) -> tuple[Any, Any, Any, tuple[Any, ...]]:
+    """Build password entries, initial visual guidance banner, and fonts."""
+    font = ("Segoe UI", 16) if os.name == "nt" else ("TkDefaultFont", 16)
+    hint_font = ("Segoe UI", 14, "bold") if os.name == "nt" else ("TkDefaultFont", 14, "bold")
+    tk.Label(root, text=context or title, bg=_BG_NAVY, fg=_FG_ACCENT, font=font, wraplength=540, justify="left").pack(padx=20, pady=(18, 10))
+    tk.Label(root, text="Senha:", bg=_BG_NAVY, fg=_FG_TEXT, font=font).pack(anchor="w", padx=20)
+    pw_entry = tk.Entry(root, show="*", width=32, font=font, bg=_FG_BTN, fg=_FG_TEXT, insertbackground=_FG_TEXT)
+    pw_entry.pack(padx=20, pady=(2, 10))
+    cf_entry = tk.Entry(root, show="*", width=32, font=font, bg=_FG_BTN, fg=_FG_TEXT, insertbackground=_FG_TEXT) if confirm else None
+    if cf_entry is not None:
+        tk.Label(root, text="Confirmar senha:", bg=_BG_NAVY, fg=_FG_TEXT, font=font).pack(anchor="w", padx=20)
+        cf_entry.pack(padx=20, pady=(2, 10))
+    init_hint = "Mínimo 8 caracteres iguais nos dois campos." if confirm else "Digite sua senha soberana para autorizar."
+    alert_lbl = tk.Label(root, text=init_hint, bg=_BG_NAVY, fg=_FG_CYAN, font=hint_font, wraplength=540, justify="left", padx=10, pady=8)
+    alert_lbl.pack(fill="x", padx=20, pady=(4, 10))
+    return pw_entry, cf_entry, alert_lbl, font
+
+
 def _open_tk_prompt(title: str, context: str, *, confirm: bool) -> tuple[str, str] | None:
-    """Open a modal high-contrast masked Tkinter dialog returning (pw, confirm)."""
+    """Open a modal high-contrast Tkinter dialog with visual warnings and show/hide."""
     import tkinter as tk
 
     result: list[tuple[str, str] | None] = [None]
+    shown: list[bool] = [False]
+    opened_at = time.monotonic()
     root = tk.Tk()
     root.title(title)
     root.configure(bg=_BG_NAVY)
     root.resizable(False, False)
-    font = ("Segoe UI", 16) if os.name == "nt" else ("TkDefaultFont", 16)
-    tk.Label(root, text=context or title, bg=_BG_NAVY, fg=_FG_ACCENT, font=font, wraplength=520, justify="left").pack(padx=18, pady=(16, 10))
-    tk.Label(root, text="Password:", bg=_BG_NAVY, fg=_FG_TEXT, font=font).pack(anchor="w", padx=18)
-    pw_entry = tk.Entry(root, show="*", width=30, font=font, bg=_FG_BTN, fg=_FG_TEXT, insertbackground=_FG_TEXT)
-    pw_entry.pack(padx=18, pady=(2, 10))
-    cf_entry = tk.Entry(root, show="*", width=30, font=font, bg=_FG_BTN, fg=_FG_TEXT, insertbackground=_FG_TEXT) if confirm else None
-    if cf_entry is not None:
-        tk.Label(root, text="Confirm password:", bg=_BG_NAVY, fg=_FG_TEXT, font=font).pack(anchor="w", padx=18)
-        cf_entry.pack(padx=18, pady=(2, 10))
+    pw_entry, cf_entry, alert_lbl, font = _build_tk_inputs(root, tk, context, title, confirm)
+
+    def _toggle_show() -> None:
+        shown[0] = not shown[0]
+        mask = "" if shown[0] else "*"
+        pw_entry.configure(show=mask)
+        if cf_entry is not None:
+            cf_entry.configure(show=mask)
+        toggle_btn.configure(text=("Ocultar senha" if shown[0] else "Mostrar senha"))
 
     def _submit(event: Any = None) -> None:
-        if cf_entry is not None and event is not None and root.focus_get() is pw_entry and not cf_entry.get():
+        if event is not None and (time.monotonic() - opened_at) < _ENTER_DEBOUNCE_SEC:
+            return
+        pw, cf = pw_entry.get(), (cf_entry.get() if cf_entry is not None else pw_entry.get())
+        if cf_entry is not None and event is not None and root.focus_get() is pw_entry and pw and not cf:
             cf_entry.focus_set()
             return
-        result[0] = (pw_entry.get(), cf_entry.get() if cf_entry is not None else pw_entry.get())
+        err = _validate_dialog_input(pw, cf, confirm=confirm)
+        if err:
+            alert_lbl.configure(text=err, bg=_BG_WARN, fg=_FG_WARN)
+            (cf_entry if (cf_entry is not None and len(pw) >= _MIN_PASSWORD_LEN) else pw_entry).focus_set()
+            return
+        result[0] = (pw, cf)
         root.destroy()
 
     bar = tk.Frame(root, bg=_BG_NAVY)
-    bar.pack(pady=(6, 16))
-    tk.Button(bar, text="Confirm", command=_submit, bg=_FG_BTN, fg=_FG_ACCENT, font=font, width=12).pack(side="left", padx=8)
-    tk.Button(bar, text="Cancel", command=root.destroy, bg=_FG_BTN, fg=_FG_TEXT, font=font, width=12).pack(side="left", padx=8)
+    bar.pack(pady=(6, 18))
+    toggle_btn = tk.Button(bar, text="Mostrar senha", command=_toggle_show, bg=_FG_BTN, fg=_FG_CYAN, font=font, width=14)
+    toggle_btn.pack(side="left", padx=6)
+    tk.Button(bar, text="Confirmar", command=_submit, bg=_FG_BTN, fg=_FG_ACCENT, font=font, width=12).pack(side="left", padx=6)
+    tk.Button(bar, text="Cancelar", command=root.destroy, bg=_FG_BTN, fg=_FG_TEXT, font=font, width=10).pack(side="left", padx=6)
     root.bind("<Return>", _submit)
+    root.bind("<KP_Enter>", _submit)
     root.bind("<Escape>", lambda _e: root.destroy())
-    root.lift()
-    root.attributes("-topmost", True)
-    root.grab_set()
-    pw_entry.focus_force()
+    _center_tk_window(root, pw_entry)
     root.mainloop()
     return result[0]
 
@@ -159,14 +220,17 @@ def _prompt_secret(
         pw, cf = raw if isinstance(raw, tuple) else (str(raw), str(raw))
         return pw, cf, ("interactive-terminal" if (mode == "tty" or not use_gui) else "local-window")
     if use_gui:
+        sys.stderr.write(f"[SMAF 3A] Abrindo janela local: {title}...\n")
+        sys.stderr.flush()
         try:
             ans = _open_tk_prompt(title, context, confirm=confirm)
             return (ans[0], ans[1], "local-window") if ans is not None else ("", "", "")
-        except Exception:
-            pass
+        except Exception as exc:
+            sys.stderr.write(f"[SMAF 3A] Janela gráfica falhou ({type(exc).__name__}: {exc}); usando entrada segura no terminal.\n")
+            sys.stderr.flush()
     if _has_human_tty():
         pw = getpass.getpass(f"{title}: ")
-        return pw, (getpass.getpass("Confirm password: ") if confirm else pw), "interactive-terminal"
+        return pw, (getpass.getpass("Confirmar senha: ") if confirm else pw), "interactive-terminal"
     raise PermissionError("AGENT_PROMOTION_FORBIDDEN: no local GUI display and no interactive human TTY.")
 
 
