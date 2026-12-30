@@ -764,17 +764,146 @@
       "group": "Method, authorship and editorial decisions",
       "url": "https://github.com/specdd/specdd",
       "year": "2026",
-      "accessed": "2026-12-24",
-      "inspected_commit": "ebca560ca78d37caeb0604c2c1efae1a30c97c46",
+      "accessed": "2026-12-29",
+      "inspected_commit": "7f7fe774d5942d08fa149c31cd0da5626bf33055",
+      "license_spdx": "Apache-2.0",
       "relations": [
         {
           "activity": "adapted",
-          "account": "Adapted the source-adjacent .sdd specification grammar, path-based authority resolution model, and level-specific how-to authoring guides into the fifteen-role SMard Agent Flow ontological specification standard (adding strict @Symbol hygiene, pre-operation write-authority snapshots, specs-plugin, and specs-mcp).",
+          "account": "SPDX: Apache-2.0 (LICENSE, no NOTICE file). Earlier consultation pinned ebca560ca78d37caeb0604c2c1efae1a30c97c46 (2026-12-24); v0.9.0 updates the clean-room pin to 7f7fe774d5942d08fa149c31cd0da5626bf33055, adding the sixteenth ontological role specs-event.md and preserving MIT licensing for SMard Agent Flow.",
           "evidence": [
             "docs/production-workflow/spec-ontology/specs-root-project.md",
-            "https://github.com/specdd/specdd/tree/ebca560ca78d37caeb0604c2c1efae1a30c97c46/web/content/how-to/write-specs-by-level"
+            "docs/production-workflow/spec-ontology/specs-event.md",
+            "docs/production-workflow/spec-ontology/INDEX.md",
+            "https://github.com/specdd/specdd/tree/7f7fe774d5942d08fa149c31cd0da5626bf33055/web/content/how-to"
           ],
-          "recorded_on": "2026-12-24"
+          "recorded_on": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "title": "aidlc-workflows",
+      "author": "AWSLABS",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/awslabs/aidlc-workflows",
+      "year": "2026",
+      "accessed": "2026-12-29",
+      "inspected_commit": "abc458999cd90147ebcefb9b8ea0dc492c2984be",
+      "license_spdx": "MIT-0",
+      "relations": [
+        {
+          "activity": "clean-room concept synthesis",
+          "account": "SPDX: MIT-0 (MIT No Attribution, Copyright Amazon.com, Inc. or its affiliates). Inspected for traceability, scope profiles, review-finding continuity, and sensor truth-tables; no Bun/AWS/Kiro code copied and guard policies are never defaulted off.",
+          "evidence": [
+            "docs/production-workflow/spec-ontology/INDEX.md",
+            "https://github.com/awslabs/aidlc-workflows/tree/abc458999cd90147ebcefb9b8ea0dc492c2984be"
+          ],
+          "recorded_on": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "title": "agentic-docs-templates",
+      "author": "SHUQIAN; SUKITLY",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/Sukitly/agentic-docs-templates",
+      "year": "2026",
+      "accessed": "2026-12-29",
+      "inspected_commit": "7e11cb0ed629257196804e57b00c1c4b63c14741",
+      "license_spdx": "MIT",
+      "relations": [
+        {
+          "activity": "clean-room concept synthesis",
+          "account": "SPDX: MIT (Copyright (c) 2026 Shuqian). Inspected for single-fact ownership, reverse non-entry criteria, operational queues, and progressive brownfield documentation checks.",
+          "evidence": [
+            "docs/production-workflow/spec-ontology/HELPER.md",
+            "https://github.com/Sukitly/agentic-docs-templates/tree/7e11cb0ed629257196804e57b00c1c4b63c14741"
+          ],
+          "recorded_on": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "title": "ddd-kit",
+      "author": "CODERROB",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/Coderrob/ddd-kit",
+      "year": "2025",
+      "accessed": "2026-12-29",
+      "inspected_commit": "4f3891026bb9b28d0207efc481ebc026a8baa023",
+      "license_spdx": "GPL-3.0-only",
+      "relations": [
+        {
+          "activity": "clean-room quarantined review",
+          "account": "SPDX: GPL-3.0-only (LICENSE declares GNU GPL v3, conflicting with package.json:45 listing MIT). Strictly quarantined: zero code, tables, regexes, or schemas copied; cited only for high-level concepts of versioned UIDs and CLI/helper parity.",
+          "evidence": [
+            "docs/production-workflow/spec-ontology/HELPER.md",
+            "https://github.com/Coderrob/ddd-kit/tree/4f3891026bb9b28d0207efc481ebc026a8baa023"
+          ],
+          "recorded_on": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "title": "intent-driven-template",
+      "author": "INTENT-DRIVEN TEMPLATE CONTRIBUTORS",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/intent-driven-dev/intent-driven-template",
+      "year": "2026",
+      "accessed": "2026-12-29",
+      "inspected_commit": "70bd9429fe1242eb5ec1c6baaa92109d755f5ad7",
+      "license_spdx": "MIT",
+      "relations": [
+        {
+          "activity": "clean-room concept synthesis",
+          "account": "SPDX: MIT (LICENSE.md, Copyright (c) 2026 Intent-Driven Template Contributors). Inspected for three-zone commit isolation, declarative presets, and byte-immutable ADR supersession graphs; external vendor tool lock-in rejected.",
+          "evidence": [
+            "docs/production-workflow/spec-ontology/HELPER.md",
+            "https://github.com/intent-driven-dev/intent-driven-template/tree/70bd9429fe1242eb5ec1c6baaa92109d755f5ad7"
+          ],
+          "recorded_on": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "title": "awesome-vibecoding",
+      "author": "ROBOCO-IO",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/roboco-io/awesome-vibecoding",
+      "year": "2026",
+      "accessed": "2026-12-29",
+      "inspected_commit": "72ef8f65de07e644f3699580d827bd7a6d7531eb",
+      "license_spdx": "CC0-1.0",
+      "relations": [
+        {
+          "activity": "clean-room concept synthesis",
+          "account": "SPDX: CC0-1.0 (Universal public-domain dedication for repository scripts/policies; linked external tools retain their own licenses). Inspected for deterministic anti-self-report risk tripwires and searched-vs-fetched evidence separation.",
+          "evidence": [
+            "docs/production-workflow/spec-ontology/HELPER.md",
+            "https://github.com/roboco-io/awesome-vibecoding/tree/72ef8f65de07e644f3699580d827bd7a6d7531eb"
+          ],
+          "recorded_on": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "title": "Intent-Driven-Development",
+      "author": "DIMONSMART",
+      "group": "Method, authorship and editorial decisions",
+      "url": "https://github.com/DimonSmart/Intent-Driven-Development",
+      "year": "2026",
+      "accessed": "2026-12-29",
+      "inspected_commit": "5482bbb8fff3f8533db9078690c2e27c3b30c055",
+      "license_spdx": "MIT-declared-no-license-file",
+      "relations": [
+        {
+          "activity": "clean-room concept synthesis",
+          "account": "SPDX: MIT declared in README.md and plugin metadata, no standalone LICENSE file on marketplace branch (v2.0.120). Strictly clean-room prose and code; zero PNG assets copied. Inspected for COSMIC E/X/R/W sizing (specs-size), counterfactual intent testing, and tripartite drift taxonomy.",
+          "evidence": [
+            "docs/production-workflow/spec-ontology/HELPER.md",
+            "https://github.com/DimonSmart/Intent-Driven-Development/tree/5482bbb8fff3f8533db9078690c2e27c3b30c055"
+          ],
+          "recorded_on": "2026-12-29"
         }
       ]
     }
