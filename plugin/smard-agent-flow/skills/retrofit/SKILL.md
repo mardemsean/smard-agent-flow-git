@@ -48,6 +48,15 @@ than improvising rules from memory. Before drafting any retroactive record, read
    - `[carried-forward from <src>]` — claim inherited from an identified pre-existing document or commit.
    - `[inference — draft pending human ruling]` — structural hypothesis inferred from code or diffs, awaiting human decision.
 2. **Triggered-Obligation Matrix (`05-REPOSITORY-CONSTITUTION.md`):** Check every link in `templates-v2/01..18` against disk reality. Mark each record whose real-world trigger has already occurred `RETROACTIVE-OWED (BLOCKS NEW COMMITS)`. Enforce `fill-before-waive`: never satisfy an absence with an empty placeholder (`RULES.md` R5), and record a waiver only under explicit competent human authority. Route pre-existing code bugs, failing tests, or broken behaviors strictly to `docs/production-workflow/templates-v2/23-BUG-TRIAGE-LEDGER.md` (`CONGENITAL` / `FIRST-SEEN`) — never dignify an instance defect as a retroactive ADR (`RULES.md` R12).
+
+### Modular Area Slicing (`--area`), 2D Matrix, Baseline, and Blast Radius
+
+For large brownfield repositories, scope archaeology incrementally instead of freezing the entire codebase behind one monolithic backfill:
+
+- **Area-scoped retrofit (`--area <path-or-module>`):** Bound the read-only sweep and retroactive draft batch to the active module or path slice while recording deferred sibling areas explicitly as pending.
+- **2D Documentation-vs-Code Reality Matrix:** Classify every observed behavior across two axes (documentation presence vs. code reality) into `documented+implemented`, `documented-only (drift/missing)`, `implemented-only (undocumented)`, or `accidental/obsolete/bug` so legacy defects are never codified as `Must` invariants.
+- **Numeric Test Baseline:** Capture the pre-change baseline (exact test command, pass/fail/skip counts, and exit code) strictly before touching any legacy source file so regressions remain measurable.
+- **Blast Radius Calculation:** List directly modified files, upstream callers, downstream dependents, public contracts, and persisted data paths before opening any implementation edit.
 3. **Ostensive Four-Batch Dialogue in Chat (`RULES.md` R2, R3, R11):** Present full human-prose drafts visibly in chat across four digestible batches so the human co-enunciator can read, amend, contest, or ratify each commitment without an exhausted blanket "yes":
 
 | Batch | Canonical `templates-v2` Records | Retroactive Discipline |

@@ -55,6 +55,13 @@ into false consensus, and keep non-building or reusing existing open-source soft
    co-enunciator (`RULES.md` R11), distinguishing human statements, verified evidence, unresolved gaps, and preserved
    objections. Propose `02-EXPLORATION.md`, `03-WHY-AND-MISSION.md`, or `04-WHAT-PRESPEC.md` only when learning must endure.
 
+### Inline Visual Intent Sketching (SVG Under 40 KB)
+
+When exploring user-interface layouts during pre-formal dialogue, prefer compact inline SVG wireframes embedded directly in the review artifact rather than launching desktop popups or checking in heavy raster mockups:
+
+- Keep each inline SVG strictly `< 40 KB` with zero external CDN fetches, zero embedded scripts, and minimum readable text size `>= 20 px`.
+- Label multi-user product mockups explicitly with `data-smaf-audience="commercial-product"` and render sober neutral light/dark themes free of neon or private personal-report palettes (`F3-a`).
+
 ## 3. Programmatic Speech-Act Gate
 
 Stop / Refuse before acting if:

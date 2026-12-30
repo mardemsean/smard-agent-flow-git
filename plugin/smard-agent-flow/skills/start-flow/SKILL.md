@@ -48,6 +48,21 @@ Whenever deterministic governance has already been authorized in the target repo
 the live engines on disk (`scripts/bootstrap-smard-repo.ps1`, `spec_governor/indexer.py`,
 `spec_governor/resolve.py`, `scripts/check_guardrails.py`, and `scripts/dual_reviewer.py`).
 
+### Scope Profiles and Gate 1 to Gate 7 Cycle
+
+Select the smallest matching profile from `scope_profiles` in `.smard-guardrails.json`. Profiles size slice budgets and documentary depth only; `secrets_scan`, `gitleaks_required`, `law14_liveness_floor`, and `require_human_ratification` remain strictly `true` in every profile:
+
+| Profile | Max reviewable files | Max changed lines | Typical entry and gate path |
+| :--- | :---: | :---: | :--- |
+| `localized-fix` | `5` | `200` | Tight bugfix: Gate 1 -> Gate 3 -> Gate 4 -> Gate 5 -> Gate 6 |
+| `express` | `10` | `400` | Small scoped addition: Gate 1 -> Gate 3 -> Gate 4 -> Gate 5 -> Gate 6 |
+| `security-patch` | `12` | `500` | Security remediation: Gate 1 -> Gate 2 -> Gate 3 -> Gate 4 -> Gate 5 -> Gate 6 |
+| `mvp` | `20` | `800` | First end-to-end slice: Gate 1 -> Gate 2 -> Gate 3 -> Gate 4 -> Gate 5 -> Gate 6 |
+| `refactor` | `20` | `800` | Behavior-preserving cleanup: Gate 1 -> Gate 3 -> Gate 4 -> Gate 5 -> Gate 6 |
+| `feature` | `20` | `800` | Full capability lifecycle: Gate 1 through Gate 7 |
+
+The seven canonical gates (`docs/production-workflow/GATE-BASED-INTERFACE-FIRST-SDLC.md`) align the arc: **Gate 1 (G1): Charter and Root Scope** (problem framing, intent certification, boundaries, and `:retrofit` inventory), **Gate 2 (G2): Requirements and RAID Baseline** (testable functional/NFR budgets, candid gap, and measured vs. estimated RAID), **Gate 3 (G3): Interface-First Lock** (prototypes, 4 surfaces, 5 blind adversarial lenses, and 3A promotion receipt before code), **Gate 4 (G4): Mandate Code and Guardrails** (micro-PR inside promoted `Owns`/`Can modify`, `gitleaks`, Red-Green tests, `F6-a/b/c`, and dual review), **Gate 5 (G5): Custody Audit and Conformance QA** (read-only custody audit, `100%` `Done when`, and 5-axis append-only triage ledger), **Gate 6 (G6): Release Readiness** (version parity, 4-harness smoke install, rollback, and `SHA-256` attestation), and **Gate 7 (G7): Operations, Revisit, and Sunset** (live SLO health, ADR revisit signals, and non-destructive migration/archival).
+
 ## 3. Programmatic Speech-Act Gate
 
 Stop / Refuse before acting if:
