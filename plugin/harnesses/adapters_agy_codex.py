@@ -461,7 +461,7 @@ def verify_codex(bundle: SourceBundle, codex_home: Path) -> dict[str, Any]:
             elif not mp_has_plugin:
                 errors.append(f'Codex marketplace.json missing valid {PLUGIN_NAME} local registration')
             elif not valid_skills_list or sorted(raw_skills) != sorted(CANONICAL_SKILLS):
-                errors.append('Codex receipt skills list is malformed or does not match 13 canonical skills')
+                errors.append(f'Codex receipt skills list is malformed or does not match {len(CANONICAL_SKILLS)} canonical skills')
             else:
                 mp_ok = True
         except (ValueError, OSError, json.JSONDecodeError) as exc:

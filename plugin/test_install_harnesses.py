@@ -300,7 +300,7 @@ class MultiHarnessInstallTest(unittest.TestCase):
             v = report['verify'][target]
             self.assertTrue(v['ok'], msg=f'{target} verify failed: {json.dumps(v, indent=2)}')
             self.assertEqual(v['version'], expected_version)
-            self.assertEqual(v['skills_verified'], 13)
+            self.assertEqual(v['skills_verified'], 15)
             self.assertEqual(v['templates_v2_verified'], 27)
 
         # Verify 0 unresolved placeholders across all installed skill Markdown files in all 4 harnesses

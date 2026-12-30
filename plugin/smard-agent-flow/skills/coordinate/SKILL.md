@@ -188,6 +188,14 @@ not an election.
 6. **Report** in ten lines: who coordinates, the quote, what was recorded (paths and digests),
    `INCOMPLETE` steps, what is owed by the operator, the first next action.
 
+## File/Task Overlap Check and Inter-Session Bus (`SMard-HANDSHAKE`)
+
+Before claiming, resuming, or dispatching parallel work across sessions or harnesses:
+
+1. **Overlap Check (`specs-explain` + Lease Matrix):** Run `specs-explain` on every planned path and compare `Owns` / `Can modify` plus active branch diffs across concurrent sessions so no two sessions edit the same file or task slice simultaneously.
+2. **Inter-Session Bus (`$SMARD_HANDSHAKE_DIR`):** When the `SMard-HANDSHAKE` bus is configured, consult active ratified topics (`BUS-D` preflight before any interactive decision menu), acquire exclusive advisory leases via `handshake_lease_files` before editing shared paths, publish ratified outcomes via `handshake_publish_decision`, and route conflict alerts via `handshake_send_note`.
+3. **Conflict Stop Rule:** On any active lease conflict or overlapping `Owns` boundary, halt edits on the disputed file immediately, emit a conflict note, and escalate to the operator or elected coordinator rather than overwriting sibling work.
+
 ## Channel adapter v1 (`channel.kind: "handshake-v1"`)
 
 - Reads: `cards_dir`, `messages_dir`, `minutes_dir`, `ledger`, `loop_state`, `protocol` under
